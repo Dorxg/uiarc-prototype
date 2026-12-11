@@ -256,13 +256,6 @@ const ACTS_COPY = {
   },
 } as const;
 
-const FILE_KIND_HUE: Record<FileKind, number> = {
-  episode: 250,
-  canvas: 160,
-  short: 340,
-  script: 80,
-};
-
 /** Corner arrow that slides in when a card is hovered / focused. */
 function ActArrow() {
   return (
@@ -602,7 +595,7 @@ export function HomePage() {
             {recentFiles.length === 0 ? (
               <li className={styles.actsItem}>
                 <Link className={styles.act} to="/space">
-                  <span className={`${styles.actMedia} ${styles.actCover}`} style={{ "--cover-hue": 250 } as CSSProperties}>
+                  <span className={`${styles.actMedia} ${styles.actFileMedia}`}>
                     <Icon name="indicators-plus" size={28} aria-hidden="true" />
                     <ActArrow />
                   </span>
@@ -620,8 +613,7 @@ export function HomePage() {
                   <li key={file.id} className={styles.actsItem}>
                     <Link className={styles.act} to={href} state={{ project }}>
                       <span
-                        className={`${styles.actMedia} ${styles.actCover} ${file.cover ? styles.actFileCover : ""}`}
-                        style={{ "--cover-hue": FILE_KIND_HUE[file.kind] } as CSSProperties}
+                        className={`${styles.actMedia} ${file.cover ? styles.actFileCover : styles.actFileMedia}`}
                         data-kind={file.kind}
                       >
                         {file.cover ? (

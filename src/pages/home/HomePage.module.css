@@ -3218,6 +3218,14 @@
   color: #fff;
 }
 
+/* File rail: neutral muted media (no kind-colored gradients). */
+.actFileMedia {
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--surface-muted) 88%, var(--foreground) 6%);
+  color: var(--text-secondary);
+}
+
 .actFileCover {
   background: var(--surface-muted);
 }
@@ -3226,10 +3234,10 @@
   display: grid;
   gap: 8px;
   justify-items: center;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
 }
 
 .actCoverText {

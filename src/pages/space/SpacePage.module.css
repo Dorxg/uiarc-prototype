@@ -413,7 +413,7 @@
 .folderCard {
   position: relative;
   display: grid;
-  gap: 8px;
+  gap: 16px;
   width: 100%;
   min-width: 0;
   padding: 8px 8px 12px;
