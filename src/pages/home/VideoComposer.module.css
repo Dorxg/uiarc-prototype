@@ -1,0 +1,103 @@
+form.composer {
+  --composer-min-rows: 3;
+  --composer-max-rows: 8;
+  margin: 14px;
+  width: calc(100% - 28px);
+  padding: 16px 16px 14px;
+  gap: 12px;
+  /* Same overall height as the 短剧 / 画布 panels so switching tabs never jumps. */
+  min-height: 184px;
+  align-content: space-between;
+}
+
+.field {
+  position: relative;
+  min-width: 0;
+}
+
+/* Placeholder line + trailing "产品手册 ↗" link; sits on the textarea, hidden once the user types. */
+.hint {
+  position: absolute;
+  inset: 2px 4px auto;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm, 14px);
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.hintLink {
+  margin-left: 12px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.hintLink:hover {
+  color: var(--foreground);
+}
+
+/* "智能匹配模型 | 创作偏好": two chips fused into one muted pill. */
+.modelPill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  corner-shape: round;
+}
+
+.modelPill > button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.pillDivider {
+  width: 1px;
+  height: 14px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+.plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+  corner-shape: round;
+}
+
+.plus:hover {
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  color: var(--foreground);
+}
+
+.plus:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.send {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 6px 0 4px;
+}

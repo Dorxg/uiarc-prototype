@@ -1,0 +1,139 @@
+/* ./job-progress.css?v=1 */
+/* 共用资产解析任务进度：图标、状态、计数与 4px 渐变进度条。布局与业务数据由使用方传入。 */
+.job {
+  display: grid;
+  gap: var(--spacing-spacing-base);
+  padding: var(--spacing-spacing-l);
+  border: var(--core-borderwidth-1) solid var(--border-search-input);
+  border-radius: var(--radius-radius-base);
+  background: var(--surface-search-background-2);
+  transition: border-color 0.3s ease;
+}
+
+.job svg.i { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.job.is-running { border-color: var(--border-search-input-pressed); }
+
+.job__head { display: flex; align-items: center; gap: var(--spacing-spacing-s); }
+
+.job__icon { display: grid; place-items: center; width: var(--spacing-spacing-xl); height: var(--spacing-spacing-xl); border-radius: var(--radius-radius-m); background: var(--surface-secondary); color: var(--job-icon-color,var(--icon-icon-strong)); }
+.job__icon svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+
+.job__name { flex: 1; color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); white-space: nowrap; }
+
+.job__state { display: inline-flex; align-items: center; gap: var(--spacing-spacing-xxs); color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); white-space: nowrap; }
+.job__state svg.i { width: var(--core-font-font-size-font-14); height: var(--core-font-font-size-font-14); }
+.job.is-running .job__state { color: var(--text-secondary-weak); }
+.job.is-running .job__state svg.i { animation: job-spin 1s linear infinite; }
+.job.is-done .job__state { color: var(--text-secondary-weak); }
+.job.is-done .job__state svg.i { color: var(--text-primary-weak); }
+
+.job__count { display: flex; align-items: baseline; gap: var(--spacing-spacing-xxs); margin: 0; color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.job__count b { color: var(--text-secondary); font-size: var(--core-font-font-size-font-28); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-28); font-variant-numeric: tabular-nums; }
+.job.is-wait .job__count b { color: var(--text-text-secondary1); }
+
+.job__progress { display: flex; align-items: center; gap: var(--spacing-spacing-s); }
+.job__bar { flex: 1; height: var(--spacing-spacing-xxs); overflow: hidden; border-radius: var(--radius-radius-full); background: var(--surface-secondary); }
+.job__bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--text-primary-white), var(--reference-primary-strong), var(--icon-icon-info)); transition: width 0.3s linear; }
+.job__progress b { min-width: var(--spacing-spacing-xl); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); text-align: right; font-variant-numeric: tabular-nums; }
+
+@keyframes job-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { .job.is-running .job__state svg.i { animation: none; } .job, .job__bar i { transition: none; } }
+
+
+:host { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; }
+:host([hidden]), [hidden] { display: none !important; }
+:host([surface]) { background: var(--surface-card); }
+:host([dim]) { background: var(--reference-surface-dark); }
+canvas { display: block; width: 100%; height: 100%; color: var(--text-secondary-weak-hover); }
+* { box-sizing: border-box; }
+.copy { position: absolute; right: var(--spacing-spacing-s); bottom: var(--spacing-spacing-s); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--spacing-spacing-s); max-width: calc(100% - var(--spacing-spacing-base)); text-align: center; color: var(--text-secondary); font-family: var(--core-font-font-family-font-family-cn), 'PingFang SC', sans-serif; font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-spacing-xxs); min-height: calc(var(--spacing-spacing-l) + var(--core-borderwidth-2)); max-width: 100%; padding: var(--spacing-spacing-xxs) var(--spacing-spacing-m); border-radius: var(--radius-radius-full); background: var(--reference-surface-dark); color: var(--text-text-static-white); font-weight: var(--core-font-font-weight-medium); }
+.pill b { flex: none; font-weight: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill [data-label] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spinner { display: block; flex: none; width: var(--spacing-spacing-m); height: var(--spacing-spacing-m); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; animation: generation-spin 1s linear infinite; }
+[data-description] { font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); }
+[data-hint] { font-size: inherit; color: var(--text-secondary-weak-hover); }
+:host([align="center"]) .copy { left: 50%; top: 50%; right: auto; bottom: auto; width: calc(100% - var(--spacing-spacing-xl)); transform: translate(-50%,-50%); }
+:host([align="center"]) .pill { gap: var(--spacing-spacing-xs); }
+:host([size="compact"]) .pill { min-height: var(--spacing-spacing-n2); padding-inline: var(--spacing-spacing-xs); font-size: var(--core-font-font-size-font-10); line-height: var(--core-font-line-height-font-10); }
+:host([size="compact"]) .spinner { display: none; }
+/* 项目卡片封面（剧本「我的剧本」）：比 compact 大一号，12px 字、上下 4 左右 10 */
+:host([size="cover"]) .pill { min-height: var(--spacing-spacing-l); padding: var(--spacing-spacing-xxs) var(--spacing-spacing-n1); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+:host([size="cover"]) .spinner { display: none; }
+:host([size="cover"]) { container-type: inline-size; }
+:host([size="cover"]) .pill { white-space: nowrap; }
+/* 竖版窄封面（剧本灵感卡 90 宽）：同一规格的胶囊底部居中，左右各让 4 */
+@container (max-width: 120px) {
+  :host([size="cover"]) .copy { left: var(--spacing-spacing-xxs); right: var(--spacing-spacing-xxs); max-width: none; }
+  :host([size="cover"]) .pill { padding-inline: var(--spacing-spacing-xxs); }
+}
+/* 卡片收窄后的 72 宽封面：字降到 10，左右各 4，一行放下「解析中 N%」 */
+@container (max-width: 80px) {
+  :host([size="cover"]) .pill { padding-inline: var(--spacing-spacing-xxs); font-size: var(--core-font-font-size-font-10); line-height: var(--core-font-line-height-font-10); }
+}
+:host([layout="stack"]) .pill { flex-direction: column; gap: var(--spacing-spacing-xxs); padding: var(--spacing-spacing-s) var(--spacing-spacing-m); border-radius: var(--radius-radius-l); white-space: nowrap; }
+@keyframes generation-spin { to { transform: rotate(1turn); } }
+/* 全页解析进度：直接复用资产解析的任务卡规格。 */
+:host([variant="asset-analysis"]) { --job-icon-color: var(--icon-secondary); position: relative; inset: auto; display: grid; justify-items: center; gap: var(--spacing-spacing-l); width: 100%; overflow: visible; border-radius: 0; }
+:host([variant="asset-analysis"]) canvas { display: none; }
+:host([variant="asset-analysis"]) .copy { position: static; inset: auto; width: 100%; max-width: 100%; transform: none; gap: var(--spacing-spacing-s); }
+:host([variant="asset-analysis"]) .pill { min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text-secondary); font-size: var(--core-font-font-size-font-16); line-height: var(--core-font-line-height-font-16); white-space: normal; }
+:host([variant="asset-analysis"]) .pill .spinner, :host([variant="asset-analysis"]) [data-progress] { display: none; }
+:host([variant="asset-analysis"]) [data-description] { color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); }
+.analysis-job { box-sizing: border-box; width: min(480px,100%); text-align: left; font-family: var(--core-font-font-family-font-family-cn); font-weight: var(--core-font-font-weight-regular); }
+.analysis-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); margin: var(--spacing-spacing-s) 0; padding: 0; list-style: none; }
+.analysis-step { position: relative; display: grid; justify-items: center; gap: var(--spacing-spacing-s); min-width: 0; color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.analysis-step:not(:last-child)::after { content: ''; position: absolute; top: calc(var(--spacing-spacing-n2) / 2); left: calc(50% + var(--spacing-spacing-n2) / 2 + var(--spacing-spacing-s)); width: calc(100% - var(--spacing-spacing-n2) - var(--spacing-spacing-base)); height: var(--core-borderwidth-1); background: var(--border-input); transition: background 180ms ease; }
+.analysis-step__dot { position: relative; z-index: 1; display: grid; place-items: center; width: var(--spacing-spacing-n2); height: var(--spacing-spacing-n2); border: var(--core-borderwidth-1) solid var(--border-input-hover); border-radius: var(--radius-radius-full); background: var(--surface-card); font-variant-numeric: tabular-nums; }
+.analysis-step__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.analysis-step__caption { display: none; }
+.analysis-step:is(.is-current,.is-done) { color: var(--text-secondary); }
+.analysis-step:is(.is-current,.is-done) .analysis-step__dot { border-color: var(--border-border-weak-select); background: var(--surface-primary-week); color: var(--text-primary-weak); }
+.analysis-step.is-done::after { background: var(--border-border-weak-select); }
+.analysis-step.is-current .analysis-step__dot svg { animation: job-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .analysis-step.is-current .analysis-step__dot svg { animation: none; } .analysis-step::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* 剧本解析面板：左侧阶段、右侧当前进度，共用数据接口与资产解析进度条。 */
+:host([variant="script-progress"]) { --job-icon-color: var(--icon-secondary); position: relative; inset: auto; display: block; width: 100%; overflow: visible; border-radius: 0; container: script-progress / inline-size; }
+:host([variant="script-progress"]) canvas { display: none; }
+:host([variant="script-progress"]) .script-panel { display: block; width: 100%; padding: 0; border-color: var(--border-input); border-radius: var(--radius-radius-l); background: var(--surface-search-background-2); }
+:host([variant="script-progress"]) .job__head { gap: var(--spacing-spacing-s); padding: var(--spacing-spacing-base) var(--spacing-spacing-l); border-bottom: var(--core-borderwidth-1) solid var(--border-input); }
+:host([variant="script-progress"]) .job__name { font-weight: var(--core-font-font-weight-semibold); }
+:host([variant="script-progress"]) .job__state { gap: var(--spacing-spacing-xs); color: var(--text-secondary-weak-hover); }
+.script-status-dot { width: var(--spacing-spacing-xxs); height: var(--spacing-spacing-xxs); border-radius: var(--radius-radius-full); background: var(--text-primary-weak); }
+.script-panel.is-running .script-status-dot { animation: script-status-breathe 1.6s ease-in-out infinite; }
+:host([data-motion-paused]) .script-status-dot { animation-play-state: paused; }
+.script-panel__body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); align-items: center; gap: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-s)); padding: var(--spacing-spacing-l); }
+.script-panel__detail { display: grid; align-content: center; gap: var(--spacing-spacing-base); min-width: 0; }
+:host([variant="script-progress"]) .copy { position: static; inset: auto; width: 100%; max-width: 100%; transform: none; justify-items: start; gap: var(--spacing-spacing-s); text-align: left; }
+:host([variant="script-progress"]) .pill { display: block; min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text-secondary); font-size: var(--core-font-font-size-font-20); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-20); white-space: normal; }
+:host([variant="script-progress"]) .pill .spinner, :host([variant="script-progress"]) [data-progress] { display: none; }
+:host([variant="script-progress"]) [data-description] { color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-13); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-13); text-wrap: pretty; }
+:host([variant="script-progress"]) .job__progress { display: grid; gap: var(--spacing-spacing-m); }
+:host([variant="script-progress"]) [data-meter-value] { order: -1; display: flex; align-items: baseline; gap: var(--spacing-spacing-xxs); min-width: 0; color: var(--text-secondary); font-size: var(--core-font-font-size-font-56); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-56); text-align: left; }
+:host([variant="script-progress"]) .meter-unit { color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-20); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-20); }
+:host([variant="script-progress"]) .job__bar { width: 100%; }
+:host([variant="script-progress"]) .job__bar i { transform-origin: left center; transition: transform 180ms linear; }
+:host([variant="script-progress"]) .analysis-steps { display: grid; grid-auto-flow: row; grid-auto-columns: auto; gap: var(--spacing-spacing-n2); align-self: stretch; align-content: center; margin: 0; }
+:host([variant="script-progress"]) .analysis-step { grid-template-columns: var(--spacing-spacing-n2) minmax(0,1fr); justify-items: start; column-gap: var(--spacing-spacing-m); row-gap: var(--spacing-spacing-xxs); text-align: left; }
+:host([variant="script-progress"]) .analysis-step__dot { grid-column: 1; grid-row: 1; }
+:host([variant="script-progress"]) .analysis-step__label { grid-column: 2; grid-row: 1; font-size: var(--core-font-font-size-font-13); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); }
+:host([variant="script-progress"]) .analysis-step__caption { display: block; grid-column: 2; grid-row: 2; color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+:host([variant="script-progress"]) .analysis-step.is-current .analysis-step__caption { color: var(--text-primary-weak); }
+:host([variant="script-progress"]) .analysis-step:not(:last-child)::after { top: calc(var(--spacing-spacing-n2) + var(--spacing-spacing-xs)); left: calc(var(--spacing-spacing-n2) / 2); bottom: calc(-1 * var(--spacing-spacing-m)); width: var(--core-borderwidth-1); height: auto; }
+.script-panel__footer { display: flex; align-items: center; gap: var(--spacing-spacing-s); padding: var(--spacing-spacing-m) var(--spacing-spacing-l); border-top: var(--core-borderwidth-1) solid var(--border-input); color: var(--text-secondary-weak-hover); }
+.script-panel__footer svg.i { width: var(--core-font-font-size-font-14); height: var(--core-font-font-size-font-14); }
+.script-panel__footer [data-hint] { font-family: var(--core-font-font-family-font-family-cn); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+@keyframes script-status-breathe { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+@container script-progress (max-width:480px) {
+  .script-panel__body { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: var(--spacing-spacing-l); padding: var(--spacing-spacing-n2); }
+  :host([variant="script-progress"]) .job__head { padding-inline: var(--spacing-spacing-n2); }
+  :host([variant="script-progress"]) .pill { font-size: var(--core-font-font-size-font-18); line-height: var(--core-font-line-height-font-18); }
+  :host([variant="script-progress"]) [data-meter-value] { font-size: var(--core-font-font-size-font-40); line-height: var(--core-font-line-height-font-40); }
+  :host([variant="script-progress"]) .meter-unit { font-size: var(--core-font-font-size-font-16); line-height: var(--core-font-line-height-font-16); }
+  .script-panel__footer { padding-inline: var(--spacing-spacing-n2); }
+}
+@media (prefers-reduced-motion:reduce) { .script-status-dot { animation: none !important; } :host([variant="script-progress"]) .job__bar i { transition: none; } }

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-page-level="primary">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跳跃视界 · 首页 · 版本4（Arc UI）</title>
+  <link rel="preload" as="style" href="../基座/组件/like.css?v=3-one" />
+  <link rel="preload" as="style" href="../基座/组件/inspiration.css?v=29-ph" />
+  <link rel="preload" as="style" href="../基座/组件/date-picker.css?v=3" />
+  <link rel="preload" as="style" href="../基座/组件/inspiration-card.css?v=43-ph" />
+  <link rel="preload" as="style" href="../基座/组件/analysis-flow.css?v=6" />
+  <link rel="preload" as="style" href="../基座/组件/generation-dots.css?v=14-label-ellipsis" />
+  <link rel="preload" as="style" href="../基座/组件/generation-failure.css?v=5-small-type" />
+  <link rel="preload" as="style" href="../基座/组件/error-code.css?v=3-copy" />
+  <link rel="preload" as="style" href="../基座/base.css" />
+  <link rel="preload" as="style" href="../基座/组件/modal.css?v=11" />
+  <link rel="preload" as="style" href="../基座/组件/button.css?v=8" />
+  <link rel="preload" as="style" href="../基座/组件/mobile-auth.css?v=17" />
+  <link rel="preload" as="style" href="../基座/组件/input.css?v=3" />
+  <link rel="preload" as="style" href="../基座/组件/benefit-claim.css?v=6" />
+  <link rel="preload" as="style" href="../基座/组件/benefit-celebration.css?v=11" />
+  <link rel="modulepreload" href="../基座/组件/feature-card.js?v=22" />
+  <link rel="modulepreload" href="../基座/组件/feature-card-art.js?v=6" />
+  <link rel="modulepreload" href="../基座/组件/like-button.js?v=5-one" />
+  <link rel="modulepreload" href="../基座/组件/inspiration.js?v=57-ph" />
+  <link rel="modulepreload" href="../基座/组件/shadow-styles.js?v=1" />
+  <link rel="modulepreload" href="../基座/组件/date-picker.js?v=3-load-stable-1" />
+  <link rel="modulepreload" href="../基座/组件/script-breakdown-data.js?v=1" />
+  <link rel="modulepreload" href="../基座/组件/inspiration-card.js?v=48-ph" />
+  <link rel="modulepreload" href="../基座/组件/analysis-flow.js?v=8-time" />
+  <link rel="modulepreload" href="../基座/组件/generation-dots.js?v=10-label-ellipsis" />
+  <link rel="modulepreload" href="../基座/组件/inspiration-data.js?v=7-time" />
+  <link rel="modulepreload" href="../基座/组件/generation-failure.js?v=6-retry-part" />
+  <link rel="modulepreload" href="../基座/组件/error-code.js?v=4-copy" />
+  <link rel="modulepreload" href="../基座/组件/artist-lib.js?v=1" />
+  <link rel="modulepreload" href="../基座/组件/benefit-dialog.js?v=34" />
+  <link rel="stylesheet" href="../基座/基座.css?v=20261111b-ph" />
+  <link rel="stylesheet" href="../资产/资产-公共.css?v=44-kind" />
+  <link rel="stylesheet" href="./首页-版本2.css?v=74-scroll" />
+  <link rel="stylesheet" href="./首页-版本2-会议修改.css?v=4" />
+  <link rel="stylesheet" href="./首页-版本3-数据依据.css?v=16" />
+  <link rel="stylesheet" href="./首页-版本4-ArcUI.css?v=77" />
+  <link rel="stylesheet" href="./首页-版本切换.css?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Inter:wght@400..700&display=swap" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="./首页-手机.css?v=12-mheader" />
+  <link rel="stylesheet" href="./首页-活动弹窗.css?v=36" />
+  <link rel="stylesheet" href="./首页-新人礼包.css?v=29" />
+  <script src="../基座/基座.js?v=20261107-academy" defer></script>
+  <script type="module" src="../基座/组件/benefit-dialog.js?v=34"></script>
+  <script src="../资产/资产-公共.js?v=21-kind" defer></script>
+  <script src="../资产/资产-官方资产库-数据.js?v=5" defer></script>
+  <script src="./首页-免费资产.js?v=2" defer></script>
+  <script src="./首页-作品数据.js?v=2" defer></script>
+  <script src="./首页-版本3-数据依据.js?v=6" defer></script>
+  <script src="./首页-版本4-ArcUI.js?v=35" defer></script>
+  <!-- Vimo（右下角三只 IP + 点开后的跳跃AI 对话 + 双 11 弹窗里的小狐狸短片）默认加载；
+       带一次 ?vimo=0 关掉，这台浏览器以后都不加载；?vimo=1 重新打开 -->
+  <script>
+    (() => {
+      const flag = new URLSearchParams(location.search).get("vimo");
+      let saved = null;
+      try {
+        if (flag === "1" || flag === "0") localStorage.setItem("ty-vimo", flag);
+        saved = localStorage.getItem("ty-vimo");
+      } catch {}
+      const on = saved !== "0";
+      if (!on) return;
+      for (const href of ["./首页-IP预览.css?v=24-one", "./首页-IP对话.css?v=77-where", "./首页-活动弹窗-短片.css?v=23-idle"]) document.write(`<link rel="stylesheet" href="${href}" />`);
+      for (const src of ["./首页-IP预览.js?v=28-site", "./首页-IP对话-问答.js?v=2", "./首页-IP对话.js?v=64-lvl", "./首页-活动弹窗-短片.js?v=16-idle"]) document.write(`<script src="${src}" defer><\/script>`);
+    })();
+  </script>
+  <!-- 版本3：按调研「先体验后价格」，默认不弹会员促销窗；需要演示时加 ?popup=sale / ?popup=gift -->
+  <script>try { if (!new URLSearchParams(location.search).get('popup')) sessionStorage.setItem('ty-popup-shown', '1'); } catch {}</script>
+  <script src="./首页-活动弹窗.js?v=14-login" defer></script>
+</head>
+<body>
+  <ty-announcement></ty-announcement>
+  <ty-header></ty-header>
+  <ty-sidebar active="首页"></ty-sidebar>
+
+  <main class="main home-main mt-home mt-home--v3 mt-home--arc">
+    <!-- 版本4：内容与交互同版本3，视觉换成 Arc UI（uiarc.dev）的设计语言 -->
+    <section class="mt-core home-desktop-only" aria-labelledby="mt-core-title">
+      <header class="mt-head mt-head--core">
+        <div class="mt-head__copy">
+          <h2 class="mt-head__title" id="mt-core-title" aria-label="全域闭环，化繁为简"><span class="mt-type" data-type aria-hidden="true">全域闭环，<em class="mt-type__ink">化繁为简</em></span></h2>
+        </div>
+      </header>
+      <div class="mt-core__grid">
+        <article class="mt-entry mt-entry--script" hidden>
+          <a class="mt-entry__hit" href="../剧本/剧本-创意灵感.html" aria-label="AI 写剧本"></a>
+          <span class="mt-entry__media">
+            <video src="./assets/v2/feat-script.mp4?v=2" poster="./assets/v2/feat-script.jpg?v=2" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <div class="mt-entry__opts">
+              <a class="mt-opt" href="../剧本/剧本-创意灵感.html"><span><b>AI 帮你写</b><small>一句灵感生成完整剧本</small></span><svg class="i mt-opt__go"><use href="#i-arrow-right" /></svg></a>
+              <a class="mt-opt" href="../剧本/剧本首页.html"><span><b>剧本广场</b><small>挑现成剧本直接开拍</small></span><svg class="i mt-opt__go"><use href="#i-arrow-right" /></svg></a>
+            </div>
+          </span>
+          <h3 class="mt-entry__title">AI 写剧本</h3>
+          <p class="mt-entry__desc">输入一句灵感就能出完整剧本，也能挑现成的直接拍</p>
+        </article>
+        <article class="mt-entry mt-entry--film" hidden>
+          <a class="mt-entry__hit" href="../影视/影视首页.html" aria-label="一键出片"></a>
+          <span class="mt-entry__media">
+            <video src="./assets/v2/feat-drama-v5.mp4" poster="./assets/v2/feat-drama-v5.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <div class="mt-entry__opts">
+              <a class="mt-opt" href="../影视/影视首页.html"><span><b>短剧一键流</b><small>剧本到成片全自动</small></span><svg class="i mt-opt__go"><use href="#i-arrow-right" /></svg></a>
+              <a class="mt-opt" href="../影视/影视首页.html?kind=解说剧"><span><b>解说剧一键流</b><small>漫画、小说快速变解说</small></span><svg class="i mt-opt__go"><use href="#i-arrow-right" /></svg></a>
+            </div>
+          </span>
+          <h3 class="mt-entry__title">一键出片</h3>
+          <p class="mt-entry__desc">短剧或解说剧，剧本直接变成整部剧</p>
+        </article>
+        <div class="mt-create" data-kind="canvas">
+          <div class="mt-create__tabs" role="tablist" aria-label="创作类型">
+            <span class="mt-create__pill" aria-hidden="true"></span>
+            <button class="mt-create__tab" type="button" role="tab" id="mt-tab-script" data-outs="人物小传|分集大纲|分场剧本" aria-selected="false" aria-controls="mt-create-panel" tabindex="-1" data-kind="script" data-href="../剧本/剧本-创意灵感.html" data-headline="一句灵感，AI 写出完整剧本" data-label="AI 写剧本" data-hint="输入一句灵感，生成完整剧本"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>剧本</button>
+            <button class="mt-create__tab" type="button" role="tab" id="mt-tab-film" data-outs="分镜|配音|成片" aria-selected="false" aria-controls="mt-create-panel" tabindex="-1" data-kind="film" data-href="../影视/影视首页.html" data-headline="上传剧本，一键出整部短剧" data-label="一键出片" data-hint="剧本直接变成整部短剧"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5" /></svg>影视</button>
+            <button class="mt-create__tab" type="button" role="tab" id="mt-tab-canvas" data-outs="图片|视频|3D 场景" aria-selected="true" aria-controls="mt-create-panel" data-kind="canvas" data-href="../画布/画布首页.html" data-headline="在画布里自由串联图片和视频" data-label="新建画布创作" data-hint="从空白画布自由串联，或复制精选画布接着改"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><path d="M10 6.5h4a2.5 2.5 0 0 1 2.5 2.5v5" /></svg>画布</button>
+            <button class="mt-create__tab" type="button" role="tab" id="mt-tab-video" data-outs="脚本|配音字幕|竖屏成片" aria-selected="false" aria-controls="mt-create-panel" tabindex="-1" data-kind="video" data-href="../短视频/短视频-首页.html" data-headline="一句话，生成一条短视频" data-label="一句话做短视频" data-hint="输入一句话，直接出一条短视频"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="m10 8.5 5 3.5-5 3.5z" /></svg>短视频</button>
+          </div>
+          <div class="mt-news" aria-label="新上线模型">
+            <span class="mt-news__tag">新上线</span>
+            <div class="mt-news__viewport">
+              <ul class="mt-news__list">
+                <li><b>Seedance 2.0</b><span>视频生成</span></li>
+                <li><b>Veo 3.1</b><span>视频生成 · 带音效</span></li>
+                <li><b>Kling 2.5 Turbo</b><span>视频生成</span></li>
+                <li><b>Wan 2.5</b><span>视频生成</span></li>
+                <li><b>Nano Banana</b><span>图片编辑</span></li>
+                <li aria-hidden="true"><b>Seedance 2.0</b><span>视频生成</span></li>
+              </ul>
+            </div>
+          </div>
+          <a class="mt-canvas" id="mt-create-panel" role="tabpanel" aria-labelledby="mt-tab-canvas" href="../画布/画布首页.html">
+            <span class="mt-canvas__glow" aria-hidden="true"></span>
+            <span class="mt-canvas__center">
+              <span class="mt-canvas__label">新建画布创作</span>
+              <span class="mt-canvas__hint">从空白画布自由串联，或复制精选画布接着改</span>
+              <span class="mt-canvas__outs"><span>图片</span><span>视频</span><span>3D 场景</span></span>
+              <span class="mt-canvas__go">开始创作<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+            </span>
+            <span class="mt-canvas__art" aria-hidden="true">
+              <span class="ar" data-art="script">
+                <span class="ar-sheet"><b>人物小传</b><i></i><i></i><i></i><i></i></span>
+                <span class="ar-paper">
+                  <span class="ar-paper__head">第 1 集　雨夜重逢</span>
+                  <span class="ar-type ar-type--scene" style="--n: 11; --d: 0">1-1　夜　外　旧城雨巷</span>
+                  <span class="ar-type" style="--n: 13; --d: 1">雨幕里，林晚撑伞停在巷口。</span>
+                  <span class="ar-type ar-type--role" style="--n: 2; --d: 2">林晚</span>
+                  <span class="ar-type ar-type--say" style="--n: 8; --d: 2.4">你终于肯回来了。</span>
+                </span>
+              </span>
+              <span class="ar" data-art="film">
+                <span class="ar-shot" style="--i: 0"><img src="./assets/v2/ip-alley.jpg" alt="" loading="lazy" /><b>镜头 1</b></span>
+                <span class="ar-shot" style="--i: 1"><img src="./assets/v2/feat-drama-v5.jpg" alt="" loading="lazy" /><b>镜头 2</b></span>
+                <span class="ar-shot" style="--i: 2"><img src="./assets/v2/ip-moon.jpg" alt="" loading="lazy" /><b>镜头 3</b></span>
+                <span class="ar-bar"><b>正在合成成片</b><i></i></span>
+              </span>
+              <span class="ar" data-art="canvas">
+                <svg class="ar-wire" viewBox="0 0 320 160">
+                  <path class="ln" d="M100 84C152 84 160 41 212 41" />
+                  <path class="ln" d="M100 84C152 84 160 121 212 121" />
+                  <circle class="run" r="2.5"><animateMotion dur="2.4s" repeatCount="indefinite" path="M100 84C152 84 160 41 212 41" /></circle>
+                  <circle class="run" r="2.5"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M100 84C152 84 160 121 212 121" /></circle>
+                </svg>
+                <span class="ar-node ar-node--in"><img src="./assets/v2/canvas-portrait.jpg" alt="" loading="lazy" /><b>人物参考</b></span>
+                <span class="ar-node ar-node--a"><img src="./assets/v2/ws-snowdance.jpg" alt="" loading="lazy" /><b>生成图片</b></span>
+                <span class="ar-node ar-node--b"><img src="./assets/v2/canvas-dance.jpg" alt="" loading="lazy" /><b>生成视频</b></span>
+              </span>
+              <span class="ar" data-art="video">
+                <span class="ar-prompt"><span class="ar-type" style="--n: 8; --d: 0">柯基第一次见到雪</span></span>
+                <span class="ar-phone"><img src="./assets/v2/sv-corgi.jpg" alt="" loading="lazy" /><i class="ar-phone__bar"></i><span class="ar-phone__side"><i></i><i></i><i></i></span></span>
+              </span>
+            </span>
+          </a>
+        </div>
+        <article class="mt-entry mt-entry--canvas" hidden>
+          <a class="mt-entry__hit" href="../画布/画布首页.html" aria-label="打开无限画布"></a>
+          <span class="mt-entry__media">
+            <video src="./assets/v2/feat-canvas.mp4?v=2" poster="./assets/v2/feat-canvas.jpg?v=2" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="mt-entry__cta">打开画布<svg class="i"><use href="#i-arrow-right" /></svg></span>
+          </span>
+          <h3 class="mt-entry__title">无限画布</h3>
+          <p class="mt-entry__desc">复制精选画布接着改，或从空白画布自由串联</p>
+        </article>
+        <article class="mt-entry mt-entry--video" hidden>
+          <a class="mt-entry__hit" href="../短视频/短视频-首页.html" aria-label="做短视频"></a>
+          <span class="mt-entry__media">
+            <video src="./assets/v2/feat-short-hero.mp4" poster="./assets/v2/feat-short-hero.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span class="mt-entry__cta">一句话出片<svg class="i"><use href="#i-arrow-right" /></svg></span>
+          </span>
+          <h3 class="mt-entry__title">做短视频</h3>
+          <p class="mt-entry__desc">输入一句话，直接出一条短视频</p>
+        </article>
+      </div>
+      <div class="mt-tools" aria-label="当前类型下的更多功能">
+        <a class="mt-tool" href="../剧本/剧本首页.html" data-for="script" hidden><svg class="i"><use href="#i-book" /></svg><span>挑现成剧本</span></a>
+        <a class="mt-tool" href="../剧本/剧本-创意灵感.html?mode=novel" data-for="script" hidden><svg class="i"><use href="#i-book-open" /></svg><span>小说改剧本</span></a>
+        <a class="mt-tool" href="../剧本/剧本-拉片.html" data-for="script" hidden><svg class="i"><use href="#i-scan-text" /></svg><span>拆解爆款剧</span></a>
+        <a class="mt-tool" href="../剧本/剧本-创意灵感.html?mode=hit" data-for="script" hidden><svg class="i"><use href="#i-fire" /></svg><span>仿写爆款剧</span></a>
+        <a class="mt-tool" href="../影视/影视首页.html" data-for="film" hidden><svg class="i"><use href="#i-drama-short" /></svg><span>剧本出短剧</span></a>
+        <a class="mt-tool" href="../影视/影视首页.html?kind=解说剧" data-for="film" hidden><svg class="i"><use href="#i-drama-explain" /></svg><span>做解说剧</span></a>
+        <a class="mt-tool" href="../转绘/转绘首页.html?mode=overseas" data-for="film" hidden><svg class="i"><use href="#i-globe" /></svg><span>翻译出海</span></a>
+        <a class="mt-tool" href="#sec-work" data-home-tab="work" hidden><svg class="i"><use href="#i-sparkles-line" /></svg><span>精选画布</span></a>
+        <a class="mt-tool" href="../画布/画布首页.html?node=director" data-for="canvas"><svg class="i"><use href="#i-orbit" /></svg><span>3D 搭场景</span></a>
+        <a class="mt-tool" href="../画布/画布首页.html?node=image" data-for="canvas"><svg class="i"><use href="#i-image" /></svg><span>生成图片</span></a>
+        <a class="mt-tool" href="../画布/画布首页.html?node=video" data-for="canvas"><svg class="i"><use href="#i-play-circle" /></svg><span>生成视频</span></a>
+        <a class="mt-tool" href="../影视/多轨编辑器.html" data-for="canvas"><svg class="i"><use href="#i-smart-cut" /></svg><span>剪辑成片</span></a>
+        <a class="mt-tool" href="../转绘/转绘首页.html" data-for="video" hidden><svg class="i"><use href="#i-redraw" /></svg><span>视频换画风</span></a>
+        <a class="mt-tool" href="#sec-mcn" data-home-tab="mcn" data-for="video" hidden><svg class="i"><use href="#i-fire" /></svg><span>爆款做同款</span></a>
+        <a class="mt-tool" href="../资产/资产-官方资产库.html" data-for="film video" hidden><svg class="i"><use href="#i-cube" /></svg><span>免费素材</span></a>
+      </div>
+    </section>
+
+    <section class="mt-acts home-desktop-only" aria-labelledby="mt-acts-title">
+      <h2 class="mt-acts__title" id="mt-acts-title">近期活动</h2>
+      <ul class="mt-acts__list">
+        <li>
+          <a class="mt-act" href="../影视/影视首页.html?demo=1" style="--h: 300">
+            <span class="mt-act__media">
+              <video class="mt-act__art" src="./assets/v2/promo-gift-wide.mp4?v=5" poster="./assets/v2/promo-gift-wide.jpg?v=5" muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="mt-act__tag">新人专享</span>
+            </span>
+            <strong class="mt-act__title">首次生成免费</strong>
+          </a>
+        </li>
+        <li>
+          <a class="mt-act" href="#sec-mcn" data-home-tab="mcn" style="--h: 155">
+            <span class="mt-act__media">
+              <video class="mt-act__art" src="./assets/v2/promo-creator-wide.mp4?v=2" poster="./assets/v2/promo-creator-wide.jpg?v=2" muted loop playsinline preload="none" aria-hidden="true"></video>
+              <span class="mt-act__tag">招募中</span>
+            </span>
+            <strong class="mt-act__title">创作者扶持计划<sup class="mt-act__badge">热招</sup></strong>
+          </a>
+        </li>
+        <li>
+          <a class="mt-act" href="../会员/会员-个人创作会员.html" style="--h: 330">
+            <span class="mt-act__media">
+              <img class="mt-act__art" src="./assets/首页-活动-会员.jpg" alt="" loading="lazy" />
+              <span class="mt-act__tag">限时</span>
+            </span>
+            <strong class="mt-act__title">双 11 季度会员 7.3 折</strong>
+          </a>
+        </li>
+        <li>
+          <a class="mt-act" href="#" data-contest style="--h: 60">
+            <span class="mt-act__media">
+              <img class="mt-act__art" src="./assets/首页-活动-创作者.jpg" alt="" loading="lazy" />
+              <span class="mt-act__tag">进行中</span>
+            </span>
+            <strong class="mt-act__title">官方赛事</strong>
+          </a>
+        </li>
+        <li>
+          <a class="mt-act" href="../会员/会员-个人创作会员.html" style="--h: 85">
+            <span class="mt-act__media">
+              <img class="mt-act__art" src="./assets/首页-活动-体验周卡.jpg" alt="" loading="lazy" />
+              <span class="mt-act__tag">限时</span>
+            </span>
+            <strong class="mt-act__title">16.8 元体验 7 天会员</strong>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mobile-features home-mobile-only" aria-label="创作入口">
+      <div class="mobile-features__primary">
+        <ty-feature-card variant="primary" tone="purple" label="短剧一键流" description="全流程自动生成" href="../影视/影视首页.html"><svg slot="icon" class="i" hidden><use href="#i-drama-short" /></svg><ty-feature-card-art slot="illustration" kind="film"></ty-feature-card-art></ty-feature-card>
+        <ty-feature-card variant="primary" tone="slate" label="解说快制" description="解说剧快速制作" href="../影视/影视首页.html?kind=解说剧"><svg slot="icon" class="i" hidden><use href="#i-drama-explain" /></svg><ty-feature-card-art slot="illustration" kind="narration"></ty-feature-card-art></ty-feature-card>
+      </div>
+      <div class="mobile-features__grid">
+        <ty-feature-card label="无限画布" description="自由创作空间" href="?tab=work#discover" data-home-tab="work"><svg slot="icon" class="i"><use href="#i-canvas" /></svg></ty-feature-card>
+        <ty-feature-card label="剧本创作" description="AI 辅助写剧本" href="../剧本/剧本首页.html"><svg slot="icon" class="i"><use href="#i-book" /></svg></ty-feature-card>
+        <ty-feature-card label="短剧出海" description="一键跨境出海" href="?tab=drama#discover" data-home-tab="drama"><svg slot="icon" class="i"><use href="#i-globe" /></svg></ty-feature-card>
+        <ty-feature-card label="短视频制作" description="高效产出成片" href="?tab=video#discover" data-home-tab="video"><svg slot="icon" class="i"><use href="#i-short" /></svg></ty-feature-card>
+        <ty-feature-card label="免费资产" description="海量素材免费用" href="?tab=asset#discover" data-home-tab="asset"><svg slot="icon" class="i"><use href="#i-cube" /></svg></ty-feature-card>
+        <ty-feature-card label="IP 授权" description="合规授权交易" href="?tab=ip#discover" data-home-tab="ip"><svg slot="icon" class="i"><use href="#i-shield-check" /></svg></ty-feature-card>
+      </div>
+    </section>
+
+    <section class="banners block home-mobile-only" aria-labelledby="banners-title" aria-roledescription="轮播图" data-banners>
+      <h2 class="section-title home-desktop-only" id="banners-title">活动</h2>
+      <div class="banners__stage rail">
+      <div class="banners__viewport rail-fade">
+        <div class="banners__track" data-banners-track>
+          <a class="banner poster poster--vip" href="../会员/会员-个人创作会员.html">
+            <img class="banner__img" src="./assets/首页-活动-会员.jpg?v=3" alt="" loading="lazy" />
+            <span class="pp-vip">
+              <span class="pp-vip__num">7.3</span>
+              <span class="pp-vip__side">
+                <span class="pp-vip__unit">折</span>
+                <span class="pp-vip__note">双 11 · 季度会员<br />到手 699 元 / 季</span>
+                <span class="btn btn--small btn--strong poster__cta">立即开通</span>
+              </span>
+            </span>
+          </a>
+          <a class="banner poster poster--gift" href="../会员/会员-个人创作会员.html">
+            <img class="banner__img" src="./assets/首页-活动-新人礼包.jpg?v=3" alt="" loading="lazy" />
+            <span class="pp-head">
+              <span class="pp-head__eyebrow">新用户专享</span>
+              <span class="pp-head__title">新人礼包</span>
+              <span class="pp-head__sub">训练营 · 爆款模板 · 1v1 陪跑</span>
+              <span class="btn btn--small btn--strong poster__cta">免费领取</span>
+            </span>
+          </a>
+          <a class="banner poster poster--creator" href="#sec-mcn" data-home-tab="mcn">
+            <img class="banner__img" src="./assets/首页-活动-创作者.jpg?v=3" alt="" loading="lazy" />
+            <span class="pp-head">
+              <span class="pp-head__eyebrow">创作者扶持计划</span>
+              <span class="pp-head__title">让好作品<em>被看见</em></span>
+              <span class="pp-head__sub">流量扶持 + 收益分成</span>
+              <span class="pp-head__link">了解计划<svg class="i"><use href="#i-arrow-right" /></svg></span>
+            </span>
+          </a>
+          <a class="banner poster poster--film" href="../剧本/剧本-拉片.html">
+            <img class="banner__img" src="./assets/首页-活动-拉片.jpg?v=1" alt="" loading="lazy" />
+            <span class="pp-head">
+              <span class="pp-head__eyebrow">剧本拉片 · 新功能</span>
+              <span class="pp-head__title">一键<em>拆解爆款</em></span>
+              <span class="pp-head__sub">看懂爆款结构，照着写</span>
+              <span class="pp-head__link">去试试<svg class="i"><use href="#i-arrow-right" /></svg></span>
+            </span>
+          </a>
+          <a class="banner poster poster--assets" href="../资产/资产-官方资产库.html">
+            <img class="banner__img" src="./assets/首页-活动-资产库.jpg?v=3" alt="" loading="lazy" />
+            <span class="pp-outline">
+              <span class="pp-outline__num" aria-hidden="true">1000+</span>
+              <span class="pp-outline__text"><strong>官方资产</strong><small>全部免费用</small></span>
+              <span class="pp-outline__go"><svg class="i"><use href="#i-arrow-right" /></svg></span>
+            </span>
+          </a>
+          <a class="banner poster poster--week" href="../会员/会员-体验周卡开通.html">
+            <img class="banner__img" src="./assets/首页-活动-体验周卡.jpg?v=1" alt="" loading="lazy" />
+            <span class="pp-tag">
+              <span class="pp-tag__live"><i></i>体验周卡 · 限时</span>
+              <span class="pp-tag__price"><small>¥</small>19.9<em>/ 7 天</em></span>
+              <span class="pp-tag__row"><s>原价 ¥69 / 月</s><span class="btn btn--small btn--strong poster__cta">立即开通</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+      <button type="button" class="rail-nav rail-nav--prev" aria-label="上一张" data-banners-prev><svg class="i"><use href="#i-chevron-l" /></svg></button>
+      <button type="button" class="rail-nav rail-nav--next" aria-label="下一张" data-banners-next><svg class="i"><use href="#i-chevron-r" /></svg></button>
+      </div>
+    </section>
+
+
+    <section class="mt-feed home-desktop-only" id="mt-feed" aria-label="发现作品">
+      <div class="mt-feed__bar">
+        <div class="mt-tabs" role="tablist" aria-label="作品分类">
+          <button type="button" role="tab" id="mt-tab-work" aria-controls="mt-panel-work" aria-selected="true" tabindex="0" data-feed-tab="work">跳跃 TV</button>
+          <button type="button" role="tab" id="mt-tab-script" aria-controls="mt-panel-script" aria-selected="false" tabindex="-1" data-feed-tab="script" hidden>剧本与 IP</button>
+          <button type="button" role="tab" id="mt-tab-asset" aria-controls="mt-panel-asset" aria-selected="false" tabindex="-1" data-feed-tab="asset" hidden>免费资产</button>
+        </div>
+        <div class="mt-subtags" role="toolbar" aria-label="二级分类">
+          <div class="mt-subtags__row" data-subtags-for="work">
+            <button type="button" aria-pressed="true" data-sub="all">全部</button>
+            <button type="button" aria-pressed="false" data-sub="sec-drama">爆款 AI 剧</button>
+            <button type="button" aria-pressed="false" data-sub="sec-mcn,sec-video">短视频</button>
+            <button type="button" aria-pressed="false" data-sub="sec-work">精选画布</button>
+            <button type="button" aria-pressed="false" data-sub="专业影视">专业影视</button>
+            <button type="button" aria-pressed="false" data-sub="创作工具箱">创作工具箱</button>
+            <button type="button" aria-pressed="false" data-sub="声漫剧场">声漫剧场</button>
+          </div>
+          <div class="mt-subtags__row" data-subtags-for="script" hidden>
+            <button type="button" aria-pressed="true" data-sub="all">全部</button>
+            <button type="button" aria-pressed="false" data-sub="sec-inspiration">创意灵感</button>
+            <button type="button" aria-pressed="false" data-sub="sec-ip">IP 授权</button>
+            <button type="button" aria-pressed="false" data-sub="sec-script">剧本广场</button>
+          </div>
+          <div class="mt-subtags__row" data-subtags-for="asset" hidden>
+            <button type="button" aria-pressed="true" data-sub="all">全部</button>
+            <button type="button" aria-pressed="false" data-sub="sec-artist">艺人库</button>
+            <button type="button" aria-pressed="false" data-sub="sec-asset">服装场景道具</button>
+          </div>
+        </div>
+      </div>
+      <div class="mt-feed__panel" id="mt-panel-work" role="tabpanel" aria-labelledby="mt-tab-work" data-feed-panel="work">
+<section class="block v2-cat v2-cat--4" id="sec-work" aria-labelledby="sec-work-title" data-cat="work">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-magic-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-work-title">精选<em>画布</em></h2><p class="v2-head__sub">高手做好的完整画布，看创作过程，一键复制到你的画布接着改</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../画布/画布首页.html">复制画布<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../画布/画布首页.html">去画布里看更多<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+<section class="block v2-show home-desktop-only" id="sec-drama" aria-labelledby="v2-show-title">
+      <header class="v2-head">
+        <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-clapperboard-fill" /></svg></span>
+        <div>
+          <h2 class="v2-head__title" id="v2-show-title">来自社区的<em>爆款 AI 剧</em></h2>
+          <p class="v2-head__sub">创作者用短剧一键流、解说剧一键流做出的作品，点「做同款」直接开做</p>
+        </div>
+        <div class="v2-head__acts">
+          <a class="btn btn--primary" href="../影视/影视首页.html">做同款 AI 剧<svg class="i"><use href="#i-arrow-right" /></svg></a>
+        </div>
+      </header>
+      <div class="v2-wall">
+        <div class="v2-wall__col">
+          <a class="v2-wall__item v2-wall__item--p" href="../影视/影视首页.html"><video src="./assets/v2/wall-flash.mp4" data-poster="./assets/v2/wall-flash.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>闪婚老公是首富</b><small>AI 短剧 · 甜宠</small></span></a>
+          <a class="v2-wall__item v2-wall__item--w" href="../影视/影视首页.html"><video src="./assets/v2/wall-1985.mp4" data-poster="./assets/v2/wall-1985.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>重回 1985</b><small>AI 短剧 · 年代</small></span></a>
+          <a class="v2-wall__item v2-wall__item--t" href="../影视/影视首页.html"><video src="./assets/v2/wall-dumpling.mp4" data-poster="./assets/v2/wall-dumpling.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>外婆的饺子</b><small>AI 短剧 · 温情</small></span></a>
+        </div>
+        <div class="v2-wall__col">
+          <a class="v2-wall__item v2-wall__item--l" href="../影视/影视首页.html"><video src="./assets/v2/wall-coast.mp4" data-poster="./assets/v2/wall-coast.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>海岸公路追逐</b><small>解说剧 · 动作</small></span></a>
+          <a class="v2-wall__item v2-wall__item--p" href="../影视/影视首页.html"><video src="./assets/v2/wall-palace.mp4" data-poster="./assets/v2/wall-palace.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>锦绣长安</b><small>AI 短剧 · 古装</small></span></a>
+          <a class="v2-wall__item v2-wall__item--w" href="../影视/影视首页.html"><video src="./assets/v2/wall-cafe.mp4" data-poster="./assets/v2/wall-cafe.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>初恋咖啡馆</b><small>AI 短剧 · 都市恋爱</small></span></a>
+        </div>
+        <div class="v2-wall__col">
+          <a class="v2-wall__item v2-wall__item--t" href="../影视/影视首页.html"><video src="./assets/v2/wall-sword.mp4" data-poster="./assets/v2/wall-sword.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>少年游</b><small>AI 短剧 · 武侠</small></span></a>
+          <a class="v2-wall__item v2-wall__item--p" href="../影视/影视首页.html"><video src="./assets/v2/wall-school.mp4" data-poster="./assets/v2/wall-school.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>那年盛夏</b><small>AI 短剧 · 青春</small></span></a>
+          <a class="v2-wall__item v2-wall__item--t" href="../影视/影视首页.html"><video src="./assets/v2/wall-tea.mp4" data-poster="./assets/v2/wall-tea.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>回村当茶农</b><small>AI 短剧 · 乡村</small></span></a>
+        </div>
+        <div class="v2-wall__col">
+          <a class="v2-wall__item v2-wall__item--w" href="../影视/影视首页.html"><video src="./assets/v2/wall-office.mp4" data-poster="./assets/v2/wall-office.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>她的逆袭之路</b><small>AI 短剧 · 职场</small></span></a>
+          <a class="v2-wall__item v2-wall__item--p" href="../影视/影视首页.html"><video src="./assets/v2/wall-heiress.mp4" data-poster="./assets/v2/wall-heiress.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>真千金回来了</b><small>AI 短剧 · 逆袭</small></span></a>
+          <a class="v2-wall__item v2-wall__item--p" href="../影视/影视首页.html"><video src="./assets/v2/wall-baby.mp4" data-poster="./assets/v2/wall-baby.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>萌宝找爹地</b><small>AI 短剧 · 萌宝</small></span></a>
+          <a class="v2-wall__item v2-wall__item--t" href="../影视/影视首页.html"><video src="./assets/v2/wall-doctor.mp4" data-poster="./assets/v2/wall-doctor.jpg" muted loop playsinline preload="none" aria-hidden="true"></video><span class="v2-wall__cap"><b>医者仁心</b><small>AI 短剧 · 医疗</small></span></a>
+        </div>
+      </div>
+      <a class="btn btn--soft v2-wall__more" href="../影视/影视首页.html">探索更多作品<svg class="i"><use href="#i-arrow-up-right" /></svg></a>
+    </section>
+<section class="block v2-cat v2-cat--4" id="sec-mcn" aria-labelledby="sec-mcn-title" data-cat="mcn">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-user-voice-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-mcn-title"><em>MCN</em> 创作</h2><p class="v2-head__sub">头部账号模版，一键复刻人设和内容结构</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../短视频/短视频-账号创作.html">一键起号<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../短视频/短视频-账号创作.html">去复刻爆款账号<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+<section class="block v2-cat v2-cat--4" id="sec-video" aria-labelledby="sec-video-title" data-cat="video">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-vidicon-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-video-title">爆款<em>短视频</em></h2><p class="v2-head__sub">vlog、剧情演绎、视频转绘，挑一条直接做同款</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../短视频/短视频-首页.html">拍同款<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../短视频/短视频-首页.html">去创作短视频<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+      </div>
+      <div class="mt-feed__panel" id="mt-panel-script"<div class="mt-feed__panel" id="mt-panel-script" role="tabpanel" aria-labelledby="mt-tab-script" data-feed-panel="script" hidden>
+<section class="block v2-cat v2-cat--3" id="sec-inspiration" aria-labelledby="sec-inspiration-title" data-cat="inspiration">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-lightbulb-flash-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-inspiration-title">创意<em>灵感</em></h2><p class="v2-head__sub">热门题材和脑洞，AI 已拆好故事结构</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../剧本/剧本-创意灵感.html">找灵感<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../剧本/剧本-创意灵感.html">用灵感写剧本<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+<section class="block v2-cat v2-cat--4" id="sec-ip" aria-labelledby="sec-ip-title" data-cat="ip">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-book-open-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-ip-title"><em>IP</em> 广场</h2><p class="v2-head__sub">长篇、短篇小说 IP，合规授权改编</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../剧本/剧本首页.html">改编 IP<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../剧本/剧本首页.html">去改编 IP<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+<section class="block v2-cat v2-cat--4" id="sec-script" aria-labelledby="sec-script-title" data-cat="script">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-quill-pen-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-script-title"><em>剧本</em>广场</h2><p class="v2-head__sub">已完结剧本，授权后即可开拍</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../剧本/剧本首页.html">授权开拍<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../剧本/剧本首页.html">去创作剧本<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+      </div>
+      <div class="mt-feed__panel" id="mt-panel-asset" role="tabpanel" aria-labelledby="mt-tab-asset" data-feed-panel="asset" hidden>
+<section class="block v2-cat v2-cat--6" id="sec-artist" aria-labelledby="sec-artist-title" data-cat="artist">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-user-star-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-artist-title"><em>艺人</em>库</h2><p class="v2-head__sub">真人艺人形象授权，让角色更真实</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../资产/资产-艺人库.html">浏览艺人库<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-01.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">曾奕淇</span><span class="v2-artist__meta">18–25岁 · AI短剧 · 商业广告</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-02.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">余招胜</span><span class="v2-artist__meta">18–25岁 · AI短剧 · 实拍短剧</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-03.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">杨丽</span><span class="v2-artist__meta">36–40岁 · AI短剧 · 商业广告</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-04.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">邢警锋</span><span class="v2-artist__meta">26–30岁 · AI短剧</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-05.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">巫传碧</span><span class="v2-artist__meta">50岁以上 · AI短剧 · 实拍短剧</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-06.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">韦家业</span><span class="v2-artist__meta">18–25岁 · AI短剧 · AI直播</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-07.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">林晓棠</span><span class="v2-artist__meta">18–25岁 · AI短剧 · AI直播 · 商业广告</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-08.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">宋知远</span><span class="v2-artist__meta">31–35岁 · 实拍短剧 · 商业广告</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-09.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">苏念</span><span class="v2-artist__meta">26–30岁 · AI短剧 · 商业广告</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-10.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">周以恒</span><span class="v2-artist__meta">41–50岁 · AI短剧 · 实拍短剧</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-11.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">许佳宁</span><span class="v2-artist__meta">31–35岁 · AI短剧 · AI直播</span></a>
+            <a class="v2-artist" href="../资产/资产-艺人库.html"><span class="v2-artist__media"><img src="../资产/assets/艺人/艺人-12.jpg" alt="" loading="lazy" /></span><span class="v2-artist__name">陈小满</span><span class="v2-artist__meta">18岁以下 · AI短剧</span></a>
+          </div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../资产/资产-艺人库.html">去挑选艺人<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+<section class="block v2-cat v2-cat--4" id="sec-asset" aria-labelledby="sec-asset-title" data-cat="asset">
+        <header class="v2-head">
+          <span class="v2-head__icon" aria-hidden="true"><svg class="i"><use href="#i-box-3-fill" /></svg></span>
+          <div><h2 class="v2-head__title" id="sec-asset-title"><em>免费</em>资产</h2><p class="v2-head__sub">服装、人脸、场景、道具，加入项目直接用</p></div>          <div class="v2-head__acts"><a class="btn btn--primary" href="../资产/资产-官方资产库.html">进入资产库<svg class="i"><use href="#i-arrow-right" /></svg></a></div>
+        </header>
+        <div class="rail v2-rail" data-v2-rail>
+          <button type="button" class="rail-nav rail-nav--prev" aria-label="上一组" data-rail-step="-1" hidden><svg class="i"><use href="#i-chevron-l" /></svg></button>
+          <div class="v2-rail__row" data-rail-row></div>
+          <button type="button" class="rail-nav rail-nav--next" aria-label="下一组" data-rail-step="1"><svg class="i"><use href="#i-chevron-r" /></svg></button>
+        </div>
+        <a class="btn btn--soft v2-wall__more" href="../资产/资产-官方资产库.html">去挑选资产<svg class="i"><use href="#i-arrow-right" /></svg></a>
+      </section>
+      </div>
+    </section>
+
+    <section id="discover" class="block home-mobile-only" aria-label="发现灵感">
+      <ty-home-tabs tabs="video,mcn,work,drama,asset,inspiration,script,ip,artist" active="video" inspiration-ranking="off"></ty-home-tabs>
+    </section>
+  </main>
+
+  <nav class="seg ver-switch" aria-label="首页版本">
+    <a class="seg__item" href="../首页/首页-新版.html" aria-selected="false">版本1</a>
+    <a class="seg__item" href="./首页-版本2.html" aria-selected="false">版本2</a>
+    <a class="seg__item" href="./首页-版本2-会议修改.html" aria-selected="false">会议修改</a>
+    <a class="seg__item" href="./首页-版本3-数据依据.html" aria-selected="false">版本3</a>
+    <a class="seg__item" href="./首页-版本4-ArcUI.html" aria-current="page" aria-selected="true">版本4</a>
+  </nav>
+  <ty-back-top></ty-back-top>
+
+  <ty-benefit-dialog wechat-id="123456"></ty-benefit-dialog>
+  <dialog class="promo promo--hot" data-popup="sale" aria-labelledby="promo-title" tabindex="-1">
+    <button class="modal__close promo__close" type="button" aria-label="关闭" data-popup-close><svg class="i"><use href="#i-close" /></svg></button>
+    <figure class="promo__hero" aria-hidden="true"><img loading="lazy" decoding="async" src="./assets/首页-活动弹窗-头图.jpg" alt="" draggable="false" /></figure>
+    <header class="promo__head">
+      <span class="promo__eyebrow"><svg class="i"><use href="#i-spark" /></svg>双 11 季度会员限时直降<svg class="i"><use href="#i-spark" /></svg></span>
+      <h2 class="promo__title" id="promo-title">低至<em>7.3<small>折</small></em></h2>
+    </header>
+    <div class="promo__body">
+      <div class="promo__view promo__view--main">
+        <ul class="promo__gifts" aria-label="赠礼">
+          <li><svg class="i"><use href="#i-gift" /></svg><b>赠礼一</b>《3天AIGC创作营》直播课</li>
+          <li><svg class="i"><use href="#i-gift" /></svg><b>赠礼二</b>千万播放爆款账号方案论</li>
+        </ul>
+        <section class="promo__ticket" aria-label="价格与积分">
+          <div class="promo__ticket-top">
+            <p class="promo__price"><b>699</b><span>元/季</span><s>原价 947 元</s></p>
+            <p class="promo__total"><span>累计获得</span><b><svg class="i"><use href="#i-spark" /></svg>9159</b><span>积分</span></p>
+          </div>
+          <ul class="promo__parts">
+            <li><span class="promo__part-icon"><svg class="i"><use href="#i-calendar" /></svg></span><p><span>每月到账</span><b>2863<small>×3</small></b></p></li>
+            <li><span class="promo__part-icon"><svg class="i"><use href="#i-wechat" /></svg></span><p><span>企微再领</span><b>570<small>积分</small></b></p></li>
+          </ul>
+        </section>
+        <div class="promo__actions">
+          <a class="btn btn--primary promo__cta" href="../会员/会员-个人创作会员.html"><svg class="i"><use href="#i-crown" /></svg>成为会员<svg class="i"><use href="#i-arrow-right" /></svg></a>
+          <button class="btn btn--outline promo__cta" type="button" data-promo-wechat>额外领取 570 积分<svg class="i"><use href="#i-arrow-right" /></svg></button>
+        </div>
+      </div>
+      <div class="promo__view promo__view--qr">
+        <img loading="lazy" decoding="async" class="promo__qr" src="../基座/assets/sidebar/course-qr.png?v=2" alt="企业微信二维码" draggable="false" />
+        <p class="promo__qr-tip">微信扫码添加企微，额外领取 <b>570</b> 积分</p>
+        <button class="promo__link" type="button" data-promo-back><svg class="i"><use href="#i-chevron-l" /></svg>返回福利详情</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="promo gift" data-popup="gift" aria-labelledby="gift-title" tabindex="-1">
+    <button class="modal__close promo__close" type="button" aria-label="关闭" data-popup-close><svg class="i"><use href="#i-close" /></svg></button>
+    <div class="gift__content">
+      <header class="gift__head">
+        <span class="gift__eyebrow"><svg class="i"><use href="#i-gift-fill" /></svg>新人限定</span>
+        <h2 class="gift__title" id="gift-title">你的<em>新人专属礼包</em>已备好</h2>
+        <p class="gift__sub"><svg class="i"><use href="#i-sparkles" /></svg>不讲虚的，全是能直接上手的实操干货！</p>
+      </header>
+      <ol class="gift__list">
+        <li><b class="is-quoted">《AI 创作基础课》</b><span>从按钮讲到出片实现</span></li>
+        <li><b class="is-quoted">《3 天 AIGC 训练营》</b><span>Day1 出图、Day2 生视频、Day3 出成片</span></li>
+        <li><b>千万级爆款提示词模板包</b><span>多套可直接套用公式 + 拆解 PDF</span></li>
+        <li><b>社群 1v1 陪跑</b><span>省积分、避坑、选方向、专属折扣</span></li>
+      </ol>
+    </div>
+    <aside class="gift__claim">
+      <img loading="lazy" decoding="async" class="gift__art" src="./assets/首页-新人礼包-礼盒.jpg?v=2" alt="" aria-hidden="true" draggable="false" />
+      <figure class="gift__qr">
+        <div class="gift__qr-code"><img loading="lazy" decoding="async" src="../基座/assets/sidebar/course-qr.png?v=2" alt="企业微信二维码" draggable="false" /></div>
+        <figcaption><b><svg class="i"><use href="#i-wechat" /></svg>扫码添加企微</b><span>领取这份新人礼包</span></figcaption>
+      </figure>
+      <div class="gift__actions">
+        <button class="btn btn--primary gift__cta" type="button" data-gift-login>登录领取<svg class="i"><use href="#i-arrow-right" /></svg></button>
+        <button class="gift__skip" type="button" data-popup-close>放弃福利</button>
+      </div>
+    </aside>
+  </dialog>
+<script>
+(() => {
+  const show = video => { video.poster = video.dataset.poster; video.removeAttribute('data-poster'); };
+  const videos = document.querySelectorAll('video[data-poster]');
+  if (!('IntersectionObserver' in window)) return videos.forEach(show);
+  const io = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) { io.unobserve(entry.target); show(entry.target); }
+  }), { rootMargin: '400px 200px' });
+  videos.forEach(video => io.observe(video));
+})();
+</script>
+</body>
+</html>

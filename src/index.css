@@ -1,0 +1,133 @@
+/* Tailwind v4 for the Liquid Glass components. Theme + utilities only: no preflight,
+   so the existing CSS Modules keep their own base styles. `dark:` follows data-theme.
+   Layer order is fixed up front: utilities must beat the base reset below. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Liquid Glass items are bare <button>s and keep the UA border without preflight.
+   Lives in a base layer, so every CSS Module rule still wins over it. */
+@layer base {
+  button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  /* Extends page chrome under the status bar when viewport-fit=cover (WebKit). */
+  background: var(--background);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Nested inside :4173 shell — don't paint a second page fill. */
+html[data-embed="1"],
+html[data-embed="1"] body,
+html[data-embed="1"] #root {
+  background: transparent !important;
+}
+
+html[data-embed="1"] {
+  /* Tab ear cutouts punch through to the parent shell. */
+  --background: transparent;
+}
+
+/* In the base layer: an unlayered rule would beat the Tailwind utilities that size the glass buttons. */
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/*
+ * Continuous ("squircle") corners everywhere: every border-radius gets the smooth, curvature-continuous
+ * corner instead of a plain circular arc. Progressive enhancement — browsers without `corner-shape`
+ * keep the regular rounded corners.
+ */
+@supports (corner-shape: squircle) {
+  @layer base {
+    *,
+    *::before,
+    *::after {
+      corner-shape: squircle;
+    }
+  }
+
+  /*
+   * Unlayered so it always beats the base squircle: anything that is (or was) a true
+   * capsule / circle must keep geometric round corners — including children that only
+   * inherit border-radius from a pill parent.
+   */
+  [class*="pill" i],
+  [class*="Pill"],
+  [class*="rounded-full"],
+  [class*="avatar" i],
+  [class*="plusGlass"],
+  [class*="plusLiquid"],
+  [class*="send"],
+  [class*="dot" i],
+  [class*="spinner" i],
+  [class*="knob" i],
+  [class*="thumb" i],
+  [class*="meterFill"],
+  [class*="storageUsedFill"],
+  [class*="imgLoad"]::after,
+  [role="radio"],
+  [class*="pill" i]::before,
+  [class*="pill" i]::after,
+  [class*="Pill"]::before,
+  [class*="Pill"]::after,
+  [class*="avatar" i]::before,
+  [class*="avatar" i]::after,
+  [class*="rounded-full"]::before,
+  [class*="rounded-full"]::after {
+    corner-shape: round;
+  }
+}

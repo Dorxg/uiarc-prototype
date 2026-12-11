@@ -1,0 +1,97 @@
+/* 领取权益规格：复用 Modal / Button，领取与登录成功共用。 */
+dialog.modal:is([data-view="benefit"], [data-view="success"]) {
+  background: var(--surface-modal-surface);
+  border-color: var(--border-modal-border);
+}
+dialog:is([data-view="benefit"], [data-view="success"]) .modal__head { align-items: flex-start; }
+dialog:is([data-view="benefit"], [data-view="success"]) .modal__title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-spacing-xs);
+  font-size: var(--core-font-font-size-font-20);
+  font-weight: var(--core-font-font-weight-semibold);
+  line-height: var(--core-font-line-height-font-20);
+}
+.benefit-view { gap: var(--spacing-spacing-n2); }
+.benefit-view .benefit-pack {
+  padding: var(--spacing-spacing-m) var(--spacing-spacing-base);
+  border-radius: var(--radius-radius-base);
+  background: var(--surface-card);
+}
+.benefit-view .benefit-pack__label { margin-bottom: var(--spacing-spacing-xs); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.benefit-view .benefits { display: grid; }
+.benefit-view .benefits li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-spacing-n1);
+  padding-block: var(--spacing-spacing-xs);
+  color: var(--text-secondary);
+  font-size: var(--core-font-font-size-font-14);
+  font-weight: var(--core-font-font-weight-medium);
+  line-height: var(--core-font-line-height-font-14);
+}
+.benefit-view .benefits li:last-child { border-bottom: 0; }
+.benefit-view .benefits svg {
+  flex: none;
+  width: var(--spacing-spacing-base);
+  height: var(--spacing-spacing-base);
+  color: var(--text-primary-weak);
+}
+.benefit-view .benefits small {
+  margin-left: 0;
+  padding: var(--spacing-spacing-xxs) var(--spacing-spacing-xs);
+  border: var(--core-borderwidth-1) solid var(--border-input);
+  border-radius: var(--radius-radius-m);
+  color: var(--text-secondary-weak-hover);
+  font-size: var(--core-font-font-size-font-12);
+  font-weight: var(--core-font-font-weight-regular);
+  line-height: var(--core-font-line-height-font-12);
+  white-space: nowrap;
+}
+.benefit-view .qr { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-spacing-base); }
+.benefit-view .steps { display: flex; justify-content: center; align-items: center; gap: var(--spacing-spacing-m); width: 100%; }
+.benefit-view .steps li { display: flex; align-items: center; gap: var(--spacing-spacing-m); }
+.benefit-view .steps li:not(:last-child)::after { content: ''; width: var(--spacing-spacing-base); height: var(--core-borderwidth-1); background: var(--border-input-pressed); }
+.benefit-view .steps span { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.benefit-view .steps b { color: var(--text-primary-weak); font-weight: var(--core-font-font-weight-medium); font-variant-numeric: tabular-nums; }
+.benefit-view .qr img {
+  display: block;
+  width: calc(var(--spacing-spacing-xxl) * 3 + var(--spacing-spacing-xl));
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  padding: var(--spacing-spacing-m);
+  border-radius: var(--radius-radius-base);
+  background: var(--text-text-static-white);
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.benefit-view figcaption { display: grid; gap: var(--spacing-spacing-xxs); text-align: center; }
+.benefit-view .actions { display: grid; gap: var(--spacing-spacing-base); }
+.benefit-view .actions .btn {
+  width: 100%;
+  height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-m));
+  font-family: inherit;
+  font-size: var(--core-font-font-size-font-14);
+  font-weight: var(--core-font-font-weight-medium);
+  line-height: var(--core-font-line-height-font-14);
+}
+.benefit-view .actions .btn:not(:active) { background: var(--surface-button-primary); border-color: transparent; }
+.benefit-view .actions .btn:active { background: var(--reference-primary-pressed); }
+.benefit-view .actions .btn:disabled { background: var(--surface-button-primary-disabled); }
+.benefit-view .actions .benefit-copy {
+  justify-self: center;
+  justify-content: center;
+  gap: var(--spacing-spacing-xs);
+  height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-xxs));
+  padding-inline: var(--spacing-spacing-base);
+  border: 0;
+  background: none;
+  color: var(--text-primary-weak);
+  font-size: var(--core-font-font-size-font-13);
+  font-weight: var(--core-font-font-weight-medium);
+  line-height: var(--core-font-line-height-font-13);
+}
+.benefit-view .benefit-copy .i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+.benefit-view .actions .benefit-copy:not(:active) { background: none; }
+.benefit-view .actions .benefit-copy:active { background: var(--surface-primary-week-select); }

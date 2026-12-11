@@ -1,0 +1,1298 @@
+/* Same text column as the home page: capped at 1200px and centered in the pane. The pane (.content) already
+   supplies the side padding, so this element adds none. The hero and backdrop still escape to the pane edges. */
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  min-width: 0;
+  padding-bottom: var(--space-12);
+}
+
+/* Page backdrop: soft accent glows and a faint dot grid. Spans the full content pane
+   (same full-bleed math as .hero), so it does not stop at the 1200px page column. */
+.page::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  bottom: 0;
+  left: calc(50% - 50cqw - var(--content-pad, 24px));
+  width: calc(100cqw + 2 * var(--content-pad, 24px));
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(38% 30% at 6% 4%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 72%),
+    radial-gradient(34% 26% at 96% 34%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
+    radial-gradient(42% 28% at 46% 92%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
+    radial-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1.2px);
+  background-size: auto, auto, auto, 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  /* 0 at the top of the page, 1 once scrolled past the expand distance. Written from AcademyPage. */
+  --expand: 0;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: min(520px, 78vh);
+  /* Full bleed: escape the page's 1200px max width and span the whole content pane, edge to edge.
+     100cqw is the pane's inner width (.content is the query container); the padding is added back on both sides. */
+  width: calc(100cqw + 2 * var(--content-pad, 24px));
+  margin-left: calc(50% - 50cqw - var(--content-pad, 24px));
+  /* Cancel the content pane's 16px top padding so the hero sits flush under the top bar. */
+  margin-top: -16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  /* No fill of its own: the bottom of the video fades to transparent and shows the real page background. */
+  background: transparent;
+
+  /* The hero always sits on dark video, so the semantic tokens are pinned to their dark values here. */
+  --background: oklch(14% 0 0);
+  --foreground: oklch(96% 0 0);
+  --text-secondary: oklch(80% 0 0);
+  --text-muted: oklch(68% 0 0);
+  --border: oklch(100% 0 0 / 0.16);
+  --border-subtle: oklch(100% 0 0 / 0.1);
+  --surface-raised: oklch(22% 0 0);
+  color: var(--foreground);
+}
+
+.video,
+.scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video {
+  z-index: -2;
+  object-fit: cover;
+  /* Eased fade (many stops, slow start and slow finish) so the bottom dissolves into the page without a visible edge. */
+  -webkit-mask-image: var(--hero-fade);
+  mask-image: var(--hero-fade);
+  transform: scale(calc(1 + 0.06 * var(--expand)));
+  transform-origin: 50% 40%;
+}
+
+/* Shared fade curve for the video and the scrim: solid for the top ~50%, then an eased ramp to fully transparent. */
+.hero {
+  --hero-fade: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 46%,
+    rgb(0 0 0 / 0.92) 54%,
+    rgb(0 0 0 / 0.78) 62%,
+    rgb(0 0 0 / 0.58) 70%,
+    rgb(0 0 0 / 0.36) 78%,
+    rgb(0 0 0 / 0.18) 86%,
+    rgb(0 0 0 / 0.06) 94%,
+    transparent 100%
+  );
+}
+
+/* Legibility scrim for the text. It uses the same fade, so it never leaves a tinted band at the bottom. */
+.scrim {
+  z-index: -1;
+  background: linear-gradient(to bottom, oklch(0% 0 0 / 0.2) 0%, oklch(0% 0 0 / 0.38) 60%, oklch(0% 0 0 / 0.5) 100%);
+  -webkit-mask-image: var(--hero-fade);
+  mask-image: var(--hero-fade);
+}
+
+/* Only the video is full bleed. The text sits in the same column as the page below (same width and side inset as
+   .page), so its left and right edges line up with the sections under it. */
+.heroBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--content-pad, 24px));
+  margin-inline: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-block: var(--space-10);
+  padding-inline: var(--content-pad, 24px);
+}
+
+.heroIntro {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.15vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+  /* Light sheen sweeping across the type. */
+  background-image: linear-gradient(
+    100deg,
+    var(--foreground) 0%,
+    var(--foreground) 40%,
+    #ffffff 50%,
+    var(--foreground) 60%,
+    var(--foreground) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: academy-title-shimmer 4.8s var(--ease-standard) 0.8s infinite;
+}
+
+@keyframes academy-title-shimmer {
+  0%,
+  100% {
+    background-position: 120% 0;
+  }
+  60% {
+    background-position: -20% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroTitle {
+    animation: none;
+    background-image: none;
+    color: var(--foreground);
+    -webkit-text-fill-color: var(--foreground);
+  }
+}
+
+.heroLead {
+  margin: 0;
+  max-width: 40rem;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.mentors {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Title block and the recruit button share one row, vertically centred on each other. */
+.heroRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.heroRow > .heroIntro {
+  min-width: 0;
+}
+
+.recruit {
+  position: relative;
+  flex: none;
+}
+
+.qrScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: oklch(0% 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.qrModal {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  width: min(240px, calc(100vw - 48px));
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  text-align: center;
+  animation: qr-pop var(--duration-standard) var(--ease-enter) both;
+}
+
+.qrClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.qrClose:hover {
+  color: var(--foreground);
+}
+
+.qrModal img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: calc(var(--radius-panel) - var(--space-3));
+  background: oklch(100% 0 0);
+}
+
+.qrModal p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+@keyframes qr-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mentorViewport {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+
+.mentorList {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mentorList[data-marquee] {
+  animation: mentor-marquee var(--mentor-marquee-duration, 28s) linear infinite;
+}
+
+.mentorViewport:hover .mentorList[data-marquee],
+.mentorViewport:focus-within .mentorList[data-marquee] {
+  animation-play-state: paused;
+}
+
+@keyframes mentor-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - var(--space-3) / 2));
+  }
+}
+
+.mentorItem {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* Pill sizes to its content (avatar + name/fans), with a floor so short names don't look cramped. */
+.mentor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  min-width: 160px;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: oklch(100% 0 0 / 0.08);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard);
+  corner-shape: round;
+}
+
+.mentorText {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+  padding-right: var(--space-1);
+}
+
+.mentorName {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mentorFans {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bio lives in the liquid-glass tooltip; its name line sits above the text. */
+.mentorTipName {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mentor:hover {
+    border-color: oklch(100% 0 0 / 0.3);
+    background: oklch(100% 0 0 / 0.14);
+  }
+}
+
+/* ---------- Section heads ---------- */
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+}
+
+.courseTabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.courseTab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.courseTab[aria-selected="true"] {
+  color: var(--foreground);
+}
+
+.courseTabIndicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--foreground);
+  corner-shape: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .courseTab:hover {
+    color: var(--foreground);
+  }
+}
+
+.pager {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.pagerButton {
+  inline-size: var(--control-height-sm);
+  padding-inline: 0;
+}
+
+/* Activities head: title | demo count | pager/dots */
+.activitiesHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.activitiesHead .sectionTitle {
+  justify-self: start;
+}
+
+.activitiesDemo {
+  justify-self: center;
+}
+
+.activitiesControls {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height-sm);
+}
+
+.pageIndicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pageDot {
+  width: 7px;
+  height: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 28%, transparent);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+  corner-shape: round;
+}
+
+.pageDot[data-active="true"] {
+  background: var(--foreground);
+  transform: scale(1.2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pageDot:hover {
+    background: color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+}
+
+/* ---------- Activities ---------- */
+
+.rail {
+  --rail-gap: var(--space-5);
+  display: flex;
+  gap: var(--rail-gap);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.railItem {
+  position: relative;
+  /* Cards share the row evenly: 1 full, 2 halves, 3 thirds, 4 quarters. */
+  flex: 0 0 calc((100% - (var(--rail-count, 2) - 1) * var(--rail-gap)) / var(--rail-count, 2));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* 预约按钮叠在封面底部，默认隐藏；悬停或聚焦卡片时出现。 */
+.reserveLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 21 / 9;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: var(--space-3);
+  pointer-events: none;
+}
+
+.reserve {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity var(--duration-considered) var(--ease-standard), transform var(--duration-considered) var(--ease-standard);
+}
+
+.railItem:focus-within .reserve {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .railItem:hover .reserve {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none) {
+  .reserve {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+.activity {
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.activityCover,
+.featuredCover,
+.classCover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.activityCover {
+  aspect-ratio: 21 / 9;
+  border-radius: var(--radius-panel);
+}
+
+.activityCover img,
+.featuredCover img,
+.classCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-considered) var(--ease-standard);
+}
+
+.activityBody {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.activityTitle {
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activityDate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Watch history (section-head popover) ---------- */
+
+.history {
+  position: relative;
+  flex: none;
+}
+
+.historyTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .historyTrigger:hover {
+    color: var(--foreground);
+  }
+}
+
+.historyTrigger[aria-expanded="true"] {
+  color: var(--foreground);
+}
+
+.historyPanel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 20;
+  width: min(360px, calc(100vw - 48px));
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard),
+    visibility 0s linear var(--duration-fast);
+}
+
+.history[data-open="true"] .historyPanel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.historyList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Shows about four rows, the rest scrolls inside the panel. */
+  max-height: min(264px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+  padding-right: 2px;
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2);
+  border-radius: calc(var(--radius-panel) - 4px);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .historyRow:hover {
+    background: var(--surface-muted);
+  }
+}
+
+.historyThumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius-panel) - 8px);
+  background: var(--surface-muted);
+}
+
+.historyThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.historyMeter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: oklch(100% 0 0 / 0.18);
+}
+
+.historyFill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.historyBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.historyName {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.historyMentor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyPct {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Courses ---------- */
+
+/* Both controls are the same Liquid Glass segmented control. The row sticks under the top bar while the course list scrolls. */
+.tabsRow {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Frosted backdrop while the row is stuck. Bleed to the full content pane (padding + side gutters), and 16px up over the scroll pad. */
+.tabsRow::before {
+  position: absolute;
+  top: -16px;
+  bottom: 0;
+  left: calc(50% - 50cqw - var(--content-pad, 24px));
+  z-index: -1;
+  width: calc(100cqw + 2 * var(--content-pad, 24px));
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  content: "";
+  pointer-events: none;
+}
+
+.tabsRow > :first-child {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.tabsRow > :last-child {
+  margin-left: auto;
+}
+
+.formatSegments {
+  margin-left: auto;
+}
+
+.formatMenuWrap {
+  display: none;
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+
+.formatTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.formatTrigger:focus-visible,
+.formatOption:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.formatMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 12;
+  display: grid;
+  gap: 2px;
+  min-width: 148px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface-raised, var(--surface));
+  box-shadow: var(--shadow-floating);
+}
+
+.formatOption {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10.5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.formatOption[aria-selected="true"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.panel {
+  will-change: opacity, transform, filter;
+}
+
+.featured {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.featuredItem {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-10);
+  padding: 0;
+}
+
+.featuredItem + .featuredItem {
+  padding-top: var(--space-10);
+}
+
+/* Desktop: the cover stretches to the full height of the text column, so the copy never runs past the banner. */
+.featuredCover {
+  align-self: stretch;
+  min-height: 0;
+  border-radius: var(--radius-panel);
+}
+
+/* The badge lives in the title. On the cover it only shows while the card is hovered or focused. */
+.coverBadge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.featuredItem:hover .coverBadge,
+.featuredItem:focus-within .coverBadge {
+  opacity: 1;
+}
+
+.titleBadge {
+  margin-right: var(--space-2);
+  vertical-align: 2px;
+}
+
+.featuredBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Three levels: title in the foreground color, one-line summary in secondary, the feature list in muted.
+   Title is kept on one line on desktop (19px fits the text column); it may wrap on narrow screens. */
+.featuredTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: var(--tracking-body);
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.featuredTitle a,
+.classCard {
+  color: inherit;
+  text-decoration: none;
+}
+
+.featuredDesc {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.features {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.features li::before {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-top: 0.62em;
+  border-radius: 50%;
+  background: var(--text-muted);
+  content: "";
+  corner-shape: round;
+}
+
+.featuredFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+.featuredMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.featuredMetaText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.featuredAuthorName {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.learners {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Show the enroll control on the whole card hover / keyboard focus. Touch keeps it visible. */
+.featuredEnroll {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.featuredItem:hover .featuredEnroll,
+.featuredItem:focus-within .featuredEnroll {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .featuredEnroll {
+    opacity: 1;
+  }
+}
+
+.classGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-10) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.classCard {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.classCover {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-panel);
+}
+
+.classTitle {
+  display: block;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.classMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-xs);
+}
+
+.classMentor {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.classLearners {
+  margin-left: auto;
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activity:hover img,
+  .featuredItem:hover .featuredCover img,
+  .classCard:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Empty ---------- */
+
+.empty {
+  margin: 0;
+  padding: var(--space-10) 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1040px) {
+  .activitiesHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title controls"
+      "demo demo";
+  }
+
+  .activitiesHead .sectionTitle {
+    grid-area: title;
+  }
+
+  .activitiesDemo {
+    display: none;
+  }
+
+
+  .activitiesControls {
+    grid-area: controls;
+  }
+
+  .railItem {
+    flex-basis: calc((100% - (min(var(--rail-count, 2), 2) - 1) * var(--rail-gap)) / min(var(--rail-count, 2), 2));
+  }
+
+  .classGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featuredItem {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .featuredCover {
+    align-self: start;
+    aspect-ratio: 16 / 9;
+  }
+
+  .featuredTitle {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroBody {
+    padding-block: var(--space-6);
+    /* Keep the same side inset as .content / sections below; hero is full-bleed. */
+    padding-inline: var(--content-pad, 16px);
+  }
+
+  .heroRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .heroTitle {
+    white-space: normal;
+    font-size: clamp(1.75rem, 8vw, 2.25rem);
+  }
+
+  .mentorViewport {
+    margin-inline: calc(-1 * var(--space-6));
+    mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  }
+
+  .mentorList {
+    padding-inline: var(--space-6);
+  }
+
+  .mentorList[data-marquee] {
+    padding-inline: 0;
+  }
+
+  .railItem {
+    flex-basis: 78%;
+  }
+
+  .classGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .tabsRow {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .tabsRow > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabsRow > :first-child::-webkit-scrollbar {
+    display: none;
+  }
+
+  .formatSegments {
+    display: none;
+  }
+
+  .formatMenuWrap {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coverBadge,
+  .featuredEnroll,
+  .reserve,
+  .courseTab,
+  .mentorList[data-marquee] {
+    animation: none;
+    transition: none;
+  }
+
+  .qrModal,
+  .mentor,
+  .activityCover img,
+  .featuredCover img,
+  .classCover img {
+    transition: none;
+  }
+
+  .historyPanel {
+    transition: none;
+  }
+}
+
+/* Phone: course tabs and the history trigger are under 32px tall; widen the tap area with an invisible pad. */
+@media (max-width: 720px) {
+  .courseTab::before,
+  .historyTrigger::before {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+
+  .historyTrigger {
+    position: relative;
+  }
+}

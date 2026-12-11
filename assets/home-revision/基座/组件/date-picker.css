@@ -1,0 +1,258 @@
+/* ./button.css?v=14 */
+/* 按钮 Button · .btn--primary / .btn--strong / .btn--soft / .ghost */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-spacing-xs);
+  width: 110px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* 渐变要铺满 1px 透明边框，否则左右边缘会露出平铺进来的另一端颜色；变体的 background 简写会重置 origin，只能 !important */
+.btn { background-origin: border-box !important; }
+
+.btn svg.i { width: 16px; height: 16px; }
+
+/* 创作入口大号按钮，语义色继续复用 primary / strong / soft。 */
+.btn--large {
+  width: auto;
+  height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-m));
+  padding-inline: var(--spacing-spacing-n2);
+  gap: var(--spacing-spacing-s);
+  font-family: var(--core-font-font-family-font-family-cn), "PingFang SC", sans-serif;
+  font-size: var(--core-font-font-size-font-16);
+  font-weight: var(--core-font-font-weight-medium);
+  line-height: var(--core-font-line-height-font-16);
+  text-decoration: none;
+}
+.btn--large:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+
+.btn--primary { background: var(--surface-button-primary); color: var(--text-text-static-white); }
+.btn--primary:hover { background: var(--surface-button-primary-hover); }
+.btn--primary:active { background: var(--reference-primary-pressed); }
+
+.btn--strong { background: var(--button-button-strong); color: var(--text-text-on-dark); }
+.btn--strong:hover { background: var(--button-button-strong-hover); }
+.btn--strong:active { background: var(--button-button-strong-pressed); }
+
+.btn--soft { background: var(--surface-secondary); border-color: var(--border-input); color: var(--text-secondary); }
+.btn--soft:hover { background: var(--surface-secondary-hover); border-color: var(--border-input-hover); }
+.btn--soft:active { background: var(--surface-secondary-pressed); border-color: var(--border-input-pressed); }
+
+/* 通栏按钮：撑满父容器，36px 高、14 Medium，搭配 primary / lavender 等语义色。 */
+.btn--block { width: 100%; font-family: var(--core-font-font-family-font-family-cn), sans-serif; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); }
+.btn--block:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+
+/* 珍珠紫渐变按钮：会员「联系管理员」、套餐卡次按钮等次主操作。上层顶部高光，下层珍珠白 → 浅紫 → 蓝紫。 */
+.btn--lavender {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text-text-static-white) 55%, transparent), transparent 55%),
+    linear-gradient(100deg, var(--core-purple-50), var(--core-purple-200) 55%, var(--core-indigo-300));
+  color: var(--text-celebration-on-ticket);
+  transition: filter 0.15s ease;
+}
+.btn--lavender:hover { filter: brightness(1.04); }
+.btn--lavender:active { filter: brightness(0.94); }
+
+/* 表单主操作：继承基础按钮的胶囊圆角，页面不再覆盖内部规格。 */
+.btn--form {
+  width: 100%;
+  height: var(--spacing-spacing-xxl);
+  padding-inline: var(--spacing-spacing-l);
+  border-width: var(--core-borderwidth-1);
+  font-family: var(--core-font-font-family-font-family-cn), sans-serif;
+  font-size: var(--core-font-font-size-font-16);
+  font-weight: var(--core-font-font-weight-semibold);
+  line-height: var(--core-font-line-height-font-16);
+}
+.btn--form:focus-visible {
+  outline: var(--core-borderwidth-2) solid var(--border-border-weak-select);
+  outline-offset: var(--spacing-spacing-xxs);
+}
+@media (prefers-reduced-motion: reduce) { .btn--form { transition: none; } }
+
+/* 紧凑工具栏按钮：与分集列表操作栏共用，搭配语义色 variant。 */
+.btn--compact {
+  flex: none;
+  width: auto;
+  height: var(--spacing-spacing-xl);
+  padding: 0 var(--spacing-spacing-m);
+  gap: var(--spacing-spacing-xxs);
+  border-width: var(--core-borderwidth-1);
+  font-family: var(--core-font-font-family-font-family-cn), sans-serif;
+  font-size: var(--core-font-font-size-font-12);
+  font-weight: var(--core-font-font-weight-regular);
+  line-height: var(--core-font-line-height-font-12);
+}
+.btn--compact svg.i {
+  width: var(--core-font-font-size-font-14);
+  height: var(--core-font-font-size-font-14);
+}
+.btn--compact:focus-visible {
+  outline: var(--core-borderwidth-2) solid var(--border-border-weak-select);
+  outline-offset: var(--spacing-spacing-xxs);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--compact { transition: none; }
+}
+
+/* 小号行内动作：复用按钮表面，仅收紧触点、图标与横向留白。 */
+.btn--small { height: var(--spacing-spacing-l); padding-inline: var(--spacing-spacing-s); gap: var(--spacing-spacing-xxs); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.btn--small svg.i { width: var(--core-font-font-size-font-12); height: var(--core-font-font-size-font-12); }
+
+/* 日期面板：Figma Single 的 32px 高胶囊按钮。 */
+.btn--calendar { flex: none; width: auto; height: var(--spacing-spacing-xl); padding-inline: var(--spacing-spacing-base); font-family: inherit; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-14); }
+.btn--outline { border-color: var(--surface-input); background: none; color: var(--text-secondary); }
+.btn--outline:hover:not(:disabled) { background: var(--surface-input-surface-hover); border-color: var(--border-input-hover); }
+.btn--outline:active:not(:disabled) { background: var(--surface-secondary-pressed); }
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--spacing-spacing-base);
+  border-radius: var(--radius-radius-full);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.ghost:hover { background: var(--surface-secondary); }
+/* 低强调工具操作：筛选的展开、更多与重置，不抢内容项的文字层级。 */
+.ghost--muted { color: var(--text-secondary-weak-hover); font-family: inherit; font-size: var(--core-font-font-size-font-13); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-13); }
+.ghost--muted:hover:not(:disabled) { color: var(--text-secondary); }
+.ghost--muted:disabled { background: none; color: var(--text-secondary-weak-disabled-2); cursor: default; }
+/* 日期入口：32px 胶囊触点，保留辅助日期字号与 8px 横向留白。 */
+.ghost--date { justify-content: center; padding-inline: var(--spacing-spacing-s); font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); }
+
+.ghost:active { background: var(--surface-secondary-pressed); }
+.ghost:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+.ghost svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+@media (prefers-reduced-motion: reduce) { .ghost { transition: none; } }
+
+/* 置灰待校验：aria-disabled="true" 看起来禁用但仍可点（form[data-validate] 用它触发必填提示） */
+
+.btn:disabled,
+.btn:disabled:hover,
+.btn:disabled:active,
+.btn[aria-disabled="true"],
+.ghost[aria-disabled="true"],
+[type="submit"][aria-disabled="true"],
+[type="submit"][aria-disabled="true"]:hover,
+[type="submit"][aria-disabled="true"]:active {
+  border-color: transparent;
+  background: var(--surface-button-secondary-disabled);
+  color: var(--text-secondary-disabled);
+  cursor: not-allowed;
+}
+
+[type="submit"][aria-disabled="true"] svg.i { color: inherit; }
+
+/* 积分小星星：全站同一颜色；实心主按钮上跟随文字色 */
+
+svg.i:has(> use[href="#i-spark"]) { color: var(--reference-primary-strong); }
+:is(.btn--primary, .tbtn--primary) svg.i:has(> use[href="#i-spark"]) { color: inherit; }
+
+/* 通用返回图标按钮：32px 触点，复用在详情与工具栏中。 */
+.btn--back {
+  flex: none;
+  width: var(--spacing-spacing-xl);
+  height: var(--spacing-spacing-xl);
+  padding: 0;
+  border-width: var(--core-borderwidth-1);
+  border-radius: var(--radius-radius-m);
+  background: transparent;
+  color: var(--icon-icon-strong);
+  text-decoration: none;
+}
+.btn--back svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+@media (hover: hover) {
+  .btn--back:hover { background: var(--surface-secondary-hover); color: var(--text-primary-white); }
+}
+.btn--back:active { background: var(--surface-secondary-pressed); }
+.btn--back:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+.btn--back-neutral { color: var(--icon-secondary); }
+@media (hover: hover) { .btn--back-neutral:hover { color: var(--icon-secondary-hover); } }
+/* 详情页返回：40px 描边方块 + 左箭头 #i-arrow-left，同资产详情左上角；作品详情、画布视频详情共用 */
+.btn--back-detail { width: 40px; height: 40px; border-color: var(--border-input); background: var(--surface-secondary); }
+@media (prefers-reduced-motion: reduce) { .btn--back { transition: none; } }
+
+/* 剧本详情工具栏：28px 低强调按钮。 */
+.btn--detail {
+  width: auto;
+  height: calc(var(--spacing-spacing-xl) - var(--spacing-spacing-xxs));
+  gap: var(--spacing-spacing-xxs);
+  padding-inline: var(--spacing-spacing-m);
+  border-width: var(--core-borderwidth-1);
+  border-color: var(--border-search-input);
+  background: var(--surface-input-surface);
+  color: var(--text-secondary-weak);
+  font-family: inherit;
+  font-size: var(--core-font-font-size-font-12);
+  font-weight: var(--core-font-font-weight-regular);
+  line-height: var(--core-font-line-height-font-12);
+}
+.btn--detail:hover { border-color: var(--border-input-hover); background: var(--surface-input-surface-hover); color: var(--text-secondary); }
+.btn--detail:active { background: var(--surface-input-surface-pressed); }
+.btn--detail:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+
+/* 上传入口：Figma 18953:98807 的 36px 胶囊按钮，语义表面由 strong / soft 决定。 */
+.btn--upload { flex: none; width: auto; height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-xxs)); padding: 0 var(--spacing-spacing-n2); gap: var(--spacing-spacing-xs); font-family: var(--core-font-font-family-font-family-cn), sans-serif; font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-13); }
+.btn--upload svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+.btn--upload:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+@media (prefers-reduced-motion: reduce) { .btn--upload { transition: none; } }
+
+
+:host { display: inline-flex; min-width: 0; color: var(--text-secondary-weak-hover); font-family: var(--core-font-font-family-font-family-cn), sans-serif; font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); }
+* { box-sizing: border-box; }
+button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.trigger { gap: var(--spacing-spacing-s); min-width: var(--spacing-spacing-xl); }
+.trigger[aria-expanded="true"] { background: var(--surface-secondary); }
+.trigger:focus { outline: none; }
+.trigger:focus-visible { outline: var(--core-borderwidth-1) solid var(--border-secondary-hover); outline-offset: var(--core-borderwidth-2); }
+.trigger:disabled { color: var(--text-secondary-weak-disabled-2); }
+.value { display: inline-block; max-width: max-content; overflow: hidden; white-space: nowrap; }
+.trigger > svg.i { display: block; flex: none; width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); fill: none; stroke: currentColor; stroke-width: var(--core-borderwidth-1); stroke-linecap: round; stroke-linejoin: round; }
+:host([compact]) .value { max-width: 0; visibility: hidden; }
+:host([compact]) .trigger { gap: 0; }
+.calendar { position: fixed; inset: auto; margin: 0; padding: 0; width: 340px; max-width: calc(100vw - var(--spacing-spacing-s) * 2); max-height: calc(100dvh - var(--spacing-spacing-s) * 2); overflow-y: auto; border: var(--core-borderwidth-1) solid var(--border-modal-border); border-radius: calc(var(--radius-radius-m) - var(--core-borderwidth-2)); background: var(--surface-modal-surface); color: var(--text-secondary); font-family: var(--core-font-font-family-font-family-cn), sans-serif; font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-12); }
+.calendar:not(:popover-open) { display: none; }
+.calendar__head { display: flex; align-items: center; gap: var(--spacing-spacing-s); height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-m)); padding: 0 var(--spacing-spacing-l); border-bottom: var(--core-borderwidth-1) solid var(--surface-input); }
+.calendar__navigation { display: flex; align-items: center; gap: var(--spacing-spacing-base); }
+.calendar__month { flex: 1; min-width: 0; text-align: center; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-14); }
+.nav { display: grid; place-items: center; width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); border-radius: var(--radius-radius-s); }
+.nav:hover:not(:disabled) { background: var(--surface-input-surface-hover); }
+.nav:disabled { opacity: .35; }
+.asset { display: flex; align-items: center; justify-content: center; width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+.asset img { display: block; flex: none; }
+.nav--previous-year .asset { transform: rotate(180deg) scaleY(-1); }
+.nav--previous-month .asset { transform: rotate(-90deg) scaleY(-1); }
+.nav--next-month .asset { transform: rotate(-90deg); }
+:host-context([data-theme="light"]) .asset img { filter: brightness(0); opacity: .75; }
+.calendar__body { display: grid; gap: var(--spacing-spacing-m); padding: var(--spacing-spacing-m) var(--spacing-spacing-base) var(--spacing-spacing-n1); }
+.weekdays, .week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
+.weekdays { text-align: center; font-size: var(--core-font-font-size-font-14); line-height: var(--core-font-line-height-font-12); }
+.days { display: grid; gap: var(--spacing-spacing-xs); }
+.cell { min-width: 0; }
+.day { position: relative; display: flex; align-items: flex-start; justify-content: center; width: 100%; height: calc(var(--spacing-spacing-xl) + var(--core-borderwidth-2)); border-radius: var(--radius-radius-s); }
+.day > span { display: grid; place-items: center; height: var(--spacing-spacing-n2); min-width: calc(var(--spacing-spacing-l) + var(--spacing-spacing-xs)); padding: var(--core-borderwidth-2) var(--spacing-spacing-n1); border-radius: var(--radius-radius-full); }
+.day.is-outside { color: var(--text-text-secondary1); }
+.day:disabled { color: var(--text-secondary-weak-disabled-2); }
+.day:hover:not(:disabled) > span { background: var(--reference-primary); color: var(--text-secondary); }
+.cell[aria-selected="true"] .day > span { background: var(--reference-primary); color: var(--text-text-static-white); }
+.day[aria-current="date"]::after { content: ''; position: absolute; top: var(--spacing-spacing-l); left: 50%; width: var(--spacing-spacing-s); height: var(--spacing-spacing-s); border-radius: var(--radius-radius-full); background: var(--reference-primary); transform: translateX(-50%); }
+.calendar button:focus-visible { outline: var(--core-borderwidth-1) solid var(--border-secondary-hover); outline-offset: var(--core-borderwidth-2); }
+.calendar__foot { display: flex; align-items: center; gap: var(--spacing-spacing-m); height: var(--spacing-spacing-xxl); padding: 0 var(--spacing-spacing-base); border-top: var(--core-borderwidth-1) solid var(--surface-input); }
+.calendar__foot [data-today] { margin-right: auto; }
+@media (prefers-reduced-motion: reduce) { .calendar button { transition: none; } }

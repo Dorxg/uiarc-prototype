@@ -1,0 +1,25 @@
+.shiny {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+/* Reduced / disabled: drop clip so ink stays readable day & night. */
+.still {
+  color: var(--shiny-color, currentColor) !important;
+  background-image: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shiny {
+    color: var(--shiny-color, currentColor) !important;
+    background-image: none !important;
+    -webkit-background-clip: unset !important;
+    background-clip: unset !important;
+  }
+}

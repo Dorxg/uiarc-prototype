@@ -1,0 +1,48 @@
+/* 新人权益 / 登录成功：Figma 紫色庆祝规格，所有颜色均为业务变量。 */
+dialog.modal:is([data-view="benefit"], [data-view="success"]) {
+  background: radial-gradient(ellipse 100% 62% at 50% 0%, var(--surface-celebration-glow), transparent 85%), var(--surface-background);
+  border-color: var(--border-primary-week-select);
+}
+dialog:is([data-view="benefit"], [data-view="success"]) .modal__head { position: relative; align-items: center; justify-content: center; text-align: center; }
+dialog:is([data-view="benefit"], [data-view="success"]) .modal__close { position: absolute; top: 0; right: 0; }
+dialog:is([data-view="benefit"], [data-view="success"]) .modal__title {
+  max-width: calc(100% - var(--spacing-spacing-xl));
+  color: var(--text-celebration-highlight);
+  font-size: var(--core-font-font-size-font-20);
+  line-height: var(--core-font-line-height-font-20);
+  font-weight: var(--core-font-font-weight-semibold);
+  text-wrap: balance;
+}
+dialog[data-view="benefit"] .modal__title { align-items: center; font-size: var(--core-font-font-size-font-20); line-height: var(--core-font-line-height-font-20); }
+.benefit-view .qr img { border-radius: var(--radius-radius-l); }
+.benefit-view .actions .btn.btn--celebration:not(:active) {
+  background: linear-gradient(100deg, var(--surface-button-primary), var(--surface-celebration-button-end)) border-box no-repeat;
+  border: 0;
+  color: var(--text-text-static-white);
+}
+.benefit-view .actions .btn.btn--celebration:active { background: var(--reference-primary-pressed); }
+.benefit-view .actions .btn.btn--celebration:disabled { background: var(--surface-button-primary-disabled); }
+dialog[data-view="success"] .modal__head { gap: var(--spacing-spacing-s); }
+.celebration-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--spacing-spacing-l);
+  height: var(--spacing-spacing-l);
+  border-radius: var(--radius-radius-full);
+  background: var(--surface-primary-week-select);
+  color: var(--text-celebration-highlight);
+}
+.celebration-mark svg { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+dialog.modal[data-view="success"] { padding: var(--spacing-spacing-n2); gap: var(--spacing-spacing-base); }
+.auth-success .auth-skip { justify-self: center; }
+.auth-success .auth-unlocked { padding: var(--spacing-spacing-s) var(--spacing-spacing-xxs); text-align: center; white-space: nowrap; color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); }
+.auth-success .auth-instructions { display: grid; gap: var(--spacing-spacing-s); text-align: center; color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); }
+.auth-success .auth-instructions .hint { color: var(--text-success-caption); font-weight: var(--core-font-font-weight-regular); }
+.celebration-fireworks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; border-radius: inherit; }
+.celebration-particle { position: absolute; pointer-events: none; width: var(--spacing-spacing-xxs); height: var(--spacing-spacing-n1); border-radius: var(--radius-radius-s); background: var(--celebration-spark-color); }
+.celebration-particle:nth-child(3n) { width: var(--spacing-spacing-xxs); height: var(--spacing-spacing-xxs); }
+.celebration-particle:nth-child(4n) { width: var(--spacing-spacing-xs); height: var(--spacing-spacing-n1); border-radius: var(--radius-radius-s); }
+.celebration-particle:nth-child(5n) { width: var(--core-borderwidth-2); height: var(--spacing-spacing-m); border-radius: var(--radius-radius-s); }
+.celebration-particle:nth-child(7n) { width: var(--spacing-spacing-xs); height: var(--spacing-spacing-xs); border-radius: var(--radius-radius-full); }
+@media (prefers-reduced-motion: reduce) { .celebration-fireworks { display: none; } }

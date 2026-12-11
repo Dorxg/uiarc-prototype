@@ -1,0 +1,177 @@
+.panel {
+  z-index: 80;
+  display: grid;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  corner-shape: round;
+  background: var(--surface-raised, var(--surface));
+  color: var(--foreground);
+  box-shadow: 0 12px 32px oklch(0% 0 0 / 0.28);
+}
+
+.balance {
+  display: grid;
+  gap: 2px;
+}
+
+.balanceLabel {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.balanceValue {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display, 0);
+  line-height: 1.15;
+}
+
+.heading {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.packs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pack {
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  color: var(--foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pack strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pack span {
+  color: var(--text-muted);
+}
+
+.pack:hover,
+.pack:focus-visible {
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  outline: none;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list[data-expanded] {
+  max-height: 264px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  corner-shape: round;
+}
+
+.row:hover {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.rowText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rowTitle {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowWhen {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.rowDelta {
+  flex: none;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.rowDelta[data-sign="plus"] {
+  color: var(--success, #3ecf8e);
+}
+
+.rowDelta[data-sign="minus"] {
+  color: var(--text-secondary);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.more,
+.topUp {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.topUp {
+  color: var(--accent);
+}
+
+.more:hover,
+.topUp:hover {
+  color: var(--foreground);
+}
+
+.more:focus-visible,
+.topUp:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

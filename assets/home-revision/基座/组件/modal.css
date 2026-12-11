@@ -1,0 +1,194 @@
+/* 弹窗 Modal · Figma「弹窗/spacing/radius」
+   .modal-mask > .modal[role=dialog] > .modal__head + .modal__body + .modal__foot
+   宽度默认 500，内容多的弹窗用 style="--modal-w: 580px" 调；状态弹窗在标题前放 .modal__status--info|success|warning|error */
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-spacing-l);
+  background: var(--reference-surface-dark);
+  animation: modal-fade 0.16s ease;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-spacing-n2);
+  width: min(var(--modal-w, 500px), 100%);
+  max-height: calc(100dvh - var(--spacing-spacing-l) * 2);
+  min-height: 0;
+  padding: var(--spacing-spacing-l);
+  border: 1px solid var(--border-modal-border);
+  border-radius: var(--radius-radius-l);
+  background: var(--surface-modal-surface);
+  color: var(--text-secondary);
+  animation: modal-rise 0.2s ease;
+}
+
+.modal__head, .modal__foot { flex: none; }
+
+/* 拉片封面弹窗：公共弹窗的独立 variant，主体为 9:16 封面。 */
+.modal.modal--cover { width: min(420px, calc(100% - var(--spacing-spacing-l) * 2)); padding: 0; gap: 0; border-radius: var(--radius-radius-xl); }
+.modal--cover .modal__head { padding: var(--spacing-spacing-l); padding-bottom: var(--spacing-spacing-base); border-bottom: var(--core-borderwidth-1) solid var(--border-input); }
+.modal--cover .modal__title { font-size: var(--core-font-font-size-font-16); line-height: var(--core-font-line-height-font-16); font-weight: var(--core-font-font-weight-semibold); }
+.modal--cover .modal__body { display: grid; place-items: center; margin: 0; padding: var(--spacing-spacing-base); }
+.modal--cover .modal__foot { padding: var(--spacing-spacing-base) var(--spacing-spacing-l); border-top: var(--core-borderwidth-1) solid var(--border-input); }
+
+.modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); }
+
+.modal__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-spacing-s);
+  min-width: 0;
+  color: var(--text-primary-white);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.modal__status { flex: none; width: 20px; height: 20px; }
+.modal__status--info { color: var(--icon-icon-info); }
+.modal__status--success { color: var(--icon-icon-success); }
+.modal__status--warning { color: var(--icon-icon-waring); }
+.modal__status--error { color: var(--icon-icon-wrong); }
+
+.modal__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--spacing-spacing-xl);
+  height: var(--spacing-spacing-xl);
+  margin: calc(-1 * var(--spacing-spacing-xxs)) calc(-1 * var(--spacing-spacing-s)) calc(-1 * var(--spacing-spacing-xxs)) 0;
+  border-radius: var(--radius-radius-m);
+  background: none;
+  color: var(--text-secondary-weak-hover);
+  transition: background 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modal__close:hover { background: var(--surface-secondary-hover); }
+}
+.modal__close:active { background: var(--surface-secondary-pressed); }
+.modal__close:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--core-borderwidth-2); }
+.modal__close svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); stroke-width: var(--core-borderwidth-2); }
+
+.modal__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--spacing-spacing-base);
+  min-height: 0;
+  margin-right: calc(-1 * var(--spacing-spacing-l));
+  padding-right: var(--spacing-spacing-l);
+  /* 弹窗内容只纵向滚动；需要横向滑动的卡片行由内部容器单独开 overflow-x */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal__desc { color: var(--text-secondary); font-size: 13px; line-height: 22px; }
+
+/* 表单项：沿用 .field / .control，弹窗内按稿调整 */
+
+.modal .field { gap: var(--spacing-spacing-s); }
+.modal .field__label { display: flex; align-items: baseline; gap: var(--spacing-spacing-xxs); color: var(--text-secondary-weak); font-size: 13px; line-height: 22px; }
+.modal .field__label--with-help { align-items: center; }
+.modal .control { border-color: var(--border-search-input); }
+.modal .control__input { color: var(--text-primary-white); font-weight: 400; }
+.modal .control__input::placeholder { color: var(--text-secondary-weak-disabled-2); }
+
+.modal__req { color: var(--text-text-wrong); }
+.modal__opt { color: var(--text-secondary-weak-disabled-2); font-size: 12px; line-height: 16px; }
+.modal__count { flex: none; color: var(--text-secondary-weak); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+
+.modal__notice {
+  padding: var(--spacing-spacing-n1) var(--spacing-spacing-m);
+  border: 1px solid var(--border-border-info);
+  border-radius: var(--radius-radius-m);
+  background: var(--surface-surface-info);
+  color: var(--text-text-info);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* 胶囊分段 */
+
+.modal__seg {
+  display: flex;
+  gap: var(--spacing-spacing-s);
+  height: 38px;
+  padding: calc(var(--spacing-spacing-xxs) - 1px);
+  border: 1px solid var(--border-modal-border);
+  border-radius: var(--radius-radius-full);
+  background: var(--surface-card);
+}
+
+.modal__seg > button {
+  flex: 1;
+  padding: 0 var(--spacing-spacing-base);
+  border-radius: var(--radius-radius-full);
+  color: var(--text-secondary-weak-hover);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.modal__seg > button:hover { color: var(--text-secondary); }
+.modal__seg > button:is([aria-selected="true"], [aria-checked="true"]) { background: var(--surface-secondary-hover); color: var(--text-secondary); }
+
+/* 底部 */
+
+.modal__foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-spacing-m); }
+.modal__note { margin-right: auto; color: var(--text-secondary-weak-hover); font-size: 12px; line-height: 16px; }
+
+/* 底部分割线：提示类（确认、删除）不加；操作类（新增、导出设置等表单）加 .modal__foot--line。线上下各留 16（抵掉弹窗底部 24），按钮居中，与一键成片弹窗底栏一致 */
+.modal__foot--line {
+  margin: 0 calc(-1 * var(--spacing-spacing-l)) calc(var(--spacing-spacing-base) - var(--spacing-spacing-l));
+  padding: var(--spacing-spacing-base) var(--spacing-spacing-l) 0;
+  border-top: 1px solid var(--border-input);
+}
+
+/* 按钮 · Figma base-button 尺寸=medium：取消 secondary-fill（默认）/ 确认 Secondary（--strong） */
+.modal__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-spacing-xs);
+  height: 32px;
+  padding: 0 var(--spacing-spacing-l);
+  border: 0;
+  border-radius: var(--radius-radius-full);
+  background: var(--surface-secondary);
+  color: var(--text-primary-white);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.modal__btn svg.i { width: 16px; height: 16px; }
+
+/* aria-disabled：form[data-validate] 置灰待校验，外观同 disabled，仍可点击触发必填提示 */
+.modal__btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-secondary-hover); }
+.modal__btn:active:not(:disabled, [aria-disabled="true"]) { background: var(--surface-secondary-pressed); }
+.modal__btn:is(:disabled, [aria-disabled="true"]) { background: var(--surface-secondary-disabled); color: var(--text-secondary-weak-disabled-2); cursor: not-allowed; }
+
+.modal__btn--strong { background: var(--button-button-strong); color: var(--text-text-on-dark); }
+.modal__btn--strong:hover:not(:disabled, [aria-disabled="true"]) { background: var(--button-button-strong-hover); }
+.modal__btn--strong:active:not(:disabled, [aria-disabled="true"]) { background: var(--button-button-strong-pressed); }
+.modal__btn--strong:is(:disabled, [aria-disabled="true"]) { background: var(--surface-button-secondary-disabled); color: var(--text-secondary-disabled); }
+
+@keyframes modal-fade { from { opacity: 0; } }
+@keyframes modal-rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-mask, .modal { animation: none; }
+}

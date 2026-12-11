@@ -1,0 +1,849 @@
+.page {
+  display: grid;
+  gap: var(--space-10);
+  min-width: 0;
+  padding-bottom: var(--space-12);
+}
+
+/* ---------- Hero ---------- */
+
+/* Top row: back button, then the breadcrumb trail. */
+.backLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.backLink:hover {
+  color: var(--foreground);
+}
+
+.backLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-control);
+}
+
+.topRow {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  margin-bottom: calc(var(--space-10) * -1 + var(--space-6));
+  padding-bottom: var(--space-3);
+}
+
+.topRow > nav {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Frosted backdrop while stuck: bleed across the content pane and 16px up over the scroll pad. */
+.topRow::before {
+  position: absolute;
+  top: -16px;
+  bottom: 0;
+  left: calc(50% - 50cqw - var(--content-pad, 24px));
+  z-index: -1;
+  width: calc(100cqw + 2 * var(--content-pad, 24px));
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  content: "";
+  pointer-events: none;
+}
+
+/* Stacked hero: cover above, info below. It shares the left column with the tabs. */
+.hero {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.hero .heroInfo {
+  margin-top: 0;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: var(--surface-muted);
+}
+
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover:has(.memberGate) img {
+  filter: blur(2px) brightness(0.72);
+  transform: scale(1.02);
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: oklch(0% 0 0 / 0.22);
+  color: oklch(98% 0 0);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.play:focus-visible {
+  opacity: 1;
+}
+
+.playDisc {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: oklch(0% 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  corner-shape: round;
+}
+
+/* Touch has no hover, so the play control stays visible there. */
+@media (hover: hover) and (pointer: fine) {
+  .cover:hover .play {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .play {
+    opacity: 1;
+    background: transparent;
+  }
+}
+
+.memberGate {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 0;
+  background:
+    linear-gradient(180deg, oklch(0% 0 0 / 0.28) 0%, oklch(0% 0 0 / 0.62) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
+  backdrop-filter: blur(10px) saturate(110%);
+  color: oklch(98% 0 0);
+  text-align: center;
+}
+
+.memberGateIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: oklch(0% 0 0 / 0.45);
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  color: oklch(98% 0 0);
+  corner-shape: round;
+}
+
+.memberGateTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: oklch(98% 0 0);
+}
+
+.memberGateLead {
+  margin: 0 0 var(--space-2);
+  max-width: 28ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: oklch(92% 0 0 / 0.78);
+}
+
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.tagGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  width: 100%;
+}
+
+.title {
+  margin: var(--space-4) 0 0;
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-xl), 1.9vw, var(--text-2xl));
+  font-weight: 500;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  /* Fill the line first; only wrap when the row actually overflows. */
+  text-wrap: unset;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.descBlock {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+}
+
+.desc {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.descClamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.moreLink {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.moreLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.moreLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-control);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta li,
+.sideList li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.authorRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.mentorRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.mentorText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.mentorName {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.mentorRole {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.actions button[aria-pressed="true"] {
+  color: var(--accent-strong);
+}
+
+/* ---------- Body ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-12);
+  align-items: start;
+}
+
+/* 没有侧栏内容（如活动预告）时，主栏占满整行。 */
+.layoutSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.side button > span:first-child {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.chapterTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+
+.chapterNum {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapterName {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapterCount {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.lessons {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lessonName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.lessonMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lessonFree {
+  color: var(--accent-strong);
+}
+
+/* ---------- Intro ---------- */
+
+.intro {
+  width: 100%;
+  max-width: none;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.intro p {
+  margin: 0 0 var(--space-4);
+}
+
+.intro h2.introTitle {
+  margin-top: 0;
+}
+
+.intro h2 {
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.intro ul {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+
+.intro li + li {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Reviews ---------- */
+
+.reviews {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+
+.score {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.scoreNum {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreCount {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.bars {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.barLabel {
+  text-align: right;
+}
+
+.barTrack {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  corner-shape: round;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  corner-shape: inherit;
+}
+
+.comments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.comment:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.commentHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.commentName {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.commentTime {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.commentBody {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.commentActions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.commentActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .commentActions button:hover {
+    color: var(--foreground);
+  }
+}
+
+.reply {
+  margin: var(--space-3) 0 0 var(--space-10);
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--surface-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.reply p {
+  margin: 0;
+}
+
+.replyLabel {
+  margin-bottom: var(--space-1) !important;
+  font-size: var(--text-xs);
+  color: var(--accent-strong);
+}
+
+/* ---------- Sidebar ---------- */
+
+.side {
+  position: sticky;
+  top: var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-height: calc(100vh - var(--space-12));
+  overflow-y: auto;
+}
+
+/* Instructor card: stands alone above the chapter/includes panel. */
+.sideCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+}
+
+.sidePanel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+}
+
+.sideBlock {
+  padding: var(--space-5) var(--space-6);
+}
+
+/* The panel's own frame closes the list: the last row needs no rule of its own. */
+.sidePanel .sideBlock > div > div:last-child {
+  border-bottom: 0;
+}
+
+.sideBlock + .sideBlock {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sideTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.sideList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.sideList :global(svg) {
+  color: var(--text-muted);
+}
+
+.includeCheck {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--success);
+  border-radius: 999px;
+  color: var(--success);
+  corner-shape: round;
+}
+
+.includeCheck :global(svg) {
+  color: var(--success);
+}
+
+.sideMentor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sideBio {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* ---------- Related ---------- */
+
+.relatedHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.relatedTitle {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+}
+
+.related {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relatedCard {
+  display: grid;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.relatedCover {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.relatedCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-considered) var(--ease-standard);
+}
+
+.relatedName {
+  margin-top: var(--space-1);
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.relatedMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .relatedCard:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Toast ---------- */
+
+.tip {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  z-index: 20;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  font-size: var(--text-sm);
+  color: var(--foreground);
+  transform: translateX(-50%);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+  }
+
+  .related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .related {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .reply {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play,
+  .mentorRow,
+  .relatedCover img,
+  .commentActions button {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .backLink::before {
+    content: "";
+    position: absolute;
+    inset: -6px -8px;
+  }
+}

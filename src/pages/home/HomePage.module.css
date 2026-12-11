@@ -1,0 +1,3324 @@
+.home {
+  display: grid;
+  gap: 20px;
+  padding-top: 16px;
+  min-width: 0;
+}
+
+.core {
+  display: grid;
+  gap: 16px;
+}
+
+.headline {
+  margin: 0;
+  max-width: 100%;
+  /* Neutral copy — never the create-kind accent / --hue. */
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.createRow {
+  --hue: 295;
+  /* Panel stays airy; active tab uses a denser glass so selection reads clearly. */
+  --folder: color-mix(in oklab, var(--surface-muted) 32%, transparent);
+  --folder-tab: color-mix(in oklab, var(--surface-muted) 72%, transparent);
+  --folder-solid: color-mix(in oklch, var(--surface-muted) 88%, white);
+  --edge: oklch(100% 0 0 / 0.12);
+  display: grid;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.createRow[data-kind="script"] { --hue: 75; }
+.createRow[data-kind="film"] { --hue: 15; }
+.createRow[data-kind="video"] { --hue: 200; }
+
+.create {
+  position: relative;
+  display: grid;
+  /* Narrower than the feed below so the create block reads as one focused column. */
+  width: min(100%, 880px);
+  justify-self: center;
+  min-width: 0;
+  overflow: visible;
+}
+
+.slogan {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 14px;
+  color: var(--text-primary, #fff);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+/* The module's key phrase: brighter gradient + soft glow so it reads first. */
+.sloganEm {
+  display: inline-block;
+  word-spacing: 0.3em;
+  background: linear-gradient(
+    100deg,
+    oklch(90% 0.12 var(--hue)),
+    oklch(78% 0.18 calc(var(--hue) + 45))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px oklch(78% 0.16 var(--hue) / 0.4));
+}
+
+.createHead {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  min-height: 44px;
+  margin-bottom: 0;
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 168px;
+  height: 44px;
+  padding: 0 32px;
+  overflow: visible;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.tab:hover {
+  color: var(--text-secondary);
+}
+
+.tab[aria-selected="true"] {
+  z-index: 2;
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* 耳带在页签盒底 13px、面板顶线之上外扩；不切入 .panel */
+.tabPill {
+  position: absolute;
+  top: 0;
+  right: -13px;
+  bottom: 0;
+  left: -13px;
+  overflow: visible !important;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* 文件夹凹凸页签：与 panel 同色衔接，无外圈 aura */
+.tabFill {
+  position: absolute;
+  top: 0;
+  right: 13px;
+  bottom: 0;
+  left: 13px;
+  border-radius: 24px 24px 0 0;
+  background:
+    linear-gradient(90deg, oklch(86% 0.16 var(--hue) / 0) 6%, oklch(86% 0.16 var(--hue) / 0.92) 50%, oklch(86% 0.16 var(--hue) / 0) 94%) top / 100% 2px no-repeat,
+    radial-gradient(88% 85% at 50% 0, oklch(78% 0.16 var(--hue) / 0.38), oklch(75% 0.15 var(--hue) / 0) 68%) top / 100% 100% no-repeat,
+    var(--folder);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 24%, transparent);
+}
+
+.tabEars {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 13px;
+  background:
+    radial-gradient(circle at 0 0, var(--background) 11.75px, var(--folder) 12.25px) left top / 13px 13px no-repeat,
+    radial-gradient(circle at 100% 0, var(--background) 11.75px, var(--folder) 12.25px) right top / 13px 13px no-repeat,
+    linear-gradient(var(--folder), var(--folder)) 13px 0 / calc(100% - 26px) 100% no-repeat;
+}
+
+.createRow[data-kind="script"] .tabPill {
+  left: 0;
+}
+
+.createRow[data-kind="script"] .tabFill {
+  left: 0;
+}
+
+.createRow[data-kind="script"] .tabEars {
+  background:
+    radial-gradient(circle at 100% 0, var(--background) 11.75px, var(--folder) 12.25px) right top / 13px 13px no-repeat,
+    linear-gradient(var(--folder), var(--folder)) 0 0 / calc(100% - 13px) 100% no-repeat;
+}
+
+.tabContent {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .createHead {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Keep 影视 / 短视频 / 画布 / 剧本 on one line; shrink padding instead of wrapping. */
+  .tabs {
+    width: 100%;
+  }
+
+  .tab {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .tabContent {
+    gap: 4px;
+  }
+}
+
+.panel {
+  /* Shared by .panelCta + .filmSplit so kind switches keep the same panel height. */
+  --create-cta-min: 196px;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+  height: auto;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 24px;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border: 0;
+  outline: none;
+  padding: 12px;
+  box-sizing: border-box;
+  /* Bottom light — same language as tab top light, mirrored to the floor edge. */
+  background:
+    linear-gradient(
+      90deg,
+      oklch(82% 0.14 var(--hue) / 0) 6%,
+      oklch(84% 0.13 var(--hue) / 0.55) 28%,
+      oklch(86% 0.12 var(--hue) / 0.9) 50%,
+      oklch(84% 0.13 var(--hue) / 0.55) 72%,
+      oklch(82% 0.14 var(--hue) / 0) 94%
+    )
+      bottom / 100% 1.5px no-repeat,
+    radial-gradient(
+      92% 70% at 50% 100%,
+      oklch(78% 0.12 var(--hue) / 0.2),
+      oklch(75% 0.1 var(--hue) / 0.07) 42%,
+      transparent 72%
+    )
+      bottom / 100% 100% no-repeat,
+    var(--folder);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, #fff 10%, transparent);
+  backdrop-filter: blur(22px) saturate(1.35);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  color: inherit;
+}
+
+@media (min-width: 901px) {
+  .panel {
+    /* CTA on top, the four feature shortcuts in one row underneath. */
+    --create-cta-min: 132px;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    gap: 0;
+  }
+}
+
+.panelCta {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--create-cta-min);
+  padding: 16px 12px;
+  border-radius: 24px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.panelCta:focus-visible {
+  outline: 2px solid color-mix(in oklab, oklch(78% 0.12 var(--hue)) 70%, transparent);
+  outline-offset: -4px;
+}
+
+@media (min-width: 901px) {
+  .panelCta {
+    height: 100%;
+    border-radius: 0;
+    padding: 0;
+  }
+}
+
+.createRow[data-kind="script"] .panel {
+  border-top-left-radius: 0;
+}
+
+/* Dot grid — keeps clear of the bottom light band. */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, oklch(100% 0 0 / 0.22) 0.7px, transparent 0.95px) 0 0 / 18px 18px;
+  opacity: 0.34;
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
+  pointer-events: none;
+  corner-shape: inherit;
+}
+
+.panel::after {
+  content: none;
+}
+
+.create {
+  overflow: visible;
+}
+
+.panelInner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 28em);
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.panelCopy {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 1.25em;
+}
+
+.plusGlass {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  transition: transform 200ms ease;
+  corner-shape: round;
+}
+
+.plusLiquid {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 55%, transparent),
+    0 10px 28px color-mix(in oklab, var(--background) 50%, transparent),
+    0 0 0 1px color-mix(in oklab, #fff 18%, transparent);
+  corner-shape: round;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #f4f7fb;
+  filter: drop-shadow(0 1px 1px oklch(0% 0 0 / 0.35));
+}
+
+.panelCta:hover .plusGlass,
+.filmCard:hover .plusGlass {
+  transform: scale(1.05);
+}
+
+.panelCta:active .plusGlass,
+.filmCard:active .plusGlass {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plusGlass,
+  .panelCta:hover .plusGlass,
+  .panelCta:active .plusGlass,
+  .filmCard:hover .plusGlass,
+  .filmCard:active .plusGlass {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .plusLiquid {
+    background: color-mix(in oklab, var(--surface) 88%, #fff);
+    box-shadow: 0 8px 22px color-mix(in oklab, var(--background) 45%, transparent);
+  }
+
+  .plus {
+    color: var(--foreground);
+    filter: none;
+  }
+}
+
+/* Film dual CTA — same height contract as .panelCta; only inner layout adapts. */
+.filmSplit {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.filmCard {
+  display: grid;
+  /* Phone / stacked panel: plus above copy, centered — fits half-width without wrap. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 12px 8px;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  outline: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.filmCard:focus-visible {
+  outline: 2px solid color-mix(in oklab, oklch(78% 0.12 var(--hue)) 70%, transparent);
+  outline-offset: -4px;
+}
+
+.filmDivider {
+  width: 1px;
+  align-self: center;
+  height: min(72px, 40%);
+  background: color-mix(in oklab, var(--border) 55%, transparent);
+}
+
+.filmCopy {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.filmTitle {
+  margin: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.filmSub {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.filmGo {
+  display: none;
+  place-items: center;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* Dual film CTAs: smaller plus than the single-kind panelCta. */
+.filmCard .plusGlass,
+.filmCard .plusLiquid {
+  width: 40px;
+  height: 40px;
+}
+
+/* ≥560: enough half-width for plus + copy in a row; height still follows .panelCta. */
+@media (min-width: 560px) {
+  .filmCard {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    justify-items: stretch;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    text-align: start;
+  }
+
+  .filmCopy {
+    justify-items: start;
+  }
+
+  .filmTitle {
+    font-size: 15px;
+  }
+
+  .filmSub {
+    font-size: 12px;
+  }
+
+  .filmGo {
+    display: grid;
+  }
+
+  .filmDivider {
+    height: 56px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.toolsSlot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+@media (min-width: 901px) {
+  .toolsSlot {
+    /* Sit in the same glass as the CTA — no second panel. */
+    padding: 10px 14px 14px;
+    border-top: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+  }
+}
+
+.tools {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 196px;
+}
+
+@media (min-width: 901px) {
+  .tools,
+  .tools[data-count="3"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    height: 72px;
+  }
+
+  .tools[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tools[data-count="3"] {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+.toolMotion {
+  min-width: 0;
+  min-height: 0;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 10px 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.25;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.tool:hover {
+  background: color-mix(in oklab, var(--foreground) 5.5%, transparent);
+  color: var(--foreground);
+}
+
+.tool:focus-visible {
+  outline: 2px solid color-mix(in oklab, oklch(78% 0.12 var(--hue)) 70%, transparent);
+  outline-offset: -2px;
+}
+
+.toolIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+  opacity: 0.88;
+}
+
+.toolLabel {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .panel,
+  .tabFill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--folder-solid);
+  }
+
+  .tool:hover {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool {
+    transition: none;
+  }
+}
+
+.acts {
+  display: grid;
+  gap: 14px;
+}
+
+.actsTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+}
+
+/* 横向 rail，封面 16:9，标题 + 元信息在封面下。 */
+.actsList {
+  --rail-gap: 16px;
+  display: flex;
+  gap: var(--rail-gap);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.actsList::-webkit-scrollbar {
+  display: none;
+}
+
+.actsItem {
+  flex: 0 0 calc((100% - (var(--rail-count, 2) - 1) * var(--rail-gap)) / var(--rail-count, 2));
+  min-width: 0;
+  scroll-snap-align: start;
+  list-style: none;
+}
+
+.act {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.actMedia {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.actMedia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.actBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.actTitle {
+  display: block;
+  overflow: hidden;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actTitle > span:last-child {
+  min-width: 0;
+}
+
+.actBadge {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--warning) 18%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--warning) 28%, transparent);
+  color: color-mix(in oklch, var(--warning) 82%, var(--foreground));
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  vertical-align: 0.05em;
+}
+
+.actMeta {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed {
+  --feed-grow: 0px;
+  --feed-shift: 0px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  width: calc(100% + var(--feed-grow));
+  margin-left: var(--feed-shift);
+  will-change: width, margin-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed {
+    will-change: auto;
+  }
+}
+
+.feedBar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: 100cqw;
+  margin-left: calc(50% - 50cqw);
+  padding: 8px calc(50cqw - 50%) 6px;
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.feedBar::after {
+  content: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .feedBar {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.feedGroups {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.feedTitleRow {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.feedTitleRow :global(nav) {
+  max-width: none;
+}
+
+.feedTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0 -2px;
+  padding: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.filterRow > .filters {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.creatorsSwitch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.creatorsSwitch:hover {
+  color: var(--foreground);
+}
+
+.creatorsSwitch:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.creatorsTrack {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+  transition: background-color 180ms ease;
+}
+
+.creatorsThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--foreground);
+  transition: transform 180ms var(--ease-standard, ease);
+}
+
+.creatorsSwitch[aria-checked="true"] .creatorsTrack {
+  background: var(--accent);
+}
+
+.creatorsSwitch[aria-checked="true"] .creatorsThumb {
+  transform: translateX(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creatorsTrack,
+  .creatorsThumb {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .creatorsSwitch {
+    display: none;
+  }
+}
+
+.filter {
+  position: relative;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 220ms var(--ease-standard, ease);
+  corner-shape: round;
+}
+
+.filter:hover {
+  color: var(--foreground);
+}
+
+.filter[aria-pressed="true"] {
+  color: var(--foreground);
+}
+
+.filterPill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--surface-muted) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent);
+  pointer-events: none;
+  corner-shape: inherit;
+}
+
+.filterLabel {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter {
+    transition: none;
+  }
+}
+
+.storiesRow {
+  display: grid;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .storiesRow {
+    display: none;
+  }
+}
+
+.stories {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 2px 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.stories::-webkit-scrollbar {
+  display: none;
+}
+
+.story {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  flex: none;
+  width: 60px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.story:hover .storyName {
+  color: var(--text-secondary);
+}
+
+.story[aria-pressed="true"] .storyName {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.story:focus-visible {
+  outline: 2px solid var(--focus-outline, var(--accent));
+  outline-offset: 3px;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.storyFace {
+  --ring-a: var(--accent);
+  --ring-b: color-mix(in oklch, var(--accent) 45%, white);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--ring-a), var(--ring-b) 50%, var(--ring-a));
+  transition: background 200ms ease, box-shadow 200ms ease;
+  corner-shape: round;
+}
+
+.storyFace[data-badge="sprout"] {
+  --ring-a: oklch(78% 0.15 150);
+  --ring-b: oklch(62% 0.12 175);
+}
+
+.storyFace[data-badge="verified"] {
+  --ring-a: oklch(74% 0.14 235);
+  --ring-b: oklch(58% 0.16 260);
+}
+
+.storyFace[data-badge="chief"] {
+  --ring-a: oklch(86% 0.12 90);
+  --ring-b: oklch(68% 0.14 70);
+}
+
+.storyFace[data-badge="mentor"] {
+  --ring-a: oklch(72% 0.08 75);
+  --ring-b: oklch(38% 0.03 55);
+}
+
+/* Selected: full badge ring plus a soft halo. */
+.story[aria-pressed="true"] .storyFace {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+/* Unselected: photo stays full colour; only the badge ring drops away. */
+.story[aria-pressed="false"] .storyFace {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 85%, transparent);
+}
+
+.story[aria-pressed="false"]:hover .storyFace {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.storyPhoto {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--background);
+  corner-shape: round;
+}
+
+.storyFace .creatorBadge {
+  right: -4px;
+  bottom: -3px;
+}
+
+.storyFace .creatorBadge img {
+  width: 16px;
+}
+
+.storyName {
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storyFace {
+    transition: none;
+  }
+}
+
+/* Skeleton: shimmer under the image until it decodes, then cross-fade. */
+.imgLoad {
+  position: relative;
+  display: block;
+  background: var(--surface-muted);
+}
+
+.imgLoad::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in oklab, var(--foreground) 8%, transparent) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  animation: feedShimmer 1.3s linear infinite;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+  corner-shape: inherit;
+}
+
+.imgLoad > img {
+  opacity: 0;
+  transition: opacity 320ms ease, transform 480ms ease;
+}
+
+.imgLoad[data-loaded]::after {
+  opacity: 0;
+  animation: none;
+}
+
+.imgLoad[data-loaded] > img {
+  opacity: 1;
+}
+
+.coverLoad {
+  width: 100%;
+  height: 100%;
+}
+
+.avatarLoad {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.storyPhotoLoad {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+@keyframes feedShimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* Entrance: cards rise in with a short stagger after each switch. */
+.card {
+  animation: feedCardIn 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes feedCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  color: inherit;
+}
+
+.cardMedia {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.cardCover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cardCover:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.cardCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms ease;
+}
+
+/* Preview clip stacked over the poster; fades in once frames are playing. */
+.coverVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms ease, transform 480ms ease;
+}
+
+.coverVideo[data-ready] {
+  opacity: 1;
+}
+
+.card:hover .cardCover img,
+.card:focus-within .cardCover img,
+.card:hover .cardCover .coverVideo,
+.card:focus-within .cardCover .coverVideo {
+  transform: scale(1.03);
+}
+
+.cardKind {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: oklch(98% 0 0);
+  color: oklch(18% 0 0);
+  box-shadow: 0 1px 3px oklch(0% 0 0 / 0.25);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.cardLike {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease, background 180ms ease, color 180ms ease;
+  corner-shape: round;
+}
+
+.cardLike:hover {
+  background: oklch(0% 0 0 / 0.72);
+}
+
+.cardLike:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.cardLikeHeart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  top: -0.6px;
+  transform-origin: center;
+}
+
+/* Digits sit ~0.6px high in the pill's line box; nudge down so the
+   number and heart share one optical centre line. */
+.cardLikeCount {
+  position: relative;
+  top: 0.6px;
+  display: block;
+}
+
+.cardLikeHeart[data-bump] {
+  animation: likePop 420ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.cardLikeHeart[data-bump]::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: likeRing 420ms ease-out;
+  corner-shape: round;
+}
+
+.cardLike[aria-pressed="true"] {
+  color: oklch(78% 0.17 18);
+  background: oklch(32% 0.09 18 / 0.78);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cardLike[aria-pressed="true"]:hover {
+  background: oklch(36% 0.1 18 / 0.86);
+}
+
+.cardLike[aria-pressed="true"] .cardLikeHeart :global(svg),
+.cardLike[aria-pressed="true"] .cardLikeHeart :global(svg *) {
+  fill: currentColor;
+}
+
+@keyframes likePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.45); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@keyframes likeRing {
+  0% { transform: scale(0.5); opacity: 0.75; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.cardPlays {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.55);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  corner-shape: round;
+}
+
+.card:hover .cardKind,
+.card:focus-within .cardKind,
+.card:hover .cardLike,
+.card:focus-within .cardLike,
+.card:hover .cardPlays,
+.card:focus-within .cardPlays {
+  opacity: 1;
+}
+
+.card:hover .cardLike,
+.card:focus-within .cardLike {
+  pointer-events: auto;
+}
+
+.cardBody {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 4px 0;
+}
+
+.cardAvatarWrap {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.cardAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent),
+    0 1px 2px color-mix(in oklab, var(--background) 35%, transparent);
+  corner-shape: round;
+}
+
+/* Badge follows its own star silhouette: transparent PNG, no circular clip. */
+.creatorBadge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  z-index: 1;
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.creatorBadge img {
+  display: block;
+  width: 20px;
+  height: auto;
+  filter:
+    drop-shadow(0 0 0.5px var(--background))
+    drop-shadow(0 0 1px var(--background))
+    drop-shadow(0 1px 1.5px oklch(0% 0 0 / 0.35));
+}
+
+.cardCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardSame {
+  /* Soft glass chip → expands into labeled pill. */
+  --same-size: 36px;
+  --same-expanded: 84px;
+  --same-pad: 7px; /* collapsed: center 15px icon in 30px chip */
+  --same-pad-x: 10px; /* expanded: equal left/right */
+  --same-gap: 6px;
+  position: relative;
+  box-sizing: border-box;
+  margin-left: auto;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: var(--same-size);
+  height: var(--same-size);
+  min-width: var(--same-size);
+  max-width: var(--same-size);
+  min-height: var(--same-size);
+  padding: 0 var(--same-pad);
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface-muted) 78%, transparent);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  text-decoration: none;
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 14%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--border) 65%, transparent);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    width 220ms var(--ease-standard, ease),
+    min-width 220ms var(--ease-standard, ease),
+    max-width 220ms var(--ease-standard, ease),
+    padding 220ms var(--ease-standard, ease),
+    gap 220ms var(--ease-standard, ease),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    opacity 180ms ease,
+    visibility 180ms ease;
+  corner-shape: round;
+}
+
+.card:hover .cardSame,
+.cardSame:focus-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.cardSame:active {
+  transform: scale(0.96);
+}
+
+.cardSameIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: inherit;
+  pointer-events: none;
+}
+
+.cardSameLabel {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0;
+  max-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: inherit;
+  pointer-events: none;
+  transition:
+    width 220ms var(--ease-standard, ease),
+    max-width 220ms var(--ease-standard, ease),
+    opacity 160ms ease;
+}
+
+.cardSame:hover,
+.cardSame:focus-visible {
+  width: var(--same-expanded);
+  min-width: var(--same-expanded);
+  max-width: var(--same-expanded);
+  padding: 0 var(--same-pad-x);
+  gap: var(--same-gap);
+  background: color-mix(in oklab, var(--foreground) 92%, transparent);
+  color: var(--background);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 22%, transparent),
+    0 6px 16px color-mix(in oklab, var(--background) 40%, transparent);
+  outline: none;
+}
+
+.cardSame:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--foreground) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.cardSame:hover .cardSameLabel,
+.cardSame:focus-visible .cardSameLabel {
+  width: 40px;
+  max-width: 40px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cardSame {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.cardTitle a,
+.cardTitleBtn {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cardTitleBtn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.cardMedal {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--warning);
+}
+
+.cardMeta {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+  .imgLoad::after {
+    animation: none;
+  }
+  .imgLoad > img {
+    transition: none;
+  }
+  .cardCover img { transition: none; }
+  .card:hover .cardCover img,
+  .card:focus-within .cardCover img { transform: none; }
+  .cardKind,
+  .cardLike {
+    opacity: 1;
+    transition: none;
+  }
+  .cardLikeHeart[data-bump],
+  .cardLikeHeart[data-bump]::after,
+  .viewerLikeHeart[data-bump],
+  .viewerLikeHeart[data-bump]::after {
+    animation: none;
+  }
+  .cardPlays {
+    transition: none;
+  }
+  .cardSame {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+  }
+  .cardSameLabel {
+    transition: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  /* 窄屏每行最多 2 张，对齐学院活动预告。 */
+  .actsItem {
+    flex-basis: calc((100% - (min(var(--rail-count, 2), 2) - 1) * var(--rail-gap)) / min(var(--rail-count, 2), 2));
+  }
+
+  .acts .actsDots {
+    display: flex;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  .tool {
+    min-height: 56px;
+  }
+}
+
+@media (max-width: 720px) {
+  .home {
+    gap: 16px;
+    padding-top: 6px;
+  }
+
+  .core {
+    gap: 12px;
+  }
+
+  .acts {
+    gap: 10px;
+  }
+
+  .feed {
+    gap: 6px;
+  }
+
+  .feedBar {
+    gap: 4px;
+    padding-block: 4px 2px;
+  }
+
+  .feedTitleRow :global(a),
+  .feedTitleRow :global(button) {
+    padding-bottom: 4px;
+  }
+
+  .orderGrid,
+  .boardGrid,
+  .grid {
+    margin-top: 0;
+  }
+
+  /* Create duo stacks on phone: shrink CTA so tools stay above the fold. */
+  .panel {
+    min-height: 0;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .panel {
+    --create-cta-min: 148px;
+  }
+
+  .panelCta {
+    min-height: var(--create-cta-min);
+    padding: 12px 10px;
+  }
+
+  .filmSplit {
+    min-height: var(--create-cta-min);
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .tool {
+    min-height: 52px;
+  }
+
+  .headline {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  /* Apple HIG: keep main controls ≥44pt; filter chips / order selects stay compact. */
+  .filterTrigger {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .filterOption {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .filters {
+    gap: 6px;
+  }
+
+  .filter {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .actsItem {
+    flex-basis: 78%;
+  }
+
+  .act {
+    gap: 6px;
+  }
+
+  .actMedia {
+    border-radius: 24px;
+  }
+
+  .actTitle {
+    font-size: 12px;
+  }
+
+  .actMeta {
+    font-size: 11px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 标题行：移动端右侧放指示点，桌面端只有标题。 */
+.actsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+
+.actsDots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.actsDot {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text-muted);
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 200ms ease, width 200ms ease;
+  corner-shape: round;
+}
+
+/* Phone: the 6px carousel dots get an invisible pad so the tap area is about 30px tall. */
+@media (max-width: 720px) {
+  .actsDot {
+    position: relative;
+  }
+
+  .actsDot::before {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+}
+
+.actsDot[aria-current="true"] {
+  width: 18px;
+  background: var(--foreground);
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actsDot {
+    transition: none;
+  }
+}
+
+/* 移动端面板压缩：放在文件末尾，覆盖前面的基础规则。 */
+@media (max-width: 720px) {
+  .panel {
+    /* Match single-CTA intrinsic height so film dual doesn't shrink the panel. */
+    --create-cta-min: 114px;
+    min-height: 0;
+  }
+
+  .panelCta {
+    min-height: var(--create-cta-min);
+    padding: 14px 12px;
+  }
+
+  .filmSplit {
+    min-height: var(--create-cta-min);
+  }
+
+  /* 加号与标题之间留出呼吸空间。 */
+  .panelInner {
+    gap: 22px;
+  }
+
+  .plusGlass,
+  .plusLiquid {
+    width: 44px;
+    height: 44px;
+  }
+
+  .filmCard .plusGlass,
+  .filmCard .plusLiquid {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tools,
+  .tools[data-count="3"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .tools[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tool {
+    gap: 6px;
+    padding: 8px 4px;
+  }
+
+  .toolLabel {
+    font-size: 12px;
+  }
+}
+
+/* ---- Feed full-screen vertical viewer ---- */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  width: 100%;
+  height: 100dvh;
+  background: #000;
+  color: oklch(98% 0 0);
+}
+
+.viewerClose {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.45);
+  color: oklch(98% 0 0);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  corner-shape: round;
+}
+
+.viewerClose:hover {
+  background: oklch(0% 0 0 / 0.62);
+}
+
+.viewerClose:focus-visible {
+  outline: 2px solid oklch(100% 0 0 / 0.7);
+  outline-offset: 2px;
+}
+
+.viewerTrack {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.viewerTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.viewerSlide {
+  position: relative;
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  background: #000;
+}
+
+.viewerVideo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.viewerScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* Top + bottom edge only — no left/right vignette. */
+  background:
+    linear-gradient(
+      to top,
+      oklch(0% 0 0 / 0.78) 0%,
+      oklch(0% 0 0 / 0.42) 28%,
+      transparent 52%
+    ),
+    linear-gradient(
+      to bottom,
+      oklch(0% 0 0 / 0.42) 0%,
+      transparent 18%
+    );
+}
+
+.viewerBody {
+  position: absolute;
+  left: 0;
+  right: 72px;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding:
+    20px
+    16px
+    max(24px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.viewerHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.viewerTitle {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3.2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.3;
+  color: oklch(99% 0 0);
+  text-shadow: 0 1px 12px oklch(0% 0 0 / 0.45);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.viewerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  color: oklch(90% 0 0 / 0.78);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.viewerStats {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  /* Align bottom with .viewerHint (above CTA 48 + gap 12 + body pad). */
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 60px));
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.viewerStats li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 52px;
+}
+
+.viewerLike {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewerLike:focus-visible {
+  outline: 2px solid oklch(99% 0 0 / 0.85);
+  outline-offset: 4px;
+  border-radius: 24px;
+}
+
+.viewerStatIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.28);
+  color: oklch(99% 0 0);
+  box-shadow: 0 2px 10px oklch(0% 0 0 / 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 180ms ease, color 180ms ease;
+  corner-shape: round;
+}
+
+.viewerLikeHeart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-origin: center;
+}
+
+.viewerLikeHeart[data-bump] {
+  animation: likePop 420ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.viewerLikeHeart[data-bump]::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: likeRing 420ms ease-out;
+  corner-shape: round;
+}
+
+.viewerLike[aria-pressed="true"] .viewerStatIcon {
+  color: oklch(78% 0.17 18);
+  background: oklch(32% 0.09 18 / 0.72);
+}
+
+.viewerLike[aria-pressed="true"] .viewerLikeHeart :global(svg),
+.viewerLike[aria-pressed="true"] .viewerLikeHeart :global(svg *) {
+  fill: currentColor;
+}
+
+.viewerStats b {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: oklch(99% 0 0);
+  text-shadow: 0 1px 8px oklch(0% 0 0 / 0.5);
+}
+
+.viewerStats > li > span:not(.viewerStatIcon),
+.viewerLike > span:not(.viewerStatIcon) {
+  color: oklch(94% 0 0 / 0.78);
+  font-size: 11px;
+}
+
+.viewerHint {
+  margin: 0;
+  max-width: 22rem;
+  color: oklch(92% 0 0 / 0.82);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.viewerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-start;
+}
+
+.viewerPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: oklch(98% 0 0);
+  color: oklch(12% 0 0);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.viewerPrimary:hover {
+  opacity: 0.92;
+}
+
+.viewerPrimary:focus-visible {
+  outline: 2px solid oklch(100% 0 0 / 0.7);
+  outline-offset: 2px;
+}
+
+.viewerSwipeCoach {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 24px;
+  background: oklch(0% 0 0 / 0.55);
+  color: oklch(98% 0 0);
+  font-size: 13px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: viewer-coach-fade 2.8s ease forwards;
+}
+
+.viewerSwipeChevrons {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  opacity: 0.9;
+  animation: viewer-coach-bob 1.1s ease-in-out infinite;
+}
+
+@keyframes viewer-coach-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes viewer-coach-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewerSwipeCoach,
+  .viewerSwipeChevrons {
+    animation: none;
+  }
+}
+
+.viewerHintSwipe {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.4);
+  color: oklch(96% 0 0 / 0.78);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  transform: translateX(-50%);
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  corner-shape: round;
+}
+
+@media (min-width: 900px) {
+  .viewerBody {
+    max-width: 520px;
+    left: max(24px, calc(50% - 320px));
+    right: auto;
+  }
+
+  .viewerStats {
+    right: max(28px, calc(50% - 420px));
+  }
+}
+
+/* Touch / narrow screens have no hover, so the card's like and 同款 controls
+   (and the kind/plays chips) stay visible and tappable instead of hover-only. */
+@media (hover: none), (max-width: 720px) {
+  .card .cardKind,
+  .card .cardPlays {
+    opacity: 1;
+  }
+
+  .card .cardLike {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .card .cardSame {
+    --same-size: 40px;
+    --same-pad: 12px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+/* ---- 接单广场 (order board): mirrors the online layout ---- */
+/* Tool row sits inside .feedBar under the tabs: one compact line. */
+.orderTools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.orderFilters {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.orderFilter {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 8em;
+}
+
+.orderSelect,
+.orderSearch {
+  box-sizing: border-box;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  corner-shape: round;
+}
+
+.orderSelect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 0 10px 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.orderSelect[aria-expanded="true"] {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  background-color: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+
+.orderSelectLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orderSelect :global(svg),
+.orderSelect svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.orderMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 12;
+  display: grid;
+  gap: 2px;
+  min-width: max(100%, 140px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface-raised, var(--surface));
+  box-shadow: 0 12px 32px oklch(0% 0 0 / 0.28);
+}
+
+.orderFilter:last-child .orderMenu {
+  left: auto;
+  right: 0;
+}
+
+.orderOption {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10.5px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.orderOption[aria-selected="true"] {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .orderOption:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+}
+
+.orderSearchWrap {
+  display: flex;
+  flex: 1 1 120px;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  max-width: 280px;
+  margin-left: auto;
+}
+
+.orderSearchToggle,
+.orderSearchClose {
+  display: none;
+}
+
+.orderSearch {
+  flex: 1 1 auto;
+  min-width: 88px;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  padding: 0 12px 0 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.8' fill='none' stroke='%239ca3af' stroke-width='1.5'/%3E%3Cpath d='M10.5 10.5L14 14' stroke='%239ca3af' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 11px center;
+  background-size: 14px 14px;
+}
+
+.orderSearch::placeholder {
+  color: var(--text-secondary);
+}
+
+.orderSelect:focus-visible,
+.orderOption:focus-visible,
+.orderSearchToggle:focus-visible,
+.orderSearchClose:focus-visible,
+.orderSearch:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* Grid: 5 columns, 12px gap; the hero takes 3 columns of the first row. */
+.orderGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 0;
+}
+
+.orderHero {
+  position: relative;
+  grid-column: span 3;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--surface-muted);
+}
+
+.orderHeroImg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* Poster card: full-bleed cover, title and CTA overlaid at the bottom. */
+.orderCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--surface-muted);
+  color: #fff;
+  isolation: isolate;
+}
+
+.orderCoverLoad {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+.orderCoverLoad img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orderAudience,
+.orderStatus {
+  position: absolute;
+  top: 10px;
+  z-index: 1;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.orderAudience {
+  left: 10px;
+  background: oklch(98% 0 0);
+  color: oklch(18% 0 0);
+}
+
+.orderStatus {
+  right: 10px;
+  background: oklch(0% 0 0 / 0.55);
+  color: #fff;
+}
+
+.orderStatus[data-state="closed"] {
+  background: oklch(0% 0 0 / 0.4);
+  color: oklch(80% 0 0);
+}
+
+.orderOverlay {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+  padding: 64px 14px 14px;
+  background: linear-gradient(to top, oklch(0% 0 0 / 0.85), oklch(0% 0 0 / 0));
+}
+
+.orderTitle {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orderMeta {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: oklch(100% 0 0 / 0.72);
+  font-size: 12px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orderCta,
+.orderCtaDisabled {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  corner-shape: round;
+}
+
+.orderCta {
+  background: #fff;
+  color: #111;
+}
+
+.orderCta:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.orderCtaDisabled {
+  background: oklch(100% 0 0 / 0.18);
+  color: oklch(100% 0 0 / 0.7);
+}
+
+.orderEmpty {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* 学院大师课程 / 赛事活动：进 feed 的专用板。 */
+.boardGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.boardCard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  animation: feedCardIn 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.boardCover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background:
+    radial-gradient(120% 90% at 20% 10%, oklch(72% 0.14 var(--h, 210) / 0.35), transparent 55%),
+    linear-gradient(160deg, oklch(28% 0.04 var(--h, 210)), oklch(18% 0.03 var(--h, 210)));
+  color: inherit;
+  text-decoration: none;
+}
+
+.boardCoverLoad {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.boardCoverLoad img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.boardTag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  corner-shape: round;
+}
+
+.boardBody {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.boardAvatar {
+  flex: none;
+}
+
+.boardCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.boardTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.boardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.contestFallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  padding: 16px;
+  background: linear-gradient(to top, oklch(0% 0 0 / 0.55), transparent 60%);
+  color: #fff;
+}
+
+.contestSlogan {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.contestSloganSub {
+  color: oklch(100% 0 0 / 0.78);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+@media (max-width: 1100px) {
+  .boardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .boardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .orderGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .orderHero {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .orderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* Phone: skip the wide hero so filters sit tight above the card grid. */
+  .orderHero {
+    display: none;
+  }
+
+  /* 移动端：筛选项 + 搜索压成一行。 */
+  .orderTools {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .orderFilters {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .orderFilter {
+    flex: 0 1 auto;
+    max-width: 4.75em;
+  }
+
+  .orderSelect {
+    min-height: 28px;
+    height: 28px;
+    padding: 0 4px 0 8px;
+    gap: 2px;
+    font-size: 11px;
+  }
+
+  .orderMenu {
+    min-width: 132px;
+  }
+
+  .orderOption {
+    min-height: 40px;
+    height: 40px;
+    font-size: 12px;
+  }
+
+  /* 默认只显示搜索图标；展开后输入框占满一行（筛选暂时让位）。 */
+  .orderSearchWrap {
+    flex: 0 0 auto;
+    max-width: none;
+    margin-left: auto;
+  }
+
+  .orderSearchWrap[data-open] {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .orderTools:has(.orderSearchWrap[data-open]) .orderFilters {
+    display: none;
+  }
+
+  .orderSearchToggle {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--foreground);
+    cursor: pointer;
+    corner-shape: round;
+}
+
+  .orderSearchWrap[data-open] .orderSearchToggle {
+    display: none;
+  }
+
+  .orderSearchClose {
+    box-sizing: border-box;
+    display: none;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    corner-shape: round;
+}
+
+  .orderSearchWrap[data-open] .orderSearchClose {
+    display: inline-flex;
+  }
+
+  .orderSearch {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    min-height: 36px;
+    height: 36px;
+    margin-left: 0;
+    padding: 0 8px 0 28px;
+    font-size: 12px;
+    background-position: 8px center;
+    background-size: 13px 13px;
+  }
+
+  .orderSearchWrap[data-open] .orderSearch {
+    display: block;
+  }
+}
+
+/* ---- Feed tab row + mobile filter dropdown ---- */
+.feedTabRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filterMenuWrap {
+  display: none;
+  position: relative;
+  flex: none;
+}
+
+.filterTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.filterTrigger:focus-visible,
+.filterOption:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.filterMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  min-width: 168px;
+  max-height: min(60vh, 360px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface-raised, var(--surface));
+  box-shadow: 0 12px 32px oklch(0% 0 0 / 0.28);
+}
+
+.filterOption {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10.5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filterOption[aria-selected="true"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  /* Tabs scroll sideways inside their own lane so they never slide under the filter button. */
+  .feedTabRow > .feedTitleRow {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .feedTabRow > .feedTitleRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feedTabRow > .feedTitleRow :global(nav) {
+    width: max-content;
+    padding-inline: 2px;
+  }
+
+  /* 移动端暂时隐藏「全部」下拉触发，直接露出二级分类 chips。 */
+}
+
+/* iPhone Duo inner landscape: bento home — left create+acts, right feed pane.
+   Visual tokens unchanged; layout-only. */
+@media (hover: none) and (pointer: coarse) and (min-width: 940px) and (max-width: 970px) and (max-height: 720px) {
+  .home {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px;
+    padding-top: 8px;
+    height: 100%;
+    min-height: 0;
+    align-content: stretch;
+  }
+
+  .core {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .createRow {
+    gap: 8px;
+  }
+
+  .createHead {
+    min-height: 36px;
+  }
+
+  .tab {
+    height: 36px;
+    padding: 0 14px;
+  }
+
+  /* Duo is ≥901px wide; keep panel stacked so height stays usable. */
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .panel {
+    --create-cta-min: 88px;
+  }
+
+  .panelCta,
+  .filmSplit {
+    min-height: var(--create-cta-min);
+  }
+
+  .toolsSlot {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .tools {
+    gap: 6px;
+    min-height: 96px;
+    height: auto;
+  }
+
+  .acts {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+    align-content: start;
+  }
+
+  .actsTitle {
+    font-size: 15px;
+  }
+
+  .actsList {
+    --rail-gap: 10px;
+  }
+
+  .act {
+    gap: 4px;
+  }
+
+  .actMedia {
+    border-radius: 24px;
+  }
+
+  .actTitle {
+    font-size: 12px;
+  }
+
+  .actMeta {
+    font-size: 11px;
+  }
+
+  .feed {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+    /* Kill scroll-bleed: pane is already a column. */
+    --feed-grow: 0px !important;
+    --feed-shift: 0px !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    will-change: auto;
+  }
+
+  .feedBar {
+    top: 0;
+    gap: 4px;
+    padding-block: 4px 2px;
+  }
+
+  .storiesRow {
+    display: none;
+  }
+
+  .grid,
+  .boardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .orderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .orderHero {
+    display: none;
+  }
+}
+
+
+/* 最近项目 / 最近上新 cards: generated gradient cover (hue per card) instead of art. */
+.actCover {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 120% at 20% 0%, oklch(70% 0.14 var(--cover-hue, 250) / 0.55), transparent 60%),
+    linear-gradient(135deg, oklch(42% 0.12 var(--cover-hue, 250)), oklch(26% 0.08 calc(var(--cover-hue, 250) + 40)));
+  color: #fff;
+}
+
+.actCoverText {
+  max-width: 86%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+}
+
+@media (max-width: 720px) {
+  .actsList { scroll-snap-type: x proximity; }
+}
+
+/* ---- hover arrow on rail cards ---- */
+.actArrow {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--background) 62%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--foreground);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.act:hover .actArrow,
+.act:focus-visible .actArrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actArrow {
+    transition: none;
+    transform: none;
+  }
+}
+/* 首页动态: both rails share one grid cell so switching tabs never changes the section height. */
+.actsStage {
+  display: grid;
+}
+
+/* Same-size stage: the section keeps the taller rail's height, so tab switches never shift the page.
+   The inactive rail hides instantly (no cross-fade overlap) and the active one fades in. */
+.actsStage > .actsList {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  min-width: 0;
+  transition: opacity 180ms ease;
+}
+
+/* Activity cards: cover on top at 16:9, text right below. The stage keeps the taller (project) rail's height so tab switches never jump. */
+.actsStage > .actsList > .actsItem {
+  display: flex;
+}
+
+/* Activity rail: five cards fill the row at 16:9; the rest overflow and scroll sideways. */
+.actsStage > .actsList:first-child > .actsItem {
+  flex: 0 0 calc((100% - 4 * var(--rail-gap)) / 5);
+}
+
+@media (max-width: 1100px) {
+  .actsStage > .actsList:first-child > .actsItem {
+    flex-basis: calc((100% - var(--rail-gap)) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .actsStage > .actsList:first-child > .actsItem {
+    flex-basis: 78%;
+  }
+}
+
+/* Title sits right under the cover (normal 8px gap); any spare height stays empty below the card. */
+.actsStage > .actsList > .actsItem > .act {
+  align-content: start;
+  flex: 1 1 auto;
+}
+
+.actsStage > .actsList[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actsStage > .actsList,
+  .actsStage > .actsList[data-active="false"] {
+    transition: none;
+  }
+}

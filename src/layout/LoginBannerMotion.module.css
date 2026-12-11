@@ -1,0 +1,889 @@
+/* Product-window vignettes for the login carousel. Base styles are the settled
+   end state; animations only run while the parent slide has [data-active], so
+   each slide replays when it comes back into view. All sizes are in cqw of the
+   square stage so the scene scales with the dialog. */
+
+@property --tc {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: true;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  color: oklch(96% 0 0);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(80% 60% at 50% -10%, oklch(26% 0.008 260), transparent 70%),
+    oklch(11% 0.004 260);
+  --hl: oklch(80% 0.11 245);
+  --line: oklch(100% 0 0 / 0.08);
+  --line-strong: oklch(100% 0 0 / 0.14);
+  --muted: oklch(100% 0 0 / 0.46);
+  --panel: oklch(15.5% 0.004 260);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 8cqw 8cqw,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 8cqw 8cqw;
+  mask-image: radial-gradient(70% 55% at 50% 30%, #000, transparent 80%);
+  opacity: 0.55;
+}
+
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- shared window ---------- */
+
+.window {
+  position: absolute;
+  left: 7cqw;
+  top: 7cqw;
+  width: 86cqw;
+  height: 60cqw;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 1.8cqw;
+  background: var(--panel);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.06),
+    0 4cqw 10cqw -3cqw oklch(0% 0 0 / 0.7);
+  mask-image: linear-gradient(180deg, #000 76%, transparent 100%);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4.4cqw;
+  padding: 0 2.2cqw;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.6cqw;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.barTitle {
+  color: oklch(100% 0 0 / 0.82);
+  font-weight: 500;
+}
+
+.barMeta {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.body {
+  position: relative;
+  height: calc(100% - 4.4cqw);
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(2.4cqw);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hold {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    left: 7.4cqw;
+  }
+}
+
+@keyframes tc {
+  from {
+    --tc: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+[data-active] .window,
+[data-active] .promptCard {
+  animation: enter 0.7s var(--ease) both;
+}
+
+/* ---------- film: viewer + timeline ---------- */
+
+.timecode::before {
+  counter-reset: tc var(--tc);
+  content: "00:00:" counter(tc, decimal-leading-zero);
+}
+
+.timecode {
+  --tc: 12;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.viewer {
+  position: relative;
+  height: 32cqw;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: oklch(8% 0 0);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.frame:last-child {
+  opacity: 1;
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 0.8cqw;
+  padding: 1.2cqw 2.4cqw 0;
+}
+
+.ruler {
+  height: 1.6cqw;
+  margin-left: 5cqw;
+  background:
+    linear-gradient(90deg, var(--line-strong) 1px, transparent 1px) 0 100% / 4cqw 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 1.6cqw) 0 100% / 100% 40% no-repeat;
+}
+
+.trackRow {
+  display: grid;
+  grid-template-columns: 4cqw 1fr;
+  align-items: center;
+  gap: 1cqw;
+}
+
+.trackLabel {
+  color: var(--muted);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 1.3cqw;
+}
+
+.clips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4cqw;
+  height: 6.4cqw;
+}
+
+.clip {
+  overflow: hidden;
+  border-radius: 0.7cqw;
+  opacity: 0.45;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.clip:last-child {
+  opacity: 1;
+  outline-color: var(--hl);
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 0.3cqw;
+  height: 3.4cqw;
+}
+
+.wave span {
+  flex: 1;
+  height: var(--h);
+  border-radius: 1px;
+  background: oklch(100% 0 0 / 0.22);
+}
+
+.playhead {
+  position: absolute;
+  top: 0.6cqw;
+  bottom: -0.6cqw;
+  left: calc(100% - 2.4cqw);
+  width: 1px;
+  background: var(--hl);
+}
+
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -0.6cqw;
+  width: 1.2cqw;
+  height: 1.2cqw;
+  border-radius: 0.3cqw 0.3cqw 50% 50%;
+  background: var(--hl);
+  corner-shape: round;
+}
+
+[data-active] .timecode {
+  animation: tc 3.2s linear 0.6s both;
+}
+
+[data-active] .viewer {
+  animation: drift 4.2s var(--ease) both;
+}
+
+/* Shot i is live while the playhead crosses its quarter: 0.6s + i × 0.8s. */
+[data-active] .frame {
+  animation: hold 0.8s linear calc(0.6s + var(--i) * 0.8s);
+}
+
+[data-active] .frame:first-child {
+  animation: hold 1.4s linear;
+}
+
+[data-active] .frame:last-child {
+  animation: fade 0.2s linear 3s both;
+}
+
+[data-active] .clip {
+  animation: clipOn 0.8s linear calc(0.6s + var(--i) * 0.8s);
+}
+
+[data-active] .clip:last-child {
+  animation: clipLast 0.2s linear 3s both;
+}
+
+@keyframes clipOn {
+  0%,
+  100% {
+    opacity: 1;
+    outline-color: var(--hl);
+  }
+}
+
+@keyframes clipLast {
+  from {
+    opacity: 0.45;
+    outline-color: var(--line);
+  }
+}
+
+[data-active] .playhead {
+  animation: sweep 3.2s linear 0.6s both;
+}
+
+/* ---------- canvas: board with nodes ---------- */
+
+.board {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(oklch(100% 0 0 / 0.1) 1px, transparent 1.2px) 0 0 / 2.4cqw 2.4cqw;
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.link {
+  fill: none;
+  stroke: oklch(100% 0 0 / 0.32);
+  stroke-width: 0.18;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.spark {
+  fill: var(--hl);
+}
+
+.node {
+  position: absolute;
+  width: 21cqw;
+  border: 1px solid var(--line-strong);
+  border-radius: 1.2cqw;
+  background: oklch(18% 0.004 260);
+  box-shadow: 0 2cqw 4cqw -1.5cqw oklch(0% 0 0 / 0.6);
+}
+
+.node[data-last] {
+  border-color: var(--hl);
+}
+
+.nodeMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1.1cqw 1.1cqw 0 0;
+  background: oklch(13% 0 0);
+}
+
+.nodeLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 1.4cqw;
+  opacity: 0;
+  background: linear-gradient(100deg, transparent 30%, oklch(100% 0 0 / 0.06) 50%, transparent 70%) 0 0 / 200% 100%,
+    oklch(14% 0 0);
+}
+
+.nodeFoot {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  height: 3.4cqw;
+  padding: 0 1.2cqw;
+  color: oklch(100% 0 0 / 0.72);
+  font-size: 1.4cqw;
+}
+
+.portIn,
+.portOut {
+  position: absolute;
+  top: calc(21cqw * 9 / 32 - 0.55cqw);
+  width: 1.1cqw;
+  height: 1.1cqw;
+  border: 1px solid oklch(100% 0 0 / 0.5);
+  border-radius: 50%;
+  background: var(--panel);
+  corner-shape: round;
+}
+
+.portIn {
+  left: -0.6cqw;
+}
+
+.portOut {
+  right: -0.6cqw;
+}
+
+.node:first-of-type .portIn,
+.node[data-last] .portOut {
+  display: none;
+}
+
+.cursor {
+  position: absolute;
+  left: 70cqw;
+  top: 13cqw;
+  width: 2.6cqw;
+  height: 2.6cqw;
+  fill: oklch(98% 0 0);
+  stroke: oklch(0% 0 0 / 0.6);
+  stroke-width: 0.8;
+  filter: drop-shadow(0 0.4cqw 0.6cqw oklch(0% 0 0 / 0.5));
+}
+
+[data-active] .node {
+  animation: enter 0.6s var(--ease) calc(0.25s + var(--i) * 0.12s) both;
+}
+
+[data-active] .link {
+  animation: draw 0.6s var(--ease) calc(0.6s + var(--i) * 0.25s) both;
+}
+
+[data-active] .cursor {
+  animation:
+    cursorIn 0.75s var(--ease) 1.2s both,
+    press 0.22s ease 2s;
+}
+
+@keyframes cursorIn {
+  from {
+    opacity: 0;
+    transform: translate(-22cqw, 33cqw);
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+@keyframes press {
+  50% {
+    transform: scale(0.82);
+  }
+}
+
+[data-active] .node[data-last] {
+  animation:
+    enter 0.6s var(--ease) 0.49s both,
+    selectIn 0.2s ease 2.05s backwards;
+}
+
+@keyframes selectIn {
+  from {
+    border-color: var(--line-strong);
+  }
+}
+
+[data-active] .nodeLoading {
+  animation:
+    loading 2.8s linear,
+    shimmer 1.1s linear infinite;
+}
+
+@keyframes loading {
+  0%,
+  86% {
+    opacity: 1;
+  }
+}
+
+[data-active] .node[data-last] img {
+  animation: wipe 0.7s var(--ease) 2.35s both;
+}
+
+/* ---------- short: prompt to vertical cut ---------- */
+
+.promptCard {
+  position: absolute;
+  left: 7cqw;
+  top: 22cqw;
+  width: 42cqw;
+  padding: 2cqw;
+  border: 1px solid var(--line-strong);
+  border-radius: 1.8cqw;
+  background: var(--panel);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.06),
+    0 4cqw 10cqw -3cqw oklch(0% 0 0 / 0.7);
+}
+
+.promptLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8cqw;
+  color: var(--muted);
+  font-size: 1.4cqw;
+}
+
+.promptText {
+  margin: 1.4cqw 0 2.4cqw;
+  font-size: 2.2cqw;
+  line-height: 1.45;
+  color: oklch(100% 0 0 / 0.9);
+}
+
+.promptText span {
+  display: inline-block;
+}
+
+.promptFoot {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+}
+
+.chip {
+  padding: 0.6cqw 1.2cqw;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  color: oklch(100% 0 0 / 0.66);
+  font-size: 1.3cqw;
+  font-variant-numeric: tabular-nums;
+  corner-shape: round;
+}
+
+.generate {
+  margin-left: auto;
+  padding: 0.8cqw 1.8cqw;
+  border-radius: 99px;
+  background: oklch(97% 0 0);
+  color: oklch(15% 0 0);
+  font-size: 1.4cqw;
+  font-weight: 500;
+  corner-shape: round;
+}
+
+.phone {
+  position: absolute;
+  left: 55cqw;
+  top: 7cqw;
+  width: 33cqw;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 3.6cqw;
+  background: oklch(8% 0 0);
+  box-shadow:
+    inset 0 0 0 0.6cqw oklch(12% 0 0),
+    0 4cqw 10cqw -3cqw oklch(0% 0 0 / 0.75);
+  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+}
+
+.phone img {
+  border-radius: 3cqw;
+}
+
+.storyBar {
+  position: absolute;
+  top: 2.2cqw;
+  left: 2.4cqw;
+  right: 2.4cqw;
+  height: 0.35cqw;
+  border-radius: 99px;
+  background: oklch(100% 0 0 / 0.25);
+  overflow: hidden;
+  corner-shape: round;
+}
+
+.storyBar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: oklch(100% 0 0 / 0.95);
+  transform-origin: left;
+  transform: scaleX(0.62);
+}
+
+.subtitle {
+  position: absolute;
+  left: 2.4cqw;
+  right: 2.4cqw;
+  top: 33cqw;
+  text-align: center;
+  white-space: pre-wrap;
+  font-size: 2.4cqw;
+  font-weight: 500;
+  text-shadow: 0 0.2cqw 1cqw oklch(0% 0 0 / 0.8);
+}
+
+[data-active] .promptText span {
+  animation: wipe 1.1s steps(22, end) 0.45s both;
+}
+
+[data-active] .generate {
+  animation: press 0.24s ease 1.6s;
+}
+
+[data-active] .phone {
+  animation: phoneIn 0.8s var(--ease) 1.75s both;
+}
+
+@keyframes phoneIn {
+  from {
+    opacity: 0;
+    transform: translateY(3cqw) scale(0.97);
+    filter: blur(1cqw);
+  }
+}
+
+[data-active] .phone img {
+  animation: drift 3s ease-out 1.75s both;
+}
+
+[data-active] .storyBar::after {
+  animation: grow 2.4s linear 1.9s both;
+}
+
+.subtitle span {
+  display: inline-block;
+}
+
+[data-active] .subtitle span {
+  animation: wordOn 0.25s ease calc(2.3s + var(--i) * 0.3s) both;
+}
+
+@keyframes wordOn {
+  from {
+    opacity: 0.25;
+    transform: translateY(0.4cqw);
+  }
+}
+
+/* ---------- script: sources to screenplay ---------- */
+
+.doc {
+  display: grid;
+  grid-template-columns: 23cqw 1fr;
+  height: 100%;
+}
+
+.sources {
+  display: grid;
+  align-content: start;
+  gap: 0.4cqw;
+  margin: 0;
+  padding: 1.6cqw 1.2cqw;
+  list-style: none;
+  border-right: 1px solid var(--line);
+}
+
+.sources li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.4cqw 0.9cqw;
+  padding: 1cqw;
+  border-radius: 0.9cqw;
+  color: oklch(100% 0 0 / 0.62);
+  font-size: 1.4cqw;
+}
+
+.sources li span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sources li[data-on] {
+  background: oklch(100% 0 0 / 0.05);
+  color: oklch(100% 0 0 / 0.92);
+}
+
+.sources em {
+  grid-column: 2;
+  position: relative;
+  overflow: hidden;
+  height: 0.35cqw;
+  margin-top: 0.4cqw;
+  border-radius: 99px;
+  background: oklch(100% 0 0 / 0.1);
+  font-size: 0;
+  corner-shape: round;
+}
+
+.sources em::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hl);
+  transform-origin: left;
+  transform: scaleX(0.72);
+}
+
+.page {
+  padding: 2.6cqw 4cqw;
+  font-family: "Courier Prime", ui-monospace, "SF Mono", Menlo, "PingFang SC", monospace;
+  font-size: 1.6cqw;
+  line-height: 1.6;
+  color: oklch(100% 0 0 / 0.84);
+}
+
+.ln {
+  margin: 0 0 1.6cqw;
+}
+
+.slug {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: oklch(100% 0 0 / 0.95);
+}
+
+.action {
+  color: oklch(100% 0 0 / 0.66);
+}
+
+.character {
+  margin-bottom: 0.2cqw;
+  padding-left: 14cqw;
+  letter-spacing: 0.06em;
+}
+
+.dialogue {
+  padding: 0 7cqw;
+}
+
+.caret {
+  display: block;
+  width: 0.25cqw;
+  height: 2.2cqw;
+  margin-left: 7cqw;
+  background: var(--hl);
+  animation: blink 1s steps(1) infinite;
+}
+
+[data-active] .sources li {
+  animation: enter 0.5s var(--ease) calc(0.25s + var(--i) * 0.1s) both;
+}
+
+[data-active] .sources em::after {
+  animation: grow 2.6s var(--ease) 0.5s both;
+}
+
+[data-active] .ln {
+  animation: wipe 0.45s steps(14, end) calc(0.6s + var(--i) * 0.42s) both;
+}
+
+[data-active] .caret {
+  animation:
+    fade 0.1s linear 3.5s both,
+    blink 1s steps(1) 3.6s infinite;
+}
+
+/* ---------- asset: library grid ---------- */
+
+.tabs {
+  display: inline-flex;
+  gap: 1.8cqw;
+}
+
+.tabs span[data-on] {
+  color: oklch(100% 0 0 / 0.92);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4cqw;
+  padding: 2cqw;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 1.1cqw;
+  background: oklch(13% 0 0);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.card img {
+  position: absolute;
+  inset: 0;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: linear-gradient(180deg, transparent 55%, oklch(0% 0 0 / 0.65));
+  corner-shape: inherit;
+}
+
+.cardName {
+  position: absolute;
+  left: 1.2cqw;
+  bottom: 1cqw;
+  z-index: 1;
+  font-size: 1.4cqw;
+  font-weight: 500;
+}
+
+.cardNew::after {
+  box-shadow: inset 0 0 0 1px var(--hl);
+}
+
+.toast {
+  position: absolute;
+  top: 2cqw;
+  right: 2cqw;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqw;
+  padding: 1cqw 1.6cqw;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: oklch(20% 0.004 260 / 0.92);
+  backdrop-filter: blur(8px);
+  font-size: 1.4cqw;
+  box-shadow: 0 2cqw 4cqw -1.5cqw oklch(0% 0 0 / 0.6);
+  corner-shape: round;
+}
+
+.toastDot {
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: var(--hl);
+  corner-shape: round;
+}
+
+[data-active] .card {
+  animation: enter 0.5s var(--ease) calc(0.25s + var(--i) * 0.07s) both;
+}
+
+[data-active] .cardNew {
+  animation: drop 0.7s var(--ease) 1.2s both;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3cqw) scale(1.06);
+  }
+}
+
+[data-active] .toast {
+  animation: enter 0.5s var(--ease) 1.7s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage *::before,
+  .stage *::after {
+    animation: none !important;
+  }
+}

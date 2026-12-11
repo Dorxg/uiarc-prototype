@@ -1,0 +1,52 @@
+{
+  "name": "distortion-waves",
+  "version": "0.1.0",
+  "description": "A colourful distortion wave for React: it opens from a button, an edge or an avatar and carries one view into another, bending the live DOM with a soft swell, progressive blur and chromatic aberration",
+  "keywords": [
+    "react",
+    "transition",
+    "animation",
+    "wave",
+    "distortion",
+    "webgl",
+    "shader",
+    "ripple",
+    "chromatic-aberration",
+    "ai"
+  ],
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.es.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.es.js"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "sideEffects": false,
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "author": "Jakub Antalik",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jakubantalik/Libraries.dev.git",
+    "directory": "packages/distortion-waves"
+  },
+  "homepage": "https://libraries.dev/waves",
+  "bugs": {
+    "url": "https://github.com/Jakubantalik/Libraries.dev/issues"
+  },
+  "files": [
+    "dist"
+  ]
+}

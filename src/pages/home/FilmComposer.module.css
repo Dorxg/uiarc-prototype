@@ -1,0 +1,31 @@
+form.composer {
+  --composer-min-rows: 3;
+  --composer-max-rows: 8;
+  margin: 14px;
+  width: calc(100% - 28px);
+  padding: 14px 16px 12px;
+  gap: 11px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 6px 0 4px;
+}
+
+.send {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  corner-shape: round;
+}

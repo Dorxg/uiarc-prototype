@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
+import styles from "./BusinessPopover.module.css";
+
+// Both codes live in public/assets/business/. The business code is the one the home prototype already used.
+const BUSINESS_QR = `${import.meta.env.BASE_URL}assets/business/business-qr.png`;
+const WECHAT_QR = `${import.meta.env.BASE_URL}assets/business/wechat-qr.png`;
+// Business form address. Not provided yet: while this is empty the link is clickable but stays on the page.
+// Set it to the real form URL and the link opens it in a new tab.
+const BUSINESS_FORM_URL = "";
+
+// Each caption is one short line in Chinese; the English captions are split so they fit the ~138px column.
+const COPY = {
+  zh: {
+    title: "商务合作",
+    business: ["提交信息加入商务群"],
+    wechat: ["模型与品牌合作咨询"],
+    businessQrAlt: "商务群二维码",
+    wechatQrAlt: "微信咨询二维码",
+  },
+  en: {
+    title: "Business",
+    business: ["Submit details to", "join official group"],
+    wechat: ["Contact us for", "model & brand partners"],
+    businessQrAlt: "Business group QR code",
+    wechatQrAlt: "WeChat contact QR code",
+  },
+} as const;
+
+function CaptionLines({ lines }: { lines: readonly string[] }) {
+  return (
+    <>
+      {lines.map((line, index) => (
+        <span key={line}>
+          {index > 0 ? <br /> : null}
+          {line}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Top-bar trigger that shows two QR codes in a small card on hover (or keyboard focus, or a click for touch).
+ * Closes when the pointer leaves, focus leaves, Escape is pressed, or the user clicks outside.
+ */
+export function BusinessPopover({
+  triggerClassName,
+  placement = "bottom",
+  children,
+}: {
+  triggerClassName?: string;
+  /** "left" opens the card beside the trigger, for use inside a dropdown menu. */
+  placement?: "bottom" | "left";
+  children: ReactNode;
+}) {
+  const { locale } = useLocale();
+  const copy = COPY[locale.startsWith("zh") ? "zh" : "en"];
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <span
+      ref={wrapRef}
+      className={styles.wrap}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") setOpen(false);
+      }}
+      onFocus={() => setOpen(true)}
+      onBlur={(event) => {
+        if (!wrapRef.current?.contains(event.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className={triggerClassName}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {children}
+      </button>
+      {open ? (
+        <span
+          className={placement === "left" ? `${styles.popover} ${styles.popoverLeft}` : styles.popover}
+          role="dialog"
+          aria-label={copy.title}
+        >
+          <span className={styles.card}>
+            <span className={styles.codes}>
+              <span className={styles.code}>
+                {/* title="" suppresses the native browser tooltip that some engines show from alt. */}
+                <img src={BUSINESS_QR} alt={copy.businessQrAlt} title="" width={400} height={400} />
+                <a
+                  className={styles.captionLink}
+                  href={BUSINESS_FORM_URL || "#"}
+                  title=""
+                  target={BUSINESS_FORM_URL ? "_blank" : undefined}
+                  rel={BUSINESS_FORM_URL ? "noopener noreferrer" : undefined}
+                  onClick={(event) => {
+                    if (!BUSINESS_FORM_URL) event.preventDefault();
+                  }}
+                >
+                  <CaptionLines lines={copy.business} />
+                  <svg className={styles.arrow} viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                    <path
+                      d="M1.5 5h7M5.5 2 8.5 5l-3 3"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
+              </span>
+              <span className={styles.code}>
+                <img src={WECHAT_QR} alt={copy.wechatQrAlt} title="" width={500} height={500} />
+                <span className={styles.caption}>
+                  <CaptionLines lines={copy.wechat} />
+                </span>
+              </span>
+            </span>
+          </span>
+        </span>
+      ) : null}
+    </span>
+  );
+}

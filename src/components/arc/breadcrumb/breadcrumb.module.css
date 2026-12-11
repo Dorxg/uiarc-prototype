@@ -1,0 +1,134 @@
+/* One row; the last crumb absorbs leftover width and middle-truncates. */
+.list {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.list li {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  white-space: nowrap;
+}
+
+.list li:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.list li > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--border-strong);
+  stroke-width: 1.75;
+}
+
+/* Each crumb reserves the width of its medium weight label, so becoming the current page never shifts the path. */
+.list a,
+.list li > button {
+  display: inline-flex;
+  flex-direction: column;
+  border-radius: 9px;
+  padding: 4px 2px;
+}
+
+.list a::after,
+.list li > button::after {
+  height: 0;
+  overflow: hidden;
+  content: attr(data-label);
+  font-weight: 500;
+  visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.list li > button {
+  border: 0;
+  margin: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.list a,
+.list li > button {
+  color: var(--text-secondary);
+  text-decoration: underline 1px;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+
+.list [aria-current="page"] {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent-strong);
+  font-weight: 500;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+/* Middle ellipsis: start fades with …, end stays pinned. */
+.mid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.midStart {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.midEnd {
+  overflow: hidden;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.midEnd > bdi {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list a:hover,
+  .list li > button:hover {
+    color: var(--accent-strong);
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list a,
+  .list li > button,
+  .list [aria-current="page"] {
+    transition: none;
+  }
+}

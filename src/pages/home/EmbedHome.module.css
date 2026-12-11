@@ -1,0 +1,6 @@
+.embed {
+  min-height: 100%;
+  padding: 8px 0 48px;
+  background: transparent;
+  color: var(--foreground);
+}

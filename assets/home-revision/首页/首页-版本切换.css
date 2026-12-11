@@ -1,0 +1,16 @@
+/* 首页版本切换：左下角固定，沿用基座分段 .seg，紧贴侧栏右侧 */
+.ver-switch {
+  position: fixed;
+  left: calc(var(--sidebar-edge, 82px) + var(--spacing-spacing-base));
+  bottom: var(--spacing-spacing-base);
+  z-index: 50;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  height: var(--spacing-spacing-xl);
+  box-shadow: 0 var(--spacing-spacing-xxs) var(--spacing-spacing-base) var(--surface-media-scrim);
+  backdrop-filter: blur(var(--spacing-spacing-s));
+}
+.ver-switch .seg__item { display: grid; place-items: center; padding: 0 var(--spacing-spacing-m); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); text-decoration: none; }
+.ver-switch .seg__item:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: calc(-1 * var(--core-borderwidth-2)); }
+@media (max-width: 767px) { .ver-switch { display: none; } }

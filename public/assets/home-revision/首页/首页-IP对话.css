@@ -1,0 +1,855 @@
+/* 首页 · IP 对话弹窗：点右下角的 Vimo 弹出，由 首页-IP对话.js 挂到 body
+   面板和输入框按 Figma「悬浮对话」（18295:43960）的 chat / input 组件：450 宽深色面板、56 高顶栏、底部 124 高输入框
+   打开后 Vimo 收起来，面板贴右边、上下右各留 4，占在它原来的位置；拖左边 / 上边 / 左上角改大小（记在本地，双击把手恢复默认）；
+   顶栏「放大」铺满视口，内容收成居中一栏，「缩小」回到右边；「收起」关掉面板，Vimo 再出来
+   对话、输入框浮层、提问记录、历史会话按 Figma ❖ Product Components（8969:46184）的 chat / input / input下拉 */
+/* ../基座/组件/tooltip.css?v=5-where */
+/* 气泡提示 */
+
+/* 零优先级：组件自己定位（absolute / fixed / sticky）的带提示按钮不被改回 relative；这份样式常被后加载的组件样式再引一次，靠先后顺序压不住 */
+:where([data-tip], [data-tooltip-rich]) { position: relative; }
+
+[data-tip]::after { content: attr(data-tip); }
+
+[data-tip]::after, .tooltip-bubble {
+  position: absolute;
+  bottom: calc(100% + var(--spacing-spacing-s));
+  left: 50%;
+  z-index: 25;
+  padding: var(--spacing-spacing-xs) var(--spacing-spacing-n1);
+  border: var(--core-borderwidth-1) solid var(--border-modal-border);
+  border-radius: var(--radius-radius-m);
+  background: var(--surface-modal-surface);
+  color: var(--text-secondary);
+  font-family: var(--core-font-font-family-font-family-cn), "PingFang SC", sans-serif;
+  font-size: var(--core-font-font-size-font-12);
+  font-weight: var(--core-font-font-weight-regular);
+  line-height: var(--core-font-line-height-font-12);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, var(--spacing-spacing-xxs));
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
+/* 靠近容器顶部的入口向下提示；末尾入口右对齐，避免裁切。 */
+[data-tip][data-tip-placement="bottom"]::after { top: calc(100% + var(--spacing-spacing-s)); bottom: auto; }
+[data-tip][data-tip-align="end"]::after { left: auto; right: 0; transform: translateY(var(--spacing-spacing-xxs)); }
+[data-tip][data-tip-align="end"]:is(:hover, :focus-visible)::after { transform: none; }
+
+/* 带快捷键的提示复用气泡规格，按键作为独立键帽展示。 */
+[data-tooltip-rich] > .tooltip-bubble { display: flex; align-items: center; gap: var(--spacing-spacing-s); visibility: hidden; }
+[data-tooltip-rich]:is(:hover, :focus-visible):not(:disabled) > .tooltip-bubble { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+/* 弹窗滚动区首行上方会被裁切，改在入口右侧展开。 */
+[data-tooltip-rich][data-tip-placement="right"] > .tooltip-bubble { top: 50%; bottom: auto; left: calc(100% + var(--spacing-spacing-s)); transform: translate(var(--spacing-spacing-xxs), -50%); }
+[data-tooltip-rich][data-tip-placement="right"]:is(:hover, :focus-visible):not(:disabled) > .tooltip-bubble { transform: translate(0, -50%); }
+.tooltip-bubble kbd { padding: 0 var(--spacing-spacing-xxs); border: var(--core-borderwidth-1) solid var(--border-input-pressed); border-radius: var(--radius-radius-s); background: var(--surface-input); color: var(--text-secondary-weak-hover); font: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  [data-tip]::after, [data-tooltip-rich] > .tooltip-bubble { transition: none; }
+}
+
+/* 需要避开画布裁切、独立定位的提示共用同一套表面与文字规格。 */
+.tooltip-bubble[hidden] { display: none; }
+
+
+
+/* 有的页面整页改成了 content-box（画布），面板和它的弹窗按 border-box 排，这里自己定 */
+:is(.ipchat, .ipchat-archive, .ipchat-quick, .ipchat-quick-add),
+:is(.ipchat, .ipchat-archive, .ipchat-quick, .ipchat-quick-add) * { box-sizing: border-box; }
+
+.ipchat {
+  --ipchat-gap: var(--spacing-spacing-xxs);
+  position: fixed;
+  right: var(--ipchat-gap);
+  bottom: var(--ipchat-gap);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--ipchat-w, 450px), calc(100vw - var(--ipchat-gap) * 2));
+  height: min(var(--ipchat-h, 100dvh), calc(100dvh - var(--ipchat-gap) * 2));
+  border: var(--core-borderwidth-1) solid var(--border-search-input);
+  border-radius: var(--radius-radius-l);
+  background: var(--surface-background);
+  color: var(--text-secondary);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--core-common-black) 50%, transparent);
+  transform-origin: 100% 100%;
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1), height 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ipchat[hidden] { display: none; }
+.ipchat.is-resizing { transition: none; user-select: none; }
+.ipchat.is-in { animation: ipchat-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ipchat.is-out { animation: ipchat-out 180ms ease-in both; pointer-events: none; }
+@keyframes ipchat-in { from { opacity: 0; transform: translate(var(--spacing-spacing-l), var(--spacing-spacing-s)) scale(0.92); } }
+@keyframes ipchat-out { to { opacity: 0; transform: translate(var(--spacing-spacing-base), var(--spacing-spacing-xxs)) scale(0.95); } }
+.ipchat.is-max {
+  width: calc(100vw - var(--ipchat-gap) * 2);
+  height: calc(100dvh - var(--ipchat-gap) * 2);
+}
+/* 面板开着时 Vimo 整个收起，面板接替它的位置；收起面板后再出来 */
+body.is-ipchat .vimo { visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 160ms, visibility 0s 160ms; }
+body.is-ipchat-max .ver-switch { visibility: hidden; }
+body.is-ipchat .back-top { z-index: 29; }
+
+/* 拖拽把手：左边、上边、左上角，放大后不显示 */
+.ipchat__grip { position: absolute; z-index: 3; touch-action: none; }
+.ipchat__grip--x { top: var(--spacing-spacing-base); bottom: var(--spacing-spacing-base); left: calc(-1 * var(--spacing-spacing-xxs)); width: var(--spacing-spacing-s); cursor: ew-resize; }
+.ipchat__grip--y { top: calc(-1 * var(--spacing-spacing-xxs)); left: var(--spacing-spacing-base); right: var(--spacing-spacing-base); height: var(--spacing-spacing-s); cursor: ns-resize; }
+.ipchat__grip--xy { top: calc(-1 * var(--spacing-spacing-xxs)); left: calc(-1 * var(--spacing-spacing-xxs)); width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); cursor: nwse-resize; }
+.ipchat__grip--x::after, .ipchat__grip--y::after { content: ""; position: absolute; border-radius: var(--radius-radius-full); background: var(--border-search-input-pressed); opacity: 0; transition: opacity 160ms; }
+.ipchat__grip--x::after { top: 50%; left: 50%; width: var(--core-borderwidth-2); height: 40px; transform: translate(-50%, -50%); }
+.ipchat__grip--y::after { top: 50%; left: 50%; width: 40px; height: var(--core-borderwidth-2); transform: translate(-50%, -50%); }
+.ipchat__grip:hover::after, .ipchat.is-resizing .ipchat__grip::after { opacity: 1; }
+.ipchat.is-max .ipchat__grip { display: none; }
+
+/* 页面内嵌（剧本编辑器）：停在页面给的栏里、跟栏一样大，不浮层、不投影；顶栏项目下拉换成当前作品名 */
+.ipchat--docked { position: relative; right: auto; bottom: auto; z-index: auto; width: 100%; height: 100%; background: var(--surface-modal-surface); box-shadow: none; transition: none; }
+.ipchat__work { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); min-width: 0; color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-13); line-height: 18px; }
+.ipchat__work svg.i { flex: none; width: 14px; height: 14px; }
+.ipchat__work span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 浅色：icon-strong 在浅色主题里是白色，悬停 / 选中的图标改走 Secondary-hover；没字时发送键的箭头提亮；
+   下拉和浮层的黑投影在浅底上太重，只留一层淡的，跟编辑器顶栏的下拉一样 */
+[data-theme="light"] .ipchat { --icon-icon-strong: var(--icon-secondary-hover); }
+[data-theme="light"] .ipchat__send:disabled { color: var(--icon-secondary-disabled); }
+[data-theme="light"] :is(.ipchat__pop, .ipchat__plus-list, .ipchat__detail) { box-shadow: var(--shadow-dropdown); }
+
+/* 顶栏：品牌 | 项目下拉 …… 提问记录 / 新增会话 / 历史会话 / 放大 / 收起；面板拖窄时项目名先省略 */
+.ipchat__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); height: 56px; padding: 0 var(--spacing-spacing-base); }
+.ipchat__lead { display: flex; align-items: center; gap: var(--spacing-spacing-s); min-width: 0; }
+/* 品牌：头像是正在对话的那只 Vimo 的头（js 的 setWho 换图），「AI」走品牌渐变 */
+.ipchat__brand { flex: none; display: flex; align-items: center; gap: var(--spacing-spacing-s); color: var(--text-primary-white); font-size: var(--core-font-font-size-font-16); font-weight: 500; line-height: 22px; }
+.ipchat__brand b { font-weight: inherit; background: linear-gradient(90deg, var(--reference-primary-strong), var(--icon-icon-info)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ipchat__logo { flex: none; width: 28px; height: 28px; overflow: hidden; border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-full); background: radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--reference-primary) 45%, transparent), transparent), var(--surface-card); }
+.ipchat__logo img { display: block; width: 100%; height: 100%; }
+/* 顶栏头像是活的：不乱晃，而是做事——data-pose 换成对应姿势的切图（裁进圆里），data-mood 是对话里的状态：
+   listen 你打字时侧耳凑过来；think / talk 回答的整段都在琢磨：歪头往上看，右上冒一个转着点点的想法泡泡，外圈亮起；答完 joy 开心一跳；
+   停下来以后隔一会儿打个招呼（wave）、眨眨眼（blink）或翻翻书（read），久了没动静就窝着打盹（doze），一有动静醒过来 */
+.ipchat__logo { transition: box-shadow 240ms ease, border-color 240ms ease; }
+.ipchat__logo img { object-fit: cover; transform-origin: 50% 90%; animation: ipchat-head-breathe 3.6s ease-in-out infinite; transition: opacity 140ms ease, scale 140ms ease; }
+.ipchat__logo.is-swap img { opacity: 0; scale: 0.7; }
+.ipchat__logo[data-mood="listen"] img { animation: ipchat-head-listen 1.8s ease-in-out infinite; }
+.ipchat__logo:is([data-mood="think"], [data-mood="talk"]) { border-color: color-mix(in srgb, var(--reference-primary) 60%, transparent); box-shadow: 0 0 0 var(--core-borderwidth-2) color-mix(in srgb, var(--reference-primary) 22%, transparent); }
+.ipchat__logo:is([data-mood="think"], [data-mood="talk"]) img { animation: ipchat-head-ponder 2.6s ease-in-out infinite; }
+.ipchat__brand { position: relative; }
+.ipchat__think { position: absolute; top: calc(-1 * var(--spacing-spacing-s)); left: 18px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 3px 5px; border: var(--core-borderwidth-1) solid var(--border-modal-border); border-radius: var(--radius-radius-full); background: var(--surface-modal-surface); opacity: 0; scale: 0.4; transform-origin: 0 100%; transition: opacity 160ms ease, scale 220ms cubic-bezier(0.3, 1.4, 0.5, 1); pointer-events: none; }
+.ipchat__think::before { content: ""; position: absolute; bottom: -4px; left: -3px; width: 4px; height: 4px; border: inherit; border-radius: inherit; background: inherit; }
+.ipchat__think i { width: 3px; height: 3px; border-radius: var(--radius-radius-full); background: var(--reference-primary); animation: ipchat-think-dot 1.2s ease-in-out infinite; }
+.ipchat__think i:nth-child(2) { animation-delay: 0.15s; }
+.ipchat__think i:nth-child(3) { animation-delay: 0.3s; }
+.ipchat__brand:has(.ipchat__logo:is([data-mood="think"], [data-mood="talk"])) .ipchat__think { opacity: 1; scale: 1; animation: ipchat-think-float 2.6s ease-in-out infinite; }
+@keyframes ipchat-head-ponder { 0%, 100% { transform: translate(-0.5px, -0.5px) rotate(-10deg); } 45%, 55% { transform: translate(0.5px, -1px) rotate(-4deg) scale(1.03); } }
+@keyframes ipchat-think-dot { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-1.5px); } }
+@keyframes ipchat-think-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.5px; } }
+.ipchat__logo:is([data-pose="wave"], [data-pose="joy"], [data-pose="blink"]) img { object-position: 30% 4%; }
+.ipchat__logo:is([data-pose="read"], [data-pose="laptop"]) img { object-position: 50% 20%; animation: ipchat-head-read 2.2s ease-in-out infinite; }
+.ipchat__logo[data-pose="doze"] img { object-position: 50% 45%; animation: ipchat-head-doze 3.4s ease-in-out infinite; }
+.ipchat__logo[data-pose="wave"] img { animation: ipchat-head-wave 0.5s ease-in-out infinite alternate; }
+.ipchat__logo[data-once="hop"] { animation: ipchat-logo-hop 0.5s cubic-bezier(0.3, 0, 0.3, 1); }
+.ipchat__logo[data-once="cheer"] { animation: ipchat-logo-cheer 0.7s cubic-bezier(0.3, 0, 0.3, 1); }
+.ipchat__logo[data-once="wiggle"] { animation: ipchat-logo-wiggle 0.5s ease-in-out; }
+@keyframes ipchat-head-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-0.5px) scale(1.035); } }
+@keyframes ipchat-head-listen { 0%, 100% { transform: translate(-1px, 0) rotate(-7deg) scale(1.04); } 50% { transform: translate(-1px, -1px) rotate(-4deg) scale(1.06); } }
+@keyframes ipchat-head-read { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(0.5px) rotate(-3deg); } 60% { transform: translateY(0.5px) rotate(3deg); } }
+@keyframes ipchat-head-doze { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05, 0.97); } }
+@keyframes ipchat-head-wave { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes ipchat-logo-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } 70% { transform: translateY(0) scale(1.06, 0.94); } }
+@keyframes ipchat-logo-cheer { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-10deg) scale(1.08); } 50% { transform: translateY(0) rotate(0) scale(1.08, 0.92); } 70% { transform: translateY(-3px) rotate(8deg); } }
+@keyframes ipchat-logo-wiggle { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ipchat__logo, .ipchat__logo img, .ipchat__think, .ipchat__think i { animation: none !important; }
+}
+/* 可换 Vimo 时头像是按钮：右下角一枚品牌紫的切换角标，一眼看得出能换；不裁切，好让角标和提示露出来；悬停放大一点 */
+.ipchat__line { flex: none; width: var(--core-borderwidth-1); height: 12px; background: var(--surface-line); }
+.ipchat__lead .dropdown { min-width: 0; }
+.ipchat__lead .dropdown__trigger { min-width: 0; color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-13); line-height: 18px; }
+.ipchat__tools { flex: none; display: flex; gap: var(--spacing-spacing-xxs); }
+.ipchat__tool { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--icon-secondary); cursor: pointer; transition: background-color 150ms, color 150ms; }
+.ipchat__tool:hover, .ipchat__tool.is-open { background: var(--surface-card); color: var(--icon-icon-strong); }
+.ipchat__tool:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); outline-offset: -2px; }
+.ipchat__tool svg.i { width: 16px; height: 16px; }
+.ipchat.is-history .ipchat__tools [data-act="history"] { background: var(--surface-card); color: var(--icon-icon-strong); }
+.ipchat [hidden] { display: none !important; }
+/* 放大（Figma 18355:54504）：底色换 chat bg，顶栏只留品牌 */
+.ipchat.is-max { background: var(--surface-chat-bg); }
+.ipchat.is-max :is(.ipchat__line, .ipchat__lead .dropdown) { display: none; }
+
+/* 内容一栏：贴边时贴满面板；放大后居中 1200 宽（欢迎页收成 768），输入框在栏里留 12（1176 宽） */
+.ipchat__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ipchat__col { width: 100%; max-width: 1200px; margin: 0 auto; }
+.ipchat__foot > .ipchat__col { max-width: 1176px; }
+/* 欢迎页：Vimo 招呼卡 → 我可以帮你（六个技能，点了直接问）→ 猜你想问（每次三条，换一换轮着出），三块依次浮上来
+   招呼卡里的形象用 IP 预览的站姿分层切图（身子 / 放下的手 / 眨眼 / 举起的手），点的哪只 Vimo 就是哪只，头从卡片上沿探出来；
+   一直呼吸、隔几秒眨眼，打开和新会话时招一次手，鼠标移上去再招一次；一直没人操作时自己找点事做（js 的 IDLE，样式见下面「小动作」） */
+.ipchat__welcome { container-type: inline-size; display: grid; gap: var(--spacing-spacing-l); padding: var(--spacing-spacing-xl) var(--spacing-spacing-l) var(--spacing-spacing-l); }
+.ipchat.is-max .ipchat__welcome { max-width: 768px; padding-top: calc(var(--spacing-spacing-xxl) + var(--spacing-spacing-xl)); }
+.ipchat.is-chatting .ipchat__welcome { display: none; }
+.ipchat__welcome > * { animation: ipchat-msg 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ipchat__welcome > :nth-child(2) { animation-delay: 80ms; }
+.ipchat__welcome > :nth-child(3) { animation-delay: 160ms; }
+
+.ipchat__hero { --ip-h: 142px; --ip-arm-o: 29.6% 52%; position: relative; display: flex; align-items: center; min-height: 132px; padding: var(--spacing-spacing-n2) 140px var(--spacing-spacing-n2) var(--spacing-spacing-n2); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-xl); background: radial-gradient(90% 130% at 100% 100%, color-mix(in srgb, var(--reference-primary) 24%, transparent), transparent 70%), radial-gradient(60% 90% at 72% 0%, color-mix(in srgb, var(--icon-icon-info) 12%, transparent), transparent 75%), var(--surface-card); }
+/* 三只切图里头的占比不同，高度各自调到头一样大；--ip-arm-o 是举起那只手的肩关节，同 IP 预览的 --stand-arm-o */
+.ipchat__hero[data-char="fox"] { --ip-h: 148px; --ip-arm-o: 34.7% 54.1%; }
+.ipchat__hero[data-char="sprite"] { --ip-h: 136px; --ip-arm-o: 24.7% 62.1%; }
+/* Lumi 两只大耳朵比另外两只宽，往右边贴一点，免得耳朵压到「切换陪伴」 */
+.ipchat__hero[data-char="sprite"] .ipchat__ip { right: var(--spacing-spacing-s); }
+.ipchat__hero-text { display: grid; gap: var(--spacing-spacing-base); min-width: 0; }
+/* 切换陪伴：问候下面单独一行的小胶囊，字 + 三只的小头像，当前那只一圈品牌紫；悬停头像的提示往下出，不盖问候；
+   面板拖窄放不下时只留头像；第一次打开时头像挨个蹦一下（.is-hint，js 的 hintCast） */
+.ipchat__cast { justify-self: start; display: inline-flex; align-items: center; gap: var(--spacing-spacing-xxs); padding: var(--spacing-spacing-xxs); padding-left: var(--spacing-spacing-s); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-full); background: var(--surface-card); }
+.ipchat__cast > span { margin-right: var(--spacing-spacing-xxs); color: var(--text-secondary); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); white-space: nowrap; }
+.ipchat__cast button { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-radius-full); background: var(--surface-card); cursor: pointer; opacity: 0.7; transition: opacity 150ms, scale 150ms, box-shadow 150ms; }
+.ipchat__cast img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.ipchat__cast button:hover { opacity: 1; scale: 1.12; }
+.ipchat__cast button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 var(--core-borderwidth-2) var(--reference-primary); }
+.ipchat__cast button[aria-pressed="true"]:hover { scale: none; }
+.ipchat__cast button:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--core-borderwidth-2); }
+.ipchat__cast.is-hint button { opacity: 1; animation: ipchat-cast-hop 0.6s cubic-bezier(0.3, 0, 0.3, 1) both; }
+.ipchat__cast.is-hint button:nth-of-type(2) { animation-delay: 0.12s; }
+.ipchat__cast.is-hint button:nth-of-type(3) { animation-delay: 0.24s; }
+@keyframes ipchat-cast-hop { 30% { translate: 0 -6px; } 60% { translate: 0 0; } 80% { translate: 0 -2px; } }
+@container (max-width: 392px) {
+  .ipchat__cast { padding-left: var(--spacing-spacing-xxs); }
+  .ipchat__cast > span { display: none; }
+}
+.ipchat__hello { display: grid; margin: 0; color: var(--text-primary-white); font-size: var(--core-font-font-size-font-20); font-weight: 500; line-height: var(--core-font-line-height-font-20); }
+.ipchat__hello span { display: block; word-break: keep-all; }
+/* 停靠（剧本编辑器）：栏不高，卡片离顶栏近一点；形象缩一点，卡片高度跟着文字走，不留大空；「Hi，我是 X」招手时说，卡片里只有问候 + 三个头像；
+   问候连成一段，只在 ask 的 \u200b 处换行，固定两行；头像不带字、不套胶囊，当前那只一圈品牌紫 */
+.ipchat--docked:not(.is-max) .ipchat__welcome { padding-top: var(--spacing-spacing-s); }
+.ipchat--docked .ipchat__hero { padding-top: var(--spacing-spacing-base); padding-bottom: var(--spacing-spacing-base); }
+.ipchat--docked .ipchat__ip { scale: 0.82; }
+.ipchat--docked .ipchat__hero-text { gap: var(--spacing-spacing-m); }
+.ipchat--docked .ipchat__hello { display: block; }
+.ipchat--docked .ipchat__hello span { display: inline; }
+.ipchat--docked .ipchat__cast { justify-self: start; gap: var(--spacing-spacing-xs); padding: 0; border: 0; background: none; }
+.ipchat--docked .ipchat__cast > span { display: none; }
+.ipchat--docked .ipchat__cast button { width: 28px; height: 28px; }
+.ipchat__ip { position: absolute; right: var(--spacing-spacing-base); bottom: var(--spacing-spacing-xs); transform-origin: 100% 100%; }
+/* 脚下一圈淡紫光当舞台 */
+.ipchat__ip::before { content: ""; position: absolute; left: 50%; bottom: calc(-1 * var(--spacing-spacing-xxs)); width: 120%; height: 18px; border-radius: var(--radius-radius-full); background: radial-gradient(closest-side, color-mix(in srgb, var(--reference-primary) 40%, transparent), transparent); translate: -50% 0; }
+.ipchat__ip-rig { position: relative; display: grid; transform-origin: 50% 100%; animation: ipchat-ip-breathe 3.6s ease-in-out infinite; transition: rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+/* 站姿分层和小动作的姿势切图叠在一起：换姿势时新的一层淡入盖住旧的，旧的等盖满再撤，中间不会透出底来（同 IP 预览） */
+.ipchat__ip-parts { grid-area: 1 / 1; display: grid; transition: opacity 0s 0.16s; }
+.ipchat__ip-parts img { grid-area: 1 / 1; display: block; width: auto; height: var(--ip-h); }
+.ipchat__ip:not(.is-acting) .ipchat__ip-parts { position: relative; z-index: 1; transition: opacity 0.16s ease; }
+.ipchat__ip.is-acting .ipchat__ip-parts { opacity: 0; }
+.ipchat__act { position: absolute; bottom: 0; display: block; width: auto; max-width: none; opacity: 0; transition: opacity 0s 0.16s; }
+.ipchat__act.is-on { z-index: 1; opacity: 1; transition: opacity 0.16s ease; }
+.ipchat__ip-rig [data-part="blink"] { opacity: 0; animation: ipchat-ip-blink 5.4s steps(1, end) 1.6s infinite; }
+.ipchat__ip-rig [data-part="arm"] { opacity: 0; transform-origin: var(--ip-arm-o); }
+.ipchat__ip.is-wave .ipchat__ip-rig { animation: ipchat-ip-breathe 3.6s ease-in-out infinite, ipchat-ip-sway 2.4s ease-in-out 0.3s both; }
+.ipchat__ip.is-wave [data-part="arm"] { animation: ipchat-ip-wave 2.4s ease-in-out 0.3s both; }
+.ipchat__ip.is-wave [data-part="down"] { animation: ipchat-ip-down 2.4s linear 0.3s both; }
+/* 星星：两颗四角星一个小圆点，轮流闪 */
+.ipchat__spark { position: absolute; top: 6%; left: -18%; width: 10px; height: 10px; background: var(--text-text-static-white); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: ipchat-twinkle 2.6s ease-in-out infinite; }
+.ipchat__spark:nth-of-type(2) { top: 26%; left: auto; right: -14%; width: 7px; height: 7px; animation-delay: 0.9s; }
+.ipchat__spark:nth-of-type(3) { top: auto; bottom: 30%; left: -10%; width: 5px; height: 5px; border-radius: var(--radius-radius-full); clip-path: none; animation-delay: 1.7s; }
+/* 招手：抬手带一点过冲 → 左右摆、越摆越小 → 停一拍放下；身子跟着手微微晃 */
+@keyframes ipchat-ip-wave {
+  0% { opacity: 0; rotate: -45deg; }
+  6% { opacity: 1; }
+  15% { rotate: 6deg; }
+  20% { rotate: 0deg; }
+  29% { rotate: 17deg; }
+  39% { rotate: -11deg; }
+  49% { rotate: 15deg; }
+  59% { rotate: -8deg; }
+  68% { rotate: 8deg; }
+  76%, 86% { opacity: 1; rotate: 0deg; }
+  100% { opacity: 0; rotate: -45deg; }
+}
+@keyframes ipchat-ip-down { 0%, 100% { opacity: 1; } 4%, 94% { opacity: 0; } }
+@keyframes ipchat-ip-sway { 0%, 20%, 80%, 100% { rotate: 0deg; } 32% { rotate: -1.2deg; } 44% { rotate: 0.8deg; } 56% { rotate: -1deg; } 68% { rotate: 0.5deg; } }
+@keyframes ipchat-ip-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.008 1.018; } }
+@keyframes ipchat-ip-blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } 52% { opacity: 0; } 92% { opacity: 1; } 94% { opacity: 0; } 96% { opacity: 1; } 98% { opacity: 0; } }
+@keyframes ipchat-twinkle { 0%, 100% { opacity: 0.25; scale: 0.6; } 50% { opacity: 1; scale: 1; } }
+/* 小动作：身子的小起伏只动 translate / rotate，和呼吸的 scale 叠着放 */
+.ipchat__ip.is-typing .ipchat__ip-rig { animation: ipchat-ip-breathe 3.6s ease-in-out infinite, ipchat-ip-bob 0.16s ease-in-out infinite alternate; }
+.ipchat__ip.is-reading .ipchat__ip-rig { animation: ipchat-ip-breathe 3.6s ease-in-out infinite, ipchat-ip-read 1.8s ease-in-out infinite; }
+.ipchat__ip.is-talking .ipchat__ip-rig { animation: ipchat-ip-breathe 3.6s ease-in-out infinite, ipchat-ip-bob 0.3s ease-in-out 4 alternate; }
+.ipchat__ip.is-stomp .ipchat__ip-rig { animation: ipchat-ip-breathe 3.6s ease-in-out infinite, ipchat-ip-stomp 0.5s ease-in-out 2; }
+.ipchat__ip.is-hop .ipchat__ip-rig { animation: ipchat-ip-breathe 3.6s ease-in-out infinite, ipchat-ip-hop 0.5s cubic-bezier(0.3, 0, 0.3, 1); }
+.ipchat__ip.is-doze .ipchat__ip-rig { animation-duration: 5s; }
+.ipchat__ip.is-tilt .ipchat__ip-rig { rotate: -5deg; }
+.ipchat__ip.is-tilt-r .ipchat__ip-rig { rotate: 5deg; }
+@keyframes ipchat-ip-bob { to { translate: 0 -1.5px; } }
+@keyframes ipchat-ip-read { 50% { translate: 0 -1.5px; } }
+@keyframes ipchat-ip-stomp { 20% { translate: -2px 0; } 40% { translate: 2px 0; } 60% { translate: -2px 0; } 80% { translate: 1px 0; } }
+@keyframes ipchat-ip-hop { 30% { translate: 0 -8px; } 60% { translate: 0 0; } 80% { translate: 0 -2px; } }
+/* 特效都按头的位置摆：--hx 头部中心 x、--fx-top 当前姿势切图的上沿，都是形象框的比例 */
+.ipchat__fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ipchat__fx > * { position: absolute; display: block; }
+/* 说话：白气泡在头左边，尾角朝右下指着嘴（同首页 Vimo 的气泡） */
+.ipchat__say { right: calc((1.24 - var(--hx, 0.5)) * 100%); top: calc(var(--fx-top, 0) * 100% + var(--spacing-spacing-xxs)); padding: var(--spacing-spacing-xxs) var(--spacing-spacing-m); border-radius: var(--radius-radius-base) var(--radius-radius-base) var(--radius-radius-s) var(--radius-radius-base); background: var(--button-button-strong); color: var(--text-text-on-dark); font-size: var(--core-font-font-size-font-12); font-weight: 500; line-height: 18px; white-space: nowrap; box-shadow: 0 6px 16px color-mix(in srgb, var(--text-text-static-black) 30%, transparent); transform-origin: 100% 100%; }
+/* 想事情：小云里三个点轮流跳，两颗小圆点连到头上 */
+.ipchat__cloud { right: calc((1.22 - var(--hx, 0.5)) * 100%); top: calc(var(--fx-top, 0) * 100% - var(--spacing-spacing-xs)); display: flex; gap: var(--spacing-spacing-xxs); padding: var(--spacing-spacing-xs) var(--spacing-spacing-n1); border-radius: var(--radius-radius-full); background: var(--button-button-strong); box-shadow: 0 6px 16px color-mix(in srgb, var(--text-text-static-black) 30%, transparent); transform-origin: 100% 100%; }
+.ipchat__cloud::before, .ipchat__cloud::after { content: ""; position: absolute; border-radius: var(--radius-radius-full); background: var(--button-button-strong); }
+.ipchat__cloud::before { right: calc(-1 * var(--spacing-spacing-xxs)); bottom: calc(-1 * var(--spacing-spacing-xxs)); width: 8px; height: 8px; }
+.ipchat__cloud::after { right: calc(-1 * var(--spacing-spacing-n1)); bottom: calc(-1 * var(--spacing-spacing-n1)); width: 4px; height: 4px; }
+.ipchat__cloud i { width: 5px; height: 5px; border-radius: var(--radius-radius-full); background: var(--text-text-on-dark); animation: ipchat-dot 1s ease-in-out infinite; }
+.ipchat__cloud i:nth-child(2) { animation-delay: 0.15s; }
+.ipchat__cloud i:nth-child(3) { animation-delay: 0.3s; }
+/* 头顶右边冒的「?」「!」 */
+.ipchat__mark { left: calc((var(--hx, 0.5) + 0.22) * 100%); top: calc(var(--fx-top, 0) * 100% - var(--spacing-spacing-xs)); font-size: var(--core-font-font-size-font-18); font-weight: 500; line-height: 1; }
+.ipchat__mark--ask { color: var(--text-secondary); }
+.ipchat__mark--bang { color: var(--text-text-waring); }
+/* 生闷气：头上一个红色的井字筋，四个拐角朝里，一鼓一鼓 */
+.ipchat__angry { left: calc((var(--hx, 0.5) + 0.14) * 100%); top: calc(var(--fx-top, 0) * 100% + var(--spacing-spacing-s)); display: grid; grid-template-columns: repeat(2, 6px); gap: var(--core-borderwidth-2); animation: ipchat-angry 0.5s ease-in-out infinite alternate; }
+.ipchat__angry i { width: 6px; height: 6px; border: 0 solid var(--icon-icon-wrong); }
+.ipchat__angry i:nth-child(1) { border-width: 0 var(--core-borderwidth-2) var(--core-borderwidth-2) 0; border-bottom-right-radius: var(--radius-radius-s); }
+.ipchat__angry i:nth-child(2) { border-width: 0 0 var(--core-borderwidth-2) var(--core-borderwidth-2); border-bottom-left-radius: var(--radius-radius-s); }
+.ipchat__angry i:nth-child(3) { border-width: var(--core-borderwidth-2) var(--core-borderwidth-2) 0 0; border-top-right-radius: var(--radius-radius-s); }
+.ipchat__angry i:nth-child(4) { border-width: var(--core-borderwidth-2) 0 0 var(--core-borderwidth-2); border-top-left-radius: var(--radius-radius-s); }
+@keyframes ipchat-angry { from { scale: 0.85; } to { scale: 1.1; } }
+/* 气得冒烟、打盹的 z、换姿势的烟团、写完的小星星 */
+.ipchat__steam { left: calc(var(--hx, 0.5) * 100%); top: calc(var(--fx-top, 0) * 100%); width: 8px; height: 8px; border-radius: var(--radius-radius-full); background: color-mix(in srgb, var(--text-text-static-white) 85%, transparent); translate: -50% 0; }
+.ipchat__z { left: calc((var(--hx, 0.5) - 0.3) * 100%); top: calc(var(--fx-top, 0) * 100% + var(--spacing-spacing-xxs)); color: color-mix(in srgb, var(--text-secondary) 85%, transparent); font-weight: 500; line-height: 1; }
+.ipchat__puff { left: 50%; top: 55%; width: 26px; height: 26px; border-radius: var(--radius-radius-full); background: color-mix(in srgb, var(--text-text-static-white) 94%, transparent); box-shadow: inset -2px -3px 0 color-mix(in srgb, var(--text-text-static-black) 10%, transparent); translate: -50% -50%; }
+.ipchat__burst { left: calc(var(--hx, 0.5) * 100%); top: calc(var(--fx-top, 0) * 100% + 10%); width: 8px; height: 8px; background: var(--text-text-waring); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); translate: -50% -50%; }
+.ipchat__burst:nth-child(even) { background: var(--text-text-static-white); }
+
+.ipchat__block { display: grid; gap: var(--spacing-spacing-m); }
+.ipchat__block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); }
+.ipchat__block-title { margin: 0; color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-13); font-weight: 500; line-height: var(--core-font-line-height-font-13); }
+.ipchat__swap { display: inline-flex; align-items: center; gap: var(--spacing-spacing-xxs); height: 24px; margin-right: calc(-1 * var(--spacing-spacing-xs)); padding: 0 var(--spacing-spacing-xs); border: 0; border-radius: var(--radius-radius-s); background: none; color: var(--text-text-secondary1); font: inherit; font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); cursor: pointer; transition: color 150ms, background-color 150ms; }
+.ipchat__swap:hover { background: var(--surface-card); color: var(--text-secondary); }
+.ipchat__swap svg.i { width: 12px; height: 12px; }
+.ipchat__swap.is-spin svg.i { animation: ipchat-spin 0.5s cubic-bezier(0.3, 0, 0.2, 1); }
+/* 我可以帮你：三列，图标块是浅灰底的白图标 */
+.ipchat__caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-spacing-s); margin: 0; padding: 0; list-style: none; }
+.ipchat__caps :is(a, button) { display: flex; align-items: center; gap: var(--spacing-spacing-s); width: 100%; height: 44px; padding: 0 var(--spacing-spacing-n1); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-base); background: var(--surface-card); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-13); line-height: var(--core-font-line-height-font-13); text-align: left; text-decoration: none; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
+.ipchat__caps :is(a, button):hover { border-color: var(--border-search-input-pressed); background: var(--surface-card-hover); }
+.ipchat__caps :is(a, button) > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__cap-ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-radius-m); background: var(--surface-card); color: var(--icon-secondary); }
+.ipchat__cap-ic svg.i { width: 14px; height: 14px; }
+/* 猜你想问：同追问推荐的整行样式，悬停出箭头 */
+.ipchat__suggest { display: grid; gap: var(--spacing-spacing-s); margin: 0; padding: 0; list-style: none; }
+.ipchat__suggest li { animation: ipchat-msg 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ipchat__suggest button { display: flex; align-items: center; gap: var(--spacing-spacing-s); width: 100%; min-height: 40px; padding: var(--spacing-spacing-s) var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid transparent; border-radius: var(--radius-radius-base); background: var(--surface-card); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: var(--core-font-line-height-font-14); text-align: left; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
+.ipchat__suggest button:hover { border-color: var(--border-search-input); background: var(--surface-card-hover); }
+.ipchat__suggest button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__suggest button > svg.i { flex: none; width: 14px; height: 14px; color: var(--icon-icon-secondary1); }
+.ipchat__suggest button > svg.i:last-child { opacity: 0; transition: opacity 150ms; }
+.ipchat__suggest button:hover > svg.i:last-child { opacity: 1; }
+/* 面板拖窄后：形象缩一点，技能改两列 */
+@container (max-width: 340px) {
+  .ipchat__hero { padding-right: 108px; }
+  .ipchat__hello { font-size: var(--core-font-font-size-font-18); line-height: var(--core-font-line-height-font-18); }
+  .ipchat__ip { scale: 0.82; }
+  .ipchat__caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 对话（Figma chat · 对话 / 回答完成）：我的提问靠右灰底；回复靠左直接铺开，不带头像 */
+.ipchat__log { display: grid; gap: var(--spacing-spacing-l); padding: var(--spacing-spacing-l) var(--spacing-spacing-l) var(--spacing-spacing-xxl); }
+.ipchat.is-max .ipchat__log { padding: var(--spacing-spacing-xxl) var(--spacing-spacing-xl); }
+.ipchat__log:empty { display: none; }
+.ipchat__msg { display: flex; gap: var(--spacing-spacing-s); min-width: 0; font-size: var(--core-font-font-size-font-14); line-height: 24px; animation: ipchat-msg 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ipchat-msg { from { opacity: 0; transform: translateY(var(--spacing-spacing-s)); } }
+.ipchat__msg--me { justify-content: flex-end; }
+.ipchat__msg.is-flash .ipchat__bubble { animation: ipchat-flash 1.2s ease-out; }
+@keyframes ipchat-flash { 0%, 40% { box-shadow: 0 0 0 var(--core-borderwidth-2) var(--reference-primary); } 100% { box-shadow: 0 0 0 var(--core-borderwidth-2) transparent; } }
+.ipchat__mine { display: grid; justify-items: end; gap: var(--spacing-spacing-s); max-width: 85%; min-width: 0; }
+.ipchat__bubble { display: grid; gap: var(--spacing-spacing-xxs); max-width: 100%; padding: var(--spacing-spacing-s) var(--spacing-spacing-base); border-radius: var(--radius-radius-base); background: var(--surface-card); color: var(--text-secondary); }
+.ipchat__bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ipchat__cite { max-width: 100%; padding-left: var(--spacing-spacing-s); overflow: hidden; border-left: var(--core-borderwidth-2) solid var(--border-search-input); color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-13); line-height: 18px; text-overflow: ellipsis; white-space: nowrap !important; }
+/* 我的提问悬停：复制 / 编辑 */
+.ipchat__mine-acts { display: flex; gap: var(--spacing-spacing-xxs); margin-top: calc(-1 * var(--spacing-spacing-xxs)); opacity: 0; transition: opacity 150ms; }
+.ipchat__msg--me:is(:hover, :focus-within) .ipchat__mine-acts { opacity: 1; }
+/* 消息下的操作按钮按短视频对话：28 见方、16 图标、间距 4，弱灰，悬停浅底 */
+.ipchat__mine-acts .ipchat__tool, .ipchat__acts .ipchat__tool { width: 28px; height: 28px; border-radius: var(--radius-radius-m); color: var(--text-secondary-weak-hover); }
+.ipchat__mine-acts .ipchat__tool svg.i, .ipchat__acts .ipchat__tool svg.i { width: 16px; height: 16px; }
+.ipchat__mine-acts .ipchat__tool:is(:hover, .is-open), .ipchat__acts .ipchat__tool:is(:hover, .is-open) { background: var(--surface-secondary-hover); color: var(--text-secondary); }
+.ipchat__mine-acts .ipchat__tool:focus-visible, .ipchat__acts .ipchat__tool:focus-visible { outline-color: var(--border-border-weak-select); }
+/* 发出去的文件：文档只露第一份，其余收进「+N」；图片一排 50 方块 */
+.ipchat__sent-docs { position: relative; display: flex; gap: var(--spacing-spacing-s); }
+.ipchat__plus { position: relative; display: flex; }
+.ipchat__plus-btn { display: grid; place-items: center; min-width: 32px; height: 46px; padding: 0 var(--spacing-spacing-s); border: 0; border-radius: var(--radius-radius-m); background: var(--surface-card); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-12); cursor: pointer; transition: background-color 150ms; }
+.ipchat__plus-btn:hover, .ipchat__plus-btn[aria-expanded="true"] { background: var(--surface-card-hover); }
+.ipchat__plus-list { position: absolute; top: calc(100% + var(--spacing-spacing-xxs)); right: 0; z-index: 4; display: grid; gap: var(--spacing-spacing-xxs); width: 186px; padding: var(--spacing-spacing-xxs); border: var(--core-borderwidth-1) solid var(--border-modal-border); border-radius: var(--radius-radius-m); background: var(--surface-card-strong-弹窗); box-shadow: 0 12px 32px color-mix(in srgb, var(--core-common-black) 40%, transparent); }
+.ipchat__plus-item { display: flex; align-items: center; gap: var(--spacing-spacing-s); height: 36px; padding: 0 var(--spacing-spacing-s); border-radius: var(--radius-radius-m); color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); }
+.ipchat__plus-item:hover { background: var(--surface-card); }
+.ipchat__plus-item > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__sent-imgs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--spacing-spacing-xxs); }
+.ipchat__sent-imgs img { width: 50px; height: 50px; border-radius: var(--radius-radius-m); object-fit: cover; }
+/* 编辑提问（Figma chat · 对话框编辑）：紫边输入框，左边 × 取消，右边白底 ↑ 重发 */
+.ipchat__msg--me.is-editing .ipchat__mine { width: 100%; max-width: 100%; }
+.ipchat__edit { display: flex; align-items: center; gap: var(--spacing-spacing-s); width: 100%; }
+.ipchat__edit textarea { flex: 1; min-width: 0; height: 92px; padding: var(--spacing-spacing-m) var(--spacing-spacing-base); border: var(--core-borderwidth-2) solid var(--reference-primary); border-radius: var(--radius-radius-base); outline: none; resize: none; background: var(--surface-card); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; }
+.ipchat__edit .ipchat__send { flex: none; }
+
+.ipchat__reply { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-spacing-s); flex: 1; min-width: 0; }
+/* 回答正文：段落、编号、圆点，加粗的小标题用主文字色 */
+.ipchat__answer { color: var(--text-secondary); overflow-wrap: anywhere; }
+.ipchat__answer :is(p, ul, ol) { margin: 0; }
+.ipchat__answer > :is(p, ul, ol) + :is(p, ul, ol) { margin-top: var(--spacing-spacing-s); }
+.ipchat__answer :is(ul, ol) { display: grid; gap: var(--spacing-spacing-xxs); padding-left: var(--spacing-spacing-n2); }
+.ipchat__answer li::marker { color: var(--text-secondary-weak); }
+.ipchat__answer b { color: var(--text-primary-white); font-weight: 500; }
+/* 技能卡（剧本编辑器里用，是 a）：执行中转圈、完成打勾，点了跳到左侧对应步骤 */
+.ipchat__skill { display: flex; align-items: center; gap: var(--spacing-spacing-s); height: 38px; padding: 0 var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-m); background: var(--surface-card); color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); text-decoration: none; transition: background-color 150ms, border-color 150ms; }
+.ipchat__skill:hover { border-color: var(--border-search-input-pressed); background: var(--surface-card-hover); }
+.ipchat__skill > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__skill svg.i { flex: none; width: 16px; height: 16px; }
+.ipchat__skill > svg.i:first-child { color: var(--icon-primary); animation: ipchat-spin 0.9s linear infinite; }
+.ipchat__skill.is-done > svg.i:first-child { color: var(--icon-icon-success); animation: none; }
+.ipchat__skill > svg.i:last-child { color: var(--icon-icon-secondary1); }
+@keyframes ipchat-spin { to { transform: rotate(360deg); } }
+/* 思考过程（深度思考、调用技能）按短视频对话的过程折叠：一行弱提示 + › + 虚线，点开看过程，过程左侧一条细线；步骤是转圈 / 打勾 + 名称和说明 + 状态 */
+.ipchat__fold { margin-bottom: var(--spacing-spacing-s); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-13); line-height: 20px; }
+.ipchat__fold-head { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); width: 100%; padding: 0; border: 0; border-radius: var(--radius-radius-s); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: color 150ms; }
+.ipchat__fold-head:hover { color: var(--text-secondary-weak); }
+.ipchat__fold-head:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--core-borderwidth-2); }
+.ipchat__fold-head svg.i { flex: none; width: 14px; height: 14px; transition: transform 200ms; }
+.ipchat__fold.is-open > .ipchat__fold-head svg.i { transform: rotate(90deg); }
+.ipchat__fold-rule { flex: 1; min-width: var(--spacing-spacing-l); margin-left: var(--spacing-spacing-s); border-top: var(--core-borderwidth-1) dashed var(--border-input); }
+.ipchat__fold-body { display: none; margin-top: var(--spacing-spacing-m); padding-left: var(--spacing-spacing-m); box-shadow: inset var(--core-borderwidth-1) 0 0 var(--border-input-hover); }
+.ipchat__fold.is-open > .ipchat__fold-body { display: block; }
+.ipchat__fold-body p { margin: 0; white-space: pre-wrap; line-height: 22px; }
+.ipchat__steps { display: grid; gap: var(--spacing-spacing-base); margin: 0; padding: 0; list-style: none; }
+.ipchat__step { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: var(--spacing-spacing-m); align-items: start; }
+.ipchat__step.is-new { animation: ipchat-msg 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ipchat__step-mark { display: grid; place-items: center; height: 20px; color: var(--icon-secondary-weak); }
+.ipchat__step-mark svg.i { width: 16px; height: 16px; }
+.ipchat__step-text { display: grid; gap: var(--spacing-spacing-xxs); min-width: 0; }
+.ipchat__step-text strong { color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); font-weight: 400; line-height: 20px; }
+.ipchat__step-text span { color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-12); line-height: 18px; }
+.ipchat__step-state { color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-12); line-height: 20px; }
+.ipchat__step:not(.is-done) .ipchat__step-state { color: var(--text-primary); }
+.ipchat__spin { width: 14px; height: 14px; border: var(--core-borderwidth-2) solid var(--core-zinc-600); border-top-color: var(--reference-primary); border-right-color: var(--reference-primary); border-radius: var(--radius-radius-full); animation: ipchat-spin 0.9s linear infinite; }
+.ipchat__links { display: flex; flex-wrap: wrap; gap: var(--spacing-spacing-s); margin-top: var(--spacing-spacing-m); }
+.ipchat__links a { display: inline-flex; align-items: center; gap: var(--spacing-spacing-xxs); height: 32px; padding: 0 var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-full); background: var(--surface-card); color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); text-decoration: none; animation: ipchat-msg 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: background-color 150ms, border-color 150ms; }
+.ipchat__links a:hover { border-color: var(--border-search-input-pressed); background: var(--surface-card-hover); }
+.ipchat__links svg.i { width: 14px; height: 14px; }
+.ipchat__dots { display: inline-flex; gap: var(--spacing-spacing-xxs); height: 24px; align-items: center; }
+.ipchat__dots i { width: 6px; height: 6px; border-radius: var(--radius-radius-full); background: var(--text-secondary-weak); animation: ipchat-dot 1s ease-in-out infinite; }
+.ipchat__dots i:nth-child(2) { animation-delay: 0.15s; }
+.ipchat__dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ipchat-dot { 0%, 80%, 100% { opacity: 0.3; transform: none; } 40% { opacity: 1; transform: translateY(calc(-1 * var(--core-borderwidth-2))); } }
+/* 回答完成：免责声明 + 操作条（重新生成 / 复制 / 引用 / 赞 / 踩 / 更多，右边 n/m 翻页）
+   操作条悬停这条回复才出现，位置一直占着不跳；键盘聚焦、更多菜单开着时也显示，没有悬停的设备常显 */
+.ipchat__note { margin: 0; color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); font-style: italic; line-height: 16px; }
+.ipchat__acts { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); margin-left: calc(-1 * var(--spacing-spacing-xs)); opacity: 0; transition: opacity 150ms; }
+.ipchat__msg:is(:hover, :has(:focus-visible)) .ipchat__acts, .ipchat__acts:has(.is-open) { opacity: 1; }
+@media (hover: none) { .ipchat__acts { opacity: 1; } }
+.ipchat__acts .ipchat__group { gap: var(--spacing-spacing-xxs); }
+.ipchat__acts .ipchat__tool.is-on { color: var(--text-primary); }
+.ipchat__pager { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-13); line-height: 18px; font-variant-numeric: tabular-nums; }
+.ipchat__pager button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-radius-s); background: none; color: var(--text-secondary-weak-hover); cursor: pointer; transition: background-color 150ms, color 150ms; }
+.ipchat__pager button:hover:not(:disabled) { background: var(--surface-secondary-hover); color: var(--text-secondary); }
+.ipchat__pager button:disabled { opacity: 0.35; cursor: default; }
+.ipchat__pager svg.i { width: 12px; height: 12px; }
+/* 追问推荐：技能标签 + 一句话，跟在最后一条回复下面 */
+.ipchat__next { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-spacing-s); margin-top: var(--spacing-spacing-xs); }
+.ipchat__next button { display: flex; align-items: center; gap: var(--spacing-spacing-s); width: 100%; min-height: 48px; padding: var(--spacing-spacing-s) var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid transparent; border-radius: var(--radius-radius-base); background: var(--surface-card); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; text-align: left; cursor: pointer; animation: ipchat-msg 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transition: background-color 150ms, border-color 150ms; }
+.ipchat__next button:hover { border-color: var(--border-search-input); background: var(--surface-card-hover); }
+.ipchat__next button > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__next button > svg.i { flex: none; width: 14px; height: 14px; color: var(--icon-icon-secondary1); opacity: 0; transition: opacity 150ms; }
+.ipchat__next button:hover > svg.i { opacity: 1; }
+.ipchat__tag { flex: none; padding: var(--core-borderwidth-2) var(--spacing-spacing-xs); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-s); color: var(--text-text-secondary1); font-size: 10px; font-weight: 500; line-height: 14px; }
+
+/* 回到开头 / 回到最新：输入框右上方两颗 24 圆钮，能滚的方向才出现 */
+.ipchat__foot { position: relative; flex: none; padding: var(--spacing-spacing-m); }
+.ipchat__jump { position: absolute; right: var(--spacing-spacing-l); bottom: calc(100% + var(--spacing-spacing-xxs)); z-index: 2; display: grid; gap: var(--spacing-spacing-s); }
+.ipchat__jump button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-full); background: var(--surface-card-strong-弹窗); color: var(--icon-secondary); cursor: pointer; animation: ipchat-msg 200ms ease-out both; transition: color 150ms, border-color 150ms; }
+.ipchat__jump button:hover { border-color: var(--border-search-input-pressed); color: var(--icon-icon-strong); }
+.ipchat__jump svg.i { width: 14px; height: 14px; }
+
+/* 输入框：Figma input 组件，424 × 124，圆角 20，内边距 12 / 16；文字 60 高，底栏 32 高、按钮 32 间距 4 */
+.ipchat__composer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-spacing-s); padding: var(--spacing-spacing-m) var(--spacing-spacing-base); border: var(--core-borderwidth-1) solid var(--border-input); border-radius: var(--radius-radius-xl); background: var(--surface-card-strong-弹窗); transition: box-shadow 200ms; }
+/* 聚焦：一圈淡紫光 */
+.ipchat__composer:focus-within { box-shadow: 0 0 0 var(--core-borderwidth-1) color-mix(in srgb, var(--reference-primary) 35%, transparent), 0 0 12px color-mix(in srgb, var(--reference-primary) 30%, transparent); }
+.ipchat__composer textarea { height: 60px; padding: 0; border: 0; outline: none; resize: none; background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; }
+.ipchat__composer textarea::placeholder { color: var(--text-text-secondary1); }
+.ipchat__bar { position: relative; display: flex; align-items: center; justify-content: space-between; }
+.ipchat__group { display: flex; gap: var(--spacing-spacing-xxs); }
+.ipchat__composer .ipchat__bar .ipchat__tool svg.i { width: 16px; height: 16px; }
+/* 联网打开：紫色底 + 紫色图标常亮 */
+.ipchat__bar .ipchat__tool.is-on, .ipchat__bar .ipchat__tool.is-on:hover { background: var(--surface-primary-week); color: var(--icon-primary); box-shadow: inset 0 0 0 var(--core-borderwidth-1) var(--border-primary-week); }
+
+/* 引用文本：392 × 32 灰条，左边一道竖线，右边 × */
+.ipchat__quote { display: flex; align-items: center; gap: var(--spacing-spacing-xs); height: 32px; padding: 0 var(--spacing-spacing-s); border-radius: var(--radius-radius-m); background: var(--surface-card); }
+.ipchat__quote::before { content: ""; flex: none; width: var(--core-borderwidth-2); height: 13px; background: var(--border-search-input); }
+.ipchat__quote-text { flex: 1; min-width: 0; overflow: hidden; color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-14); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__unquote { flex: none; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--text-text-secondary1); cursor: pointer; transition: color 150ms; }
+.ipchat__unquote:hover { color: var(--icon-icon-strong); }
+.ipchat__unquote svg.i { width: 14px; height: 14px; }
+
+/* 上传文件：图片 46 方块；文档卡 46 高，左边 32 文件图标（MD 橙 / PDF 红 / Word 蓝 / TXT 灰），名字 13 + 大小 11；右上角 12 的圆形 × */
+.ipchat__files { display: flex; flex-wrap: wrap; gap: var(--spacing-spacing-s); }
+.ipchat__file { position: relative; display: flex; align-items: center; gap: var(--core-borderwidth-2); max-width: 180px; height: 46px; padding: 0 var(--spacing-spacing-n1) 0 var(--spacing-spacing-xs); border-radius: var(--radius-radius-m); background: var(--surface-card); text-align: left; }
+.ipchat__file--img { width: 46px; padding: 0; border: var(--core-borderwidth-1) solid var(--border-input); background: none; }
+.ipchat__file--img img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.ipchat__doc { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-radius-m); background: var(--core-orange-500); color: var(--text-text-static-white); font-size: 10px; font-weight: 500; line-height: 1; }
+.ipchat__doc[data-kind="pdf"] { background: var(--core-red-500); }
+.ipchat__doc[data-kind="word"] { background: var(--core-blue-500); }
+.ipchat__doc[data-kind="txt"] { background: var(--core-zinc-500); }
+.ipchat__doc--s { width: 20px; height: 20px; border-radius: var(--radius-radius-s); font-size: 7px; }
+.ipchat__meta { display: grid; min-width: 0; padding-left: var(--spacing-spacing-xxs); }
+.ipchat__meta b { overflow: hidden; color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); font-weight: 400; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__meta small { color: var(--text-text-secondary1); font-size: 11px; line-height: 14px; }
+.ipchat__unfile { position: absolute; top: calc(-1 * var(--spacing-spacing-xs)); right: calc(-1 * var(--spacing-spacing-xs)); display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; border-radius: var(--radius-radius-full); background: color-mix(in srgb, var(--core-common-black) 55%, transparent); color: var(--text-text-static-white); cursor: pointer; transition: background-color 150ms; }
+.ipchat__unfile:hover { background: color-mix(in srgb, var(--core-common-black) 80%, transparent); }
+.ipchat__unfile svg.i { width: 10px; height: 10px; stroke-width: 2; }
+
+/* 语音输入：165 × 36 的录音条盖住右侧按钮——话筒、计时、× 取消、白底 ✓ 完成 */
+.ipchat__voice { position: absolute; top: 50%; right: 0; display: flex; align-items: center; gap: var(--spacing-spacing-m); height: 36px; padding: 0 var(--spacing-spacing-m); border-radius: var(--radius-radius-full); background: var(--surface-card-strong-弹窗); color: var(--icon-secondary); transform: translateY(-50%); animation: ipchat-msg 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ipchat__voice > svg.i { width: 18px; height: 18px; animation: ipchat-rec 1.2s ease-in-out infinite; }
+@keyframes ipchat-rec { 50% { opacity: 0.45; } }
+.ipchat__timer { min-width: 45px; color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); line-height: 20px; font-variant-numeric: tabular-nums; }
+.ipchat__voice button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-radius-full); cursor: pointer; transition: background-color 150ms, transform 120ms; }
+.ipchat__voice button svg.i { width: 14px; height: 14px; }
+.ipchat__voice-x { margin-right: calc(var(--spacing-spacing-xxs) - var(--spacing-spacing-m)); background: none; color: var(--icon-secondary); }
+.ipchat__voice-x:hover { background: var(--surface-card); }
+.ipchat__voice-ok { background: var(--button-button-strong); color: var(--text-text-on-dark); }
+.ipchat__voice-ok:hover { background: var(--button-button-strong-hover); }
+.ipchat__voice button:active { transform: scale(0.92); }
+.ipchat__send { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-radius-full); background: var(--button-button-strong-disable); color: var(--icon-secondary); cursor: not-allowed; transition: background-color 150ms, color 150ms, transform 120ms; }
+.ipchat__send svg.i { width: 16px; height: 16px; }
+.ipchat__send:not(:disabled) { background: var(--button-button-strong); color: var(--text-text-on-dark); cursor: pointer; }
+.ipchat__send:not(:disabled):hover { background: var(--button-button-strong-hover); }
+.ipchat__send:not(:disabled):active { transform: scale(0.94); }
+
+/* 浮层（Figma input下拉）：zinc-800 底、zinc-700 边、圆角 12 */
+.ipchat__pop { position: absolute; z-index: 6; border: var(--core-borderwidth-1) solid var(--border-modal-border); border-radius: var(--radius-radius-base); background: var(--surface-card-strong-弹窗); color: var(--text-secondary); box-shadow: 0 16px 40px color-mix(in srgb, var(--core-common-black) 45%, transparent); animation: ipchat-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ipchat-pop { from { opacity: 0; transform: translateY(var(--spacing-spacing-xxs)); } }
+.ipchat__composer > .ipchat__pop { max-height: calc(100dvh - var(--spacing-spacing-xxl) * 3); overflow-y: auto; }
+/* 浮层打开时触发按钮的气泡提示不出，避免压在菜单和按钮之间 */
+.ipchat__tool.is-open::after { opacity: 0 !important; }
+/* 上传说明多行，靠按钮左边对齐，不出面板 */
+.ipchat__tool--attach::after { left: 0; padding: var(--spacing-spacing-s) var(--spacing-spacing-m); line-height: 18px; text-align: left; white-space: pre; transform: translateY(var(--spacing-spacing-xxs)); }
+.ipchat__tool--attach:is(:hover, :focus-visible)::after { transform: none; }
+/* 模型与模式（参考 Codex）：工具栏里一枚胶囊「模型图标 模式 ⌄」，全称放悬停提示，省出工具栏的位置 */
+.ipchat__pick { flex: none; display: flex; align-items: center; gap: var(--spacing-spacing-xxs); height: 28px; padding: 0 var(--spacing-spacing-xs); border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-13); line-height: 18px; white-space: nowrap; cursor: pointer; transition: background-color 150ms, color 150ms; }
+.ipchat__pick:hover, .ipchat__pick.is-open { background: var(--surface-card); color: var(--text-primary-white); }
+.ipchat__pick:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); outline-offset: -2px; }
+.ipchat__pick svg.i { flex: none; width: 16px; height: 16px; color: var(--icon-secondary); }
+.ipchat__pick > svg.i:last-child { width: 14px; height: 14px; transition: transform 150ms; }
+.ipchat__pick.is-open > svg.i:last-child { transform: rotate(180deg); }
+.ipchat__pick-model { display: grid; place-items: center; width: 18px; height: 18px; }
+.ipchat__pick-model :is(svg.i, img) { width: 18px; height: 18px; border-radius: var(--radius-radius-full); color: var(--icon-icon-strong); object-fit: cover; }
+.ipchat__pick-mode { color: inherit; }
+/* 浮层两页叠在同一格：主页（回答方式滑杆）、模型页（返回 + 模型列表），点模型从右边滑进来 */
+.ipchat__composer > .ipchat__tune { display: grid; width: 260px; padding: var(--spacing-spacing-xs); overflow: hidden; transition: height 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ipchat__tv { grid-area: 1 / 1; align-self: start; display: grid; align-content: start; gap: var(--spacing-spacing-xxs); min-width: 0; transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease, visibility 0s; }
+.ipchat__tv--models, .ipchat__tune.is-models .ipchat__tv--main { visibility: hidden; opacity: 0; transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease, visibility 0s 220ms; }
+.ipchat__tv--models { transform: translateX(40%); }
+.ipchat__tune.is-models .ipchat__tv--main { transform: translateX(-40%); }
+.ipchat__tune.is-models .ipchat__tv--models { visibility: visible; opacity: 1; transform: none; transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease, visibility 0s; }
+/* 主页：左上长期记忆、右上恢复默认，中间大字回答方式 + 模型（点进去换），下面滑杆三档、一句说明 */
+.ipchat__tv--main { gap: var(--spacing-spacing-s); padding: var(--spacing-spacing-xxs) var(--spacing-spacing-xxs) var(--spacing-spacing-xs); }
+.ipchat__lvl-head { display: grid; grid-template-columns: 28px 1fr 28px; align-items: start; }
+.ipchat__lvl-btn { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--icon-secondary); cursor: pointer; transition: background-color 150ms, color 150ms; }
+.ipchat__lvl-btn:hover, .ipchat__lvl-btn:focus-visible { background: var(--surface-card); color: var(--icon-icon-strong); outline: none; }
+.ipchat__lvl-btn[aria-checked="true"] { color: var(--icon-primary); }
+.ipchat__lvl-btn svg.i { width: 14px; height: 14px; }
+.ipchat__lvl-btn[data-tip-align="start"]::after { left: 0; transform: translateY(var(--spacing-spacing-xxs)); }
+.ipchat__lvl-btn[data-tip-align="start"]:is(:hover, :focus-visible)::after { transform: none; }
+.ipchat__lvl-title { display: grid; justify-items: center; min-width: 0; }
+.ipchat__lvl-name { color: var(--text-primary-weak); font-size: var(--core-font-font-size-font-15); font-weight: 500; line-height: 22px; }
+.ipchat__lvl-model { display: flex; align-items: center; gap: var(--core-borderwidth-2); max-width: 100%; padding: 0 var(--spacing-spacing-xxs); border: 0; border-radius: var(--radius-radius-s); background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-12); line-height: 16px; cursor: pointer; transition: color 150ms; }
+.ipchat__lvl-model span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__lvl-model:hover, .ipchat__lvl-model:focus-visible { color: var(--text-primary-white); outline: none; }
+.ipchat__lvl-model svg.i { flex: none; width: 12px; height: 12px; }
+/* 滑杆：24 高的轨道，档位是小圆点，左边走过的部分品牌紫填满，28 的白色圆钮比轨道略大、压在当前档上（第一档时填充藏在圆钮下）；拖动时不加过渡 */
+.ipchat__lvl { --v: 0; --pad: 12px; position: relative; height: 24px; margin: 0 var(--core-borderwidth-2); border-radius: var(--radius-radius-full); background: var(--surface-card); cursor: pointer; touch-action: none; }
+.ipchat__lvl:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); outline-offset: var(--core-borderwidth-2); }
+.ipchat__lvl-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--pad) * 2 + (100% - var(--pad) * 2) * var(--v)); border-radius: inherit; background: var(--reference-primary); transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ipchat__lvl-dot { position: absolute; top: 50%; left: calc(var(--pad) + (100% - var(--pad) * 2) * var(--at)); width: 4px; height: 4px; border-radius: var(--radius-radius-full); background: var(--icon-secondary); opacity: 0.5; transform: translate(-50%, -50%); transition: background-color 200ms; }
+.ipchat__lvl-dot.is-past { background: var(--text-text-static-white); opacity: 0.7; }
+/* 档位越高，填充越「活」：快速静止；均衡一道柔光慢慢扫过；专家斜向光纹往滑块汇聚，滑块外圈呼吸光晕 */
+.ipchat__lvl-fill { overflow: hidden; }
+.ipchat__lvl-fill::before, .ipchat__lvl-fill::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 400ms; pointer-events: none; }
+.ipchat__lvl-fill::before { background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--core-common-white) 28%, transparent) 50%, transparent 70%) no-repeat; background-size: 60% 100%; animation: ipchat-lvl-sheen 3.6s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+.ipchat__lvl-fill::after { background: repeating-linear-gradient(-60deg, transparent 0 10px, color-mix(in srgb, var(--core-common-white) 16%, transparent) 10px 14px); background-size: 32px 100%; mask-image: linear-gradient(90deg, transparent, var(--core-common-black) 60%); animation: ipchat-lvl-gather 0.9s linear infinite; }
+.ipchat__lvl:is([data-mode="balanced"], [data-mode="expert"]) .ipchat__lvl-fill { background-image: linear-gradient(90deg, var(--reference-primary), var(--reference-primary-strong)); }
+.ipchat__lvl[data-mode="balanced"] .ipchat__lvl-fill::before { opacity: 1; }
+.ipchat__lvl[data-mode="expert"] .ipchat__lvl-fill::after { opacity: 1; }
+.ipchat__lvl[data-mode="expert"] .ipchat__lvl-thumb { animation: ipchat-lvl-glow 1.8s ease-in-out infinite; }
+@keyframes ipchat-lvl-sheen { from { background-position: -150% 0; } to { background-position: 250% 0; } }
+@keyframes ipchat-lvl-gather { to { background-position: 32px 0; } }
+@keyframes ipchat-lvl-glow {
+  0%, 100% { box-shadow: 0 1px 6px color-mix(in srgb, var(--core-common-black) 18%, transparent), 0 0 0 0 color-mix(in srgb, var(--reference-primary) 55%, transparent); }
+  50% { box-shadow: 0 1px 6px color-mix(in srgb, var(--core-common-black) 18%, transparent), 0 0 0 6px color-mix(in srgb, var(--reference-primary) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .ipchat__lvl-fill, .ipchat__lvl-fill::before, .ipchat__lvl-fill::after, .ipchat__lvl-thumb { animation: none !important; } }
+.ipchat__lvl-thumb { position: absolute; top: 50%; left: calc(var(--pad) + (100% - var(--pad) * 2) * var(--v)); width: 28px; height: 28px; border-radius: var(--radius-radius-full); background: var(--core-common-white); box-shadow: 0 1px 6px color-mix(in srgb, var(--core-common-black) 18%, transparent); transform: translate(-50%, -50%); transition: left 200ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 150ms; }
+.ipchat__lvl:active .ipchat__lvl-thumb { scale: 1.06; }
+.ipchat__lvl.is-drag :is(.ipchat__lvl-fill, .ipchat__lvl-thumb) { transition: none; }
+.ipchat__lvl-desc { margin: 0; color: var(--text-secondary); font-size: var(--core-font-font-size-font-12); line-height: 16px; text-align: center; }
+.ipchat__tv-back { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); height: 36px; padding: 0 var(--spacing-spacing-s) 0 var(--spacing-spacing-xs); border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-primary-white); font: inherit; font-size: var(--core-font-font-size-font-14); font-weight: 500; line-height: 20px; cursor: pointer; transition: background-color 150ms; }
+.ipchat__tv-back:hover, .ipchat__tv-back:focus-visible { background: var(--surface-card); outline: none; }
+.ipchat__tv-back svg.i { width: 16px; height: 16px; color: var(--icon-secondary); }
+.ipchat__tune .ipchat__opts { padding: 0; }
+/* 选项块离弹窗左右 8、底 8；块内再留 8，图标和对号跟上面标题、开关对齐在 16 */
+.ipchat__opts { display: grid; gap: var(--spacing-spacing-xxs); padding: 0 var(--spacing-spacing-s); }
+.ipchat__opt { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); height: 36px; padding: 0 var(--spacing-spacing-s); border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; text-align: left; cursor: pointer; transition: background-color 150ms; }
+.ipchat__opt:hover, .ipchat__opt:focus-visible { background: var(--surface-card); outline: none; }
+.ipchat__opt[aria-selected="true"] { background: var(--surface-card); font-weight: 500; }
+.ipchat__opt > span { flex: 1; }
+.ipchat__opt svg.i, .ipchat__opt-logo { flex: none; width: 16px; height: 16px; color: var(--icon-secondary); }
+.ipchat__opt-logo { border-radius: var(--radius-radius-full); }
+/* 选中对号同 ty-model-select：14px 品牌紫 */
+.ipchat__opt > svg.i:last-child { display: none; width: 14px; height: 14px; color: var(--icon-primary); }
+.ipchat__opt[aria-selected="true"] > svg.i:last-child { display: block; }
+/* 提问记录（Figma chat · 提问记录）：顶栏按钮点开，290 宽列表挂在顶栏下方、贴面板右边 */
+.ipchat__qpop { width: min(290px, calc(100% - var(--spacing-spacing-base))); padding: var(--spacing-spacing-m) var(--spacing-spacing-base) var(--spacing-spacing-base); }
+.ipchat__qpop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-spacing-s); }
+.ipchat__qpop-head h4 { margin: 0; color: var(--text-primary-white); font-size: var(--core-font-font-size-font-16); font-weight: 500; line-height: 22px; }
+.ipchat__qpop-head .ipchat__tool { width: 24px; height: 24px; }
+.ipchat__qlist { display: grid; gap: var(--spacing-spacing-xxs); max-height: 300px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ipchat__qlist li { position: relative; }
+.ipchat__q { display: -webkit-box; width: 100%; min-height: 56px; padding: var(--spacing-spacing-s) var(--spacing-spacing-xxl) var(--spacing-spacing-s) var(--spacing-spacing-s); overflow: hidden; border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; text-align: left; -webkit-box-orient: vertical; -webkit-line-clamp: 2; cursor: pointer; transition: background-color 150ms; }
+.ipchat__qlist li:hover .ipchat__q, .ipchat__q:focus-visible { background: var(--surface-card); }
+.ipchat__qlist .ipchat__tool { position: absolute; top: 50%; right: var(--spacing-spacing-s); width: 28px; height: 28px; opacity: 0; transform: translateY(-50%); }
+.ipchat__qlist li:is(:hover, :focus-within) .ipchat__tool { opacity: 1; }
+
+/* 更多菜单：回复的对话详情 / 删除，会话的重命名 / 删除；悬停（或键盘聚焦）「对话详情」才在左边出详情卡 */
+.ipchat__menu { display: grid; gap: var(--spacing-spacing-xxs); width: 128px; padding: var(--spacing-spacing-xs); }
+.ipchat__menu-item { position: relative; display: grid; }
+.ipchat__menu button { display: flex; align-items: center; gap: var(--spacing-spacing-s); height: 36px; padding: 0 var(--spacing-spacing-s); border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); text-align: left; cursor: pointer; transition: background-color 150ms; }
+.ipchat__menu button:hover, .ipchat__menu button:focus-visible { background: var(--surface-card); outline: none; }
+.ipchat__menu button svg.i { width: 16px; height: 16px; color: var(--icon-icon-secondary1); }
+/* 切换陪伴：Vimo 头像 + 名字，当前这只打勾 */
+.ipchat__menu--who { width: 196px; }
+.ipchat__menu--who .ipchat__who { height: 48px; }
+.ipchat__menu-title { margin: 0; padding: var(--spacing-spacing-xxs) var(--spacing-spacing-s); color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: 16px; }
+.ipchat__menu .ipchat__who img { flex: none; width: 24px; height: 24px; border-radius: var(--radius-radius-full); background: var(--surface-card); }
+.ipchat__menu .ipchat__who span { flex: 1; min-width: 0; }
+.ipchat__menu .ipchat__who small { display: block; color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); font-weight: 400; line-height: 16px; }
+.ipchat__menu .ipchat__who svg.i { color: var(--icon-primary); visibility: hidden; }
+.ipchat__menu .ipchat__who[aria-checked="true"] { font-weight: 500; }
+.ipchat__menu .ipchat__who[aria-checked="true"] svg.i { visibility: visible; }
+.ipchat__detail { position: absolute; top: calc(-1 * var(--spacing-spacing-xs)); right: calc(100% + var(--spacing-spacing-s)); display: none; grid-template-columns: auto 1fr; gap: var(--spacing-spacing-xs) var(--spacing-spacing-m); width: max-content; margin: 0; padding: var(--spacing-spacing-m) var(--spacing-spacing-base); border: var(--core-borderwidth-1) solid var(--border-modal-border); border-radius: var(--radius-radius-base); background: var(--surface-card-strong-弹窗); font-size: var(--core-font-font-size-font-13); line-height: 18px; box-shadow: 0 16px 40px color-mix(in srgb, var(--core-common-black) 45%, transparent); }
+.ipchat__menu-info:is(:hover, :has(:focus-visible)) .ipchat__detail { display: grid; }
+.ipchat__detail dt { color: var(--text-text-secondary1); text-align: justify; text-align-last: justify; }
+.ipchat__detail dd { margin: 0; color: var(--text-secondary); }
+
+/* 历史会话（Figma chat · 会话记录）：返回 + 标题、搜索、按天分组；当前会话高亮，悬停出「…」 */
+.ipchat__hist { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ipchat__hist-in { display: grid; gap: var(--spacing-spacing-m); max-width: 800px; padding: 0 var(--spacing-spacing-base) var(--spacing-spacing-l); }
+.ipchat__hist-head { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); margin-left: calc(-1 * var(--spacing-spacing-s)); }
+.ipchat__hist-head h3 { margin: 0; color: var(--text-primary-white); font-size: var(--core-font-font-size-font-16); font-weight: 500; line-height: 22px; }
+.ipchat__search { display: flex; align-items: center; gap: var(--spacing-spacing-s); height: 32px; padding: 0 var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-full); background: var(--surface-search-background-2); transition: border-color 150ms; }
+.ipchat__search:focus-within { border-color: var(--border-search-input-pressed); }
+.ipchat__search svg.i { flex: none; width: 14px; height: 14px; color: var(--icon-icon-secondary1); }
+.ipchat__search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-13); }
+.ipchat__search input::placeholder { color: var(--text-text-secondary1); }
+.ipchat__hist-list { display: grid; gap: var(--spacing-spacing-xxs); }
+.ipchat__hist-group { margin: var(--spacing-spacing-s) 0 var(--spacing-spacing-xxs); color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: 16px; }
+.ipchat__hist-group:first-child { margin-top: 0; }
+.ipchat__hist-empty { margin: var(--spacing-spacing-xxl) 0; color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-13); text-align: center; }
+.ipchat__sess { position: relative; border-radius: var(--radius-radius-base); transition: background-color 150ms; }
+.ipchat__sess:hover, .ipchat__sess.is-current, .ipchat__sess:focus-within { background: var(--surface-card); }
+.ipchat__sess-open { display: grid; gap: var(--spacing-spacing-xxs); width: 100%; padding: var(--spacing-spacing-s) var(--spacing-spacing-xl) var(--spacing-spacing-s) var(--spacing-spacing-m); border: 0; background: none; color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; }
+.ipchat__sess-open b { display: -webkit-box; overflow: hidden; font-size: var(--core-font-font-size-font-14); font-weight: 400; line-height: 22px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ipchat__sess-open small { color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: 16px; }
+.ipchat__sess > .ipchat__tool { position: absolute; right: var(--spacing-spacing-xs); bottom: var(--spacing-spacing-xs); width: 24px; height: 24px; opacity: 0; }
+.ipchat__sess:is(:hover, :focus-within) > .ipchat__tool, .ipchat__sess > .ipchat__tool.is-open { opacity: 1; }
+.ipchat__rename { width: calc(100% - var(--spacing-spacing-xl)); margin: var(--spacing-spacing-s) var(--spacing-spacing-m); padding: var(--spacing-spacing-xxs) var(--spacing-spacing-s); border: var(--core-borderwidth-1) solid var(--reference-primary); border-radius: var(--radius-radius-m); outline: none; background: var(--surface-search-background-2); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 22px; }
+
+/* ── 剧本编辑器专有（IPCHAT_CONFIG 的 tabs / mentions / bench / skills、回答的结果选项），Figma「编辑器-对外-light」AI对话 ── */
+/* 会话标签（AI对话-Chat）：最宽 155、高 33；当前会话浅底 + 品牌紫加粗，悬停出「⋮」；多出来的收进右边的「+N」 */
+.ipchat__tabs { flex: none; display: flex; align-items: center; gap: var(--spacing-spacing-xxs); min-width: 0; padding: 0 var(--spacing-spacing-xl) var(--spacing-spacing-s) var(--spacing-spacing-base); }
+.ipchat__tab { display: flex; flex: 0 1 155px; align-items: center; min-width: 0; height: 33px; border-radius: var(--radius-radius-m); transition: background-color 150ms; }
+.ipchat__tab:hover, .ipchat__tab.is-current { background: var(--surface-card); }
+.ipchat__tab-open { flex: 1; min-width: 0; height: 100%; padding: 0 var(--spacing-spacing-xxs) 0 var(--spacing-spacing-s); overflow: hidden; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.ipchat__tab.is-current .ipchat__tab-open { color: var(--text-primary); font-weight: 500; }
+.ipchat__tab .ipchat__tool { flex: none; width: 24px; height: 24px; margin-right: var(--spacing-spacing-xxs); opacity: 0; }
+.ipchat__tab:is(:hover, :focus-within, .is-current) .ipchat__tool, .ipchat__tab .ipchat__tool.is-open { opacity: 1; }
+.ipchat__tab .ipchat__tool:hover, .ipchat__tab .ipchat__tool.is-open { background: var(--surface-secondary-hover); }
+.ipchat__tab-input { flex: 1; min-width: 0; height: 26px; margin: 0 var(--spacing-spacing-xxs); padding: 0 var(--spacing-spacing-xs); border: var(--core-borderwidth-1) solid var(--reference-primary); border-radius: var(--radius-radius-s); outline: none; background: var(--surface-search-background-2); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); }
+.ipchat__tab-more { flex: none; min-width: 33px; height: 33px; margin-left: auto; padding: 0 var(--spacing-spacing-s); border: 0; border-radius: var(--radius-radius-m); background: var(--surface-card); color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-14); cursor: pointer; transition: background-color 150ms; }
+.ipchat__tab-more:hover, .ipchat__tab-more.is-open { background: var(--surface-secondary-hover); }
+.ipchat__menu--tabs { width: 200px; }
+.ipchat__menu--tabs .ipchat__tab { flex: none; width: 100%; height: 36px; }
+.ipchat__menu--tabs .ipchat__tab-open { height: 100%; padding: 0 var(--spacing-spacing-xxs) 0 var(--spacing-spacing-s); }
+.ipchat__menu--tabs .ipchat__tool { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; }
+/* 「@」引用：输入框正上方、跟输入框同宽的「选择引用的内容」，标题旁是已选数；选中的行灰底 + 紫勾，当前行（悬停 / ↑↓）字变紫，有二级的右边带箭头 */
+.ipchat__composer > .ipchat__at { left: 0; right: 0; bottom: calc(100% + var(--spacing-spacing-s)); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-radius-l); }
+.ipchat__at-head { flex: none; display: flex; align-items: center; gap: var(--spacing-spacing-xs); height: 48px; padding: 0 var(--spacing-spacing-base); border-bottom: var(--core-borderwidth-1) solid var(--border-input); }
+.ipchat__at-head b { flex: 1; min-width: 0; overflow: hidden; color: var(--text-primary-white); font-size: var(--core-font-font-size-font-14); font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__at-back { flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-left: calc(-1 * var(--spacing-spacing-xxs)); padding: 0; border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--icon-icon-strong); cursor: pointer; }
+.ipchat__at-back:hover { background: var(--surface-card); }
+.ipchat__at-back svg.i { width: 16px; height: 16px; }
+.ipchat__at-count { flex: none; min-width: 24px; height: 20px; padding: 0 var(--spacing-spacing-xs); border-radius: var(--radius-radius-full); background: var(--surface-card); color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-12); line-height: 20px; text-align: center; }
+.ipchat__at-list { display: grid; gap: var(--spacing-spacing-xxs); max-height: 196px; padding: var(--spacing-spacing-xs); overflow-y: auto; }
+.ipchat__at-row { display: flex; align-items: center; gap: var(--spacing-spacing-s); height: 36px; padding: 0 var(--spacing-spacing-s); border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-secondary-weak); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; text-align: left; cursor: pointer; transition: background-color 150ms, color 150ms; }
+.ipchat__at-row > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__at-row small { flex: none; color: var(--text-primary); font-size: var(--core-font-font-size-font-12); line-height: 16px; }
+.ipchat__at-row svg.i { flex: none; width: 16px; height: 16px; color: var(--icon-icon-secondary1); }
+.ipchat__at-row[aria-selected="true"] { background: var(--surface-card); }
+.ipchat__at-row:not(.ipchat__at-row--sub) svg.i { color: var(--icon-primary); }
+.ipchat__at-row:not(.ipchat__at-row--sub):not([aria-selected="true"]) svg.i { visibility: hidden; }
+.ipchat__at-row:hover, .ipchat__at-row.is-active { background: var(--surface-card); color: var(--text-primary); outline: none; }
+/* 输入框里的「@名称」：textarea 文字透明只留光标，同排版的镜像层画字，引用名用品牌渐变；发出去的气泡里同样标出 */
+.ipchat__field { display: grid; min-width: 0; }
+.ipchat__field > * { grid-area: 1 / 1; }
+.ipchat__mirror { overflow: hidden; color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); line-height: 20px; white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
+.ipchat__field textarea { position: relative; color: transparent; caret-color: var(--text-secondary); }
+.ipchat__field textarea::selection { background: color-mix(in srgb, var(--reference-primary) 25%, transparent); }
+.ipchat__mention { background: linear-gradient(90deg, var(--reference-primary-strong), var(--icon-icon-info)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* 选择技能：同回答模式的两行菜单，选中的打勾；选中后工具栏出技能标签 */
+/* Skill 浮层：浮层本身不裁切（「创建技能」菜单要盖在列表上），只让列表滚动；列表定高，切页签时浮层高度不变 */
+.ipchat__composer > .ipchat__skills { display: flex; flex-direction: column; width: min(372px, 100%); max-height: none; overflow: visible; }
+.ipchat__sk-head { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); padding: var(--spacing-spacing-s); border-bottom: var(--core-borderwidth-1) solid var(--border-input); }
+.ipchat__sk-tabs { grid-template-columns: repeat(2, auto); height: 32px; border-color: transparent; border-radius: var(--radius-radius-full); background: var(--surface-secondary); }
+.ipchat__sk-tabs .seg__item { padding: 0 var(--spacing-spacing-m); border-radius: var(--radius-radius-full); font-size: var(--core-font-font-size-font-13); cursor: pointer; }
+.ipchat__sk-tabs .seg__item[aria-selected="true"] { border-color: transparent; background: var(--surface-modal-surface); box-shadow: 0 1px 4px color-mix(in srgb, var(--core-common-black) 6%, transparent); }
+.ipchat__sk-tabs .seg__item:focus-visible, .ipchat__sk-new:focus-visible, .ipchat__sk-acts button:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); outline-offset: -2px; }
+.ipchat__sk-new { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-spacing-xxs); height: 32px; padding: 0 var(--spacing-spacing-s); border-radius: var(--radius-radius-m); color: var(--text-primary); font-size: var(--core-font-font-size-font-13); font-weight: 500; cursor: pointer; transition: background-color 150ms; }
+.ipchat__sk-new:hover, .ipchat__sk-new.is-open { background: var(--surface-primary-week); }
+.ipchat__sk-new svg.i { width: 14px; height: 14px; }
+.ipchat__sk-menu { top: calc(100% - var(--spacing-spacing-xxs)); right: var(--spacing-spacing-s); width: 160px; }
+.ipchat__sk-list { display: grid; align-content: start; gap: var(--spacing-spacing-xxs); height: min(316px, calc(100dvh - 280px)); padding: var(--spacing-spacing-s); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.ipchat__sk-list ty-empty { --empty-w: 78px; --empty-h: 64px; height: 100%; }
+.ipchat__sk-row { position: relative; min-width: 0; }
+.ipchat__sk-item { display: flex; align-items: center; gap: var(--spacing-spacing-m); width: 100%; min-height: 56px; padding: var(--spacing-spacing-s); border-radius: var(--radius-radius-base); color: var(--text-secondary); text-align: left; cursor: pointer; transition: background-color 150ms; }
+.ipchat__sk-item:hover, .ipchat__sk-item:focus-visible { background: var(--surface-card); outline: none; }
+.ipchat__sk-item[aria-checked="true"] { background: var(--surface-primary-week); }
+.ipchat__sk-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-radius-m); background: var(--surface-card); color: var(--icon-icon-strong); }
+.ipchat__sk-item[aria-checked="true"] .ipchat__sk-ic { background: var(--surface-primary-week-select); color: var(--icon-primary); }
+.ipchat__sk-ic svg.i { width: 18px; height: 18px; }
+.ipchat__sk-txt { flex: 1; display: grid; gap: var(--core-borderwidth-2); min-width: 0; }
+.ipchat__sk-txt b { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); min-width: 0; color: var(--text-primary-white); font-size: var(--core-font-font-size-font-14); font-weight: 500; line-height: 20px; }
+.ipchat__sk-txt b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__sk-item[aria-checked="true"] .ipchat__sk-txt b { color: var(--text-primary); }
+.ipchat__sk-origin { flex: none; padding: 0 var(--spacing-spacing-xxs); border-radius: var(--radius-radius-s); background: var(--surface-secondary); color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); font-weight: 400; line-height: 18px; }
+.ipchat__sk-txt small { overflow: hidden; color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__sk-item > svg.i { flex: none; width: 16px; height: 16px; color: var(--icon-primary); visibility: hidden; }
+.ipchat__sk-item[aria-checked="true"] > svg.i { visibility: visible; }
+.ipchat__sk-acts { position: absolute; top: 50%; right: var(--spacing-spacing-s); display: none; gap: var(--core-borderwidth-2); transform: translateY(-50%); }
+.ipchat__sk-row:is(:hover, :focus-within) .ipchat__sk-acts { display: flex; }
+.ipchat__sk-row:has(.ipchat__sk-acts):is(:hover, :focus-within) .ipchat__sk-item { padding-right: calc(var(--spacing-spacing-s) + 58px); }
+.ipchat__sk-row:has(.ipchat__sk-acts):is(:hover, :focus-within) .ipchat__sk-item > svg.i { display: none; }
+.ipchat__sk-acts button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-radius-m); color: var(--icon-secondary); cursor: pointer; transition: background-color 150ms, color 150ms; }
+.ipchat__sk-acts button:hover { background: var(--surface-secondary); color: var(--icon-icon-strong); }
+.ipchat__sk-acts button.is-confirm { background: var(--surface-surface-wrong); color: var(--icon-icon-wrong); }
+.ipchat__sk-acts svg.i { width: 14px; height: 14px; }
+.ipchat__funcs { width: 168px; }
+.ipchat__funcs button > span { flex: 1; min-width: 0; }
+.ipchat__funcs button > svg.i:last-child { width: 14px; height: 14px; color: var(--icon-primary); visibility: hidden; }
+.ipchat__funcs button[aria-checked="true"] { font-weight: 500; }
+.ipchat__funcs button[aria-checked="true"] > svg.i:last-child { visibility: visible; }
+/* 选中的技能 / Skill：输入框顶上的标签，规格同短视频输入框的 Skill 标签（composer__chip--skill），浅色主题下就是浅色 */
+.ipchat__picked { display: flex; flex-wrap: wrap; gap: var(--spacing-spacing-s); min-width: 0; }
+.ipchat__pickchip { display: inline-flex; align-items: center; gap: var(--spacing-spacing-xs); min-width: 0; max-width: 100%; padding: var(--spacing-spacing-xxs) var(--spacing-spacing-s); border: var(--core-borderwidth-1) solid var(--border-input); border-radius: var(--radius-radius-m); background: var(--surface-card); color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-16); }
+.ipchat__pickchip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat__pickchip button { flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-left: var(--spacing-spacing-xxs); border-radius: var(--radius-radius-full); color: inherit; cursor: pointer; }
+.ipchat__pickchip button:hover { background: var(--surface-secondary-hover); }
+.ipchat__pickchip button:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); }
+.ipchat__pickchip button svg.i { width: 12px; height: 12px; }
+/* AI搜索：工具栏左边换成胶囊搜索条（Figma search/无button），右边只留发送 */
+.ipchat__bench { flex: 1; display: flex; align-items: center; gap: var(--spacing-spacing-s); min-width: 0; height: 32px; margin-right: var(--spacing-spacing-s); padding: 0 var(--spacing-spacing-xxs) 0 var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-full); background: var(--surface-search-background-2); cursor: text; transition: border-color 150ms; }
+.ipchat__bench:focus-within { border-color: var(--border-search-input-pressed); }
+.ipchat__bench > svg.i { flex: none; width: 16px; height: 16px; color: var(--icon-icon-secondary1); }
+.ipchat__bench input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-13); }
+.ipchat__bench input::placeholder { color: var(--text-text-secondary1); }
+.ipchat__bench input::-webkit-search-cancel-button { display: none; }
+.ipchat__bench button { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-radius-full); background: none; color: var(--icon-secondary); cursor: pointer; }
+.ipchat__bench button:hover { background: var(--surface-card); }
+.ipchat__bench button svg.i { width: 14px; height: 14px; }
+.ipchat__bar.is-bench > .ipchat__group:first-child, .ipchat__bar.is-bench :is([data-act="redo"], [data-act="voice"], [data-act="quick"]) { display: none; }
+/* 附件菜单（有 bench 时）：上传文件 / 搜索对标剧 */
+.ipchat__composer > .ipchat__attach { width: 232px; }
+.ipchat__attach button { align-items: flex-start; height: auto; padding: var(--spacing-spacing-s); }
+.ipchat__attach button > svg.i { flex: none; margin-top: var(--core-borderwidth-2); }
+.ipchat__attach button > span { display: grid; gap: var(--core-borderwidth-2); min-width: 0; }
+.ipchat__attach b { font-weight: 400; line-height: 20px; }
+.ipchat__attach small { color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: 16px; }
+/* 快速提问（quickAsk）：有了对话才出「恢复提问」「我的提问」 */
+.ipchat--quick:not(.is-chatting) .ipchat__bar :is([data-act="redo"], [data-act="quick"]) { display: none; }
+/* 「恢复提问」在「我的提问」左边，鼠标移到输入框（或焦点在输入框里）时才出来 */
+.ipchat__asks { display: flex; gap: inherit; }
+.ipchat__composer:not(:hover, :focus-within) .ipchat__asks > [data-act="redo"] { display: none; }
+/* 工具栏、头部、回复操作条的按钮统一 28 / 图标 16 / 线宽 1.25；编辑器工具栏按钮多，两组之间留空，不出输入框 */
+.ipchat--quick .ipchat__bar { gap: var(--spacing-spacing-s); }
+.ipchat--quick .ipchat__group { min-width: 0; }
+.ipchat__bar .ipchat__tool { width: 28px; height: 28px; }
+.ipchat__bar .ipchat__tool svg.i { width: 16px; height: 16px; }
+.ipchat__bar .ipchat__send { width: 28px; height: 28px; }
+.ipchat__bar .ipchat__send svg.i { width: 16px; height: 16px; }
+.ipchat__tools .ipchat__tool { width: 28px; height: 28px; }
+:is(.ipchat__acts, .ipchat__mine-acts) .ipchat__tool:not(:hover, .is-open, .is-on) { color: var(--icon-secondary); }
+:is(.ipchat__tools, .ipchat__bar, .ipchat__acts, .ipchat__mine-acts) .ipchat__tool svg.i { stroke-width: 1.25; }
+.ipchat-quick .modal { gap: var(--spacing-spacing-base); }
+/* 列表自己纵向滚，body 不裁切，分类下拉的投影才不会被切出硬边 */
+.ipchat-quick .modal__body { display: grid; gap: var(--spacing-spacing-base); overflow: visible; }
+.ipchat-quick .select__menu { box-shadow: 0 12px 32px color-mix(in srgb, var(--core-common-black) 8%, transparent); }
+.ipchat-quick__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: var(--core-borderwidth-1) solid var(--border-input); }
+.ipchat-quick__tabs button { position: relative; height: 40px; padding: 0; border: 0; background: none; color: var(--text-secondary-weak); font: inherit; font-size: var(--core-font-font-size-font-14); line-height: 20px; cursor: pointer; transition: color 150ms; }
+.ipchat-quick__tabs button:hover { color: var(--text-secondary); }
+.ipchat-quick__tabs button[aria-selected="true"] { color: var(--text-primary-white); font-weight: 500; }
+.ipchat-quick__tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 50%; bottom: calc(-1 * var(--core-borderwidth-1)); width: 32px; height: var(--core-borderwidth-2); border-radius: var(--radius-radius-full); background: var(--reference-primary); transform: translateX(-50%); }
+.ipchat-quick__tabs button:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); outline-offset: calc(-1 * var(--core-borderwidth-2)); }
+.ipchat-quick__filters { display: flex; align-items: center; gap: var(--spacing-spacing-s); min-width: 0; }
+.ipchat-quick__filters ty-select { flex: none; width: 200px; height: 36px; }
+.ipchat-quick__filters .ipchat__search { flex: 0 1 280px; height: 36px; border-color: var(--border-search-input); border-radius: var(--radius-radius-m); background: var(--surface-input-surface); }
+.ipchat-quick__filters .ipchat__search:focus-within { border-color: var(--border-search-input-pressed); }
+.ipchat-quick .ipchat__search input::-webkit-search-cancel-button { display: none; }
+.ipchat-quick__add { width: auto; margin-left: auto; padding: 0 var(--spacing-spacing-base); }
+.ipchat-quick__add[hidden] { display: none; }
+.ipchat-quick__list { display: grid; align-content: start; gap: var(--core-borderwidth-2); height: min(360px, calc(100dvh - 360px)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.ipchat-quick__list:has(> ty-empty) { display: flex; }
+.ipchat-quick__row { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); min-width: 0; padding-right: var(--spacing-spacing-s); border-radius: var(--radius-radius-m); transition: background-color 150ms; }
+.ipchat-quick__row:hover { background: var(--surface-secondary-hover); }
+.ipchat-quick__row ty-like-button { flex: none; }
+.ipchat-quick__use { flex: 1; display: grid; gap: var(--core-borderwidth-2); min-width: 0; padding: var(--spacing-spacing-s) var(--spacing-spacing-m); border: 0; border-radius: var(--radius-radius-m); background: none; font: inherit; text-align: left; cursor: pointer; }
+.ipchat-quick__use:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-search-input-pressed); outline-offset: calc(-1 * var(--core-borderwidth-2)); }
+.ipchat-quick__use span { overflow: hidden; color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.ipchat-quick__use small { color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-12); line-height: 16px; }
+.ipchat-quick__foot { display: flex; align-items: center; gap: var(--spacing-spacing-s); padding-top: var(--spacing-spacing-s); }
+/* 没有数据时只留「共 0 条」，翻页、每页条数、跳页都不出 */
+.ipchat-quick__foot.is-empty > :not(.ipchat-quick__total) { display: none; }
+.ipchat-quick__total, .ipchat-quick__go { color: var(--text-secondary-weak); font-size: var(--core-font-font-size-font-13); line-height: 18px; white-space: nowrap; }
+.ipchat-quick__foot ty-dropdown { margin-left: auto; }
+.ipchat-quick .dropdown__trigger { height: 28px; color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); }
+.ipchat-quick__go { display: flex; align-items: center; gap: var(--spacing-spacing-xs); }
+.ipchat-quick__go input { width: 48px; height: 28px; padding: 0 var(--spacing-spacing-xs); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-m); background: var(--surface-search-background-2); color: var(--text-secondary); font: inherit; text-align: center; outline: none; appearance: textfield; transition: border-color 150ms; }
+.ipchat-quick__go input:focus { border-color: var(--border-search-input-pressed); }
+.ipchat-quick__go input::-webkit-inner-spin-button, .ipchat-quick__go input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+/* 对标短剧的 AI 文档用品牌紫图标 */
+.ipchat__doc[data-kind="ai"] { background: linear-gradient(135deg, var(--reference-primary-strong), var(--icon-icon-info)); }
+/* 结果选项（AI对话-结果选项）：版本A / B / C 一版一张卡，点选一版，选中的深色描边 + 右上角深色对号 */
+.ipchat__choices { display: grid; gap: var(--spacing-spacing-s); margin-top: var(--spacing-spacing-m); }
+.ipchat__choice { position: relative; display: grid; gap: var(--spacing-spacing-xs); width: 100%; padding: var(--spacing-spacing-m); padding-right: var(--spacing-spacing-xl); border: var(--core-borderwidth-1) solid transparent; border-radius: var(--radius-radius-base); background: var(--surface-card); color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; transition: border-color 150ms; }
+.ipchat__choice:hover { border-color: var(--border-search-input-pressed); }
+.ipchat__choice[aria-checked="true"] { border-color: var(--button-button-strong); }
+.ipchat__choice b { color: var(--text-primary-white); font-size: var(--core-font-font-size-font-14); font-weight: 500; line-height: 20px; }
+.ipchat__choice span { font-size: var(--core-font-font-size-font-13); line-height: 20px; }
+.ipchat__choice > svg.i { position: absolute; top: var(--spacing-spacing-s); right: var(--spacing-spacing-s); width: 16px; height: 16px; padding: var(--core-borderwidth-2); border-radius: var(--radius-radius-s); background: var(--surface-secondary-hover); color: var(--text-text-static-white); }
+.ipchat__choice[aria-checked="true"] > svg.i { background: var(--button-button-strong); color: var(--text-text-on-dark); }
+.ipchat__choice:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--core-borderwidth-1); }
+/* 历史会话归档表（AI对话-回收站）：日期区间 + 搜索；对话ID / 标题 / 对话数 / 归档时间 / 操作，隔行浅底；底部翻页 + 每页条数 */
+.ipchat-archive .modal { gap: var(--spacing-spacing-base); }
+.ipchat-archive .modal__body { display: grid; gap: var(--spacing-spacing-m); }
+.ipchat-archive__filters { display: flex; gap: var(--spacing-spacing-s); }
+.ipchat-archive__dates { flex: none; display: flex; align-items: center; gap: var(--spacing-spacing-xs); height: 32px; padding: 0 var(--spacing-spacing-m); border: var(--core-borderwidth-1) solid var(--border-search-input); border-radius: var(--radius-radius-m); background: var(--surface-search-background-2); color: var(--text-text-secondary1); font-size: var(--core-font-font-size-font-13); }
+.ipchat-archive__dates svg.i { flex: none; width: 14px; height: 14px; }
+.ipchat-archive__dates input { width: 112px; padding: 0; border: 0; outline: none; background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-13); text-align: center; }
+.ipchat-archive__dates input::placeholder { color: var(--text-text-secondary1); }
+.ipchat-archive .ipchat__search { flex: 1; border-radius: var(--radius-radius-m); }
+.ipchat-archive__table { overflow: hidden; border-radius: var(--radius-radius-m); }
+.ipchat-archive__rows { max-height: 420px; overflow-x: hidden; overflow-y: auto; }
+.ipchat-archive__row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 56px 148px 48px; align-items: center; gap: var(--spacing-spacing-m); min-height: 52px; padding: var(--spacing-spacing-s) var(--spacing-spacing-m); color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); line-height: 18px; }
+.ipchat-archive__rows .ipchat-archive__row:nth-child(even) { background: var(--surface-input-surface); }
+.ipchat-archive__row--head { min-height: 40px; background: var(--surface-secondary); color: var(--text-secondary-weak); }
+.ipchat-archive__title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ipchat-archive__restore { padding: 0; border: 0; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; transition: color 150ms; }
+.ipchat-archive__restore:hover { color: var(--text-primary); }
+.ipchat-archive__rows ty-empty { padding: var(--spacing-spacing-xxl) 0; }
+.ipchat-archive__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); }
+.ipchat-archive__pager { display: flex; gap: var(--spacing-spacing-xxs); }
+.ipchat-archive__pager button { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 var(--spacing-spacing-xs); border: 0; border-radius: var(--radius-radius-m); background: none; color: var(--text-secondary); font: inherit; font-size: var(--core-font-font-size-font-13); cursor: pointer; }
+.ipchat-archive__pager button:hover:not(:disabled) { background: var(--surface-secondary); }
+.ipchat-archive__pager button[aria-current="page"] { background: var(--reference-primary); color: var(--text-text-static-white); }
+.ipchat-archive__pager button:disabled { opacity: 0.4; cursor: default; }
+.ipchat-archive__pager svg.i { width: 14px; height: 14px; }
+.ipchat-archive .dropdown__trigger { height: 28px; color: var(--text-secondary); font-size: var(--core-font-font-size-font-13); }
+
+@media (max-width: 767px) { .ipchat { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ipchat, .ipchat.is-in, .ipchat.is-out, .ipchat__msg, .ipchat__links a, .ipchat__dots i, .ipchat__voice, .ipchat__voice > svg.i, .ipchat__composer, .ipchat__pop, .ipchat__next button, .ipchat__jump button, .ipchat__skill > svg.i:first-child, .ipchat__fold-head svg.i, .ipchat__step.is-new, .ipchat__spin { animation: none; transition: none; }
+  .ipchat__welcome > *, .ipchat__suggest li, .ipchat__ip-rig, .ipchat__ip-parts img, .ipchat__spark, .ipchat__swap svg.i { animation: none; }
+}

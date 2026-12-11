@@ -1,0 +1,138 @@
+form.composer {
+  --composer-min-rows: 3;
+  --composer-max-rows: 5;
+  margin: 14px;
+  width: calc(100% - 28px);
+  padding: 12px 16px 14px 12px;
+  gap: 10px;
+  /* Same overall height as the other create panels so switching tabs never jumps. */
+  min-height: 184px;
+  align-content: space-between;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+/* Product / model asset slots. */
+.slots {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  corner-shape: round;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 86px;
+  padding: 8px 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+  corner-shape: round;
+}
+
+.slot > svg {
+  align-self: center;
+}
+
+.slot:hover {
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  color: var(--foreground);
+}
+
+.slot:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.slotLabel {
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.input {
+  min-width: 0;
+}
+
+.plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+  corner-shape: round;
+}
+
+.plus:hover {
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  color: var(--foreground);
+}
+
+.plus:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Fused chip pills: "创意 风格" and "智能匹配模型 | 创作偏好". */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  corner-shape: round;
+}
+
+.pill > button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.divider {
+  width: 1px;
+  height: 14px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 6px 0 4px;
+}
+
+.send {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+@media (max-width: 720px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

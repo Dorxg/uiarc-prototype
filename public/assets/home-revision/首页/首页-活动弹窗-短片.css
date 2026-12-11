@@ -1,0 +1,316 @@
+/* 首页 · 双 11 弹窗换成无框舞台（类由 首页-活动弹窗-短片.js 加，跟 Vimo 一起受 ?vimo 开关控制）
+   .promo--fox 没有卡片框：遮罩之上左边是三只 IP 的主视觉，右边一栏居中排的文案；窄屏上下排
+   .promo__art 主视觉：四层图拼成定格画面，打开时依次弹出，之后各自轻轻晃；文案依次进场
+   .promo-fly / .promo-fly-burst：第一次关掉时飞进侧边栏狐狸 IP 的那团光、落地炸开的星星 */
+
+/* 文案直接落在页面上，遮罩压深，中间只透出一点页面，页面上亮色的横幅不会在文案后面晃出一块 */
+.promo--fox::backdrop {
+  background: radial-gradient(70% 70% at 50% 48%, color-mix(in srgb, var(--surface-background) 86%, transparent), color-mix(in srgb, var(--surface-background) 94%, transparent));
+  backdrop-filter: blur(32px);
+}
+
+/* 舞台 = 主视觉一栏 + 留白 + 文案一栏，弹窗的框就是这一整块，所以在窗口里上下左右都居中。
+   主视觉是一个正方形方框（--fox-art），三只 IP 连同彩带占方框横向 2%–98%、纵向 14%–88%，
+   方框边长取舞台高的 1.15 倍，三只 IP 就和文案一栏差不多高；主视觉一栏留画面那么宽。文案比舞台高时撑开 */
+.promo--fox {
+  --fox-h: min(520px, calc(100dvh - 180px));
+  --fox-art: calc(var(--fox-h) * 1.15);
+  --fox-figure: calc(var(--fox-art) * 0.96);
+  --fox-gap: var(--spacing-spacing-xxl);
+  --fox-copy: 400px;
+  width: calc(var(--fox-figure) + var(--fox-gap) + var(--fox-copy));
+  height: var(--fox-h);
+  min-height: fit-content;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+.promo--fox[data-popup]::before { display: none; }
+/* 关闭在舞台右上角外侧，不压标题 */
+.promo--fox .promo__close { top: calc(-1 * var(--spacing-spacing-xl)); right: 0; }
+.promo--fox[open] {
+  display: grid;
+  grid-template-columns: var(--fox-figure) var(--fox-copy);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: var(--fox-gap);
+}
+.promo--fox[open]:not(.is-closing) { animation: promo-fade 0.4s ease; }
+
+/* 主视觉：方框左缘贴舞台左缘、上下居中，透明底不用渐隐；身后一圈慢慢转的金色光芒往外发散，脚下一团紫光托住 */
+.promo--fox .promo__hero {
+  grid-area: 1 / 1 / -1 / -1;
+  aspect-ratio: auto;
+  margin: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.promo--fox .promo__hero > * {
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 0;
+  width: var(--fox-art);
+  height: var(--fox-art);
+  object-fit: contain;
+  translate: -2% -51%;
+  animation: none;
+  mask: none;
+}
+.promo--fox .promo__hero::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--fox-h) * 0.06);
+  left: calc(var(--fox-figure) / 2);
+  z-index: -1;
+  width: calc(var(--fox-h) * 1.9);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--text-text-accent) 62%, transparent), color-mix(in srgb, var(--text-text-accent) 26%, transparent) 26%, transparent 58%),
+    repeating-conic-gradient(color-mix(in srgb, var(--text-text-accent) 46%, transparent) 0deg 2deg, transparent 5deg 11deg),
+    repeating-conic-gradient(from 4deg, color-mix(in srgb, var(--text-text-accent) 26%, transparent) 0deg 5deg, transparent 9deg 23deg);
+  mask: radial-gradient(closest-side, #000 6%, color-mix(in srgb, #000 45%, transparent) 32%, transparent 74%);
+  filter: blur(3px);
+  animation: fox-rays 80s linear infinite;
+  transition: opacity 0.9s ease;
+}
+@keyframes fox-rays { to { rotate: 1turn; } }
+.promo--fox .promo__hero::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + var(--fox-art) * 0.36);
+  left: calc(var(--fox-figure) / 2);
+  z-index: -1;
+  width: calc(var(--fox-figure) * 0.9);
+  height: calc(var(--fox-h) * 0.14);
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--reference-primary) 42%, transparent), color-mix(in srgb, var(--reference-primary) 12%, transparent) 60%, transparent);
+  transition: opacity 0.9s ease;
+}
+/* 四层图（彩带道具、Lumi、Tino、Vimo）叠在同一个方框里各占原位，拼起来就是定格图。
+   打开时依次从虚到实弹出来，之后各自绕脚下轻轻晃：Lumi 左右摇、Tino 前后点头、Vimo 抱着礼盒一颠一颠，彩带慢慢飘；
+   晃的关键帧首尾都回到原位，弹出来接着晃不会跳一下 */
+.promo--fox .promo__art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  mask: none;
+  transform-origin: var(--pivot);
+  animation:
+    fox-enter 0.7s var(--enter) cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards,
+    var(--idle) var(--beat) calc(var(--enter) + 0.7s) ease-in-out infinite;
+}
+.promo--fox .promo__art > [data-layer="fx"] { --pivot: 47% 62%; --enter: 0s; --idle: fox-drift; --beat: 5s; }
+.promo--fox .promo__art > [data-layer="sprite"] { --pivot: 21% 60%; --enter: 0.12s; --idle: fox-sway; --beat: 2.6s; }
+.promo--fox .promo__art > [data-layer="robot"] { --pivot: 76% 72%; --enter: 0.24s; --idle: fox-nod; --beat: 3s; }
+.promo--fox .promo__art > [data-layer="fox"] { --pivot: 45% 88%; --enter: 0.36s; --idle: fox-bob; --beat: 2.2s; }
+@keyframes fox-enter { from { opacity: 0; scale: 0.8; filter: blur(6px); } }
+@keyframes fox-sway {
+  25% { rotate: 2.5deg; translate: 0 -0.6%; }
+  75% { rotate: -2.5deg; translate: 0 -0.6%; }
+}
+@keyframes fox-nod {
+  30% { rotate: -2deg; }
+  70% { rotate: 1.5deg; translate: 0 -0.5%; }
+}
+@keyframes fox-bob {
+  50% { rotate: -1deg; translate: 0 -1.2%; }
+}
+@keyframes fox-drift {
+  50% { rotate: 1.2deg; translate: 0 -1%; }
+}
+
+/* 文案一栏居中排：活动名两侧金线 → 「低至 7.3折」大字，背后一行描边的 11.11 做底纹 → 到手价票券 → 两条赠礼 → 按钮。
+   7.3折 是唯一的主角，票券里的到手价、积分降一档；赠礼去掉通栏光带 */
+.promo--fox .promo__head { grid-area: 2 / 2; gap: var(--spacing-spacing-xxs); padding: 0; }
+.promo--fox .promo__eyebrow {
+  gap: var(--spacing-spacing-s);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--text-text-accent);
+  font-size: 15px;
+  line-height: 24px;
+  letter-spacing: 0.24em;
+}
+.promo--fox .promo__eyebrow::before,
+.promo--fox .promo__eyebrow::after {
+  content: "";
+  width: var(--spacing-spacing-xxl);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--text-text-accent));
+  transform-origin: right;
+}
+.promo--fox .promo__eyebrow::after { background: linear-gradient(270deg, transparent, var(--text-text-accent)); transform-origin: left; }
+.promo--fox .promo__eyebrow svg.i { color: var(--text-text-accent); }
+.promo--fox .promo__eyebrow svg.i:last-child { margin-left: -0.24em; }
+.promo--fox .promo__title { position: relative; gap: var(--spacing-spacing-s); font-size: 24px; }
+.promo--fox .promo__title em { font-size: 104px; }
+.promo--fox .promo__title small { font-size: 52px; }
+.promo--fox .promo__head::after {
+  content: "11.11";
+  content: "11.11" / "";
+  position: absolute;
+  top: calc(100% - var(--spacing-spacing-xxl) - var(--spacing-spacing-m));
+  left: 50%;
+  z-index: -1;
+  translate: -50% -50%;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--text-text-accent) 30%, transparent);
+  mask: linear-gradient(#000 15%, transparent 70%);
+  font-size: 128px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.promo--fox .promo__body { grid-area: 3 / 2; padding: var(--spacing-spacing-n2) 0 0; }
+.promo--fox .promo__view--main { gap: var(--spacing-spacing-n2); }
+.promo--fox .promo__ticket { --notch-b: 60px; }
+.promo--fox .promo__ticket-top { padding: var(--spacing-spacing-m) var(--spacing-spacing-l) var(--spacing-spacing-n1); }
+/* 到手价从原价数下来，数字等宽，旁边的「元/季」不跟着晃 */
+.promo--fox .promo__price b { font-size: 52px; font-variant-numeric: tabular-nums; }
+.promo--fox .promo__price s { margin-top: var(--spacing-spacing-xs); }
+.promo--fox .promo__total b { font-size: 32px; }
+.promo--fox .promo__total svg.i { width: 20px; height: 20px; }
+.promo--fox .promo__parts li { gap: var(--spacing-spacing-s); }
+.promo--fox .promo__part-icon { width: 32px; height: 32px; }
+.promo--fox .promo__part-icon svg.i { width: 16px; height: 16px; }
+.promo--fox .promo__parts b { font-size: 16px; line-height: 22px; }
+.promo--fox .promo__gifts { order: 1; gap: var(--spacing-spacing-s); margin: 0; }
+.promo--fox .promo__gifts li { height: 24px; background: none; font-size: 14px; }
+.promo--fox .promo__actions { order: 2; }
+.promo--fox .promo__cta { height: 44px; font-size: 15px; }
+
+/* 7.3折 旁边两颗小光点轮流闪，和狐狸身边的星光呼应 */
+.promo--fox .promo__title::before,
+.promo--fox .promo__title::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-radius-full);
+  background: radial-gradient(closest-side, var(--text-text-static-white), var(--text-text-accent) 45%, transparent);
+  box-shadow: 0 0 10px var(--text-text-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.promo--fox .promo__title::before { top: var(--spacing-spacing-xs); left: calc(100% + var(--spacing-spacing-xxs)); }
+.promo--fox .promo__title::after { top: calc(-1 * var(--spacing-spacing-xs)); left: 34%; width: 6px; height: 6px; }
+.promo--fox .promo__title::before { animation: fox-twinkle 2.6s 1.2s ease-in-out infinite; }
+.promo--fox .promo__title::after { animation: fox-twinkle 2.6s 2.5s ease-in-out infinite; }
+@keyframes fox-twinkle { 0%, 100% { opacity: 0; scale: 0.3; } 50% { opacity: 1; scale: 1; } }
+
+/* 文案进场：活动名浮上来、两侧金线往外拉开 → 折扣砸下来带一圈闪光、11.11 底纹收进来 → 票券 → 赠礼 → 按钮弹出
+   （:where 不加权重，下面逐个写的才压得住） */
+.promo--fox :where(.promo__eyebrow, .promo__title, .promo__gifts li, .promo__ticket, .promo__actions) {
+  animation: fox-rise 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.promo--fox .promo__eyebrow { animation-delay: 0.15s; }
+.promo--fox .promo__eyebrow::before,
+.promo--fox .promo__eyebrow::after { animation: fox-line 0.7s 0.35s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+.promo--fox .promo__title { animation-name: fox-slam; animation-duration: 0.7s; animation-delay: 0.3s; }
+.promo--fox .promo__head::after { animation: fox-mark 1.2s 0.4s cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+.promo--fox .promo__ticket { animation-delay: 0.5s; }
+.promo--fox .promo__gifts li { animation-delay: 0.66s; }
+.promo--fox .promo__gifts li + li { animation-delay: 0.74s; }
+.promo--fox .promo__actions { animation-name: fox-pop; animation-delay: 0.86s; }
+@keyframes fox-rise { from { opacity: 0; translate: 0 24px; } }
+@keyframes fox-line { from { opacity: 0; scale: 0 1; } }
+@keyframes fox-mark { from { opacity: 0; scale: 1.25; } }
+@keyframes fox-slam {
+  0% { opacity: 0; scale: 1.8; filter: blur(10px); }
+  55% { opacity: 1; scale: 0.94; filter: blur(0); }
+  75% { scale: 1.03; }
+}
+@keyframes fox-pop { 0% { opacity: 0; scale: 0.85; } 60% { opacity: 1; scale: 1.04; } }
+
+.promo--fox .promo__head::before {
+  content: "";
+  position: absolute;
+  inset: -40% -10%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text-text-accent) 40%, transparent), color-mix(in srgb, var(--reference-primary) 24%, transparent) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.promo--fox .promo__head::before { animation: fox-flash 1.2s 0.42s ease-out; }
+@keyframes fox-flash { 0% { opacity: 0; scale: 0.4; } 25% { opacity: 1; } 100% { opacity: 0; scale: 1.6; } }
+
+/* 窄屏上下排：主视觉在上，方框按弹窗宽和窗口高取小，一栏高度只留三只 IP 那一段；11.11 底纹会压到主视觉，不放 */
+@media (max-width: 1199px) {
+  .promo--fox {
+    --fox-art: min(calc(min(84vw, 46dvh) * 1.3), calc(min(440px, 100vw - 2 * var(--spacing-spacing-base)) * 1.04));
+    width: min(440px, calc(100vw - 2 * var(--spacing-spacing-base)));
+    height: fit-content;
+    min-height: 0;
+  }
+  .promo--fox[open] { display: flex; flex-direction: column; }
+  .promo--fox .promo__close { top: var(--spacing-spacing-m); right: var(--spacing-spacing-m); }
+  .promo--fox .promo__hero { position: relative; flex: none; height: calc(var(--fox-art) * 0.76); }
+  .promo--fox .promo__hero::after { display: none; }
+  .promo--fox .promo__hero > * { left: 50%; translate: -50% -51%; }
+  .promo--fox .promo__hero::before { top: 45%; left: 50%; width: 150%; }
+  .promo--fox .promo__head { padding: 0 var(--promo-pad); }
+  .promo--fox .promo__body { padding: var(--spacing-spacing-n2) var(--promo-pad) var(--spacing-spacing-l); }
+  .promo--fox .promo__title em { font-size: 84px; }
+  .promo--fox .promo__title small { font-size: 42px; }
+  .promo--fox .promo__head::after { display: none; }
+}
+@media (max-width: 520px) {
+  .promo--fox .promo__eyebrow { gap: var(--spacing-spacing-xs); font-size: 13px; letter-spacing: 0.16em; }
+  .promo--fox .promo__eyebrow::before,
+  .promo--fox .promo__eyebrow::after { width: var(--spacing-spacing-l); }
+  .promo--fox .promo__eyebrow svg.i:last-child { margin-left: -0.16em; }
+  .promo--fox .promo__title { font-size: 20px; }
+  .promo--fox .promo__title em { font-size: 68px; }
+  .promo--fox .promo__title small { font-size: 34px; }
+}
+
+/* 第一次关掉：主视觉裁成椭圆，飞向侧边栏时越飞越亮、越小 */
+.promo-fly,
+.promo-fly-burst {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.promo-fly { mask: radial-gradient(closest-side, #000 62%, transparent); will-change: transform, filter, opacity; }
+.promo-fly img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+/* 落地：金、紫两色小星星往八个方向炸开 */
+.promo-fly-burst { width: 0; height: 0; }
+.promo-fly-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-radius-full);
+  background: var(--text-text-accent);
+  box-shadow: 0 0 8px var(--text-text-accent);
+  animation: fox-burst 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+.promo-fly-burst i:nth-child(even) { background: var(--reference-primary); box-shadow: 0 0 8px var(--reference-primary); }
+.promo-fly-burst i:nth-child(1) { --a: 0deg; }
+.promo-fly-burst i:nth-child(2) { --a: 45deg; }
+.promo-fly-burst i:nth-child(3) { --a: 90deg; }
+.promo-fly-burst i:nth-child(4) { --a: 135deg; }
+.promo-fly-burst i:nth-child(5) { --a: 180deg; }
+.promo-fly-burst i:nth-child(6) { --a: 225deg; }
+.promo-fly-burst i:nth-child(7) { --a: 270deg; }
+.promo-fly-burst i:nth-child(8) { --a: 315deg; }
+@keyframes fox-burst {
+  from { transform: rotate(var(--a)) translateX(0) scale(1.3); }
+  to { transform: rotate(var(--a)) translateX(40px) scale(0.2); opacity: 0; }
+}

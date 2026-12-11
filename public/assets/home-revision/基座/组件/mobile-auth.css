@@ -1,0 +1,157 @@
+/* ty-benefit-dialog 的手机登录规格；页面只调用 openLogin()。 */
+dialog.modal[data-view="login"] {
+  padding: var(--spacing-spacing-l) var(--spacing-spacing-n2);
+  gap: var(--spacing-spacing-l);
+  background: var(--surface-card-strong-弹窗);
+  overflow: hidden;
+}
+dialog.modal[data-view="login"] {
+  width: 100%;
+  max-width: 100%;
+  min-height: min(78dvh, calc(var(--benefit-viewport-height, 100dvh) - var(--spacing-spacing-base) * 2));
+  inset: auto 0 calc(100dvh - var(--benefit-viewport-height, 100dvh) - var(--benefit-viewport-top, 0px));
+  margin: 0 auto;
+  transform: none;
+  padding-inline: var(--spacing-spacing-xl);
+  padding-bottom: max(var(--spacing-spacing-xxl), env(safe-area-inset-bottom));
+  gap: var(--spacing-spacing-base);
+  border-radius: var(--spacing-spacing-xl) var(--spacing-spacing-xl) 0 0;
+  border-bottom: 0;
+  border-inline: 0;
+}
+dialog.modal[data-view="login"][open] { animation: auth-sheet-enter 240ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes auth-sheet-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
+dialog[data-view="login"] .modal__head { justify-content: center; padding-block: var(--spacing-spacing-xs) var(--spacing-spacing-s); }
+dialog[data-view="login"] .modal__title { font-size: var(--core-font-font-size-font-24); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-24); outline: none; }
+dialog[data-view="login"] .modal__close { position: absolute; right: var(--spacing-spacing-base); top: var(--spacing-spacing-base); }
+.auth-handle { flex: none; align-self: center; width: var(--spacing-spacing-xxl); height: var(--spacing-spacing-xxs); margin-top: calc(-1 * var(--spacing-spacing-m)); border-radius: var(--radius-radius-full); background: var(--icon-secondary-weak-hover); }
+dialog[data-view="login"] .modal__body { gap: var(--spacing-spacing-base); }
+dialog[data-view="login"] .modal__body { flex: 1 1 auto; margin-right: calc(-1 * var(--spacing-spacing-xl)); padding-right: var(--spacing-spacing-xl); }
+.auth-course { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-base); padding: var(--spacing-spacing-base); border: var(--core-borderwidth-1) solid var(--border-input); border-radius: var(--radius-radius-base); background: linear-gradient(110deg, var(--surface-modal-surface) 25%, var(--reference-button-accent-default)); }
+.auth-course__copy { display: grid; gap: var(--spacing-spacing-xs); min-width: 0; }
+.auth-course h3 { margin: 0; color: var(--text-primary-white); font-size: var(--core-font-font-size-font-16); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-24); }
+.auth-course p { color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-13); }
+.auth-course .auth-course__eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-spacing-s); margin-bottom: var(--spacing-spacing-xxs); color: var(--text-course-accent); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-12); }
+.auth-course__eyebrow span { padding-left: var(--spacing-spacing-s); border-left: var(--core-borderwidth-1) solid var(--border-input); }
+/* 课程书：保留合拢时的造型，打开登录抽屉后转正、180° 摊开、按原速度翻 10 页到一半、停留、合拢；总共播放一次后保持合拢。 */
+.auth-course-book {
+  position: relative;
+  flex: none;
+  width: calc(var(--spacing-spacing-xxl) + var(--spacing-spacing-base));
+  height: calc(var(--spacing-spacing-xxl) + var(--spacing-spacing-xl));
+  margin-inline-end: var(--spacing-spacing-m);
+  perspective: calc(var(--spacing-spacing-xxl) * 8);
+  transform: rotate(8deg);
+}
+.auth-course-book__volume, .auth-course-book__pages { position: absolute; inset: 0; transform-style: preserve-3d; }
+.auth-course-book__back,
+.auth-course-book__cover,
+.auth-course-book__page {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-radius-m);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.auth-course-book__back {
+  background: linear-gradient(145deg, var(--surface-course-cover), var(--surface-course-cover-end));
+  box-shadow: var(--spacing-spacing-xxs) var(--spacing-spacing-xxs) 0 var(--reference-button-accent-default), 0 var(--spacing-spacing-s) var(--spacing-spacing-base) var(--reference-surface-dark);
+}
+.auth-course-book__cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-spacing-xxs);
+  padding: var(--spacing-spacing-m);
+  border: var(--core-borderwidth-1) solid var(--border-input);
+  background: linear-gradient(145deg, var(--surface-course-cover), var(--surface-course-cover-end));
+  color: var(--text-course-on-cover);
+  transform: translateZ(var(--core-borderwidth-2));
+}
+.auth-course-book__cover::before { content: ''; position: absolute; inset: 0 auto 0 var(--spacing-spacing-xxs); border-left: var(--core-borderwidth-1) solid var(--reference-button-accent-pressed); }
+.auth-course-book__cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--surface-course-cover); backface-visibility: hidden; transform: rotateY(180deg); }
+.auth-course-book__cover > * { backface-visibility: hidden; }
+.auth-course-book__cover strong { font-size: var(--core-font-font-size-font-24); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-24); }
+.auth-course-book__cover small { white-space: nowrap; font-size: var(--core-font-font-size-font-10); line-height: var(--core-font-line-height-font-10); }
+.auth-course-book__page {
+  inset: var(--core-borderwidth-2) var(--core-borderwidth-2) var(--core-borderwidth-2) var(--spacing-spacing-xxs);
+  transform: translateZ(calc((var(--book-page-count) - var(--book-page-index)) * var(--core-borderwidth-1) / var(--book-page-count)));
+}
+.auth-course-book__paper {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  border-block: var(--core-borderwidth-1) solid var(--surface-course-cover-end);
+  background: var(--text-text-static-white);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.auth-course-book__page > .auth-course-book__paper {
+  border-left: var(--core-borderwidth-1) solid var(--surface-course-cover-end);
+  border-radius: var(--radius-radius-m) 0 0 var(--radius-radius-m);
+  background: linear-gradient(90deg, var(--surface-course-cover-end), var(--text-text-static-white) var(--spacing-spacing-s));
+}
+.auth-course-book__paper > .auth-course-book__paper {
+  top: calc(var(--core-borderwidth-1) * -1);
+  bottom: calc(var(--core-borderwidth-1) * -1);
+  left: 100%;
+  width: calc(100% + var(--core-borderwidth-1) / 2);
+}
+.auth-course-book__paper > .auth-course-book__paper > .auth-course-book__paper {
+  border-right: var(--core-borderwidth-1) solid var(--surface-course-cover-end);
+  border-radius: 0 var(--radius-radius-m) var(--radius-radius-m) 0;
+}
+/* 明暗层独立于折页容器，避免 opacity 将嵌套 3D 纸页压平。 */
+.auth-course-book__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text-course-on-cover);
+  opacity: 0;
+  pointer-events: none;
+}
+.auth-course-book__paper::after {
+  content: '';
+  position: absolute;
+  inset: var(--spacing-spacing-base) 0;
+  background: repeating-linear-gradient(to bottom, var(--text-course-on-cover) 0 var(--core-borderwidth-1), transparent var(--core-borderwidth-1) var(--spacing-spacing-s));
+  opacity: .18;
+}
+.auth-course-book__page > /* 明暗层独立于折页容器，避免 opacity 将嵌套 3D 纸页压平。 */
+.auth-course-book__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text-course-on-cover);
+  opacity: 0;
+  pointer-events: none;
+}
+.auth-course-book__paper::after { left: var(--spacing-spacing-s); }
+.auth-course-book__paper > .auth-course-book__paper > /* 明暗层独立于折页容器，避免 opacity 将嵌套 3D 纸页压平。 */
+.auth-course-book__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text-course-on-cover);
+  opacity: 0;
+  pointer-events: none;
+}
+.auth-course-book__paper::after { right: var(--spacing-spacing-s); }
+.auth-form { display: grid; gap: var(--spacing-spacing-base); }
+.auth-form .control { height: var(--spacing-spacing-xxl); padding-inline: var(--spacing-spacing-base); gap: var(--spacing-spacing-m); border-width: var(--core-borderwidth-1); }
+.auth-form .control:not(:focus-within) { background: var(--surface-input-surface); border-color: var(--border-input); }
+.auth-form .control__input { color: var(--text-secondary); color-scheme: inherit; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-14); }
+.auth-form .control__input::placeholder { color: var(--text-secondary-weak-hover); opacity: 1; }
+.auth-form .control__lead { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); color: var(--icon-secondary-weak-hover); }
+.auth-code { flex: none; align-self: center; min-height: var(--spacing-spacing-xl); padding-left: var(--spacing-spacing-s); border-left: var(--core-borderwidth-1) solid var(--border-modal-border); color: var(--text-primary-weak); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.auth-submit.btn { margin-top: var(--spacing-spacing-s); }
+.auth-submit.btn:not(:active) { background: var(--surface-button-primary); }
+.auth-agreement { text-align: center; color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-18); }
+.auth-agreement span { color: var(--text-primary-weak); }
+.auth-skip.ghost { align-self: center; color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); }
+.auth-skip.ghost:not(:active) { background: none; }
+.auth-skip.ghost:active { background: var(--surface-secondary-pressed); }
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal[data-view="login"][open] { animation: none; }
+  dialog[data-view="login"], .auth-form .control, .auth-submit, .auth-skip { animation: none; transition: none; }
+}

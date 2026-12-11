@@ -1,0 +1,435 @@
+/* ./modal.css?v=analysis-flow-1 */
+/* 弹窗 Modal · Figma「弹窗/spacing/radius」
+   .modal-mask > .modal[role=dialog] > .modal__head + .modal__body + .modal__foot
+   宽度默认 500，内容多的弹窗用 style="--modal-w: 580px" 调；状态弹窗在标题前放 .modal__status--info|success|warning|error */
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-spacing-l);
+  background: var(--reference-surface-dark);
+  animation: modal-fade 0.16s ease;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-spacing-n2);
+  width: min(var(--modal-w, 500px), 100%);
+  max-height: calc(100dvh - var(--spacing-spacing-l) * 2);
+  min-height: 0;
+  padding: var(--spacing-spacing-l);
+  border: 1px solid var(--border-modal-border);
+  border-radius: var(--radius-radius-l);
+  background: var(--surface-modal-surface);
+  color: var(--text-secondary);
+  animation: modal-rise 0.2s ease;
+}
+
+.modal__head, .modal__foot { flex: none; }
+
+/* 拉片封面弹窗：公共弹窗的独立 variant，主体为 9:16 封面。 */
+.modal.modal--cover { width: min(420px, calc(100% - var(--spacing-spacing-l) * 2)); padding: 0; gap: 0; border-radius: var(--radius-radius-xl); }
+.modal--cover .modal__head { padding: var(--spacing-spacing-l); padding-bottom: var(--spacing-spacing-base); border-bottom: var(--core-borderwidth-1) solid var(--border-input); }
+.modal--cover .modal__title { font-size: var(--core-font-font-size-font-16); line-height: var(--core-font-line-height-font-16); font-weight: var(--core-font-font-weight-semibold); }
+.modal--cover .modal__body { display: grid; place-items: center; margin: 0; padding: var(--spacing-spacing-base); }
+.modal--cover .modal__foot { padding: var(--spacing-spacing-base) var(--spacing-spacing-l); border-top: var(--core-borderwidth-1) solid var(--border-input); }
+
+.modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-spacing-s); }
+
+.modal__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-spacing-s);
+  min-width: 0;
+  color: var(--text-primary-white);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.modal__status { flex: none; width: 20px; height: 20px; }
+.modal__status--info { color: var(--icon-icon-info); }
+.modal__status--success { color: var(--icon-icon-success); }
+.modal__status--warning { color: var(--icon-icon-waring); }
+.modal__status--error { color: var(--icon-icon-wrong); }
+
+.modal__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--spacing-spacing-xl);
+  height: var(--spacing-spacing-xl);
+  margin: calc(-1 * var(--spacing-spacing-xxs)) calc(-1 * var(--spacing-spacing-s)) calc(-1 * var(--spacing-spacing-xxs)) 0;
+  border-radius: var(--radius-radius-m);
+  background: none;
+  color: var(--text-secondary-weak-hover);
+  transition: background 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modal__close:hover { background: var(--surface-secondary-hover); }
+}
+.modal__close:active { background: var(--surface-secondary-pressed); }
+.modal__close:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--core-borderwidth-2); }
+.modal__close svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); stroke-width: var(--core-borderwidth-2); }
+
+.modal__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--spacing-spacing-base);
+  min-height: 0;
+  margin-right: calc(-1 * var(--spacing-spacing-l));
+  padding-right: var(--spacing-spacing-l);
+  /* 弹窗内容只纵向滚动；需要横向滑动的卡片行由内部容器单独开 overflow-x */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal__desc { color: var(--text-secondary); font-size: 13px; line-height: 22px; }
+
+/* 表单项：沿用 .field / .control，弹窗内按稿调整 */
+
+.modal .field { gap: var(--spacing-spacing-s); }
+.modal .field__label { display: flex; align-items: baseline; gap: var(--spacing-spacing-xxs); color: var(--text-secondary-weak); font-size: 13px; line-height: 22px; }
+.modal .field__label--with-help { align-items: center; }
+.modal .control { border-color: var(--border-search-input); }
+.modal .control__input { color: var(--text-primary-white); font-weight: 400; }
+.modal .control__input::placeholder { color: var(--text-secondary-weak-disabled-2); }
+
+.modal__req { color: var(--text-text-wrong); }
+.modal__opt { color: var(--text-secondary-weak-disabled-2); font-size: 12px; line-height: 16px; }
+.modal__count { flex: none; color: var(--text-secondary-weak); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+
+.modal__notice {
+  padding: var(--spacing-spacing-n1) var(--spacing-spacing-m);
+  border: 1px solid var(--border-border-info);
+  border-radius: var(--radius-radius-m);
+  background: var(--surface-surface-info);
+  color: var(--text-text-info);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* 胶囊分段 */
+
+.modal__seg {
+  display: flex;
+  gap: var(--spacing-spacing-s);
+  height: 38px;
+  padding: calc(var(--spacing-spacing-xxs) - 1px);
+  border: 1px solid var(--border-modal-border);
+  border-radius: var(--radius-radius-full);
+  background: var(--surface-card);
+}
+
+.modal__seg > button {
+  flex: 1;
+  padding: 0 var(--spacing-spacing-base);
+  border-radius: var(--radius-radius-full);
+  color: var(--text-secondary-weak-hover);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.modal__seg > button:hover { color: var(--text-secondary); }
+.modal__seg > button:is([aria-selected="true"], [aria-checked="true"]) { background: var(--surface-secondary-hover); color: var(--text-secondary); }
+
+/* 底部 */
+
+.modal__foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-spacing-m); }
+.modal__note { margin-right: auto; color: var(--text-secondary-weak-hover); font-size: 12px; line-height: 16px; }
+
+/* 底部分割线：提示类（确认、删除）不加；操作类（新增、导出设置等表单）加 .modal__foot--line。线上下各留 16（抵掉弹窗底部 24），按钮居中，与一键成片弹窗底栏一致 */
+.modal__foot--line {
+  margin: 0 calc(-1 * var(--spacing-spacing-l)) calc(var(--spacing-spacing-base) - var(--spacing-spacing-l));
+  padding: var(--spacing-spacing-base) var(--spacing-spacing-l) 0;
+  border-top: 1px solid var(--border-input);
+}
+
+/* 按钮 · Figma base-button 尺寸=medium：取消 secondary-fill（默认）/ 确认 Secondary（--strong） */
+.modal__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-spacing-xs);
+  height: 32px;
+  padding: 0 var(--spacing-spacing-l);
+  border: 0;
+  border-radius: var(--radius-radius-full);
+  background: var(--surface-secondary);
+  color: var(--text-primary-white);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.modal__btn svg.i { width: 16px; height: 16px; }
+
+/* aria-disabled：form[data-validate] 置灰待校验，外观同 disabled，仍可点击触发必填提示 */
+.modal__btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--surface-secondary-hover); }
+.modal__btn:active:not(:disabled, [aria-disabled="true"]) { background: var(--surface-secondary-pressed); }
+.modal__btn:is(:disabled, [aria-disabled="true"]) { background: var(--surface-secondary-disabled); color: var(--text-secondary-weak-disabled-2); cursor: not-allowed; }
+
+.modal__btn--strong { background: var(--button-button-strong); color: var(--text-text-on-dark); }
+.modal__btn--strong:hover:not(:disabled, [aria-disabled="true"]) { background: var(--button-button-strong-hover); }
+.modal__btn--strong:active:not(:disabled, [aria-disabled="true"]) { background: var(--button-button-strong-pressed); }
+.modal__btn--strong:is(:disabled, [aria-disabled="true"]) { background: var(--surface-button-secondary-disabled); color: var(--text-secondary-disabled); }
+
+@keyframes modal-fade { from { opacity: 0; } }
+@keyframes modal-rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-mask, .modal { animation: none; }
+}
+
+
+/* ./button.css?v=analysis-neutral-1 */
+/* 按钮 Button · .btn--primary / .btn--strong / .btn--soft / .ghost */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-spacing-xs);
+  width: 110px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* 渐变要铺满 1px 透明边框，否则左右边缘会露出平铺进来的另一端颜色；变体的 background 简写会重置 origin，只能 !important */
+.btn { background-origin: border-box !important; }
+
+.btn svg.i { width: 16px; height: 16px; }
+
+/* 创作入口大号按钮，语义色继续复用 primary / strong / soft。 */
+.btn--large {
+  width: auto;
+  height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-m));
+  padding-inline: var(--spacing-spacing-n2);
+  gap: var(--spacing-spacing-s);
+  font-family: var(--core-font-font-family-font-family-cn), "PingFang SC", sans-serif;
+  font-size: var(--core-font-font-size-font-16);
+  font-weight: var(--core-font-font-weight-medium);
+  line-height: var(--core-font-line-height-font-16);
+  text-decoration: none;
+}
+.btn--large:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+
+.btn--primary { background: var(--surface-button-primary); color: var(--text-text-static-white); }
+.btn--primary:hover { background: var(--surface-button-primary-hover); }
+.btn--primary:active { background: var(--reference-primary-pressed); }
+
+.btn--strong { background: var(--button-button-strong); color: var(--text-text-on-dark); }
+.btn--strong:hover { background: var(--button-button-strong-hover); }
+.btn--strong:active { background: var(--button-button-strong-pressed); }
+
+.btn--soft { background: var(--surface-secondary); border-color: var(--border-input); color: var(--text-secondary); }
+.btn--soft:hover { background: var(--surface-secondary-hover); border-color: var(--border-input-hover); }
+.btn--soft:active { background: var(--surface-secondary-pressed); border-color: var(--border-input-pressed); }
+
+/* 通栏按钮：撑满父容器，36px 高、14 Medium，搭配 primary / lavender 等语义色。 */
+.btn--block { width: 100%; font-family: var(--core-font-font-family-font-family-cn), sans-serif; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-14); }
+.btn--block:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+
+/* 珍珠紫渐变按钮：会员「联系管理员」、套餐卡次按钮等次主操作。上层顶部高光，下层珍珠白 → 浅紫 → 蓝紫。 */
+.btn--lavender {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--text-text-static-white) 55%, transparent), transparent 55%),
+    linear-gradient(100deg, var(--core-purple-50), var(--core-purple-200) 55%, var(--core-indigo-300));
+  color: var(--text-celebration-on-ticket);
+  transition: filter 0.15s ease;
+}
+.btn--lavender:hover { filter: brightness(1.04); }
+.btn--lavender:active { filter: brightness(0.94); }
+
+/* 表单主操作：继承基础按钮的胶囊圆角，页面不再覆盖内部规格。 */
+.btn--form {
+  width: 100%;
+  height: var(--spacing-spacing-xxl);
+  padding-inline: var(--spacing-spacing-l);
+  border-width: var(--core-borderwidth-1);
+  font-family: var(--core-font-font-family-font-family-cn), sans-serif;
+  font-size: var(--core-font-font-size-font-16);
+  font-weight: var(--core-font-font-weight-semibold);
+  line-height: var(--core-font-line-height-font-16);
+}
+.btn--form:focus-visible {
+  outline: var(--core-borderwidth-2) solid var(--border-border-weak-select);
+  outline-offset: var(--spacing-spacing-xxs);
+}
+@media (prefers-reduced-motion: reduce) { .btn--form { transition: none; } }
+
+/* 紧凑工具栏按钮：与分集列表操作栏共用，搭配语义色 variant。 */
+.btn--compact {
+  flex: none;
+  width: auto;
+  height: var(--spacing-spacing-xl);
+  padding: 0 var(--spacing-spacing-m);
+  gap: var(--spacing-spacing-xxs);
+  border-width: var(--core-borderwidth-1);
+  font-family: var(--core-font-font-family-font-family-cn), sans-serif;
+  font-size: var(--core-font-font-size-font-12);
+  font-weight: var(--core-font-font-weight-regular);
+  line-height: var(--core-font-line-height-font-12);
+}
+.btn--compact svg.i {
+  width: var(--core-font-font-size-font-14);
+  height: var(--core-font-font-size-font-14);
+}
+.btn--compact:focus-visible {
+  outline: var(--core-borderwidth-2) solid var(--border-border-weak-select);
+  outline-offset: var(--spacing-spacing-xxs);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--compact { transition: none; }
+}
+
+/* 小号行内动作：复用按钮表面，仅收紧触点、图标与横向留白。 */
+.btn--small { height: var(--spacing-spacing-l); padding-inline: var(--spacing-spacing-s); gap: var(--spacing-spacing-xxs); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.btn--small svg.i { width: var(--core-font-font-size-font-12); height: var(--core-font-font-size-font-12); }
+
+/* 日期面板：Figma Single 的 32px 高胶囊按钮。 */
+.btn--calendar { flex: none; width: auto; height: var(--spacing-spacing-xl); padding-inline: var(--spacing-spacing-base); font-family: inherit; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-14); }
+.btn--outline { border-color: var(--surface-input); background: none; color: var(--text-secondary); }
+.btn--outline:hover:not(:disabled) { background: var(--surface-input-surface-hover); border-color: var(--border-input-hover); }
+.btn--outline:active:not(:disabled) { background: var(--surface-secondary-pressed); }
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--spacing-spacing-base);
+  border-radius: var(--radius-radius-full);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.ghost:hover { background: var(--surface-secondary); }
+/* 低强调工具操作：筛选的展开、更多与重置，不抢内容项的文字层级。 */
+.ghost--muted { color: var(--text-secondary-weak-hover); font-family: inherit; font-size: var(--core-font-font-size-font-13); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-13); }
+.ghost--muted:hover:not(:disabled) { color: var(--text-secondary); }
+.ghost--muted:disabled { background: none; color: var(--text-secondary-weak-disabled-2); cursor: default; }
+/* 日期入口：32px 胶囊触点，保留辅助日期字号与 8px 横向留白。 */
+.ghost--date { justify-content: center; padding-inline: var(--spacing-spacing-s); font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-12); }
+
+.ghost:active { background: var(--surface-secondary-pressed); }
+.ghost:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+.ghost svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+@media (prefers-reduced-motion: reduce) { .ghost { transition: none; } }
+
+/* 置灰待校验：aria-disabled="true" 看起来禁用但仍可点（form[data-validate] 用它触发必填提示） */
+
+.btn:disabled,
+.btn:disabled:hover,
+.btn:disabled:active,
+.btn[aria-disabled="true"],
+.ghost[aria-disabled="true"],
+[type="submit"][aria-disabled="true"],
+[type="submit"][aria-disabled="true"]:hover,
+[type="submit"][aria-disabled="true"]:active {
+  border-color: transparent;
+  background: var(--surface-button-secondary-disabled);
+  color: var(--text-secondary-disabled);
+  cursor: not-allowed;
+}
+
+[type="submit"][aria-disabled="true"] svg.i { color: inherit; }
+
+/* 积分小星星：全站同一颜色；实心主按钮上跟随文字色 */
+
+svg.i:has(> use[href="#i-spark"]) { color: var(--reference-primary-strong); }
+:is(.btn--primary, .tbtn--primary) svg.i:has(> use[href="#i-spark"]) { color: inherit; }
+
+/* 通用返回图标按钮：32px 触点，复用在详情与工具栏中。 */
+.btn--back {
+  flex: none;
+  width: var(--spacing-spacing-xl);
+  height: var(--spacing-spacing-xl);
+  padding: 0;
+  border-width: var(--core-borderwidth-1);
+  border-radius: var(--radius-radius-m);
+  background: transparent;
+  color: var(--icon-icon-strong);
+  text-decoration: none;
+}
+.btn--back svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+@media (hover: hover) {
+  .btn--back:hover { background: var(--surface-secondary-hover); color: var(--text-primary-white); }
+}
+.btn--back:active { background: var(--surface-secondary-pressed); }
+.btn--back:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+.btn--back-neutral { color: var(--icon-secondary); }
+@media (hover: hover) { .btn--back-neutral:hover { color: var(--icon-secondary-hover); } }
+/* 详情页返回：40px 描边方块 + 左箭头 #i-arrow-left，同资产详情左上角；作品详情、画布视频详情共用 */
+.btn--back-detail { width: 40px; height: 40px; border-color: var(--border-input); background: var(--surface-secondary); }
+@media (prefers-reduced-motion: reduce) { .btn--back { transition: none; } }
+
+/* 剧本详情工具栏：28px 低强调按钮。 */
+.btn--detail {
+  width: auto;
+  height: calc(var(--spacing-spacing-xl) - var(--spacing-spacing-xxs));
+  gap: var(--spacing-spacing-xxs);
+  padding-inline: var(--spacing-spacing-m);
+  border-width: var(--core-borderwidth-1);
+  border-color: var(--border-search-input);
+  background: var(--surface-input-surface);
+  color: var(--text-secondary-weak);
+  font-family: inherit;
+  font-size: var(--core-font-font-size-font-12);
+  font-weight: var(--core-font-font-weight-regular);
+  line-height: var(--core-font-line-height-font-12);
+}
+.btn--detail:hover { border-color: var(--border-input-hover); background: var(--surface-input-surface-hover); color: var(--text-secondary); }
+.btn--detail:active { background: var(--surface-input-surface-pressed); }
+.btn--detail:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+
+/* 上传入口：Figma 18953:98807 的 36px 胶囊按钮，语义表面由 strong / soft 决定。 */
+.btn--upload { flex: none; width: auto; height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-xxs)); padding: 0 var(--spacing-spacing-n2); gap: var(--spacing-spacing-xs); font-family: var(--core-font-font-family-font-family-cn), sans-serif; font-size: var(--core-font-font-size-font-12); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-13); }
+.btn--upload svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+.btn--upload:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+@media (prefers-reduced-motion: reduce) { .btn--upload { transition: none; } }
+
+
+:host { display: block; min-width: 0; font-family: var(--core-font-font-family-font-family-cn), 'PingFang SC', sans-serif; color: var(--text-secondary); font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-14); }
+* { box-sizing: border-box; }
+h1,h2,p { margin: 0; }
+[hidden] { display: none !important; }
+button { cursor: pointer; font: inherit; padding: 0; border: 0; background: none; color: inherit; }
+a { color: inherit; text-decoration: none; }
+svg.i { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+button:focus-visible, a:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+dialog:not([open]) { display: none; }
+dialog.modal { margin: auto; width: min(500px, calc(100% - var(--spacing-spacing-l) * 2)); }
+dialog::backdrop { background: var(--reference-surface-dark); }
+.modal--analysis-confirm .modal__title { font-size: var(--core-font-font-size-font-18); font-weight: var(--core-font-font-weight-medium); line-height: var(--core-font-line-height-font-18); }
+.modal--analysis-confirm .modal__body { gap: var(--spacing-spacing-s); }
+.modal--analysis-confirm .modal__desc { overflow-wrap: anywhere; }
+.modal__status svg.i { width: var(--spacing-spacing-n2); height: var(--spacing-spacing-n2); }
+.confirm-warning { color: var(--text-text-wrong); font-size: var(--core-font-font-size-font-13); line-height: var(--core-font-line-height-font-16); }
+.analysis-page { min-height: 100dvh; background: var(--surface-background); }
+.analysis-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--spacing-spacing-base); height: calc(var(--spacing-spacing-xxl) + var(--spacing-spacing-base)); padding-inline: var(--spacing-spacing-base); border-bottom: var(--core-borderwidth-1) solid var(--border-search-input); background: var(--surface-background); }
+.analysis-header h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--core-font-font-size-font-16); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-16); }
+.analysis-header time { flex: none; margin-left: auto; padding-left: var(--spacing-spacing-base); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-12); }
+.analysis-main { display: grid; place-items: center; min-height: calc(100dvh - var(--spacing-spacing-xxl) - var(--spacing-spacing-base)); padding: var(--spacing-spacing-xxl) var(--spacing-spacing-l); }
+.analysis-stage { width: min(600px,100%); padding-bottom: var(--spacing-spacing-xxl); }
+@media (max-width: 620px) { .analysis-header { gap: var(--spacing-spacing-s); } .analysis-header h1 { font-size: var(--core-font-font-size-font-14); line-height: var(--core-font-line-height-font-14); } .analysis-header time { padding-left: 0; } .analysis-main { padding-inline: var(--spacing-spacing-base); } .analysis-stage { padding-bottom: var(--spacing-spacing-l); } }

@@ -1,0 +1,72 @@
+/* Page-specific additions on top of the Academy course-detail styles (AcademyCoursePage.module.css). */
+.label {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.link {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--accent-strong);
+}
+
+.sponsorLabel {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.levelReward {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* ---------- Entrance ---------- */
+/* Staggered rise-in on mount: opacity + a short lift + a brief focus pull. --d is the per-element delay.
+   fill-mode is "backwards": the effect is gone once it ends, so no leftover transform or filter. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes coverZoom {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+.enter {
+  animation: enter 560ms var(--ease-enter) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* The sticky top row carries a backdrop blur, so it only fades: a filter or transform on it would break that. */
+.fade {
+  animation: fade 400ms var(--ease-standard) backwards;
+}
+
+.coverZoom img {
+  animation: coverZoom 1100ms var(--ease-enter) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .fade,
+  .coverZoom img {
+    animation: none;
+  }
+}

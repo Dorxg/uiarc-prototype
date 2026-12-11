@@ -1,0 +1,104 @@
+"use client";
+import type { MouseEvent } from "react";
+import { UseAnimIcon } from "@/components/UseAnimIcon";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArcLink } from "../lib/arc-provider";
+import { motionTokens } from "../lib/motion-tokens";
+import styles from "./breadcrumb.module.css";
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+  /** Runs when the crumb is chosen. Without an href the crumb renders as a button, for paths that live in local state. */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+}
+
+export interface BreadcrumbProps {
+  items: BreadcrumbItem[];
+  ariaLabel?: string;
+}
+
+function MidTruncate({ text }: { text: string }) {
+  const split = Math.max(4, Math.ceil(text.length * 0.55));
+  const head = text.slice(0, split);
+  const tail = text.slice(split);
+  return (
+    <span className={styles.mid} title={text}>
+      <span className={styles.midStart}>{head}</span>
+      <span className={styles.midEnd}>
+        <bdi>{tail}</bdi>
+      </span>
+    </span>
+  );
+}
+
+/** Crumbs present on first render stay still; crumbs added later slide in from the path before them. */
+export function Breadcrumb({ items, ariaLabel = "Breadcrumb" }: BreadcrumbProps) {
+  const reduced = useReducedMotion() ?? false;
+  const still = { duration: 0 };
+  const path = items.map((item) => item.label).join("/");
+
+  return (
+    <nav aria-label={ariaLabel}>
+      <ol className={styles.list}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {items.map((item, index) => {
+            const current = index === items.length - 1;
+            return (
+              <motion.li
+                key={`${item.label}-${index}`}
+                layout={reduced ? false : "position"}
+                layoutDependency={path}
+                initial={
+                  reduced
+                    ? false
+                    : { opacity: 0, x: -8, filter: `blur(${motionTokens.blur.subtle}px)` }
+                }
+                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                exit={
+                  reduced
+                    ? { opacity: 0, transition: still }
+                    : {
+                        opacity: 0,
+                        x: -4,
+                        filter: `blur(${motionTokens.blur.subtle}px)`,
+                        transition: {
+                          duration: motionTokens.duration.instant,
+                          ease: [...motionTokens.ease.standard],
+                        },
+                      }
+                }
+                transition={
+                  reduced
+                    ? still
+                    : {
+                        duration: motionTokens.duration.standard,
+                        ease: [...motionTokens.ease.enter],
+                        layout: motionTokens.spring.smooth,
+                      }
+                }
+              >
+                {index > 0 ? (
+                  <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay={false} aria-hidden="true" />
+                ) : null}
+                {!current && item.href ? (
+                  <ArcLink href={item.href} data-label={item.label} onClick={item.onClick}>
+                    {item.label}
+                  </ArcLink>
+                ) : !current && item.onClick ? (
+                  <button type="button" data-label={item.label} onClick={item.onClick}>
+                    {item.label}
+                  </button>
+                ) : (
+                  <span aria-current={current ? "page" : undefined} data-label={item.label}>
+                    {current ? <MidTruncate text={item.label} /> : item.label}
+                  </span>
+                )}
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
+      </ol>
+    </nav>
+  );
+}

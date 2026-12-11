@@ -1,0 +1,98 @@
+/* 输入框 Input · .field / .control（36px，hover / focus 态） */
+
+.field { display: grid; gap: var(--spacing-spacing-s); min-width: 0; }
+
+.field__label {
+  color: var(--text-secondary-weak-hover);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-spacing-s);
+  height: 36px;
+  padding: 0 var(--spacing-spacing-m);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-radius-m);
+  background: var(--surface-input-surface);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* 胶囊输入框：仅改变圆角，复用默认尺寸、表面与交互。 */
+.control--pill { border-radius: var(--radius-radius-full); }
+
+/* 多行输入：<span class="control control--area"><textarea class="control__input"></textarea></span>，表面与交互同单行。 */
+.control--area { align-items: stretch; height: auto; padding: var(--spacing-spacing-s) var(--spacing-spacing-m); }
+.control--area .control__input { min-height: 44px; resize: vertical; }
+
+/* 悬停不换底色（浅色下底一深就像禁用），只把描边加深一档；聚焦再深一档。:not(.is-disabled) 同时把权重抬过 .modal .control 这类覆盖 */
+.control:not(.is-disabled):hover { border-color: var(--border-input-surface-hover); }
+
+.control:not(.is-disabled):focus-within { border-color: var(--border-input-surface-pressed); }
+
+.control__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+  color-scheme: dark;
+}
+
+.control__lead { width: 14px; height: 14px; color: var(--icon-icon-secondary1); }
+
+/* 拉片表单的明确规格：38px 控件与右侧字数统计。 */
+.field--script-upload .field__label { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); color: var(--text-secondary); font-family: var(--core-font-font-family-font-family-cn), "PingFang SC", sans-serif; font-size: var(--core-font-font-size-font-14); font-weight: var(--core-font-font-weight-semibold); line-height: var(--core-font-line-height-font-14); }
+.control.control--script-upload { height: calc(var(--spacing-spacing-xl) + var(--spacing-spacing-xs)); border-color: var(--border-search-input); }
+.control--script-upload .control__input { font-family: inherit; font-size: var(--core-font-font-size-font-13); font-weight: var(--core-font-font-weight-regular); line-height: var(--core-font-line-height-font-16); color-scheme: inherit; }
+.control__counter { flex: none; color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-13); line-height: var(--core-font-line-height-font-16); }
+
+/* 校验失败：form[data-validate] 提交时未填的必填项（基座.js 加 .is-error / .is-shake） */
+
+.field .control.is-error,
+.field .control.is-error:hover,
+.field .control.is-error:focus-within { border-color: var(--border-border-wrong); }
+
+.control.is-shake { animation: ty-shake 0.4s ease; }
+
+.field__error { margin: 0; color: var(--text-text-wrong); font-size: 12px; line-height: 16px; }
+
+@keyframes ty-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control.is-shake { animation: none; }
+}
+
+/* 表单标签的通用提示入口；气泡结构与状态直接复用 tooltip.css。 */
+.field__label--with-help { display: flex; align-items: center; gap: var(--spacing-spacing-xxs); }
+.field__help { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); padding: 0; border: 0; border-radius: var(--radius-radius-full); background: none; color: var(--icon-secondary-weak-hover); cursor: help; }
+.field__help svg.i { width: var(--spacing-spacing-base); height: var(--spacing-spacing-base); }
+.field__help:focus-visible { outline: var(--core-borderwidth-2) solid var(--border-border-weak-select); outline-offset: var(--spacing-spacing-xxs); }
+@media (max-width: 620px) {
+  .field__help > .tooltip-bubble { left: 0; width: max-content; max-width: calc(var(--spacing-spacing-xxl) * 5); white-space: normal; }
+  .field__help[data-tooltip-rich]:is(:hover, :focus-visible) > .tooltip-bubble { transform: none; }
+}
+/* 弹窗首行的提示放右侧、顶端对齐图标，避免被滚动区顶部裁切；窄屏右侧放不下时改到图标下方。 */
+.field__help[data-tip-placement="right"] { color: var(--icon-icon-secondary1); transition: color 0.15s ease; }
+.field__help[data-tip-placement="right"]:is(:hover, :focus-visible) { color: var(--icon-secondary-weak-hover); }
+.field__help[data-tooltip-rich][data-tip-placement="right"] > .tooltip-bubble { top: 0; transform: translateX(var(--spacing-spacing-xxs)); }
+.field__help[data-tooltip-rich][data-tip-placement="right"]:is(:hover, :focus-visible):not(:disabled) > .tooltip-bubble { transform: none; }
+@media (max-width: 620px) {
+  .field__help[data-tooltip-rich][data-tip-placement="right"] > .tooltip-bubble { top: calc(100% + var(--spacing-spacing-xxs)); left: 0; max-width: calc(var(--spacing-spacing-xxl) * 4); transform: translateY(var(--spacing-spacing-xxs)); }
+}

@@ -1,0 +1,56 @@
+/* 基座 · 重置、字体、图标 */
+
+* { box-sizing: border-box; }
+
+/* 下拉、菜单浮层统一投影：深色沿用原来较重的一档；浅色统一一档轻投影 */
+:root { --shadow-dropdown: 0 12px 32px color-mix(in srgb, var(--text-text-static-black) 40%, transparent); }
+[data-theme="light"] { --shadow-dropdown: 0 6px 20px color-mix(in srgb, var(--core-common-black) 8%, transparent); }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text-secondary);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--surface-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+b, strong, h1, h2, h3, h4, h5, h6, th { font-weight: 500; }
+
+button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+p, h1, h2 { margin: 0; }
+
+[hidden] { display: none !important; }
+
+svg.i {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 密集线形图标的细线变体，例如小尺寸 HD；其余图标保持默认线宽。 */
+svg.i.i--fine { stroke-width: var(--core-borderwidth-1); }
+
+/* 细线 HD 的中号规格：补偿横向图形留白，与同组图标的视觉高度对齐。 */
+svg.i.i--fine.i--medium {
+  width: var(--core-font-font-size-font-18);
+  height: var(--core-font-font-size-font-18);
+}

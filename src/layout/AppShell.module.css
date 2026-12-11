@@ -1,0 +1,1255 @@
+.shell {
+  /* Apple WebKit: viewport-fit=cover + env(safe-area-inset-*).
+     Safe area is additive with design margins via max(), never a substitute. */
+  --promo-h: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --page-gutter: 32px;
+  --touch: 36px; /* Top-bar control size */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  /* Fill the unsafe top with shell background (status bar / Dynamic Island). */
+  padding-top: var(--safe-top);
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.shellBody {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+
+.sidebar {
+  height: 100%;
+  min-height: 0;
+}
+
+.main {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mainAura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* Pointer glow removed: it banded across the home column against the flat shell. */
+  background: none;
+  opacity: 0;
+}
+
+.topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding:
+    14px
+    max(var(--page-gutter), var(--safe-right))
+    12px
+    max(var(--page-gutter), var(--safe-left));
+  overflow: visible;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+}
+
+.topbarHome {
+  box-sizing: border-box;
+  /* auto height — fixed 56px clipped the wallet "限时赠积分" tag. */
+  height: auto;
+  min-height: 56px;
+  padding-top: 14px;
+  padding-bottom: 8px;
+  overflow: visible;
+  border-bottom: 0;
+  background: transparent;
+}
+
+/* Home topbar: avatar matches the 36px chrome size. */
+.topbarHome .topActions button[aria-label*="账号菜单"] {
+  box-sizing: border-box;
+  width: var(--touch);
+  height: var(--touch);
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.topbarHome .topActions button[aria-label*="账号菜单"] [data-size="sm"] {
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.topbarHome .topActions button[aria-label*="账号菜单"] [data-size="sm"] > :first-child {
+  box-sizing: border-box;
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.homeLinks {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.homeLink:hover {
+  color: var(--foreground);
+}
+
+.homeLink:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeLink {
+    transition: none;
+  }
+}
+
+/* Language and theme controls shown inside the narrow-screen drawer. */
+.drawerTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Opens the sidebar drawer on narrow screens; hidden on desktop where the sidebar is always visible. */
+.navToggle {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  cursor: pointer;
+  corner-shape: round;
+}
+
+/* Top-bar logo: only shown on narrow screens (the sidebar header is hidden in the drawer). */
+.mobileBrand {
+  display: none;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.mobileBrand img {
+  display: block;
+  width: auto;
+  height: 26px;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.mobileBrand:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+.navToggle[aria-expanded="true"] {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.navToggle:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Topbar is chrome-only; titles belong in page content. */
+.topSpacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.topActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  overflow: visible;
+}
+
+.accountCluster {
+  position: relative;
+  display: inline-flex;
+  gap: var(--top-gap, 10px);
+  flex: none;
+  align-items: center;
+}
+
+/* Notifications + account menu docked at the sidebar's bottom-left. */
+.accountDock {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding-bottom: var(--space-3);
+}
+
+.dockUser {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dockUser > span {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.accountDock .dockTrigger {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-right: 8px;
+}
+
+/* Unread count rides on the avatar; the bell itself only shows a dot. */
+
+/* Bell: bare icon pinned to the right, like the reference. */
+.accountDock .dockBell,
+.accountDock .dockBell:hover,
+.accountDock .dockBell:active {
+  margin-left: -6px; /* sits tight against the help button, which carries the auto margin */
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.accountDock .dockHelp {
+  margin-left: auto;
+}
+
+.accountDock .dockBell:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.accountDock[data-collapsed] .dockUser {
+  flex: none;
+}
+
+.accountDock[data-collapsed] .dockBell,
+.accountDock[data-collapsed] .dockHelp {
+  margin-left: 0;
+}
+
+.accountDock[data-collapsed] {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topbarHome .topActions {
+  --top-gap: 18px;
+  gap: var(--top-gap);
+}
+
+.themeToggle {
+  flex: none;
+}
+
+.loginBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  cursor: pointer;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+  corner-shape: round;
+}
+
+.loginBtn:hover {
+  opacity: 0.92;
+}
+
+.loginBtn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Narrow topbar: secondary actions collapse into「更多」. */
+.moreBtn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  white-space: nowrap;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.moreBtn:hover,
+.moreBtn[data-state="open"] {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.moreLabel {
+  flex: none;
+}
+
+.moreBtn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.moreMenu {
+  z-index: 80;
+  display: grid;
+  gap: 2px;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface-raised, var(--surface));
+  box-shadow: 0 12px 32px oklch(0% 0 0 / 0.28);
+  transform-origin: var(--radix-popover-content-transform-origin, bottom right);
+}
+
+.moreMenu[data-state="open"] {
+  animation: moreMenuIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.moreMenu[data-state="closed"] {
+  animation: moreMenuOut 140ms ease-in both;
+}
+
+@keyframes moreMenuIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes moreMenuOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+}
+
+.moreMenu > span {
+  display: block;
+  width: 100%;
+}
+
+.moreItem {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background 140ms ease,
+    transform 120ms ease;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.moreItem:hover {
+  background: var(--surface-muted);
+}
+
+.moreItem:active {
+  transform: scale(0.98);
+}
+
+.moreItem:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreMenu[data-state="open"],
+  .moreMenu[data-state="closed"] {
+    animation: none;
+  }
+
+  .moreItem {
+    transition: none;
+  }
+
+  .moreItem:active {
+    transform: none;
+  }
+}
+
+.contactBtn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  white-space: nowrap;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.contactBtn:hover {
+  background: var(--surface-muted);
+}
+
+.contactBtn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loginBtn {
+    transition: none;
+  }
+}
+
+/* Narrow screens keep the login label visible (the button scrolls with the top bar). */
+.loginBtn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.vipClose {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+  corner-shape: round;
+}
+
+.vipClose:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.vipClose:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.wallet {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  height: var(--touch);
+  padding: 2px;
+  overflow: visible;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  corner-shape: round;
+}
+
+.walletPoints,
+.walletVip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+  corner-shape: round;
+}
+
+.walletPoints:hover {
+  background: color-mix(in oklab, var(--surface) 70%, transparent);
+}
+
+.walletVip {
+  position: relative;
+  z-index: 0;
+  overflow: visible;
+  isolation: isolate;
+  margin: 0;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  color: oklch(86% 0.12 85);
+  background: linear-gradient(
+    135deg,
+    oklch(78% 0.12 85 / 0.28),
+    oklch(78% 0.12 85 / 0.1)
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(86% 0.1 85 / 0.4),
+    inset 0 0 0 1px oklch(82% 0.12 85 / 0.55),
+    0 0 0 1px oklch(82% 0.14 85 / 0.28),
+    0 0 12px oklch(78% 0.12 85 / 0.22);
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.walletVip:focus-visible {
+  outline: 2px solid color-mix(in oklab, oklch(84% 0.13 85) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.walletVip::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px oklch(84% 0.13 85 / 0.22),
+    0 0 18px oklch(78% 0.14 85 / 0.28);
+  pointer-events: none;
+  corner-shape: inherit;
+}
+
+.walletVip:hover {
+  background: linear-gradient(
+    135deg,
+    oklch(78% 0.12 85 / 0.4),
+    oklch(78% 0.12 85 / 0.16)
+  );
+  box-shadow:
+    inset 0 1px 0 oklch(86% 0.1 85 / 0.5),
+    inset 0 0 0 1px oklch(86% 0.14 85 / 0.7),
+    0 0 0 1px oklch(84% 0.14 85 / 0.38),
+    0 0 16px oklch(78% 0.14 85 / 0.32);
+}
+
+.walletVip:hover::before {
+  box-shadow:
+    0 0 0 1px oklch(86% 0.14 85 / 0.32),
+    0 0 22px oklch(80% 0.14 85 / 0.36);
+}
+
+.walletTag {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 999px 999px 999px 5px;
+  background: linear-gradient(90deg, oklch(62% 0.2 25), oklch(62% 0.2 300));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+  corner-shape: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walletPoints,
+  .walletVip {
+    transition: none;
+  }
+}
+
+.content {
+  --content-pad: clamp(16px, 4vw, 32px);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  /* Lets sticky bars (e.g. academy course tabs) size their frosted backdrop to this pane. */
+  container-type: inline-size;
+  padding:
+    16px
+    max(var(--content-pad), var(--safe-right))
+    0
+    max(var(--content-pad), var(--safe-left));
+}
+
+.content > .page {
+  flex: 0 0 auto;
+  align-content: start;
+  padding-bottom: 32px;
+}
+
+/* Footer docks to the bottom edge: short pages push it down, long pages end with it. */
+.content > footer {
+  flex: none;
+  width: auto;
+  margin-top: auto;
+  margin-inline: calc(-1 * var(--content-pad));
+}
+
+.topbarHome + .content {
+  padding-top: 0;
+}
+
+.contentHome {
+  container-type: inline-size;
+  padding: 0;
+  /* Feed expands toward pane edges; keep the x-axis from growing a scrollbar. */
+  overflow-x: clip;
+}
+
+.homeOrbs {
+  min-height: 100%;
+  background: transparent;
+}
+
+.homeOrbsContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 100%;
+}
+
+.homeOrbsContent > footer {
+  margin-top: auto;
+}
+
+.homeOrbsContent > .page {
+  /* WebKit: max(design margin, safe-area) — inset is not a margin replacement. */
+  padding-bottom: max(32px, calc(16px + var(--safe-bottom)));
+}
+
+.contentHome .page {
+  box-sizing: border-box;
+  max-width: calc(1200px + 2 * clamp(16px, 4vw, 32px));
+  padding-inline: clamp(16px, 4vw, 32px);
+}
+
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  display: grid;
+  gap: 24px;
+}
+
+.page > * {
+  min-width: 0;
+}
+
+/* Membership page uses a wider column than the shared 1200px shell. */
+.pageWide {
+  max-width: 1440px;
+}
+
+/* Course detail: a wider reading column next to the chapter panel. */
+.pageCourse {
+  max-width: 1320px;
+}
+
+/* Contest season landing needs edge-to-edge video behind the first viewport. */
+.contentContest {
+  padding: 0;
+  overflow: auto;
+}
+
+.pageContest {
+  max-width: none;
+  margin-inline: 0;
+  gap: 0;
+}
+
+/* Phone chrome (≤860) OR iPhone Duo inner landscape only (~951×585–620, touch).
+   Do not widen the phone breakpoint — tablets / desktop stay on rail + full top bar. */
+@media (max-width: 860px),
+  (hover: none) and (pointer: coarse) and (min-width: 940px) and (max-width: 970px) and (max-height: 720px) {
+  .mobileBrand {
+    display: inline-flex;
+  }
+
+  /* minmax(0, 1fr): a wide top bar must not stretch the column past the viewport. */
+  .shellBody {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  /* Sidebar is an off-canvas drawer: it stays out of the layout until the top-bar toggle opens it. */
+  .shellBody .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    box-sizing: border-box;
+    width: min(288px, 84vw) !important;
+    height: 100dvh !important;
+    max-height: none;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    border-right: 1px solid var(--border);
+    border-bottom: none;
+    box-shadow: 16px 0 48px rgb(0 0 0 / 0.35);
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      visibility 240ms;
+  }
+
+  .shellBody .sidebarOpen {
+    transform: none;
+    visibility: visible;
+  }
+
+  /* The drawer is always expanded, so the rail collapse control has no job here. */
+  .shellBody .sidebar button[aria-label="Collapse sidebar"],
+  .shellBody .sidebar button[aria-label="Expand sidebar"] {
+    display: none;
+  }
+
+  .navToggle {
+    display: inline-grid;
+  }
+
+  .navScrim {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    padding: 0;
+    border: 0;
+    background: var(--overlay-scrim);
+    backdrop-filter: var(--overlay-blur);
+    -webkit-backdrop-filter: var(--overlay-blur);
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .navScrim {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--overlay-scrim-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shellBody .sidebar {
+      transition: none;
+    }
+  }
+
+  .shell {
+    --page-gutter: 16px;
+  }
+
+  .content {
+    --content-pad: 16px;
+  }
+
+  .topbar,
+  .content {
+    padding-inline: max(16px, var(--safe-left)) max(16px, var(--safe-right));
+  }
+
+  .topbarHome {
+    /* Extra end inset so the avatar crown badge is not clipped by .main overflow. */
+    padding-inline: max(16px, var(--safe-left)) max(20px, calc(var(--safe-right) + 6px));
+  }
+
+  /* HIG: interactive controls are at least 44×44 pt. */
+  .topbarHome .topActions button[aria-label*="账号菜单"] {
+    width: var(--touch);
+    height: var(--touch);
+    min-width: var(--touch);
+    min-height: var(--touch);
+  }
+
+  .topbarHome .topActions button[aria-label*="账号菜单"] [data-size="sm"] {
+    width: var(--touch);
+    height: var(--touch);
+  }
+
+  .topbarHome .topActions button[aria-label*="账号菜单"] [data-size="sm"] > :first-child {
+    box-sizing: border-box;
+    width: var(--touch);
+    height: var(--touch);
+  }
+
+  /* Contest pages bleed edge to edge; their own sections supply the gutter (.stage, .hero). */
+  .contentContest {
+    padding-inline: 0;
+  }
+
+  /* Promo links and the accent picker are desktop chrome. */
+  .topbar {
+    min-width: 0;
+    gap: 8px;
+    /* Ends (nav toggle / avatar) must stay inside the pane; main clips overflow. */
+    overflow: visible;
+  }
+
+  .navToggle {
+    flex: none;
+    /* Visual chrome ~36; 44pt hit target via box size. */
+    width: var(--touch);
+    height: var(--touch);
+  }
+
+  .topActions {
+    flex: none;
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: none;
+    padding-inline-start: 2px;
+    overflow: visible;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  /* Beat .topbarHome .topActions { gap: 18px } — that spacing blows past iPhone width. */
+  .topbarHome .topActions {
+    --top-gap: 6px;
+    gap: var(--top-gap);
+  }
+
+  .topSpacer {
+    flex: 1 1 0;
+    min-width: 4px;
+  }
+
+  .mobileBrand {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(48vw, 160px);
+  }
+
+  .mobileBrand img {
+    display: block;
+    width: auto;
+    height: 26px;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .topbarHome {
+    height: auto;
+    min-height: 52px;
+    padding-top: 12px;
+    padding-bottom: 6px;
+    overflow: visible;
+  }
+
+  /* On narrow screens the VIP pill + tag crowds the row; keep points only. */
+  .topActions .walletVip {
+    display: none;
+  }
+
+  .topActions .wallet {
+    height: 36px;
+    min-height: 36px;
+    margin-inline-end: 4px;
+  }
+
+  .topActions .walletPoints {
+    padding: 0 10px 0 8px;
+    font-size: 12px;
+  }
+
+  .topActions .walletPoints,
+  .topActions .walletVip,
+  .topActions .walletTag {
+    white-space: nowrap;
+  }
+
+  .topActions .homeLink,
+  .topActions .accentPicker {
+    display: none;
+  }
+
+  .accountCluster {
+    flex: none;
+    z-index: 1;
+  }
+
+  /* Keep round icon buttons from being squeezed off-screen. */
+  .topActions .moreBtn,
+  .topActions .navToggle,
+  .topActions .loginBtn,
+  .topActions .vipClose,
+  .topActions > button,
+  .topActions > a {
+    flex: none;
+  }
+
+  .contentHome {
+    padding-inline: 0;
+  }
+
+  .contentHome .page {
+    max-width: none;
+    padding-inline: max(16px, var(--safe-left)) max(16px, var(--safe-right));
+    padding-bottom: max(28px, calc(12px + var(--safe-bottom)));
+  }
+}
+
+/* iPhone Duo inner landscape: main content left, sidebar icon rail pinned right
+   (matches device chrome on the trailing edge — not a phone drawer). */
+@media (hover: none) and (pointer: coarse) and (min-width: 940px) and (max-width: 970px) and (max-height: 720px) {
+  .shellBody {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  /* Undo the shared phone/Duo drawer rules: keep the rail in normal flow on the right. */
+  .shellBody .sidebar,
+  .shellBody .sidebarDuoRail {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 2;
+    width: auto !important;
+    height: 100% !important;
+    max-height: none;
+    padding-top: 0;
+    padding-bottom: max(8px, var(--safe-bottom));
+    padding-right: max(0px, var(--safe-right));
+    border-right: 0;
+    border-left: 1px solid var(--border);
+    border-bottom: none;
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+  }
+
+  .shellBody .sidebarOpen {
+    transform: none;
+    visibility: visible;
+  }
+
+  .shellBody .sidebar button[aria-label="Collapse sidebar"],
+  .shellBody .sidebar button[aria-label="Expand sidebar"] {
+    display: none;
+  }
+
+  .navToggle {
+    display: none;
+  }
+
+  .navScrim {
+    display: none;
+  }
+
+  .contentHome {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .homeOrbs {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .homeOrbsContent {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .homeOrbsContent > .page,
+  .contentHome .page {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+    max-width: none;
+    align-content: stretch;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    padding-inline: max(12px, var(--safe-left)) max(12px, var(--safe-right));
+    padding-bottom: max(8px, var(--safe-bottom));
+  }
+
+  .contentHome .page > * {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .homeOrbsContent > footer {
+    display: none;
+  }
+}
+
+/* iPhone-width: icon-only「更多」（只藏文案，别误藏图标 span）. */
+@media (max-width: 430px) {
+  .moreLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .moreBtn {
+    width: var(--touch);
+    min-width: var(--touch);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .contactBtn {
+    padding: 0 10px;
+  }
+
+  .topActions .walletTag {
+    right: 0;
+  }
+
+  .mobileBrand {
+    max-width: min(48vw, 150px);
+  }
+
+  .topbar,
+  .topbarHome {
+    gap: 6px;
+    padding-inline: max(12px, var(--safe-left)) max(18px, calc(var(--safe-right) + 4px));
+  }
+
+  .topbarHome .topActions {
+    --top-gap: 8px;
+    gap: var(--top-gap);
+  }
+}
+
+/* The header row is flex: keep the round close button at its 36px size instead of squeezing it. */
+.vipClose {
+  flex: none;
+}
+
+/* Bottom-right customer support / more entry. */
+.supportFab {
+  position: fixed;
+  right: max(16px, var(--safe-right));
+  bottom: max(28px, calc(20px + var(--safe-bottom)));
+  z-index: 40;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, var(--border-strong, var(--border)));
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface-raised, var(--surface)) 96%, var(--foreground) 4%);
+  color: var(--foreground);
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 12%, transparent),
+    0 10px 28px oklch(0% 0 0 / 0.42),
+    0 0 0 1px oklch(0% 0 0 / 0.12);
+  /* Blur stays static; only transform/opacity/colors animate. */
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  transform-origin: center;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 180ms ease;
+  animation: supportFabIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  corner-shape: round;
+}
+
+.supportFab[hidden] {
+  display: none;
+}
+
+.supportFab:hover:not(:active),
+.supportFab[data-state="open"]:not(:active) {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  transform: scale(1.05);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 16%, transparent),
+    0 12px 32px oklch(0% 0 0 / 0.48),
+    0 0 0 1px oklch(0% 0 0 / 0.16);
+}
+
+.supportFab:active {
+  transform: scale(0.94);
+}
+
+.supportFab:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+@keyframes supportFabIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (max-width: 860px),
+  (hover: none) and (pointer: coarse) and (min-width: 940px) and (max-width: 970px) and (max-height: 720px) {
+  .supportFab {
+    right: max(14px, var(--safe-right));
+    bottom: max(32px, calc(24px + var(--safe-bottom)));
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supportFab {
+    animation: none;
+    transition: none;
+  }
+
+  .supportFab:hover:not(:active),
+  .supportFab[data-state="open"]:not(:active),
+  .supportFab:active {
+    transform: none;
+  }
+}

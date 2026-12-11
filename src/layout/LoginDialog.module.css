@@ -1,0 +1,809 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vh, 28px);
+  background: var(--overlay-scrim);
+  /* Blur stays static — only opacity animates for cheaper compositing. */
+  backdrop-filter: var(--overlay-blur);
+  -webkit-backdrop-filter: var(--overlay-blur);
+}
+
+.dialog {
+  /* φ ≈ 1.618 — width capped so square aside (φ^{-1} of width) fits viewport height */
+  --login-phi: 1.6180339887;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: min(
+    1120px,
+    calc(100vw - 32px),
+    calc((100dvh - 56px) * var(--login-phi))
+  );
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface, 1.95rem);
+  background: var(--surface-raised, var(--surface));
+  box-shadow:
+    var(--shadow-floating),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 35%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background 140ms ease,
+    transform 120ms ease;
+  corner-shape: round;
+}
+
+.close:hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.close:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.close:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.aside {
+  /* Golden split: aside : form = φ : 1 → aside ≈ 61.8% width; still 1:1 square. */
+  --banner-inset: 8px;
+  --banner-radius: 24px;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(100% / var(--login-phi));
+  aspect-ratio: 1 / 1;
+  height: auto;
+  min-width: 0;
+  container-type: size;
+  overflow: hidden;
+  border-right: 0;
+  background: var(--surface-raised, var(--surface));
+}
+
+.bannerFrame {
+  position: absolute;
+  inset: var(--banner-inset);
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--banner-radius);
+  background: oklch(8% 0.01 250);
+}
+
+.bannerViewport {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.bannerSlide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 520ms ease,
+    transform 720ms ease;
+  pointer-events: none;
+}
+
+.bannerSlide[data-active] {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+}
+
+.bannerSlide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.asideScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  /* Higgsfield-like: keep media vivid up top, dense floor for caption. */
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 42%,
+      oklch(0% 0 0 / 0.35) 68%,
+      oklch(0% 0 0 / 0.78) 88%,
+      oklch(0% 0 0 / 0.92) 100%
+    );
+  pointer-events: none;
+}
+
+.asideCaption {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 13%;
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.asideKicker {
+  margin: 0;
+  color: oklch(100% 0 0 / 0.48);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.asideTitle {
+  margin: 0;
+  color: oklch(99% 0 0);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.6cqw, 28px);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.asideLead {
+  margin: 0;
+  max-width: 100%;
+  color: oklch(100% 0 0 / 0.62);
+  font-size: clamp(12px, 2cqw, 14px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+
+.bannerDots {
+  position: absolute;
+  left: 7%;
+  bottom: 5.5%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bannerDot {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: oklch(100% 0 0 / 0.32);
+  cursor: pointer;
+  transition:
+    width 180ms ease,
+    background 180ms ease;
+  corner-shape: round;
+}
+
+.bannerDot[aria-selected="true"] {
+  width: 22px;
+  background: oklch(100% 0 0 / 0.92);
+}
+
+.bannerDot:hover {
+  background: oklch(100% 0 0 / 0.55);
+}
+
+.bannerDot[aria-selected="true"]:hover {
+  background: oklch(100% 0 0 / 0.92);
+}
+
+.bannerDot:focus-visible {
+  outline: 2px solid oklch(100% 0 0 / 0.7);
+  outline-offset: 3px;
+}
+
+.panel {
+  display: grid;
+  flex: 1 1 0;
+  gap: 28px;
+  align-content: center;
+  padding: 44px 40px 40px;
+  min-width: 0;
+  max-width: none;
+}
+
+.head {
+  display: grid;
+  gap: 10px;
+  padding-right: 36px;
+}
+
+.brandLogo {
+  display: block;
+  width: auto;
+  height: 24px;
+  max-width: min(168px, 70%);
+  margin-bottom: 2px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+}
+
+.lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.leadUnderSubmit {
+  text-align: center;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-field);
+}
+
+.codeInput {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.codeInput::placeholder {
+  letter-spacing: 0;
+}
+
+.betaCard {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted, var(--surface));
+}
+
+.betaCard .field {
+  gap: 6px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.hint a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.hint a:hover {
+  color: var(--foreground);
+}
+
+.hint a:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.field input:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 1px;
+}
+
+.field input:disabled {
+  opacity: 0.7;
+}
+
+/* Beam: a light that travels around the input border. Colours come from the theme accent (oklch), so it follows theme and accent switches. */
+.beam {
+  --beam-head: color-mix(in oklab, var(--accent) 100%, white 12%);
+  --beam-mid: color-mix(in oklab, var(--accent) 55%, transparent);
+  --beam-width: 1.5px;
+  --beam-length: 120px;
+  --beam-opacity: 0.75;
+  --beam-speed: 6s;
+  position: relative;
+  display: block;
+  border-radius: var(--radius-control);
+}
+
+.beam > input {
+  transition: border-color var(--duration-standard) var(--ease-standard);
+}
+
+.beam:focus-within > input {
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
+}
+
+/* The ring only exposes the border band, so the light reads as running along the stroke. */
+.beamRing {
+  position: absolute;
+  inset: 0;
+  border: var(--beam-width) solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--beam-opacity);
+  transition: opacity var(--duration-considered) var(--ease-standard);
+  mask: linear-gradient(transparent, transparent), linear-gradient(black, black);
+  mask-clip: padding-box, border-box;
+  mask-composite: intersect;
+  corner-shape: inherit;
+}
+
+.beamLight {
+  position: absolute;
+  width: var(--beam-length);
+  height: 20px;
+  background: linear-gradient(to left, var(--beam-head), var(--beam-mid) 35%, transparent);
+  offset-anchor: 90% 50%;
+  offset-path: rect(0 auto auto 0 round var(--radius-control));
+  animation: beam-run var(--beam-speed) linear infinite;
+}
+
+.beam:focus-within {
+  --beam-opacity: 1;
+  --beam-speed: 3s;
+}
+
+.beam[data-busy] {
+  --beam-opacity: 0.3;
+}
+
+@keyframes beam-run {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beamLight {
+    animation: none;
+    offset-distance: 12%;
+  }
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+
+.submit {
+  width: 100%;
+  margin-top: 4px;
+  min-height: 46px;
+  border-radius: var(--radius-control) !important;
+  transition: transform 120ms ease;
+}
+
+.submit:active {
+  transform: scale(0.985);
+}
+
+.submit:global(.rounded-full),
+.submit :global(.rounded-full) {
+  border-radius: var(--radius-control) !important;
+}
+
+.divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  background: var(--border);
+}
+
+.sso {
+  display: grid;
+  gap: 10px;
+}
+
+.ssoBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    transform 120ms ease;
+}
+
+.ssoBtn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--foreground) 4%, var(--surface));
+  border-color: var(--border-strong);
+}
+
+.ssoBtn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.ssoBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ssoBtn:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.ssoMark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.ssoMark :global(svg) {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.foot {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.footLine,
+.footLinks {
+  display: block;
+  min-width: 0;
+}
+
+.foot a {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.foot a:hover {
+  color: var(--foreground);
+}
+
+@media (max-width: 1100px) {
+  .dialog {
+    width: min(
+      1000px,
+      calc(100vw - 32px),
+      calc((100dvh - 56px) * var(--login-phi))
+    );
+  }
+
+  .panel {
+    padding: 32px 32px 28px;
+  }
+}
+
+@media (max-width: 900px) {
+  .dialog {
+    width: min(
+      880px,
+      calc(100vw - 28px),
+      calc((100dvh - 56px) * var(--login-phi))
+    );
+  }
+
+  .panel {
+    padding: 28px 24px 24px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Bottom-biased, horizontally centered. */
+  .backdrop {
+    justify-items: center;
+    align-items: end;
+    padding-inline: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .dialog {
+    width: min(400px, calc(100vw - 32px));
+    max-height: min(100dvh - 32px, 640px);
+    margin-inline: auto;
+    justify-self: center;
+    overflow: auto;
+  }
+
+  .aside {
+    display: none;
+  }
+
+  .panel {
+    flex: 1 1 auto;
+    align-content: start;
+    gap: 22px;
+    padding: 28px 22px 24px;
+  }
+
+  .head {
+    gap: 8px;
+    padding-right: 32px;
+  }
+
+  .brandLogo {
+    height: 22px;
+    margin-bottom: 4px;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+
+  .form {
+    gap: 14px;
+  }
+
+  .field {
+    gap: 8px;
+  }
+
+  .submit {
+    margin-top: 6px;
+  }
+
+  .foot {
+    padding-top: 2px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--overlay-scrim-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close,
+  .ssoBtn,
+  .zhSend,
+  .zhTab,
+  .submit,
+  .bannerSlide,
+  .bannerDot {
+    transition: none;
+  }
+
+  .close:active,
+  .ssoBtn:active:not(:disabled),
+  .zhSend:active:not(:disabled),
+  .zhTab:active,
+  .submit:active {
+    transform: none;
+  }
+
+  .bannerSlide {
+    transform: none;
+  }
+
+  .bannerSlide[data-active] {
+    transform: none;
+  }
+}
+
+/* ---- Mainland (zh) phone sign-in: reuses the dialog's own fields, buttons and panel ---- */
+.zhTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted, var(--surface));
+}
+
+.zhTab {
+  height: 36px;
+  margin: 0;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+
+.zhTab:active {
+  transform: scale(0.98);
+}
+
+.zhTab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px oklch(0% 0 0 / 0.12);
+}
+
+.zhTab:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.zhWechat {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 8px 0 4px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.zhWechat p {
+  margin: 0;
+  max-width: 18em;
+}
+
+.zhQr {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
+.zhQrMark {
+  display: inline-flex;
+  color: var(--foreground);
+  opacity: 0.72;
+}
+
+.zhInputWrap {
+  position: relative;
+  display: block;
+}
+
+.zhInputWrap > input {
+  display: block;
+}
+
+.field .zhSmsInput {
+  padding-right: 118px;
+}
+
+.zhSend {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  z-index: 2;
+  box-sizing: border-box;
+  height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 4px);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+
+.zhSend:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.zhSend:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.zhSend:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}

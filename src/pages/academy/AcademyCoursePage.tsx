@@ -1,0 +1,360 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Accordion } from "@/components/arc/accordion/accordion";
+import { Avatar } from "@/components/arc/avatar/avatar";
+import { Badge } from "@/components/arc/badge/badge";
+import { Breadcrumb } from "@/components/arc/breadcrumb/breadcrumb";
+import { Button } from "@/components/arc/button/button";
+import { UseAnimIcon } from "@/components/UseAnimIcon";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { RELATED, academyImg, courseHref, resolveCourse, type CourseDetail } from "./academyData";
+import { COPY, type Copy, type Lang } from "./academyCopy";
+import { useTip } from "./useTip";
+import styles from "./AcademyCoursePage.module.css";
+
+// 学院二级页：课程详情（章节目录 / 课程介绍 / 侧栏讲师）。课程由卡片上的 ?c= 参数决定。
+export function AcademyCoursePage() {
+  const { locale } = useLocale();
+  const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
+  const copy = COPY[lang];
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const course = useMemo(() => resolveCourse(params.get("c")), [params]);
+  const [saved, setSaved] = useState(false);
+  const [tipNode, showTip] = useTip(styles.tip);
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  // 切换到另一门课（例如点击相关课程）时，回到滚动容器顶部。
+  useEffect(() => {
+    let scroller: HTMLElement | null = pageRef.current?.parentElement ?? null;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    scroller?.scrollTo({ top: 0 });
+  }, [course.key]);
+
+  const goAcademy = () => navigate("/academy");
+
+  const shareCourse = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: course.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      showTip(copy.shareCopied);
+    } catch {
+      /* 用户取消分享或剪贴板不可用，保持静默 */
+    }
+  };
+
+  const { mentor, intro } = course;
+  // 面包屑中间一级跟随课程所在的分类（精选课 / 进阶课 / 公开课）。
+  const crumbGroup = course.key.startsWith("featured")
+    ? copy.tabs.featured
+    : course.key.startsWith("advanced")
+      ? copy.tabs.advanced
+      : copy.crumbOpen;
+  const hasIntro = Boolean(intro.lead || intro.learn?.length || intro.audience?.length || intro.requirement);
+  const hasMeta = course.lessons !== undefined || course.learners !== undefined || course.rating !== undefined;
+  const hasSide = Boolean(mentor) || course.chapters.length > 0;
+
+  return (
+    <div ref={pageRef} className={styles.page}>
+      <div className={styles.topRow}>
+        <button type="button" className={styles.backLink} onClick={goAcademy}>
+          <UseAnimIcon name="arrows-arrow-left" size={16} hoverPlay={false} aria-hidden="true" />
+          {copy.back}
+        </button>
+        <Breadcrumb
+          ariaLabel={copy.crumbHome}
+          items={[
+            { label: copy.crumbHome, onClick: goAcademy },
+            { label: crumbGroup, onClick: goAcademy },
+            { label: course.title },
+          ]}
+        />
+      </div>
+
+      <div className={hasSide ? styles.layout : `${styles.layout} ${styles.layoutSolo}`}>
+        <div className={styles.main}>
+          <header className={styles.hero}>
+            <div className={styles.cover}>
+              <img src={academyImg(course.cover)} alt="" />
+              {course.tag === "member" ? (
+                <div className={styles.memberGate} role="group" aria-label={copy.memberGateTitle}>
+                  <span className={styles.memberGateIcon} aria-hidden="true">
+                    <UseAnimIcon name="identity-lock" size={22} hoverPlay={false} />
+                  </span>
+                  <p className={styles.memberGateTitle}>{copy.memberGateTitle}</p>
+                  <p className={styles.memberGateLead}>{copy.memberGateLead}</p>
+                  <Button size="md" variant="primary" onClick={() => navigate("/vip")}>
+                    {copy.enrollMember}
+                  </Button>
+                </div>
+              ) : (
+                <button type="button" className={styles.play} aria-label={copy.play} onClick={() => showTip(copy.tipPlay)}>
+                  <span className={styles.playDisc}>
+                    <UseAnimIcon name="playback-play" size={22} hoverPlay={false} aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+            </div>
+
+            <div className={styles.heroInfo}>
+              {course.tag || course.draft || hasMeta ? (
+                <div className={styles.badgeRow}>
+                  <div className={styles.tagGroup}>
+                    {course.draft ? (
+                      <Badge tone="neutral" pill>
+                        {copy.draftBadge}
+                      </Badge>
+                    ) : null}
+                    {course.tag === "free" ? (
+                      <Badge tone="info" pill className={styles.freeBadge}>
+                        {copy.freeOpen}
+                      </Badge>
+                    ) : course.tag === "member" ? (
+                      <Badge tone="warning" pill className={styles.freeBadge}>
+                        {copy.memberTag}
+                      </Badge>
+                    ) : null}
+                  </div>
+                  {hasMeta ? (
+                    <ul className={styles.meta}>
+                      {course.lessons !== undefined ? (
+                        <li>
+                          <UseAnimIcon name="schedule-clock" size={15} hoverPlay={false} aria-hidden="true" />
+                          {course.hours !== undefined ? copy.lessonsMeta(course.lessons, course.hours) : copy.lessonsOnly(course.lessons)}
+                        </li>
+                      ) : null}
+                      {course.learners !== undefined ? (
+                        <li>
+                          <UseAnimIcon name="identity-users" size={15} hoverPlay={false} aria-hidden="true" />
+                          {copy.learnedMeta(course.learners)}
+                        </li>
+                      ) : null}
+                      {course.rating !== undefined ? (
+                        <li>
+                          <UseAnimIcon name="tools-star" size={15} hoverPlay={false} aria-hidden="true" />
+                          {copy.ratingMeta(course.rating)}
+                        </li>
+                      ) : null}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <h1 className={styles.title}>{course.title}</h1>
+
+              <div className={styles.authorRow}>
+                {mentor ? (
+                  <div className={styles.mentorRow}>
+                    <Avatar name={mentor.name} src={mentor.avatar ? academyImg(mentor.avatar) : undefined} size="md" />
+                    <span className={styles.mentorText}>
+                      <span className={styles.mentorName}>{mentor.name}</span>
+                      {mentor.role ? <span className={styles.mentorRole}>{mentor.role}</span> : null}
+                    </span>
+                  </div>
+                ) : (
+                  <span />
+                )}
+                <div className={styles.actions}>
+                  <Button size="md" variant="secondary" aria-pressed={saved} onClick={() => setSaved((value) => !value)}>
+                    <UseAnimIcon name="documents-book-bookmark" size={16} hoverPlay={false} aria-hidden="true" />
+                    {saved ? copy.saved : copy.save}
+                  </Button>
+                  <Button size="md" variant="secondary" onClick={shareCourse}>
+                    <UseAnimIcon name="tools-share" size={16} hoverPlay={false} aria-hidden="true" />
+                    {copy.share}
+                  </Button>
+                </div>
+              </div>
+
+              {course.desc ? <ClampedText text={course.desc} more={copy.readMore} less={copy.readLess} /> : null}
+            </div>
+          </header>
+
+          {hasIntro ? <Intro copy={copy} intro={intro} /> : null}
+        </div>
+
+        {hasSide ? (
+          <aside className={styles.side} aria-label={copy.tabChapters}>
+            {mentor ? (
+              <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideMentor}>
+                <div className={styles.sideMentor}>
+                  <Avatar name={mentor.name} src={mentor.avatar ? academyImg(mentor.avatar) : undefined} size="lg" />
+                  <div>
+                    <p className={styles.mentorName}>{mentor.name}</p>
+                    {mentor.role ? <p className={styles.mentorRole}>{mentor.role.split(" · ")[0]}</p> : null}
+                  </div>
+                </div>
+                {mentor.bio ? <p className={styles.sideBio}>{mentor.bio}</p> : null}
+              </section>
+            ) : null}
+            {course.chapters.length > 0 ? (
+              <div className={styles.sidePanel}>
+                <section className={styles.sideBlock}>
+                  <h2 className={styles.sideTitle}>{copy.tabChapters}</h2>
+                  <Chapters copy={copy} course={course} />
+                </section>
+              </div>
+            ) : null}
+            {course.learners !== undefined ? (
+              <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideInfo}>
+                <h2 className={styles.sideTitle}>{copy.sideInfo}</h2>
+                <ul className={styles.sideList}>
+                  <li>
+                    <UseAnimIcon name="indicators-circle-user" size={16} hoverPlay={false} aria-hidden="true" />
+                    {copy.learnedMeta(course.learners)}
+                  </li>
+                </ul>
+              </section>
+            ) : null}
+            <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideIncludes}>
+              <h2 className={styles.sideTitle}>{copy.sideIncludes}</h2>
+              <ul className={styles.sideList}>
+                <li>
+                  <span className={styles.includeCheck} aria-hidden="true">
+                    <UseAnimIcon name="indicators-check" size={12} hoverPlay={false} />
+                  </span>
+                  {copy.sideIncludesMethod}
+                </li>
+              </ul>
+            </section>
+          </aside>
+        ) : null}
+      </div>
+
+      <section aria-labelledby="academy-related">
+        <div className={styles.relatedHead}>
+          <h2 id="academy-related" className={styles.relatedTitle}>
+            {copy.related}
+          </h2>
+          <Button variant="ghost" size="sm" onClick={goAcademy}>
+            {copy.more}
+            <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay={false} aria-hidden="true" />
+          </Button>
+        </div>
+        <ul className={styles.related}>
+          {RELATED.map((item, index) => (
+            <li key={item.title}>
+              <Link to={courseHref("related", index)} className={styles.relatedCard}>
+                <span className={styles.relatedCover}>
+                  <img src={academyImg(item.cover)} alt="" loading="lazy" />
+                </span>
+                <span className={styles.relatedName}>{item.title}</span>
+                <span className={styles.relatedMeta}>
+                  <Avatar name={item.mentor} src={academyImg(item.avatar)} size="sm" />
+                  {item.mentor}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {tipNode}
+    </div>
+  );
+}
+
+// 简介超过两行时折叠，并提供“查看更多 / 收起”。
+function ClampedText({ text, more, less }: { text: string; more: string; less: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      if (expanded) return;
+      setOverflowing(el.scrollHeight > el.clientHeight + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, text]);
+
+  return (
+    <div className={styles.descBlock}>
+      <p ref={ref} className={`${styles.desc} ${expanded ? "" : styles.descClamped}`}>
+        {text}
+      </p>
+      {overflowing || expanded ? (
+        <button type="button" className={styles.moreLink} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+          {expanded ? less : more}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function Chapters({ copy, course }: { copy: Copy; course: CourseDetail }) {
+  return (
+    <Accordion
+      items={course.chapters.map((chapter, index) => ({
+        title: (
+          <span className={styles.chapterTitle}>
+            <span className={styles.chapterNum}>{String(index + 1).padStart(2, "0")}</span>
+            <span className={styles.chapterName}>{chapter.title}</span>
+            <span className={styles.chapterCount}>{copy.chapterCount(chapter.lessons.length)}</span>
+          </span>
+        ),
+        content: (
+          <ul className={styles.lessons}>
+            {chapter.lessons.map((lesson) => (
+              <li key={lesson.title} className={styles.lesson}>
+                <span className={styles.lessonName}>{lesson.title}</span>
+                <span className={styles.lessonMeta}>
+                  {lesson.free ? (
+                    <span className={styles.lessonFree}>{copy.free}</span>
+                  ) : (
+                    <UseAnimIcon name="identity-lock" size={14} hoverPlay={false} aria-label={copy.locked} />
+                  )}
+                  <span>{lesson.duration}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ),
+      }))}
+    />
+  );
+}
+
+function Intro({ copy, intro }: { copy: Copy; intro: CourseDetail["intro"] }) {
+  return (
+    <div className={styles.intro}>
+      <h2 className={styles.introTitle}>{copy.tabIntro}</h2>
+      {intro.lead ? <p>{intro.lead}</p> : null}
+      {intro.learn?.length ? (
+        <>
+          <h2>{copy.introLearn}</h2>
+          <ul>
+            {intro.learn.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {intro.audience?.length ? (
+        <>
+          <h2>{copy.introAudience}</h2>
+          <ul>
+            {intro.audience.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {intro.requirement ? (
+        <>
+          <h2>{copy.introRequirement}</h2>
+          <p>{intro.requirement}</p>
+        </>
+      ) : null}
+    </div>
+  );
+}

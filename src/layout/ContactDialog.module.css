@@ -1,0 +1,293 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vh, 28px);
+  background: var(--overlay-scrim);
+  backdrop-filter: var(--overlay-blur);
+  -webkit-backdrop-filter: var(--overlay-blur);
+}
+
+.dialog {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-areas:
+    "head head"
+    "action perks";
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px 32px;
+  width: min(700px, calc(100vw - 32px));
+  padding: 28px 28px 24px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface, 1.95rem);
+  background: var(--surface-raised, var(--surface));
+  box-shadow:
+    var(--shadow-floating),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 35%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
+  corner-shape: round;
+}
+
+.close:hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.close:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.head {
+  grid-area: head;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 36px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.1vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.titleAccent {
+  font-weight: 600;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 40em;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.action {
+  grid-area: action;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px 8px 0 0;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.qrCard {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+
+.qrCard img {
+  display: block;
+  width: 160px;
+  height: 160px;
+}
+
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  max-width: 13.5rem;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.hintIcon {
+  flex: none;
+  margin-top: 2px;
+  color: #07c160;
+}
+
+.hintMain {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.hintSub {
+  color: var(--text-muted);
+}
+
+.actionButtons {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 200px;
+  margin-top: 4px;
+}
+
+.claim {
+  width: 100%;
+}
+
+.dismiss {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  color: var(--foreground);
+}
+
+.dismiss:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.perksSection {
+  grid-area: perks;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.perksLabel {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.perks {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.perk {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.perkIndex {
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.perkCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.perkTitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.perkDesc {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .dialog {
+    grid-template-areas:
+      "head"
+      "action"
+      "perks";
+    grid-template-columns: 1fr;
+    gap: 18px;
+    width: min(400px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    padding: 24px 18px 18px;
+  }
+
+  .head {
+    padding-right: 28px;
+  }
+
+  .action {
+    border-right: 0;
+    padding: 0;
+  }
+
+  .qrCard img {
+    width: 148px;
+    height: 148px;
+  }
+
+  .hint {
+    max-width: 16rem;
+    text-align: left;
+  }
+
+  .perksSection {
+    padding-top: 4px;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--overlay-scrim-strong);
+  }
+}

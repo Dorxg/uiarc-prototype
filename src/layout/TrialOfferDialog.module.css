@@ -1,0 +1,889 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vh, 28px);
+  overflow-y: auto;
+  align-items: safe center;
+  background: color-mix(in oklab, black 58%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(420px, calc(100vw - 24px));
+}
+
+.beam {
+  width: 100%;
+  border-radius: 24px;
+}
+
+.dialog {
+  --trial: var(--accent, #3b82f6);
+  --trial-deep: color-mix(in oklab, var(--trial) 72%, black);
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: visible;
+  isolation: isolate;
+  border: 0;
+  border-radius: 24px;
+  /* 黑底 + 自底部升起的金色辉光，边缘一线亮边 */
+  background:
+    radial-gradient(
+      110% 22% at 50% -6%,
+      rgb(255 214 102 / 0.26) 0%,
+      rgb(240 193 75 / 0.1) 50%,
+      transparent 80%
+    ),
+    radial-gradient(
+      130% 46% at 50% 104%,
+      rgb(255 214 102 / 0.62) 0%,
+      rgb(240 193 75 / 0.32) 36%,
+      rgb(201 146 42 / 0.1) 62%,
+      transparent 80%
+    ),
+    linear-gradient(180deg, #0b0b0d 0%, #050506 100%);
+  color: #f8fafc;
+  box-shadow:
+    inset 0 -2px 1px -1px rgb(255 236 170 / 0.7),
+    inset 0 -26px 44px -18px rgb(240 193 75 / 0.55),
+    inset 0 14px 28px -16px rgb(240 193 75 / 0.28),
+    0 24px 64px color-mix(in oklab, black 52%, transparent),
+    0 14px 48px -18px rgb(240 193 75 / 0.35);
+  /* Latin + digits → Poppins; CJK falls through the stack */
+  font-family: var(--font-poppins), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.beam :global([data-beam-bloom]) {
+  opacity: 0.78;
+}
+
+/* Rotating colorful stage lights — clipped inside the card face */
+.halo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  corner-shape: inherit;
+}
+
+.haloSpin {
+  position: absolute;
+  inset: -55%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in oklab, var(--trial) 18%, transparent) 48deg,
+    transparent 90deg,
+    color-mix(in oklab, #c4a574 14%, transparent) 150deg,
+    transparent 200deg,
+    color-mix(in oklab, var(--trial) 12%, transparent) 270deg,
+    transparent 320deg,
+    color-mix(in oklab, #8b9bb4 10%, transparent) 350deg,
+    transparent 360deg
+  );
+  filter: blur(52px);
+  opacity: 0.12;
+  animation: trial-halo-spin 22s linear infinite;
+}
+
+.haloOrb {
+  position: absolute;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(56px);
+  opacity: 0.2;
+  animation: trial-halo-orbit 22s linear infinite;
+  corner-shape: round;
+}
+
+.haloOrb[data-tone="cyan"] {
+  top: 8%;
+  left: 6%;
+  background: color-mix(in oklab, var(--trial) 55%, #0b1220);
+  animation-duration: 18s;
+}
+
+.haloOrb[data-tone="amber"] {
+  top: 42%;
+  right: -8%;
+  background: color-mix(in oklab, #c4a574 45%, #12100c);
+  animation-duration: 26s;
+  animation-direction: reverse;
+}
+
+.haloOrb[data-tone="violet"] {
+  bottom: 4%;
+  left: 28%;
+  background: color-mix(in oklab, #6b728e 40%, #0c0e14);
+  animation-duration: 30s;
+}
+
+@keyframes trial-halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes trial-halo-orbit {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(18%, -12%) scale(1.08);
+  }
+  50% {
+    transform: translate(8%, 16%) scale(0.94);
+  }
+  75% {
+    transform: translate(-14%, 6%) scale(1.05);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.close:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--trial, #3b82f6) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* Outside the card, bottom-centered dismiss control */
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, white 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, black 42%, transparent);
+  color: color-mix(in oklab, white 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px color-mix(in oklab, black 35%, transparent);
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.close:hover {
+  color: white;
+  border-color: color-mix(in oklab, white 28%, transparent);
+  background: color-mix(in oklab, black 52%, transparent);
+}
+
+/*
+ * Zone rhythm: tight inside each zone, air between zones.
+ * Hook → Deal → Proof → Close → Fine
+ */
+.body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: stretch;
+  gap: 18px;
+  padding: 22px 28px 24px;
+  text-align: left;
+}
+
+/* —— 1 · Hook —— */
+.hook {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.modelRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.modelMarks {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.modelCopy {
+  flex: 1 1 auto;
+  margin: 0;
+  color: color-mix(in oklab, white 62%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.modelNew {
+  color: #f0c14b;
+  font-family: var(--font-poppins, inherit), system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.modelMark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -10px;
+  border: 0;
+  border-radius: 999px;
+  /* 毛玻璃：半透明白雾 + 背景模糊 */
+  background: rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.28);
+  pointer-events: none;
+  overflow: hidden;
+  corner-shape: round;
+}
+
+.modelMark:first-child {
+  margin-left: 0;
+}
+
+/* 统一为白色单色字形 */
+.modelMark img {
+  display: block;
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+  opacity: 0.6;
+  filter: brightness(0) invert(1);
+}
+
+.titleWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: 100%;
+  padding-top: 4px;
+}
+
+.title {
+  position: relative;
+  margin: 0;
+  text-align: center;
+}
+
+.titleText {
+  display: inline-block;
+  font-size: clamp(26px, 4.2vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  background-image: linear-gradient(
+    100deg,
+    #fff 0%,
+    #fff 38%,
+    color-mix(in oklab, var(--trial) 55%, white) 50%,
+    #fff 62%,
+    #fff 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 18px color-mix(in oklab, var(--trial) 30%, transparent));
+  animation: trial-title-shimmer 4.6s ease-in-out 0.6s infinite;
+}
+
+/* 徽章：像一截胶带贴在标题右上角 —— 半透明、锯齿撕口、微倾斜、带纸纹高光 */
+.badge {
+  position: absolute;
+  top: -2px;
+  left: 100%;
+  z-index: 1;
+  margin: 0 0 0 4px;
+  padding: 5px 13px 5px 12px;
+  isolation: isolate;
+  color: #4a2a05;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgb(255 244 200 / 0.55);
+  transform: rotate(6deg);
+  transform-origin: left center;
+  /* 阴影加在元素上，胶带形状由 ::before 裁出 */
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.38));
+  pointer-events: none;
+}
+
+.badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    /* 纸纹斜线 */
+    repeating-linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0.08) 0 2px,
+      transparent 2px 5px
+    ),
+    /* 上亮下透的胶带质感 */
+    linear-gradient(
+      180deg,
+      rgb(255 232 150 / 0.96) 0%,
+      rgb(250 196 70 / 0.9) 55%,
+      rgb(236 160 36 / 0.88) 100%
+    );
+  /* 左右两端锯齿撕口 */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 3px) 17%,
+    100% 33%,
+    calc(100% - 3px) 50%,
+    100% 67%,
+    calc(100% - 3px) 83%,
+    100% 100%,
+    0 100%,
+    3px 83%,
+    0 67%,
+    3px 50%,
+    0 33%,
+    3px 17%
+  );
+}
+
+@keyframes trial-title-shimmer {
+  0%,
+  100% {
+    background-position: 120% 0;
+  }
+  55% {
+    background-position: -20% 0;
+  }
+}
+
+/* —— 2 · Deal：居中价格主角 —— */
+.deal {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 18px 16px 16px;
+  border-radius: 24px;
+  /* 半透明：漏出卡片底部的辉光，无自带光晕 */
+  background: rgb(14 15 19 / 0.58);
+  border: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.price {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+
+.priceValue {
+  color: #f0c14b;
+  background-image: linear-gradient(180deg, #fff3c4 0%, #f0c14b 48%, #c9922a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: clamp(40px, 8vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  filter: drop-shadow(0 0 14px rgb(240 193 75 / 0.28));
+}
+
+.priceUnit {
+  color: color-mix(in oklab, white 58%, transparent);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.anchor {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  text-align: right;
+}
+
+.anchorWas {
+  color: color-mix(in oklab, white 42%, transparent);
+  font-size: 12px;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.creditHit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 2px 0 0;
+}
+
+.creditHit strong {
+  color: color-mix(in oklab, var(--trial) 40%, white);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.creditHit span {
+  color: color-mix(in oklab, white 55%, transparent);
+  font-size: 12px;
+}
+
+/* —— Proof：deal 内一行四列 —— */
+.proof {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid color-mix(in oklab, white 8%, transparent);
+  list-style: none;
+}
+
+.proof li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.proofIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  color: color-mix(in oklab, var(--trial) 50%, white);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  line-height: 0;
+}
+
+.proofIcon :global(svg) {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.proofText {
+  min-width: 0;
+  max-width: 100%;
+  color: color-mix(in oklab, white 78%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* —— 4 · Close：损失 + 倒计时 + CTA 粘合 —— */
+.closeZone {
+  display: grid;
+  justify-items: stretch;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 14px 12px;
+  border-radius: 24px;
+  background: color-mix(in oklab, #450a0a 18%, #141518);
+}
+
+.urgencyLabel {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.countdown {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+.countdownSep {
+  flex: none;
+  align-self: center;
+  color: color-mix(in oklab, white 35%, transparent);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.timeCell {
+  display: grid;
+  flex: 1 1 0;
+  gap: 4px;
+  justify-items: center;
+  min-width: 0;
+  padding: 8px 4px 6px;
+  border: 1px solid color-mix(in oklab, #f87171 22%, transparent);
+  border-radius: 24px;
+  background: color-mix(in oklab, #450a0a 40%, #1a1b1f);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 6%, transparent);
+}
+
+.timeCell[data-accent] {
+  border-color: color-mix(in oklab, var(--trial) 40%, transparent);
+  background: color-mix(in oklab, var(--trial) 14%, #1a1b1f);
+}
+
+.timeCell[data-flip] {
+  padding-top: 7px;
+}
+
+/* 毫秒格：不翻页，但与翻页格同高、同底色，数字对齐 */
+.plainBox {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  height: 34px;
+  border-radius: 10.5px;
+  background: color-mix(in oklab, black 35%, #2a1212);
+}
+
+.plainBox .flipNum {
+  position: static;
+  height: auto;
+}
+
+.timeCell[data-accent] .plainBox {
+  background: color-mix(in oklab, var(--trial) 18%, #1a1b1f);
+}
+
+.timeValue {
+  color: white;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timeCell[data-accent] .timeValue {
+  color: color-mix(in oklab, var(--trial) 70%, white);
+}
+
+.timeUnit {
+  color: color-mix(in oklab, white 48%, transparent);
+  font-size: 10px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Flip clock — hours / minutes / seconds */
+.flipBox {
+  position: relative;
+  width: 100%;
+  height: 34px;
+  perspective: 280px;
+  transform-style: preserve-3d;
+}
+
+.flipHalfTop,
+.flipHalfBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: color-mix(in oklab, black 35%, #2a1212);
+  backface-visibility: hidden;
+}
+
+.timeCell[data-accent] .flipHalfTop,
+.timeCell[data-accent] .flipHalfBottom {
+  background: color-mix(in oklab, var(--trial) 18%, #1a1b1f);
+}
+
+.timeCell[data-accent] .flipNum {
+  color: color-mix(in oklab, var(--trial) 70%, white);
+}
+
+.timeCell[data-accent] .flipFoldTop {
+  animation-duration: 0.22s;
+}
+
+.timeCell[data-accent] .flipFoldBottom {
+  animation-duration: 0.22s;
+  animation-delay: 0.1s;
+}
+
+.flipHalfTop {
+  top: 0;
+  border-radius: 10.5px 10.5px 0 0;
+  border-bottom: 1px solid color-mix(in oklab, black 45%, transparent);
+}
+
+.flipHalfBottom {
+  bottom: 0;
+  border-radius: 0 0 10.5px 10.5px;
+  border-top: 1px solid color-mix(in oklab, white 6%, transparent);
+}
+
+.flipNum {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200%;
+  color: white;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: clamp(18px, 4.2vw, 22px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.flipHalfTop .flipNum {
+  top: 0;
+}
+
+.flipHalfBottom .flipNum {
+  bottom: 0;
+}
+
+.flipFoldTop {
+  z-index: 3;
+  transform-origin: bottom center;
+  animation: trial-flip-top 0.42s ease-in forwards;
+  box-shadow: 0 6px 10px color-mix(in oklab, black 35%, transparent);
+}
+
+.flipFoldBottom {
+  z-index: 2;
+  transform-origin: top center;
+  transform: rotateX(90deg);
+  animation: trial-flip-bottom 0.42s ease-out 0.2s forwards;
+}
+
+@keyframes trial-flip-top {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes trial-flip-bottom {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+
+/* Tinted Liquid Glass — gold fill + shimmer. */
+.cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(
+    180deg,
+    #ffe9a8 0%,
+    #f0c14b 42%,
+    #c9922a 100%
+  );
+  color: #1c1408;
+  font-family: var(--font-poppins), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  box-shadow:
+    0 12px 28px color-mix(in oklab, #d4a017 38%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent);
+}
+
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 38%,
+    color-mix(in oklab, white 55%, transparent) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  animation: trial-cta-shimmer 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cta:hover {
+  filter: brightness(1.05);
+}
+
+.cta:active {
+  filter: brightness(0.96);
+}
+
+/* 扫光约 1.3s，其后停顿约 2.3s */
+@keyframes trial-cta-shimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  36%,
+  100% {
+    background-position: -20% 0;
+  }
+}
+
+.renewNote {
+  margin: 2px 0 0;
+  color: color-mix(in oklab, white 42%, transparent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* —— 5 · Cool-down —— */
+.fine {
+  margin: -4px 0 0;
+  color: color-mix(in oklab, white 36%, transparent);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.plansLink {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in oklab, white 52%, transparent);
+  font: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.plansLink:hover {
+  color: color-mix(in oklab, white 78%, transparent);
+}
+
+@media (max-width: 420px) {
+  .body {
+    gap: 16px;
+    padding: 22px 18px 20px;
+  }
+
+  .timeCell {
+    min-width: 48px;
+  }
+
+  .timeValue {
+    font-size: 18px;
+  }
+
+  .proof {
+    gap: 6px;
+  }
+
+  .proofText {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titleText {
+    animation: none;
+    background-image: none;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+    filter: none;
+  }
+
+  .cta::after {
+    animation: none;
+    display: none;
+  }
+
+  .flipFoldTop,
+  .flipFoldBottom {
+    animation: none;
+    display: none;
+  }
+
+  .haloSpin,
+  .haloOrb {
+    animation: none;
+  }
+
+  .haloSpin {
+    opacity: 0.16;
+  }
+
+  .haloOrb {
+    opacity: 0.12;
+  }
+}

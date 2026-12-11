@@ -1,0 +1,223 @@
+.root {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.newCanvas,
+.tpl {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 124px;
+  overflow: hidden;
+  border-radius: 24px;
+  color: inherit;
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.newCanvas:focus-visible,
+.tpl:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.newCanvas {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  background:
+    radial-gradient(circle, color-mix(in oklab, var(--foreground) 16%, transparent) 0.7px, transparent 0.95px) 0 0 / 16px 16px,
+    color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
+.newCanvas:hover {
+  border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+/* Node chips + connector curves around the "+" tile (script / image / video / audio). */
+.links {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: color-mix(in oklab, var(--foreground) 16%, transparent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.links path {
+  vector-effect: non-scaling-stroke;
+}
+
+.node {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.node[data-slot="0"] { top: 18%; left: 4%; }
+.node[data-slot="1"] { top: 62%; left: 14%; }
+.node[data-slot="2"] { top: 18%; right: 4%; }
+.node[data-slot="3"] { top: 62%; right: 14%; }
+
+@media (max-width: 560px) {
+  .links,
+  .node {
+    display: none;
+  }
+}
+
+.plusTile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 24px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  transition: transform 180ms ease;
+}
+
+.newCanvas:hover .plusTile {
+  transform: scale(1.07);
+}
+
+.newLabel {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tpl {
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px;
+  background: linear-gradient(150deg, oklch(70% 0.13 225), oklch(52% 0.17 255));
+}
+
+.tpl[data-tone="image"] {
+  background: linear-gradient(150deg, oklch(66% 0.15 270), oklch(48% 0.19 292));
+}
+
+.tpl:hover {
+  transform: translateY(-2px);
+}
+
+.tpl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / 0.38));
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.32);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Faux canvas card floating in the cover. */
+.mock {
+  position: absolute;
+  top: 16px;
+  right: -12px;
+  z-index: -1;
+  width: 62%;
+  height: 52%;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12));
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.22);
+}
+
+.tplTitle {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+}
+
+form.prompt {
+  --composer-min-rows: 1;
+  --composer-max-rows: 4;
+  padding: 8px 8px 8px 16px;
+  border-radius: 24px;
+}
+
+.promptRow {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.promptInput {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+}
+
+.promptInput > * {
+  flex: 1 1 auto;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.send {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .newCanvas {
+    grid-column: 1 / -1;
+    height: 108px;
+  }
+
+}

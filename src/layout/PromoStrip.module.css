@@ -1,0 +1,171 @@
+.strip {
+  --promo-ink: oklch(20% 0.02 250);
+  --promo-wash-a: oklch(78% 0.006 250);
+  --promo-wash-b: oklch(88% 0.004 250);
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 16px);
+  height: 40px;
+  margin: 8px;
+  padding:
+    0
+    max(40px, env(safe-area-inset-right, 0px))
+    0
+    max(16px, env(safe-area-inset-left, 0px));
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(90deg, var(--promo-wash-a), var(--promo-wash-b));
+  color: var(--promo-ink);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--promo-ink) 8%, transparent);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--promo-ink) 35%, transparent);
+  outline-offset: 2px;
+  border-radius: 10.5px;
+}
+
+.copy {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--promo-ink) 88%, transparent);
+}
+
+.sep {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--promo-ink) 28%, transparent);
+  corner-shape: round;
+}
+
+.clock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clockGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.clockUnit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 10.5px;
+  background: var(--promo-ink);
+  color: oklch(99% 0.01 250);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  box-shadow: 0 1px 0 color-mix(in oklab, white 35%, transparent) inset;
+}
+
+.clockColon {
+  color: var(--promo-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cta {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--promo-ink);
+  color: oklch(98% 0.01 250);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  corner-shape: round;
+}
+
+.close {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--promo-ink) 8%, transparent);
+  color: color-mix(in oklab, var(--promo-ink) 72%, transparent);
+  cursor: pointer;
+  translate: 0 -50%;
+  corner-shape: round;
+}
+
+.close:hover {
+  background: color-mix(in oklab, var(--promo-ink) 14%, transparent);
+  color: var(--promo-ink);
+}
+
+.close:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--promo-ink) 35%, transparent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 860px) {
+  .cta {
+    display: none;
+  }
+
+  .link {
+    gap: 8px;
+  }
+
+  .strip {
+    padding-inline: 12px 40px;
+  }
+}

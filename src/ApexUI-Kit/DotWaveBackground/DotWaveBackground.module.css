@@ -1,0 +1,33 @@
+/* ApexUI DotWaveBackground — Tailwind-free; relative wrap (canvas absolute). */
+
+.container {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  /* Keep sticky feedBar working inside (overflow:hidden would trap it). */
+  overflow: visible;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Short field: top band only (set --dot-wave-cover via coverHeight). */
+.container[data-cover="true"] .canvas {
+  bottom: auto;
+  height: var(--dot-wave-cover, 36rem);
+  max-height: 100%;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}

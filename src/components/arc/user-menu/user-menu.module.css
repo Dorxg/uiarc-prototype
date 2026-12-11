@@ -1,0 +1,1012 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+/* Trigger anchors the menu: answers hover and press with surface color, never scale. */
+.trigger {
+  --presence-surface: var(--user-menu-surface, var(--surface));
+  position: relative;
+  display: inline-flex;
+  height: auto;
+  min-height: 0;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-body);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+  corner-shape: round;
+}
+.trigger[data-name] { padding: 0 10px 0 0; }
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover { --presence-surface: var(--surface-muted); background: var(--surface-muted); }
+}
+.trigger[data-state="open"] { --presence-surface: var(--surface-muted); background: var(--surface-muted); }
+.trigger:active {
+  --presence-surface: color-mix(in oklab, var(--surface-muted), var(--foreground) 8%);
+  background: color-mix(in oklab, var(--surface-muted), var(--foreground) 8%);
+}
+.triggerName {
+  max-width: 11rem;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.triggerText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+.triggerText .triggerName { max-width: none; line-height: 1.15; }
+.triggerId {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chevron {
+  flex: none;
+  margin-left: -2px;
+  color: var(--text-muted);
+  transition: transform var(--duration-spring) var(--ease-spring), color var(--duration-fast) var(--ease-standard);
+}
+.trigger:hover .chevron,
+.trigger[data-state="open"] .chevron { color: var(--foreground); }
+.trigger[data-state="open"] .chevron { transform: rotate(180deg); }
+@media (max-width: 860px),
+  (hover: none) and (pointer: coarse) and (min-width: 940px) and (max-width: 970px) and (max-height: 720px) {
+  .trigger[data-name] { padding-right: 4px; }
+  .triggerName, .chevron { display: none; }
+}
+
+.face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+.face[data-size="sm"] { --dot-size: 10px; }
+.face[data-size="md"] { --dot-size: 10px; }
+.face[data-size="lg"] { --dot-size: 11px; }
+.avatar { display: inline-grid; }
+.badge {
+  position: absolute;
+  z-index: 2;
+  right: -4px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 8px;
+  object-fit: cover;
+  pointer-events: none;
+}
+.face .dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  box-shadow: 0 0 0 2px var(--presence-surface, var(--surface));
+}
+
+/* Status mark: solid for available, barred for busy, hollow ring for away. */
+.dot {
+  --dot-color: var(--success);
+  position: relative;
+  display: inline-block;
+  width: var(--dot-size, 10px);
+  height: var(--dot-size, 10px);
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--dot-color);
+  transition: background-color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  corner-shape: round;
+}
+.dot::before,
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--presence-surface, var(--surface));
+  transition: transform var(--duration-spring) var(--ease-spring), background-color var(--duration-fast) var(--ease-standard);
+}
+.dot::before { width: 46%; height: 46%; border-radius: var(--radius-pill); transform: scale(0);
+ corner-shape: round;
+}
+.dot::after { width: 58%; height: 22%; min-height: 1.5px; border-radius: 1px; transform: scaleX(0); }
+.dot[data-status="busy"] { --dot-color: var(--danger); }
+.dot[data-status="busy"]::after { transform: scaleX(1); }
+.dot[data-status="away"] { --dot-color: var(--warning); }
+.dot[data-status="away"]::before,
+.dot[data-status="offline"]::before { transform: scale(1); }
+.dot[data-status="offline"] { --dot-color: var(--text-muted); }
+
+/* Native Arc floating panel: shares exact surface, border, radius, and shadow with NotificationCenter. */
+.panel {
+  --presence-surface: var(--surface-raised);
+  --row: 36px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 344px;
+  max-width: calc(100vw - 24px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+  text-align: left;
+  outline: none;
+  transform-origin: var(--origin-x, 100%) var(--origin-y, 0px);
+}
+.panel[data-inline] { position: absolute; top: calc(100% + 8px); left: auto; }
+.panel[data-inline][data-align="end"] { right: 0; }
+.panel[data-inline][data-align="start"] { left: 0; }
+.panel[data-inline][data-align="center"] { left: 50%; margin-left: -154px; }
+.panel[data-identity] { overflow: visible; }
+
+/* Identity header: clean top section, no nested box-in-box. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 14px 12px;
+}
+.identity {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.nameRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.name {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.idRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+.userId {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}
+.iconBtn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+.iconBtn:hover,
+.iconBtn:focus-visible {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.switchStack {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.switchBtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  justify-content: space-between;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px 0 10px;
+  white-space: nowrap;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid var(--border);
+  border-radius: 10.5px;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+.switchBtn:hover,
+.switchBtn:focus-visible {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+.switchBtn[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+.switchLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+/* 切换租户 sits on its own full-width row above the account header. */
+.tenantRow {
+  padding: 14px 14px 0;
+}
+.tenantBtn {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  gap: 10px;
+  border-color: var(--border-subtle);
+  border-radius: 24px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+.tenantBtn:hover,
+.tenantBtn:focus-visible,
+.tenantBtn[aria-expanded="true"] {
+  border-color: var(--border);
+  background: var(--surface-raised);
+}
+.tenantIcon {
+  flex: none;
+  color: var(--text-muted);
+}
+.tenantKey {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.tenantValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switchChevron {
+  display: inline-grid;
+  place-items: center;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.switchBtn[aria-expanded="true"] .switchChevron { transform: rotate(180deg); }
+
+/* Membership summary: calm muted card using native Badge, Button, and accent progress bar. */
+.memberWrap {
+  padding: 0 12px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.memberCard {
+  display: grid;
+  gap: 8px;
+}
+.memberTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.planBadge {
+  font-weight: 500;
+}
+.upgradeBtn {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 10px !important;
+  font-size: var(--text-xs) !important;
+  font-weight: 500;
+}
+.memberTrack {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  corner-shape: round;
+}
+.memberFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--duration-fast) var(--ease-standard);
+  corner-shape: inherit;
+}
+.memberFill[data-low="true"] { background: var(--warning); }
+/* Bar and its percentage share one row: bar takes the free width, value sits on the right. */
+.memberMeter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.memberMeter .memberTrack { flex: 1; min-width: 0; }
+.memberMeterValue {
+  flex: none;
+  min-width: 32px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.memberStats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.memberStat {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+/* Two independent cards in the membership block: points (balance) and plan / expiry (subscription). */
+.memberSection {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: calc(var(--radius-panel) - 8px);
+  background: var(--surface-muted);
+}
+/* Points row: title on the left, figure on the right, vertically centred. */
+.memberStatRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.memberStat[data-align="end"] {
+  justify-items: end;
+  text-align: right;
+}
+.memberLabel {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.memberLabel svg { flex: none; }
+.memberHeroValue {
+  color: var(--foreground);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+/* Expiry sits directly under the plan / upgrade row. */
+.memberExpiry {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.memberDate {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Grouped action list with spring glide highlight. */
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.separator {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--border-subtle);
+}
+
+.highlight {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  left: 6px;
+  border-radius: 24px;
+  background: var(--surface-muted);
+  opacity: 0;
+  pointer-events: none;
+}
+.highlight[data-tone="danger"] {
+  background: color-mix(in oklab, var(--danger) 12%, transparent);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: var(--row);
+  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 450;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+.item:hover,
+.item:focus-visible { color: var(--foreground); }
+.item[data-tone="danger"] { color: var(--text-secondary); }
+.item[data-tone="danger"]:hover,
+.item[data-tone="danger"]:focus-visible { color: var(--danger); }
+
+/* Hover arrow: hidden until the row is hovered or focused. */
+.itemArrow {
+  flex: none;
+  margin-left: 2px;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.item:hover .itemArrow,
+.item:focus-visible .itemArrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* Sign-out gets its own outlined row so it reads as a separate action. */
+.signOut {
+  margin-top: 2px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+}
+.item.signOut,
+.item.signOut .icon {
+  color: var(--danger);
+}
+.item.signOut {
+  border-color: color-mix(in oklab, var(--danger) 22%, transparent);
+}
+.signOut:hover,
+.signOut:focus-visible {
+  border-color: color-mix(in oklab, var(--danger) 35%, transparent);
+  background: color-mix(in oklab, var(--danger) 8%, transparent);
+}
+
+.icon {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  place-items: center;
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+.item:hover .icon,
+.item:focus-visible .icon { color: var(--foreground); }
+.item[data-tone="danger"]:hover .icon,
+.item[data-tone="danger"]:focus-visible .icon { color: var(--danger); }
+
+.itemLabel {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  flex: 1;
+}
+.rise { display: inline-block; white-space: nowrap; }
+@media (hover: none) { .item:active { background: var(--surface-muted); } }
+
+.keys {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  letter-spacing: 0;
+  opacity: .8;
+  font-variant-numeric: tabular-nums;
+}
+.key { display: inline-block; min-width: 1.05em; font: inherit; text-align: center; }
+
+.row {
+  position: relative;
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 10px;
+}
+.rowLabel {
+  flex: 1;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+}
+.row .icon .dot { --dot-size: 10px; }
+.segments {
+  --segment: 28px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  height: 26px;
+  flex: none;
+  grid-auto-columns: var(--segment);
+  grid-auto-flow: column;
+  padding: 2px;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+.thumb {
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: var(--segment);
+  border-radius: 6.5px;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 1.5px oklch(0% 0 0 / .08), 0 0 0 .5px var(--border);
+  transform: translateX(calc(var(--index) * 100%));
+  transition: transform var(--duration-spring) var(--ease-spring);
+}
+:global([data-theme="dark"]) .thumb {
+  background: color-mix(in oklab, var(--foreground) 18%, var(--surface-raised));
+  box-shadow: none;
+}
+.segment {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6.5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+.segment .dot { --dot-size: 9px; --presence-surface: var(--surface-raised); }
+@media (hover: hover) and (pointer: fine) { .segment:hover { color: var(--text-secondary); } }
+.segment[aria-checked="true"] { color: var(--foreground); }
+
+.spinner { animation: user-menu-spin .8s linear infinite; }
+@keyframes user-menu-spin { to { transform: rotate(360deg); } }
+
+/* Identity switcher flyout: sits to the left of the menu using the same Arc surface. */
+.identityFlyout {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 10px);
+  z-index: 1;
+  transform-origin: top right;
+  box-sizing: border-box;
+  display: flex;
+  width: 280px;
+  max-width: min(280px, calc(100vw - 48px));
+  max-height: min(88vh, calc(100dvh - 48px));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  color: var(--foreground);
+}
+.identityScroll {
+  overflow-y: auto;
+}
+.identitySection {
+  padding: 8px 8px 6px;
+}
+.identitySection + .identitySection {
+  border-top: 1px solid var(--border);
+}
+.identitySectionTitle {
+  margin: 0;
+  padding: 4px 10px 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.identityCard,
+.createTeamBtn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+.identityCard[data-active="true"] {
+  background: var(--surface-muted);
+  cursor: default;
+}
+.identityCard:not([data-active]):hover { background: var(--surface-muted); }
+.identityCard:focus-visible { outline: none; border-color: var(--border-strong); }
+.createTeamIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  corner-shape: round;
+}
+.identityMeta {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.identityTop {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.identityName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.identityPlan {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.identityCheck {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+}
+.identityFoot {
+  border-top: 1px solid var(--border-subtle);
+  padding: 8px 10px;
+}
+.createTeamBtn:hover {
+  background: var(--surface-muted);
+}
+
+/* Mobile right drawer */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--overlay-scrim);
+  backdrop-filter: var(--overlay-blur);
+  -webkit-backdrop-filter: var(--overlay-blur);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scrim {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--overlay-scrim-strong);
+  }
+}
+.sheet {
+  --row: 48px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  z-index: 71;
+  width: min(360px, calc(100vw - 28px));
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 6px calc(16px + env(safe-area-inset-bottom));
+  border-bottom: 0;
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+}
+.sheetChrome {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -6px;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+  background: color-mix(in oklab, var(--surface-raised) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sheet .header {
+  padding: 14px 12px 12px;
+}
+
+.sheet .sheetClose {
+  width: 40px;
+  height: 40px;
+}
+.sheetTitle {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: var(--tracking-body);
+  line-height: 1.3;
+}
+.sheetClose {
+  display: inline-grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  cursor: pointer;
+  corner-shape: round;
+}
+.sheetClose:hover {
+  color: var(--foreground);
+  background: var(--surface);
+}
+.sheetClose:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+.handle {
+  display: none;
+}
+.sheet .list {
+  gap: 2px;
+  padding: 8px 4px 4px;
+}
+
+.sheet .item,
+.sheet .rowLabel {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.sheet .item {
+  height: var(--row);
+  min-height: 48px;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 24px;
+}
+
+.sheet .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+}
+
+.sheet .itemArrow,
+.sheet .keys {
+  display: none;
+}
+
+.sheet .separator {
+  margin: 8px 10px;
+}
+
+.sheet .signOut {
+  margin-top: 8px;
+  min-height: 48px;
+}
+
+.sheet .row {
+  height: 52px;
+  padding-inline: 12px;
+}
+
+.sheet .segments {
+  --segment: 40px;
+  height: 36px;
+}
+
+.sheet .identityFlyout {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: auto;
+  max-width: none;
+  margin: 0 8px 10px;
+  box-shadow: none;
+}
+
+.sheet .identityCard,
+.sheet .createTeamBtn {
+  min-height: 52px;
+  padding: 12px;
+  border-radius: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger, .chevron, .dot, .dot::before, .dot::after, .segment, .thumb, .item, .icon, .iconBtn, .switchBtn, .switchChevron { transition: none; }
+  .spinner { animation-duration: 2.4s; }
+}
+
+/* Header avatar: a larger rank badge so the creator level reads at a glance. */
+.face[data-size="lg"] .badge {
+  right: -5px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  filter: drop-shadow(0 2px 6px color-mix(in oklab, black 35%, transparent));
+}
+
+/* Plan / upgrade card: soft accent glow that drifts slowly. */
+.memberGlow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: color-mix(in oklab, var(--accent) 38%, var(--border-subtle));
+  background:
+    radial-gradient(120% 160% at 100% 0%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 0% 100%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%),
+    var(--surface-muted);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 10%, transparent),
+    0 0 22px -6px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.memberGlow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -46px;
+  right: -30px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 55%, transparent);
+  filter: blur(34px);
+  opacity: 0.55;
+  animation: member-glow-drift 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.memberGlow .upgradeBtn {
+  box-shadow: 0 0 16px -2px color-mix(in oklab, var(--accent) 60%, transparent);
+}
+
+@keyframes member-glow-drift {
+  from { transform: translate(0, 0) scale(1); opacity: 0.45; }
+  to { transform: translate(-22px, 14px) scale(1.15); opacity: 0.7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memberGlow::before { animation: none; }
+}
+
+/* Second-level dropdown: hangs beside the panel, bottom-aligned with the row that opened it. */
+.subMenu {
+  position: absolute;
+  left: calc(100% + 8px);
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 232px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+}
+.subMenu .item:hover,
+.subMenu .item:focus-visible,
+.subInline .item:hover,
+.subInline .item:focus-visible { background: var(--surface-muted); }
+.item[data-open] { color: var(--foreground); }
+.item[data-open] .subArrow { opacity: 1; transform: none; }
+.subInline { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 4px 18px; }

@@ -1,0 +1,35 @@
+/* 首页专属手机布局。颜色只引用 Primitives 业务变量；字体引用 Core。
+   按钮使用基座 .btn--soft / .btn--primary，不在本文件覆盖按钮配色。 */
+.home-mobile-only { display: none; }
+@media (max-width: 767px) {
+  :root { --home-purple: var(--reference-primary-strong); --home-peach: var(--text-text-accent); --home-hero-bg: var(--surface-background); }
+  body { background: var(--surface-background); }
+  /* 手机顶栏、收起网页版顶栏 / 侧栏 / 活动条由基座 <ty-mobile-header> 统一处理（组件/mobile-header.css） */
+  .creation__links, .home-desktop-only { display: none !important; }
+  .home-mobile-only { display: block; }
+  .home-glow { inset: 0 0 auto; width: 100%; height: 360px; background: radial-gradient(ellipse at 20% 35%,var(--surface-primary-week-select),transparent 65%),radial-gradient(ellipse at 90% 10%,var(--surface-surface-info),transparent 70%); filter: blur(32px); }
+  .home-main { margin: 0; padding: var(--spacing-spacing-s) var(--spacing-spacing-base) var(--spacing-spacing-xl); }
+  .carousel { position: relative; }
+  .carousel__stage { display: block; height: auto; aspect-ratio: 321 / 150; }
+  .carousel__hero { position: relative; z-index: 2; left: 0; top: 0; width: 100%; height: 100%; transform: none; aspect-ratio: 321 / 150; border-radius: var(--radius-radius-l); }
+  .carousel__image { width: 100%; height: 100%; left: 0; top: 0; object-fit: cover; }
+  .carousel__copy { inset: auto 6px 28px; }
+  .carousel__copy h1 { font-size: clamp(var(--core-font-font-size-font-20),5.7vw,var(--core-font-font-size-font-28)); line-height: var(--core-font-line-height-font-28); letter-spacing: 1px; }
+  .carousel__copy h1 span { margin-left: 4px; letter-spacing: 0; }
+  .carousel__copy p { font-size: var(--core-font-font-size-font-10); letter-spacing: 3px; line-height: var(--core-font-line-height-font-12); }
+  .carousel__side { display: none; }
+  .carousel__shade { display: none; }
+  .carousel__arrow { display: none; }
+  .carousel__dots { position: absolute; z-index: 3; bottom: 10px; left: 0; right: 0; height: 12px; padding: 0; gap: 5px; }
+  .carousel__dots button { width: 5px; height: 4px; background: var(--surface-button-secondary); }
+  .carousel__dots button[aria-current] { width: 14px; height: 4px; background: var(--text-text-static-white); }
+  .creation { margin-top: var(--spacing-spacing-n2); }
+  .creation__heading h2 { font-size: var(--core-font-font-size-font-20); line-height: var(--core-font-line-height-font-24); font-weight: var(--core-font-font-weight-semibold); letter-spacing: 0; }
+  .creation__heading p { margin-top: var(--spacing-spacing-s); color: var(--text-secondary-weak-hover); font-size: var(--core-font-font-size-font-12); line-height: var(--core-font-line-height-font-13); white-space: normal; }
+  /* 页面只组合卡片，字体、颜色和内部尺寸由 ty-feature-card 管理。 */
+  .mobile-features { margin-top: var(--spacing-spacing-l); }
+  .mobile-features__primary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--spacing-spacing-m); }
+  .mobile-features__grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: 1fr; gap: var(--spacing-spacing-m); margin-top: var(--spacing-spacing-m); }
+  #discover { margin-top: var(--spacing-spacing-xxl); scroll-margin-top: var(--spacing-spacing-m); }
+}
+

@@ -1,0 +1,277 @@
+/* 首页 · IP 形象预览（Vimo）：贴在视口右缘、侧身探出半个身子的小挂件，只露当前陪伴的那一只（另外两只挂着但 hidden，换人时 js 切），由 首页-IP预览.js 挂到 body
+   切图右边是身子的竖直切口，对齐视口右缘，像躲在屏幕边后面。切口永远不能露出来：
+   位移只往右（往边后藏），旋转只绕右上角逆时针（头往外歪、下半身往边后转）
+   帧：data-pose 切身体（peek 探头 / wave 招手身），data-face 叠脸部补丁（blink 眨眼 / joy 换表情），招手的小臂单独一层由 js 转，
+   身子跟着手晃的旋转 / 位移 / 颠一下也由 js 写（--idle-*、.vimo__hop 的 scale）
+   姿态：data-lean（默认略藏一点；near 鼠标靠近、wave 招手、out 歪头好奇、half 犹豫着探、duck 躲回去），.is-hop 小跳；呼吸和微晃由 js 写 --idle-*
+   悬停 / 键盘聚焦（.is-open，由 js 加）：半身缩回边后，全身从右边滑出来站好，对话气泡逐字打出两句话，再冒出几个快捷入口；鼠标移到气泡上不收
+   小剧场（.is-scene，由 js 加）：不弹对话气泡；姿势切图（.vimo__act）叠在站姿上，.is-acting 时站姿那几层隐藏；
+   换姿势是新的一层淡入盖在上面、旧的等它盖满再撤，中间不会变透明；.is-vanish 时身子和影子藏起来、站位不走过渡，
+   js 用它配合烟做噗地出现 / 消失；
+   z、泡泡、「!」「?」、烟、星星、喇叭的声波、电脑星标的光这些特效在 .vimo__fx 里由 js 用 Web Animations 放，鼻涕泡挂在 .vimo__rig 上跟着身子呼吸
+   底部让开 <ty-back-top>（距底 24 + 40 高）；手机端（< 768px）不显示 */
+
+.vimo {
+  --peek-w: 44px;
+  --peek-h: 72px;
+  --stand-w: 54px;
+  --stand-h: 80px;
+  position: fixed;
+  right: 0;
+  bottom: var(--vimo-bottom, 50%);
+  z-index: 20;
+  width: var(--peek-w);
+  height: var(--peek-h);
+}
+/* 机甲猫切图里耳朵和披风占高、狐狸毛蓬蓬的显小，各自放大到三只头部观感一致；--arm-o 探头小臂关节、--stand-arm-o 站姿肩关节 */
+.vimo[data-char="robot"] { --peek-w: 52px; --peek-h: 86px; --stand-w: 60px; --stand-h: 88px; --arm-o: 56.1% 74.5%; --stand-arm-o: 29.6% 52%; }
+.vimo[data-char="sprite"] { --peek-w: 50px; --stand-w: 70px; --stand-h: 74px; --arm-o: 61.4% 71.1%; --stand-arm-o: 24.7% 62.1%; }
+.vimo[data-char="fox"] { --peek-w: 53px; --peek-h: 81px; --stand-w: 60px; --stand-h: 91px; --arm-o: 60.4% 69.7%; --stand-arm-o: 34.7% 54.1%; }
+/* 站出来后热区跟着变大，鼠标移到头上不会缩回去 */
+.vimo:is(.is-open, .is-scene) { width: calc(var(--stand-w) + var(--spacing-spacing-m)); height: max(var(--peek-h), var(--stand-h)); }
+.vimo > * { position: absolute; pointer-events: none; }
+.vimo > .vimo__body { inset: 0; z-index: 1; padding: 0; border-radius: var(--radius-radius-l); cursor: pointer; pointer-events: auto; }
+/* 出场前（js 等切图解码好、噗完烟才加 .is-in）整只藏着，也不接鼠标 */
+.vimo:not(.is-in),
+.vimo:not(.is-in) > .vimo__body { pointer-events: none; }
+.vimo:not(.is-in) .vimo__peek { visibility: hidden; }
+.vimo__body:focus-visible { outline: none; }
+@media (max-width: 767px) {
+  .vimo { display: none; }
+}
+
+/* 右边贴视口裁掉，形象缩回 / 滑出、小剧场的特效都在这层里；往下多留一点给脚下的影子 */
+.vimo__stage { right: 0; bottom: calc(-1 * var(--spacing-spacing-s)); width: 180px; height: calc(170px + var(--spacing-spacing-s)); overflow: hidden; }
+.vimo__peek {
+  --lean-x: 8%;
+  --lean-r: 0deg;
+  position: absolute;
+  right: 0;
+  bottom: var(--spacing-spacing-s);
+  height: var(--peek-h);
+  transform-origin: 100% 0;
+  translate: var(--lean-x) 0;
+  rotate: var(--lean-r);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), translate 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), rotate 0.7s cubic-bezier(0.45, 0, 0.3, 1);
+}
+.vimo[data-lean="near"] .vimo__peek { --lean-x: 0%; --lean-r: -3deg; }
+.vimo[data-lean="wave"] .vimo__peek { --lean-x: 0%; --lean-r: -2deg; }
+.vimo[data-lean="out"] .vimo__peek { --lean-x: 0%; --lean-r: -7deg; }
+.vimo[data-lean="half"] .vimo__peek { --lean-x: 34%; --lean-r: -2deg; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), translate 0.8s cubic-bezier(0.2, 0.7, 0.3, 1), rotate 0.8s ease-out; }
+.vimo[data-lean="duck"] .vimo__peek { --lean-x: 70%; --lean-r: 0deg; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), translate 0.2s cubic-bezier(0.6, 0, 0.9, 0.6), rotate 0.2s ease-in; }
+
+.vimo__hop { display: grid; transform-origin: 100% 100%; }
+.vimo__sway {
+  display: grid;
+  transform-origin: 100% 0;
+  rotate: var(--idle-r, 0deg);
+  translate: var(--idle-x, 0%) var(--idle-y, 0px);
+  scale: 1 var(--idle-s, 1);
+}
+.vimo__img { grid-area: 1 / 1; display: block; width: var(--peek-w); height: var(--peek-h); opacity: 0; transition: opacity 0.12s ease 0.06s; }
+.vimo:is([data-pose="peek"], :not([data-pose])) .vimo__img[data-frame="peek"],
+.vimo[data-pose="wave"] .vimo__img[data-frame="wave"] { opacity: 1; transition: opacity 0.1s ease; }
+.vimo__img[data-frame="blink"] { transition-duration: 0.05s; transition-delay: 0s; }
+.vimo__img[data-frame="joy"] { transition-duration: 0.22s; transition-delay: 0s; }
+.vimo:is([data-pose="peek"], :not([data-pose]))[data-face="blink"] .vimo__img[data-frame="blink"],
+.vimo:is([data-pose="peek"], :not([data-pose]))[data-face="joy"] .vimo__img[data-frame="joy"] { opacity: 1; }
+.vimo__img[data-frame="arm"] { transform-origin: var(--arm-o); transition: none; }
+
+/* 站姿分层：身子（举起的手臂已挖掉）、放下的手臂、眨眼补丁、举起的手臂（绕肩转）；呼吸 / 摇摆由 js 写在 .vimo__rig 上，脚底为轴 */
+.vimo__stand {
+  position: absolute;
+  right: var(--spacing-spacing-m);
+  bottom: var(--spacing-spacing-s);
+  height: var(--stand-h);
+  transform: translateX(calc(100% + var(--spacing-spacing-l)));
+  transform-origin: 50% 100%;
+  transition: transform 0.2s ease-in;
+}
+.vimo__rig { position: relative; display: grid; transform-origin: 50% 100%; transition: opacity 0.12s ease; }
+.vimo__parts { position: relative; grid-area: 1 / 1; display: grid; transition: opacity 0s 0.16s; }
+.vimo__part { grid-area: 1 / 1; display: block; width: auto; height: var(--stand-h); }
+.vimo__part:is([data-part="blink"], [data-part="arm"]) { opacity: 0; }
+.vimo__part[data-part="arm"] { transform-origin: var(--stand-arm-o); }
+/* 小剧场姿势：高度、左右位置由 js 按切图尺寸写，头部中心和站姿对齐；
+   换姿势时新的一层（.is-on，或回到站姿时的 .vimo__parts）浮到上面淡入，旧的那层等 0.16s 盖满再撤 */
+.vimo__act { position: absolute; bottom: 0; display: block; width: auto; max-width: none; opacity: 0; transition: opacity 0s 0.16s; }
+.vimo__act.is-on { z-index: 1; opacity: 1; transition: opacity 0.16s ease; }
+.vimo:not(.is-acting) .vimo__parts { z-index: 1; transition: opacity 0.16s ease; }
+.vimo.is-acting .vimo__parts { opacity: 0; }
+/* 脚下一小团影子，站出来才有；跳起来时 js 把它缩小 */
+.vimo__shadow {
+  position: absolute;
+  left: calc(var(--stand-hx, 0.5) * var(--stand-w));
+  bottom: 0;
+  width: calc(var(--stand-w) * 0.8);
+  height: 8px;
+  border-radius: var(--radius-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text-text-static-black) 55%, transparent), transparent);
+  opacity: 0;
+  translate: -50% 50%;
+  transition: opacity 0.2s ease;
+}
+.vimo:is(.is-open, .is-scene) .vimo__shadow { opacity: 1; transition: opacity 0.3s ease 0.4s; }
+
+/* 小剧场特效：泡泡（鼻涕泡同款）是一圈带紫蓝反光的透明边 + 左上一个高光点 */
+.vimo__fx { position: absolute; inset: 0; }
+.vimo__fx > * { position: absolute; display: block; }
+.vimo__bubble,
+.vimo__snot {
+  border-radius: var(--radius-radius-full);
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--text-text-static-white) 92%, transparent) 0 12%, transparent 17%),
+    radial-gradient(closest-side, color-mix(in srgb, var(--text-text-static-white) 6%, transparent) 55%, color-mix(in srgb, var(--icon-icon-info) 30%, transparent) 80%, color-mix(in srgb, var(--reference-primary) 55%, transparent) 100%);
+  box-shadow: inset 0 0 0 var(--core-borderwidth-1) color-mix(in srgb, var(--text-text-static-white) 45%, transparent);
+}
+/* 鼻涕泡挂在鼻尖，往左下鼓出来；多半贴在白毛上，边缘的紫蓝反光比吹的泡泡重一点、外面再描一圈，才看得清 */
+.vimo__snot {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--text-text-static-white) 95%, transparent) 0 13%, transparent 18%),
+    radial-gradient(closest-side, color-mix(in srgb, var(--icon-icon-info) 16%, transparent) 50%, color-mix(in srgb, var(--icon-icon-info) 48%, transparent) 78%, color-mix(in srgb, var(--reference-primary) 85%, transparent) 100%);
+  box-shadow: 0 0 0 var(--core-borderwidth-1) color-mix(in srgb, var(--reference-primary) 30%, transparent);
+  opacity: 0;
+  translate: -78% -12%;
+  transform-origin: 78% 12%;
+}
+.vimo__drop { border-radius: var(--radius-radius-full); background: color-mix(in srgb, var(--text-text-static-white) 80%, transparent); }
+.vimo__z { color: color-mix(in srgb, var(--text-secondary) 85%, transparent); font-weight: 500; line-height: 1; }
+.vimo__bang { color: var(--text-primary); font-size: 18px; font-weight: 500; line-height: 1; }
+.vimo__ask { color: var(--text-secondary); font-size: 16px; font-weight: 500; line-height: 1; }
+.vimo__dash { width: 2px; height: 7px; border-radius: var(--radius-radius-full); background: var(--text-primary); }
+.vimo__puff {
+  border-radius: var(--radius-radius-full);
+  background: color-mix(in srgb, var(--text-text-static-white) 94%, transparent);
+  box-shadow: inset -2px -3px 0 color-mix(in srgb, var(--reference-primary) 18%, transparent);
+}
+/* 星星：白的是四角星，紫的是小圆点 */
+.vimo__spark { background: var(--text-text-static-white); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.vimo__spark.is-tint { border-radius: var(--radius-radius-full); background: var(--reference-primary); clip-path: none; }
+/* 喇叭的声波：圆圈只留左边一道弧，「(」的样子往左扩；白弧外一圈紫光，压在紫色卡片上也看得清 */
+.vimo__wave {
+  border: var(--core-borderwidth-2) solid transparent;
+  border-left-color: var(--text-text-static-white);
+  border-radius: var(--radius-radius-full);
+  filter: drop-shadow(0 0 2px var(--reference-primary));
+}
+/* 电脑盖上星标的光：中间白、外圈一点品牌紫 */
+.vimo__glow {
+  border-radius: var(--radius-radius-full);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text-text-static-white) 85%, transparent), color-mix(in srgb, var(--reference-primary) 30%, transparent) 60%, transparent);
+}
+
+/* 气泡在形象左侧，尾巴指向右下；文案由 js 换 */
+.vimo__say {
+  padding: var(--spacing-spacing-xxs) var(--spacing-spacing-m);
+  border-radius: var(--radius-radius-base) var(--radius-radius-base) var(--radius-radius-s) var(--radius-radius-base);
+  background: var(--button-button-strong);
+  color: var(--text-text-on-dark);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--text-text-static-black) 30%, transparent);
+  opacity: 0;
+  transform: translateY(4px) scale(0.5);
+  transform-origin: 100% 100%;
+  transition: opacity 0.16s ease, transform 0.16s ease-in;
+}
+.vimo__say--hi { right: calc(var(--peek-w) - 4px); bottom: calc(var(--peek-h) - 20px); }
+.vimo.is-talking .vimo__say--hi { opacity: 1; transform: none; transition: opacity 0.16s ease, transform 0.45s cubic-bezier(0.34, 1.7, 0.64, 1); }
+
+/* 对话气泡：宽度 js 按整句量好再打字，两行先占住不跳；第一句粗、第二句常规，打字时末尾一根光标；
+   打完快捷入口那一行从 0 撑开（气泡往上长），可以点 */
+.vimo__chat {
+  right: calc(var(--spacing-spacing-m) + var(--stand-w) - 6px);
+  bottom: calc(var(--stand-h) - 28px);
+  z-index: 2;
+  width: max-content;
+  max-width: 232px;
+  padding: var(--spacing-spacing-s) var(--spacing-spacing-m);
+  border-radius: var(--radius-radius-l) var(--radius-radius-l) var(--radius-radius-s) var(--radius-radius-l);
+  background: var(--button-button-strong);
+  color: var(--text-text-on-dark);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--text-text-static-black) 35%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px) scale(0.6);
+  transform-origin: 100% 100%;
+  transition: opacity 0.16s ease, transform 0.16s ease-in, visibility 0s 0.16s;
+}
+.vimo__line { min-height: 18px; margin: 0; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.vimo__line--hi { font-size: 13px; font-weight: 500; }
+.vimo__line--ask { margin-top: var(--spacing-spacing-xxs); color: color-mix(in srgb, var(--text-text-on-dark) 72%, transparent); }
+.vimo__line.is-typing::after {
+  content: "";
+  display: inline-block;
+  width: var(--core-borderwidth-2);
+  height: 12px;
+  margin-left: var(--core-borderwidth-2);
+  vertical-align: -1px;
+  background: currentColor;
+  animation: vimo-caret 0.8s steps(1) infinite;
+}
+.vimo__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.3, 0, 0.2, 1); }
+.vimo__more.is-on { grid-template-rows: 1fr; }
+.vimo__chips { display: flex; gap: var(--spacing-spacing-xxs); min-height: 0; overflow: hidden; }
+.vimo__chip { margin-top: var(--spacing-spacing-s); }
+.vimo__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--spacing-spacing-s);
+  border: var(--core-borderwidth-1) solid color-mix(in srgb, var(--text-text-on-dark) 16%, transparent);
+  border-radius: var(--radius-radius-full);
+  color: var(--text-text-on-dark);
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease var(--chip-delay, 0s), transform 0.3s cubic-bezier(0.34, 1.6, 0.64, 1) var(--chip-delay, 0s), background 0.15s ease, border-color 0.15s ease;
+}
+.vimo__chip:visited { color: var(--text-text-on-dark); }
+.vimo__chip:is(:hover, :focus-visible) { outline: none; border-color: color-mix(in srgb, var(--text-text-on-dark) 32%, transparent); background: color-mix(in srgb, var(--text-text-on-dark) 8%, transparent); }
+.vimo__more.is-on .vimo__chip { opacity: 1; transform: none; }
+
+/* 打开 / 小剧场：半身很快缩回边后，全身滑出来（不过冲，不会左右晃一下）；收起时半身再慢慢探回来；
+   打开时对话气泡弹出，小剧场的台词气泡挪到头边上 */
+.vimo:is(.is-open, .is-scene) .vimo__peek { transform: translateX(100%); transition: transform 0.2s ease-in, translate 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), rotate 0.7s cubic-bezier(0.45, 0, 0.3, 1); }
+.vimo:is(.is-open, .is-scene) .vimo__stand { transform: none; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s; }
+.vimo.is-scene .vimo__shadow { transition: opacity 0.2s ease; }
+/* 噗地出现 / 消失：身子和影子立刻藏起来（消失时有烟挡着），站位直接到位不滑；去掉后按各自的过渡淡出来 */
+.vimo.is-vanish .vimo__stand { transition: none; }
+.vimo.is-vanish :is(.vimo__rig, .vimo__shadow) { opacity: 0; transition: none; }
+.vimo.is-scene .vimo__say--hi { right: calc(var(--spacing-spacing-m) + var(--stand-w) - 6px); bottom: calc(var(--stand-h) - 20px); }
+/* 导演举着喇叭喊：台词挪到喇叭上方，喇叭口和声波露出来 */
+.vimo.is-scene[data-scene="direct"] .vimo__say--hi { bottom: calc(var(--stand-h) + var(--spacing-spacing-xxs)); }
+.vimo.is-open .vimo__say--hi { opacity: 0; transform: translateY(4px) scale(0.5); }
+.vimo.is-open .vimo__chat { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.16s ease 0.32s, transform 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) 0.32s, visibility 0s 0.32s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vimo.is-hop .vimo__hop { animation: vimo-hop 0.55s cubic-bezier(0.3, 0, 0.3, 1); }
+  .vimo.is-talking .vimo__say--hi { animation: vimo-float 2.4s ease-in-out 0.45s infinite; }
+}
+@keyframes vimo-caret {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vimo, .vimo * { transition: none !important; }
+}
+/* 小跳：先压一下蓄力，再弹起、落回；缩放以右下角为原点，切口不离开边 */
+@keyframes vimo-hop {
+  0% { transform: none; }
+  22% { transform: scale(1.03, 0.94); }
+  52% { transform: translateY(-5px) scale(0.98, 1.04); }
+  78% { transform: translateY(0) scale(1.01, 0.98); }
+  100% { transform: none; }
+}
+@keyframes vimo-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}

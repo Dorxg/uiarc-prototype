@@ -1,0 +1,418 @@
+/* 首页 · 打开即弹的双 11 季度会员活动弹窗：头图 + 会员票券 */
+
+.promo {
+  --promo-pad: var(--spacing-spacing-l);
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100vw - var(--spacing-spacing-xl)));
+  max-width: none;
+  max-height: calc(100dvh - var(--spacing-spacing-xl));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-modal-border);
+  border-radius: var(--radius-radius-xl);
+  background: var(--surface-background);
+  color: var(--text-secondary);
+  outline: none;
+}
+.promo[open] { display: flex; flex-direction: column; animation: promo-in 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.05); }
+
+/* 流光描边：一段紫 → 蓝的光沿弹窗边绕圈，盖在头图之上；--promo-border-angle / promo-border 新人礼包弹窗也在用 */
+@property --promo-border-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes promo-border { to { --promo-border-angle: 360deg; } }
+.promo[data-popup="sale"] { border: 0; }
+.promo[data-popup="sale"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--promo-border-angle),
+    var(--border-modal-border) 0deg,
+    var(--border-modal-border) 210deg,
+    var(--reference-primary) 270deg,
+    var(--text-celebration-highlight) 310deg,
+    var(--icon-icon-info) 335deg,
+    var(--border-modal-border) 360deg
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: promo-border 6s linear infinite;
+}
+.promo::backdrop { background: var(--reference-surface-dark); backdrop-filter: blur(8px); }
+.promo[open]::backdrop { animation: promo-fade 0.3s ease; }
+.promo.is-closing { animation: promo-out 0.2s ease forwards; }
+.promo.is-closing::backdrop { animation: promo-fade 0.2s ease reverse forwards; }
+
+@keyframes promo-in { from { opacity: 0; transform: translateY(24px) scale(0.94); } }
+@keyframes promo-out { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@keyframes promo-fade { from { opacity: 0; } }
+
+.promo__close {
+  position: absolute;
+  top: var(--spacing-spacing-m);
+  right: var(--spacing-spacing-m);
+  z-index: 3;
+  margin: 0;
+}
+
+/* 头图：底部渐隐进弹窗底色 */
+.promo__hero { position: relative; flex: none; aspect-ratio: 16 / 9; margin: 0 0 calc(-1 * var(--spacing-spacing-xxl)); overflow: hidden; }
+.promo__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask: linear-gradient(180deg, black 55%, transparent);
+  animation: promo-hero 7s ease-in-out infinite alternate;
+}
+@keyframes promo-hero { from { transform: scale(1.04); } to { transform: scale(1.1) translateY(-6px); } }
+
+.promo__head { position: relative; z-index: 1; display: grid; justify-items: center; gap: var(--spacing-spacing-xs); padding: 0 var(--promo-pad); text-align: center; }
+.promo__eyebrow {
+  padding: var(--spacing-spacing-xxs) var(--spacing-spacing-m) var(--spacing-spacing-xxs) calc(var(--spacing-spacing-m) + 0.16em);
+  border: 1px solid color-mix(in srgb, var(--reference-primary-strong) 60%, transparent);
+  border-radius: var(--radius-radius-full);
+  background: color-mix(in srgb, var(--reference-primary) 28%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary-white);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: 0.16em;
+}
+.promo__title { margin: 0; color: var(--text-primary-white); font-size: 30px; font-weight: 500; line-height: 40px; }
+.promo__title em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--reference-primary-strong), var(--icon-icon-info));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.promo__body { position: relative; z-index: 1; display: grid; padding: var(--spacing-spacing-n2) var(--promo-pad) var(--spacing-spacing-l); }
+
+/* 福利详情 / 企微二维码叠在同一格，切换时弹窗尺寸不变 */
+.promo__view { grid-area: 1 / 1; display: grid; gap: var(--spacing-spacing-base); transition: opacity 0.25s ease, transform 0.25s ease; }
+/* 二维码 + 说明居中，返回链接压到底部，和福利详情里的企微链接同一位置 */
+.promo__view--qr { grid-template-rows: 1fr auto auto 1fr; justify-items: center; }
+.promo__view--qr .promo__qr { grid-row: 2; }
+.promo__view--qr .promo__qr-tip { grid-row: 3; }
+.promo__view--qr .promo__link { grid-row: 4; align-self: end; }
+.promo:not(.is-qr) .promo__view--qr,
+.promo.is-qr .promo__view--main { visibility: hidden; opacity: 0; transform: translateY(8px); }
+
+/* 票券：毛玻璃卡面，上半价格 + 总积分，打孔虚线，下半三项明细
+   打孔：遮罩在左右边缘、虚线所在高度挖出半圆，--notch-b 即下半明细区高度 */
+.promo__ticket {
+  --notch-r: var(--spacing-spacing-s);
+  --notch-b: 88px;
+  --notch-y: calc(100% - var(--notch-b));
+  position: relative;
+  isolation: isolate;
+  mask:
+    radial-gradient(circle at 0 var(--notch-y), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px)),
+    radial-gradient(circle at 100% var(--notch-y), transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px));
+  mask-composite: intersect;
+  overflow: hidden;
+  border-radius: var(--radius-radius-l);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text-text-static-white) 12%, transparent), color-mix(in srgb, var(--text-text-static-white) 4%, transparent));
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+/* 卡面下的流光：紫、蓝两团光斑模糊后缓慢绕行，透过磨砂层透出来 */
+.promo__ticket::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  z-index: -1;
+  background:
+    radial-gradient(30% 40% at 28% 38%, color-mix(in srgb, var(--reference-primary) 55%, transparent), transparent 70%),
+    radial-gradient(26% 36% at 74% 62%, color-mix(in srgb, var(--icon-icon-info) 40%, transparent), transparent 70%);
+  filter: blur(28px);
+  animation: promo-glow 12s linear infinite;
+  pointer-events: none;
+}
+@keyframes promo-glow {
+  50% { transform: rotate(180deg) scale(1.15); }
+  to { transform: rotate(360deg); }
+}
+.promo__ticket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--text-text-static-white) 8%, transparent) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: promo-sheen 4.5s 1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.promo__ticket-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-spacing-base); padding: var(--spacing-spacing-n2) var(--spacing-spacing-n2) var(--spacing-spacing-l); }
+.promo__price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--spacing-spacing-xxs); margin: 0; font-size: 14px; }
+.promo__price b { color: var(--text-primary-white); font-size: 48px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.promo__price s { flex-basis: 100%; margin-top: var(--spacing-spacing-s); color: var(--text-secondary-weak); font-size: 12px; line-height: 16px; }
+.promo__total { display: grid; justify-items: end; margin: 0; color: var(--text-secondary-weak); font-size: 12px; line-height: 16px; }
+.promo__total b {
+  margin: var(--spacing-spacing-xxs) 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  background: linear-gradient(90deg, var(--text-celebration-highlight), var(--icon-icon-info));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.promo__parts {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  align-items: center;
+  height: var(--notch-b);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 打孔虚线：两端离孔留出间距，不顶到孔边 */
+.promo__parts::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--notch-r) + var(--spacing-spacing-s));
+  right: calc(var(--notch-r) + var(--spacing-spacing-s));
+  border-top: 1px dashed var(--border-primary-week);
+}
+.promo__parts li { display: grid; justify-items: center; gap: var(--spacing-spacing-xxs); }
+.promo__parts li + li { border-left: 1px solid var(--border-secondary); }
+.promo__parts span { color: var(--text-secondary-weak); font-size: 12px; line-height: 16px; }
+.promo__parts b { color: var(--text-primary-white); font-size: 16px; font-weight: 500; line-height: 22px; }
+.promo__parts small { margin-left: 2px; color: var(--text-secondary-weak); font-size: 12px; font-weight: 400; }
+
+.promo__bonus { display: flex; align-items: center; justify-content: center; gap: var(--spacing-spacing-s); margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 20px; }
+.promo__bonus svg.i { flex: none; width: 16px; height: 16px; color: var(--text-text-accent); }
+
+
+.promo__cta { position: relative; width: 100%; height: 48px; overflow: hidden; font-size: 16px; text-decoration: none; }
+.promo__cta svg.i { width: 16px; height: 16px; }
+.promo__cta.btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--text-text-static-white) 30%, transparent) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: promo-sheen 3.2s 0.8s ease-in-out infinite;
+}
+@keyframes promo-sheen { 40%, 100% { transform: translateX(100%); } }
+
+.promo__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: var(--spacing-spacing-xs);
+  height: 20px;
+  margin-top: calc(-1 * var(--spacing-spacing-xxs));
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.promo__link svg.i { width: 16px; height: 16px; color: var(--icon-icon-success); }
+.promo__link svg.i:last-child { width: 14px; height: 14px; color: var(--icon-secondary-weak); }
+.promo__link:hover { color: var(--text-primary-white); }
+
+.promo__qr { width: 168px; height: 168px; padding: var(--spacing-spacing-m); border-radius: var(--radius-radius-l); background: var(--text-text-static-white); }
+.promo__qr-tip { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 22px; }
+.promo__qr-tip b { color: var(--text-primary-white); font-weight: 500; }
+
+/* 新版首页 · 双 11 会员弹窗（.promo--hot）：沿用上面的头图 + 票券结构，加强重点：
+   橙金折扣、赠礼光带、渐变描边票券、双按钮、底部极光；1920 页不带这个类 */
+.promo--hot {
+  --hot-gold: linear-gradient(180deg, var(--text-text-static-white) 5%, var(--text-text-accent) 40%, var(--text-text-waring) 75%, var(--surface-celebration-button-end));
+  --hot-edge: linear-gradient(100deg, var(--reference-primary-strong), var(--reference-primary) 45%, var(--icon-icon-info));
+  max-height: none;
+}
+.promo--hot .promo__body::before {
+  content: "";
+  position: absolute;
+  inset: auto -20% -24%;
+  z-index: -1;
+  height: 64%;
+  background:
+    radial-gradient(46% 56% at 28% 66%, color-mix(in srgb, var(--reference-primary) 34%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 76% 78%, color-mix(in srgb, var(--icon-icon-info) 22%, transparent), transparent 70%);
+  filter: blur(32px);
+  pointer-events: none;
+  animation: hot-aurora 9s ease-in-out infinite alternate;
+}
+@keyframes hot-aurora { to { transform: translateX(6%) scale(1.08); } }
+
+.promo--hot .promo__head { gap: var(--spacing-spacing-m); }
+.promo--hot .promo__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-spacing-s);
+  padding: var(--spacing-spacing-xxs) var(--spacing-spacing-base);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--reference-primary) 45%, transparent);
+}
+.promo--hot .promo__eyebrow svg.i { width: 12px; height: 12px; color: var(--text-primary-white); }
+.promo--hot .promo__eyebrow svg.i:last-child { margin-left: calc(-1 * 0.16em); color: var(--text-celebration-highlight); opacity: 0.6; animation: hot-twinkle 2.4s ease-in-out infinite; }
+@keyframes hot-twinkle { 50% { scale: 0.6; opacity: 0.3; } }
+
+.promo--hot .promo__title { display: flex; align-items: baseline; justify-content: center; gap: var(--spacing-spacing-s); font-size: 32px; line-height: 1; }
+.promo--hot .promo__title em {
+  display: inline-block;
+  padding: 0 0.1em 0.06em 0;
+  background:
+    linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--text-text-static-white) 85%, transparent) 50%, transparent 60%) 200% 0 / 200% 100% no-repeat,
+    var(--hot-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 72px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transform: skewX(-8deg);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--text-text-waring) 40%, transparent));
+  animation: hot-shine 3.6s 0.6s ease-in-out infinite;
+}
+.promo--hot .promo__title small { font-size: 46px; letter-spacing: 0; }
+@keyframes hot-shine { from { background-position: 200% 0, 0 0; } 50%, to { background-position: -100% 0, 0 0; } }
+
+/* 赠礼：两条两端渐隐的紫色光带，铺满弹窗宽度 */
+.promo__gifts { display: grid; gap: var(--spacing-spacing-xs); margin: 0 calc(-1 * var(--promo-pad)); padding: 0; list-style: none; }
+.promo__gifts li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-spacing-s);
+  height: 32px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--reference-primary) 24%, transparent) 22%, color-mix(in srgb, var(--reference-primary) 24%, transparent) 78%, transparent);
+  color: var(--text-primary-white);
+  font-size: 13px;
+  line-height: 20px;
+}
+.promo__gifts svg.i { flex: none; width: 15px; height: 15px; color: var(--text-text-accent); }
+.promo__gifts b {
+  padding: 0 var(--spacing-spacing-xs);
+  border-radius: var(--radius-radius-s);
+  background: linear-gradient(180deg, var(--text-text-accent), var(--border-border-waring));
+  color: var(--text-course-on-cover);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* 票券：渐变描边（替换原来的扫光层），到手价橙金、累计积分蓝紫 */
+.promo--hot .promo__ticket { --notch-b: 92px; }
+.promo--hot .promo__ticket::before {
+  background:
+    radial-gradient(34% 44% at 22% 30%, color-mix(in srgb, var(--reference-primary) 70%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 78% 70%, color-mix(in srgb, var(--icon-icon-info) 50%, transparent), transparent 70%);
+}
+.promo--hot .promo__ticket::after {
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--reference-primary-strong), color-mix(in srgb, var(--text-text-static-white) 10%, transparent) 40%, color-mix(in srgb, var(--text-text-static-white) 10%, transparent) 60%, var(--icon-icon-info));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transform: none;
+  animation: none;
+}
+.promo--hot .promo__ticket-top { align-items: center; padding: var(--spacing-spacing-l) var(--spacing-spacing-xl); }
+.promo--hot .promo__price span { color: var(--text-primary-white); font-size: 16px; }
+.promo--hot .promo__price b {
+  padding-right: 0.04em;
+  background: var(--hot-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 60px;
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--text-text-waring) 30%, transparent));
+}
+.promo--hot .promo__total b {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-spacing-xs);
+  font-size: 44px;
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--icon-icon-info) 45%, transparent));
+}
+.promo--hot .promo__total svg.i { width: 26px; height: 26px; color: var(--text-celebration-highlight); }
+.promo--hot .promo__total span { font-size: 13px; line-height: 18px; }
+
+/* 打孔处补一段 1px 弧线，接上被挖断的渐变描边；::after 的上沿正好在孔心高度 */
+.promo--hot .promo__parts::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--notch-r) - 1px);
+  left: 0;
+  right: 0;
+  height: calc(2 * var(--notch-r) + 2px);
+  background:
+    radial-gradient(circle at 0 50%, transparent calc(var(--notch-r) - 0.5px), color-mix(in srgb, var(--reference-primary-strong) 70%, transparent) var(--notch-r), transparent calc(var(--notch-r) + 1px)),
+    radial-gradient(circle at 100% 50%, transparent calc(var(--notch-r) - 0.5px), color-mix(in srgb, var(--icon-icon-info) 70%, transparent) var(--notch-r), transparent calc(var(--notch-r) + 1px));
+  pointer-events: none;
+}
+
+.promo--hot .promo__parts li { display: flex; align-items: center; justify-content: center; gap: var(--spacing-spacing-m); }
+.promo--hot .promo__part-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-radius-full);
+  background: linear-gradient(135deg, var(--reference-primary-strong), var(--reference-primary));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--reference-primary) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text-text-static-white) 30%, transparent);
+  color: var(--text-text-static-white);
+}
+.promo--hot .promo__part-icon svg.i { width: 18px; height: 18px; }
+.promo--hot .promo__parts p { display: grid; gap: 2px; margin: 0; }
+.promo--hot .promo__parts span:not(.promo__part-icon) { color: var(--text-secondary); }
+.promo--hot .promo__parts b { font-size: 18px; line-height: 24px; }
+
+.promo__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-spacing-m); }
+.promo--hot .promo__cta { gap: var(--spacing-spacing-s); border-radius: var(--radius-radius-full); transition: filter 0.2s ease, translate 0.2s ease; }
+.promo--hot .promo__cta svg.i:first-child:not(:last-child) { width: 18px; height: 18px; }
+.promo--hot .promo__cta.btn--primary {
+  border: 0;
+  background: var(--hot-edge);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--reference-primary) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--text-text-static-white) 35%, transparent);
+  color: var(--text-text-static-white);
+}
+.promo--hot .promo__cta.btn--outline {
+  border: 1px solid transparent;
+  background: linear-gradient(var(--surface-background), var(--surface-background)) padding-box, var(--hot-edge) border-box;
+  color: var(--text-primary-white);
+}
+.promo--hot .promo__cta:hover { filter: brightness(1.12); translate: 0 -1px; }
+
+@media (max-width: 520px) {
+  .promo--hot .promo__title em { font-size: 60px; }
+  .promo--hot .promo__title small { font-size: 38px; }
+  .promo--hot .promo__price b { font-size: 48px; }
+  .promo__gifts li { font-size: 12px; }
+  .promo__actions { grid-template-columns: 1fr; }
+}
+
+/* 矮屏压低头图，保证不出滚动条 */
+@media (max-height: 700px) {
+  .promo__hero { aspect-ratio: 16 / 7; }
+  .promo__body { padding-top: var(--spacing-spacing-base); }
+  .promo__view { gap: var(--spacing-spacing-m); }
+  .promo__price b { font-size: 40px; }
+  .promo__ticket-top { padding: var(--spacing-spacing-base) var(--spacing-spacing-base) var(--spacing-spacing-n2); }
+  .promo__ticket { --notch-b: 76px; }
+}
+
+@media (max-width: 520px) {
+  .promo { --promo-pad: var(--spacing-spacing-base); }
+  .promo__title { font-size: 26px; line-height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo, .promo *, .promo::before, .promo *::before, .promo *::after, .promo::backdrop { animation: none !important; }
+}
