@@ -60,7 +60,7 @@ const ZH = {
   teamPlan: "团队版",
   identityLabel: "空间身份",
   sectionLabel: "资源类型",
-  sections: { projects: "项目", assets: "素材库", official: "官方资产库" },
+  sections: { projects: "项目", assets: "素材库", official: "资产库" },
   personalSpace: "个人空间",
   switched: (name: string) => `已切换到「${name}」`,
   projects: (n: number) => `${n} 个项目`,
@@ -176,7 +176,7 @@ const ZH = {
 const EN: typeof ZH = {
   title: "Project assets",
   sectionLabel: "Resource type",
-  sections: { projects: "Projects", assets: "Assets", official: "Official library" },
+  sections: { projects: "Projects", assets: "Assets", official: "Library" },
   plan: "Personal",
   teamPlan: "Team",
   identityLabel: "Space identity",
