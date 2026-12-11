@@ -444,7 +444,7 @@
 .folderStage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   overflow: visible;
   /* inline-size only — size containment breaks aspect-ratio / cqh here. */
   container-type: inline-size;
@@ -508,13 +508,14 @@
 }
 
 /*
- * Fit the folder into the 4:3 stage by height (H = W*3/4).
- * sm Folder ≈ 277×205 (FAN_ROOM top 42 + bounce headroom); scale ≈ H/205 ≈ 100cqw/272.87.
+ * Fit the folder into the 16:9 stage without stretching (contain / letterbox).
+ * sm Folder outer ≈ 276.65×223.5 (321×0.65 + FAN_ROOM). Stage H = W×9/16, so
+ * height-limited scale = H/223.5 ≈ 100cqw/397.33. Empty side gutters are fine.
  * Browsers drop `scale(calc(…cqw…))` — stash the calc in a custom prop first.
  */
 .folderFit {
   /* length/length → unitless number (scale rejects bare `cqw / N`) */
-  --folder-scale: calc(100cqw / 272.87px);
+  --folder-scale: calc(100cqw / 397.33px);
   position: absolute;
   left: 50%;
   top: 50%;
@@ -527,6 +528,21 @@
   scale: var(--folder-scale);
   transform-origin: center center;
   overflow: visible;
+}
+
+/* Home「最近项目」rail: match 近期上新 card chrome (no padded shell). */
+.folderCardRail {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.folderCardRail:hover,
+.folderCardRail[data-open] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
 }
 
 .folderCoverBtn {

@@ -473,7 +473,7 @@ export function HomePage() {
             ) : (
               recentProjects.map((project) => (
                 <li key={project.id} className={styles.actsItem}>
-                  <ProjectFolderCard project={project} lang={lang} />
+                  <ProjectFolderCard project={project} lang={lang} rail />
                 </li>
               ))
             )}

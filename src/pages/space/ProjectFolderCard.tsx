@@ -53,8 +53,17 @@ const COPY = {
   },
 } as const;
 
-/** The same folder card as 项目资源, minus the menu / rename — used for the home "最近项目" rail. */
-export function ProjectFolderCard({ project, lang }: { project: SpaceProject; lang: Lang }) {
+/** The same folder card as 项目资源 — pass `rail` on the home「最近项目」strip. */
+export function ProjectFolderCard({
+  project,
+  lang,
+  rail = false,
+}: {
+  project: SpaceProject;
+  lang: Lang;
+  /** Home acts rail: drop card chrome so height matches 近期上新 16:9 covers. */
+  rail?: boolean;
+}) {
   const copy = COPY[lang];
   const navigate = useNavigate();
   const extra = useExtraFiles();
@@ -83,7 +92,7 @@ export function ProjectFolderCard({ project, lang }: { project: SpaceProject; la
   }
 
   return (
-    <div className={styles.folderCard}>
+    <div className={rail ? `${styles.folderCard} ${styles.folderCardRail}` : styles.folderCard}>
       <div className={styles.folderStage} aria-label={`${copy.open}: ${name}`}>
         <div className={styles.folderFit}>
           <Folder
