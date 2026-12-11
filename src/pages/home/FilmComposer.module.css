@@ -5,6 +5,10 @@ form.composer {
   width: calc(100% - 28px);
   padding: 14px 16px 12px;
   gap: 11px;
+  /* Match video / marketing composers so kind switches don't jump. */
+  min-height: 188px;
+  align-content: space-between;
+  box-sizing: border-box;
 }
 
 .top {

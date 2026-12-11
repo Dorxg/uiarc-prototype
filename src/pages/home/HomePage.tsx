@@ -355,15 +355,18 @@ export function HomePage() {
                   <h1 id="home-headline" className={styles.srOnly}>
                     {current.title}
                   </h1>
-                  {kind === "film" ? (
+                  <div className={styles.filmPane} data-active={kind === "film"} inert={kind !== "film"}>
                     <FilmComposer lang={lang} onSubmit={onComposerSubmit} />
-                  ) : kind === "video" ? (
+                  </div>
+                  <div className={styles.filmPane} data-active={kind === "video"} inert={kind !== "video"}>
                     <VideoComposer lang={lang} onSubmit={onComposerSubmit} />
-                  ) : kind === "marketing" ? (
+                  </div>
+                  <div className={styles.filmPane} data-active={kind === "marketing"} inert={kind !== "marketing"}>
                     <MarketingComposer lang={lang} onSubmit={onComposerSubmit} />
-                  ) : (
+                  </div>
+                  <div className={styles.filmPane} data-active={kind === "canvas"} inert={kind !== "canvas"}>
                     <CanvasPanel lang={lang} href={current.href} onNavigate={onCreateNavigate} onSubmit={onComposerSubmit} />
-                  )}
+                  </div>
                 </div>
               ) : (
                 <Link className={styles.panelCta} to={current.href} onClick={onCreateNavigate}>
