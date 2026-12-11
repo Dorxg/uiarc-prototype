@@ -250,10 +250,10 @@ export function SidebarNav({
   const widthTransition = reduced
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 380, damping: 30 };
-  // Lower damping gives the highlight a small, lively overshoot instead of a rigid stop.
+  // Selected highlight moves with a short ease — no spring overshoot on hover/active.
   const pillTransition = reduced
     ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 520, damping: 26 };
+    : { type: "tween" as const, duration: 0.16, ease: [0.22, 1, 0.36, 1] as const };
   const groupTransition = reduced
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 420, damping: 32 };
