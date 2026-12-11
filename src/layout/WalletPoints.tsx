@@ -47,6 +47,8 @@ const COPY = {
     more: "查看更多",
     less: "收起",
     topUp: "更多套餐",
+    buy: "充值",
+    buyAria: "购买积分",
   },
   en: {
     remaining: "Credits left",
@@ -57,6 +59,8 @@ const COPY = {
     more: "View more",
     less: "Show less",
     topUp: "More plans",
+    buy: "Buy",
+    buyAria: "Buy credits",
   },
 };
 
@@ -121,6 +125,7 @@ export function WalletPoints({
   const chipAria = ariaLabel || `${copy.remaining} ${points}`;
 
   return (
+    <div className={appStyles.walletPointsCluster}>
     <Popover.Root
       open={open}
       onOpenChange={(next) => {
@@ -210,12 +215,22 @@ export function WalletPoints({
             <Link className={styles.more} to="/points?tab=usage" onClick={() => setOpen(false)}>
               {copy.more}
             </Link>
-            <Link className={styles.topUp} to="/points" onClick={() => setOpen(false)}>
+            <Link className={styles.topUp} to="/points?tab=buy" onClick={() => setOpen(false)}>
               {copy.topUp}
             </Link>
           </div>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+      <Link
+        className={appStyles.walletBuy}
+        to="/points?tab=buy"
+        aria-label={copy.buyAria}
+        onClick={() => setOpen(false)}
+      >
+        <UseAnimIcon name="indicators-plus" size={14} aria-hidden="true" />
+        <span>{copy.buy}</span>
+      </Link>
+    </div>
   );
 }

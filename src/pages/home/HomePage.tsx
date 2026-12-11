@@ -15,9 +15,8 @@ import LiquidGlass from "@/ApexUI-Kit/LiquidGlass/LiquidGlass";
 import { Icon } from "@/components/Icon";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { useWorkspace } from "@/pages/space/useWorkspace";
-import { FILE_KIND_ICON, type FileKind } from "@/pages/space/spaceData";
+import { type FileKind } from "@/pages/space/spaceData";
 import { allProjectFiles, useExtraFiles } from "@/pages/space/spaceFileStore";
-import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
@@ -32,6 +31,7 @@ import { MarketingComposer } from "./MarketingComposer";
 import { FilmComposer } from "./FilmComposer";
 import { DesktopCreateHint } from "./DesktopCreateHint";
 import { JumpTvFeed } from "./JumpTvFeed";
+import { RecentFileCard } from "./RecentFileCard";
 import styles from "./HomePage.module.css";
 
 /** Phone chrome + Duo inner landscape — creation flows belong on desktop. */
@@ -478,36 +478,11 @@ export function HomePage() {
                 </Link>
               </li>
             ) : (
-              recentFiles.map(({ project, file }) => {
-                const href = `/space/${project.id}/files/${file.id}`;
-                const kindLabel = actsCopy.fileKinds[file.kind];
-                return (
-                  <li key={file.id} className={styles.actsItem}>
-                    <Link className={styles.act} to={href} state={{ project }}>
-                      <span
-                        className={`${styles.actMedia} ${file.cover ? styles.actFileCover : styles.actFileMedia}`}
-                        data-kind={file.kind}
-                      >
-                        {file.cover ? (
-                          <img src={file.cover} alt="" loading="lazy" />
-                        ) : (
-                          <span className={styles.actFileKind}>
-                            <UseAnimIcon name={FILE_KIND_ICON[file.kind]} size={28} aria-hidden="true" />
-                            <span>{kindLabel}</span>
-                          </span>
-                        )}
-                        <ActArrow />
-                      </span>
-                      <span className={styles.actBody}>
-                        <strong className={styles.actTitle}>{file.name[lang]}</strong>
-                        <span className={styles.actMeta}>
-                          {kindLabel} · {project.name[lang]} · {actsCopy.ago(file.editedMin)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })
+              recentFiles.map(({ project, file }) => (
+                <li key={file.id} className={styles.actsItem}>
+                  <RecentFileCard project={project} file={file} lang={lang} />
+                </li>
+              ))
             )}
           </ul>
         </div>
