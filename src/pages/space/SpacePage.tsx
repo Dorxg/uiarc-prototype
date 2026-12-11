@@ -44,7 +44,7 @@ import { TransferProjectDialog } from "./TransferProjectDialog";
 import { AssetLibrary } from "./AssetLibrary";
 import styles from "./SpacePage.module.css";
 
-type TabValue = "all" | "assets" | "trash";
+type TabValue = "all" | "assets" | "official" | "trash";
 type ViewMode = "grid" | "list";
 
 // A project is a folder. What it contains (film, canvas, short, redraw, script) is shown on the card.
@@ -60,7 +60,7 @@ const ZH = {
   teamPlan: "团队版",
   identityLabel: "空间身份",
   sectionLabel: "资源类型",
-  sections: { projects: "项目", assets: "素材库" },
+  sections: { projects: "项目", assets: "素材库", official: "官方资产库" },
   personalSpace: "个人空间",
   switched: (name: string) => `已切换到「${name}」`,
   projects: (n: number) => `${n} 个项目`,
@@ -176,7 +176,7 @@ const ZH = {
 const EN: typeof ZH = {
   title: "Project assets",
   sectionLabel: "Resource type",
-  sections: { projects: "Projects", assets: "Assets" },
+  sections: { projects: "Projects", assets: "Assets", official: "Official library" },
   plan: "Personal",
   teamPlan: "Team",
   identityLabel: "Space identity",
@@ -982,11 +982,12 @@ export function SpacePage() {
           <SegmentedControl
             className={styles.assetsTab}
             label={copy.sectionLabel}
-            value={tab === "assets" ? "assets" : "projects"}
+            value={tab === "assets" ? "assets" : tab === "official" ? "official" : "projects"}
             size="sm"
             onValueChange={(next) => {
               if (next === "assets") setTab("assets");
-              else if (tab === "assets") setTab("all");
+              else if (next === "official") setTab("official");
+              else if (tab === "assets" || tab === "official") setTab("all");
               setMenuId(null);
               setCreateOpen(false);
             }}
@@ -1001,10 +1002,15 @@ export function SpacePage() {
                 label: copy.sections.assets,
                 icon: <UseAnimIcon name="playback-image" size={14} hoverPlay={false} aria-hidden="true" />,
               },
+              {
+                value: "official",
+                label: copy.sections.official,
+                icon: <UseAnimIcon name="layouts-layers-2" size={14} hoverPlay={false} aria-hidden="true" />,
+              },
             ]}
           />
         </div>
-        {tab === "assets" ? (
+        {tab === "assets" || tab === "official" ? (
           <div ref={setHeaderSlot} className={styles.headerSlot} />
         ) : (
           <label className={styles.search}>
@@ -1039,11 +1045,13 @@ export function SpacePage() {
         </p>
       ) : null}
 
-      {tab === "assets" ? (
+      {tab === "assets" || tab === "official" ? (
         <AssetLibrary
           lang={lang}
           headerSlot={headerSlot}
           projects={live.map((project) => ({ id: project.id, name: project.name, hue: project.hue, items: project.items }))}
+          availableSections={tab === "official" ? ["official"] : ["project", "favorites", "artists"]}
+          initialSection={tab === "official" ? "official" : "project"}
         />
       ) : (
         <div className={styles.panel} role="tabpanel" aria-label={copy.tabs[tab]}>

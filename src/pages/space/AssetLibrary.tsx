@@ -1136,9 +1136,29 @@ function ArtistView({ lang, copy, onTip }: { lang: Lang; copy: CopyShape; onTip:
  * 素材库: 官方资产库 / 我的收藏 / 项目资产 / 艺人库. Information structure follows the
  * product's asset library; visuals use this prototype's own components.
  */
-export function AssetLibrary({ lang, projects, headerSlot }: { lang: Lang; projects: LibraryProject[]; headerSlot: HTMLElement | null }) {
+export function AssetLibrary({
+  lang,
+  projects,
+  headerSlot,
+  availableSections,
+  initialSection,
+}: {
+  lang: Lang;
+  projects: LibraryProject[];
+  headerSlot: HTMLElement | null;
+  /** Which library sections appear in the inner tabs (defaults to all four). */
+  availableSections?: Section[];
+  initialSection?: Section;
+}) {
   const copy = COPY[lang];
-  const [section, setSection] = useState<Section>("project");
+  const sections = useMemo<Section[]>(
+    () => availableSections ?? ["project", "official", "favorites", "artists"],
+    [availableSections],
+  );
+  const [section, setSection] = useState<Section>(() => {
+    const start = initialSection ?? sections[0] ?? "project";
+    return sections.includes(start) ? start : (sections[0] ?? "project");
+  });
   const [noteOpen, setNoteOpen] = useState(false);
   const [tip, setTip] = useState("");
   const tipTimer = useRef<number | undefined>(undefined);
@@ -1146,32 +1166,41 @@ export function AssetLibrary({ lang, projects, headerSlot }: { lang: Lang; proje
 
   useEffect(() => () => window.clearTimeout(tipTimer.current), []);
 
+  useEffect(() => {
+    const next = initialSection ?? sections[0] ?? "project";
+    setSection(sections.includes(next) ? next : (sections[0] ?? "project"));
+  }, [initialSection, sections]);
+
   function showTip(message: string) {
     setTip(message);
     window.clearTimeout(tipTimer.current);
     tipTimer.current = window.setTimeout(() => setTip(""), 2600);
   }
 
-  const sections: Section[] = ["project", "official", "favorites", "artists"];
+  const showSectionTabs = sections.length > 1;
 
   return (
     <section className={styles.library} aria-label={copy.typeLabel}>
       <div className={styles.topRow}>
-        <div className={styles.sectionTabs}>
-          <SegmentedControl
-            label={copy.typeLabel}
-            value={section}
-            onValueChange={(next) => setSection(next as Section)}
-            options={sections.map((value) => ({
-              value,
-              label: copy.sections[value],
-              accessory:
-                value === "favorites" && favs.length > 0 ? (
-                  <span className={styles.count}>{favs.length}</span>
-                ) : undefined,
-            }))}
-          />
-        </div>
+        {showSectionTabs ? (
+          <div className={styles.sectionTabs}>
+            <SegmentedControl
+              label={copy.typeLabel}
+              value={section}
+              onValueChange={(next) => setSection(next as Section)}
+              options={sections.map((value) => ({
+                value,
+                label: copy.sections[value],
+                accessory:
+                  value === "favorites" && favs.length > 0 ? (
+                    <span className={styles.count}>{favs.length}</span>
+                  ) : undefined,
+              }))}
+            />
+          </div>
+        ) : (
+          <span className={styles.sectionTabs} aria-hidden="true" />
+        )}
         <button
           type="button"
           className={styles.noteButton}
