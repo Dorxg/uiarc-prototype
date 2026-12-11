@@ -1814,7 +1814,7 @@
   }
 
   .filmSplit {
-    min-height: var(--create-cta-min);
+    min-height: max(188px, var(--create-cta-min));
   }
 
   .tools {
@@ -3132,9 +3132,12 @@
     --create-cta-min: 88px;
   }
 
-  .panelCta,
-  .filmSplit {
+  .panelCta {
     min-height: var(--create-cta-min);
+  }
+
+  .filmSplit {
+    min-height: max(188px, var(--create-cta-min));
   }
 
   .toolsSlot {
