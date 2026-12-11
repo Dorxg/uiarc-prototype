@@ -280,6 +280,8 @@ export function SidebarNav({
           aria-expanded={hasChildren && !collapsed ? isOpen : undefined}
           className={cx(styles.row, collapsed && styles.rowCollapsed, isActive && styles.rowActive)}
           style={{ paddingLeft: !collapsed && depth ? "2.6rem" : undefined }}
+          /* Kubai icons use trigger="parent" — hovering the whole row plays the glyph. */
+          data-kubai-trigger=""
         >
           {isActive ? (
             <motion.span

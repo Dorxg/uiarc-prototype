@@ -25,7 +25,9 @@ export function PageIcon({ id, active }: { id: PageId; active: boolean }) {
     <UseAnimIcon
       name={ICONS[id]}
       size={SIZE}
-      expandHitArea
+      /* Row button carries data-kubai-trigger; hover anywhere on the row plays motion. */
+      trigger="parent"
+      hoverPlay
       aria-hidden="true"
       data-active={active ? "true" : "false"}
     />

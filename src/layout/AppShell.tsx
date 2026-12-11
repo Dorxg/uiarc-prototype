@@ -395,20 +395,20 @@ export function AppShell() {
     const items: SidebarNavItem[] = recent.map((project) => ({
       id: `recent-${project.id}`,
       label: project.name[lang],
-      icon: <UseAnimIcon name="documents-folder" size={18} expandHitArea aria-hidden="true" />,
+      icon: <UseAnimIcon name="documents-folder" size={18} trigger="parent" hoverPlay aria-hidden="true" />,
       children: [
         ...allProjectFiles(project, extraFiles)
           .slice(0, 4)
           .map((file) => ({
             id: `recent-${project.id}-${file.id}`,
             label: file.name[lang],
-            icon: <UseAnimIcon name={FILE_KIND_ICON[file.kind]} size={18} expandHitArea aria-hidden="true" />,
+            icon: <UseAnimIcon name={FILE_KIND_ICON[file.kind]} size={18} trigger="parent" hoverPlay aria-hidden="true" />,
             href: `/space/${project.id}/files/${file.id}`,
           })),
         {
           id: `recent-${project.id}-open`,
           label: lang === "zh" ? "打开项目" : "Open project",
-          icon: <UseAnimIcon name="arrows-arrow-up-right" size={18} expandHitArea aria-hidden="true" />,
+          icon: <UseAnimIcon name="arrows-arrow-up-right" size={18} trigger="parent" hoverPlay aria-hidden="true" />,
           href: `/space/${project.id}`,
         },
       ],

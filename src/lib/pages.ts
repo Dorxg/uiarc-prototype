@@ -85,7 +85,8 @@ export const PRIMARY_PAGES: PrimaryPage[] = [
     id: "space",
     path: "/space",
     label: "空间",
-    group: "我的",
+    // Sit with 创作 entries (directly under 剧本创作 in the sidebar).
+    group: "创作",
     job: "管理个人创作空间与项目",
     primaryAction: "打开空间",
   },
