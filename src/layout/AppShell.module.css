@@ -308,6 +308,12 @@
   flex: none;
 }
 
+.loginBeam {
+  display: inline-flex;
+  flex: none;
+  border-radius: 999px;
+}
+
 .loginBtn {
   display: inline-flex;
   align-items: center;

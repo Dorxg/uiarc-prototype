@@ -16,6 +16,7 @@ import {
   type SidebarNavSection,
 } from "@/ApexUI-Kit/SidebarNav/SidebarNav";
 import DotWaveBackground from "@/ApexUI-Kit/DotWaveBackground/DotWaveBackground";
+import { BorderBeam } from "border-beam";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { NotificationCenter, type NotificationItem } from "@/components/arc/notification-center/notification-center";
 import { runThemeTransition } from "@/ApexUI-Kit/ThemeToggle/runThemeTransition";
@@ -877,14 +878,22 @@ export function AppShell() {
               ) : null}
 
               {!signedIn ? (
-                <button
-                  type="button"
-                  className={styles.loginBtn}
-                  onClick={() => setLoginOpen(true)}
+                <BorderBeam
+                  size="sm"
+                  colorVariant="ocean"
+                  theme="dark"
+                  duration={2.4}
+                  className={styles.loginBeam}
                 >
-                  <UseAnimIcon name="identity-log-in" size={16} aria-hidden="true" />
-                  <span>{t.top.login}</span>
-                </button>
+                  <button
+                    type="button"
+                    className={styles.loginBtn}
+                    onClick={() => setLoginOpen(true)}
+                  >
+                    <UseAnimIcon name="identity-log-in" size={16} aria-hidden="true" />
+                    <span>{t.top.login}</span>
+                  </button>
+                </BorderBeam>
               ) : null}
 
               {narrowNav ? accountCluster : null}
