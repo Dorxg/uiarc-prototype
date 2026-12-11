@@ -44,7 +44,7 @@ import { TransferProjectDialog } from "./TransferProjectDialog";
 import { AssetLibrary } from "./AssetLibrary";
 import styles from "./SpacePage.module.css";
 
-type TabValue = "all" | "mine" | "joined" | "assets" | "trash";
+type TabValue = "all" | "assets" | "trash";
 type ViewMode = "grid" | "list";
 
 // A project is a folder. What it contains (film, canvas, short, redraw, script) is shown on the card.
@@ -562,18 +562,11 @@ export function SpacePage() {
   const trashCount = trashed.length;
 
   // 素材库 lives in the header next to the space name, not in the category tabs.
-  const tabs: TabValue[] = ["all", "mine", "joined", "trash"];
+  const tabs: TabValue[] = ["all", "trash"];
   const inTrash = tab === "trash";
 
   const rows = useMemo(() => {
-    const base =
-      tab === "trash"
-        ? trashed
-        : tab === "mine"
-          ? live.filter((p) => p.owner === "me")
-          : tab === "joined"
-            ? live.filter((p) => p.owner !== "me")
-            : live;
+    const base = tab === "trash" ? trashed : live;
     const keyword = query.trim().toLowerCase();
     const filtered = base.filter((p) => {
       if (keyword && !p.name[lang].toLowerCase().includes(keyword)) return false;
@@ -933,30 +926,6 @@ export function SpacePage() {
           title={copy.empty.trashTitle}
           description={copy.empty.trashDesc}
           icon={<UseAnimIcon name="documents-folder" size={28} hoverPlay aria-hidden="true" />}
-        />
-      );
-    }
-    if (tab === "joined") {
-      return (
-        <EmptyState
-          title={copy.empty.sharedTitle}
-          description={copy.empty.sharedDesc}
-          icon={<UseAnimIcon name="identity-user-plus" size={28} hoverPlay aria-hidden="true" />}
-        />
-      );
-    }
-    if (tab === "mine") {
-      return (
-        <EmptyState
-          title={copy.empty.mineTitle}
-          description={copy.empty.mineDesc}
-          icon={<UseAnimIcon name="documents-folder" size={28} hoverPlay aria-hidden="true" />}
-          action={
-            <Button type="button" variant="primary" size="md" onClick={() => createProject()}>
-              <UseAnimIcon name="indicators-plus" size={16} hoverPlay aria-hidden="true" />
-              {copy.newProject}
-            </Button>
-          }
         />
       );
     }
