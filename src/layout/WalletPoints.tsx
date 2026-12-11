@@ -14,6 +14,13 @@ export type CreditRecord = {
   delta: number;
 };
 
+/** Exclusive model-credit buckets shown in the hover panel (may be multiple). */
+export type ModelCreditBucket = {
+  id: string;
+  name: { zh: string; en: string };
+  amount: string;
+};
+
 /* Prototype data: newest first. */
 export const CREDIT_RECORDS: CreditRecord[] = [
   { id: "r1", title: { zh: "短视频生成 · Seedance 2.0", en: "Short video · Seedance 2.0" }, when: { zh: "刚刚", en: "Just now" }, delta: -120 },
@@ -54,8 +61,19 @@ const COPY = {
 };
 
 export const WALLET_BALANCE = "19,000";
-/** Prototype: exclusive model credits shown next to remaining balance. */
-export const WALLET_MODEL_CREDITS = "3,600";
+
+/** Prototype exclusive buckets — several models can each hold a balance. */
+export const WALLET_MODEL_CREDIT_BUCKETS: ModelCreditBucket[] = [
+  { id: "happywan", name: { zh: "HappyWan 专属", en: "HappyWan exclusive" }, amount: "2,000" },
+  { id: "seedance", name: { zh: "Seedance 专属", en: "Seedance exclusive" }, amount: "1,200" },
+  { id: "kling", name: { zh: "Kling 专属", en: "Kling exclusive" }, amount: "400" },
+];
+
+/** @deprecated Prefer WALLET_MODEL_CREDIT_BUCKETS — kept for callers that only need a sum string. */
+export const WALLET_MODEL_CREDITS = WALLET_MODEL_CREDIT_BUCKETS.reduce((sum, bucket) => {
+  const n = Number(bucket.amount.replace(/,/g, ""));
+  return sum + (Number.isFinite(n) ? n : 0);
+}, 0).toLocaleString("en-US");
 
 const PREVIEW = 5;
 
@@ -66,15 +84,15 @@ export const CREDIT_PACKS = [
   { id: "p3", credits: 20000, price: { zh: "¥160", en: "$22" } },
 ];
 
-/** Top-bar credit balance: hovering (or focusing) it previews the balance and the latest records. */
+/** Top-bar credit balance: chip shows total remaining; hover opens the breakdown. */
 export function WalletPoints({
   points,
-  modelPoints = WALLET_MODEL_CREDITS,
+  modelBuckets = WALLET_MODEL_CREDIT_BUCKETS,
   ariaLabel,
 }: {
   points: string;
-  /** Exclusive model credits shown beside remaining balance. */
-  modelPoints?: string;
+  /** Exclusive model-credit lines shown inside the hover panel. */
+  modelBuckets?: ModelCreditBucket[];
   ariaLabel: string;
 }) {
   const { locale } = useLocale();
@@ -100,9 +118,7 @@ export function WalletPoints({
 
   const rows = expanded ? CREDIT_RECORDS : CREDIT_RECORDS.slice(0, PREVIEW);
   const format = new Intl.NumberFormat(locale);
-  const chipAria =
-    ariaLabel ||
-    `${copy.remaining} ${points}，${copy.modelCredits} ${modelPoints}`;
+  const chipAria = ariaLabel || `${copy.remaining} ${points}`;
 
   return (
     <Popover.Root
@@ -124,16 +140,7 @@ export function WalletPoints({
           onBlur={hide}
         >
           <UseAnimIcon name="money-coins" size={16} aria-hidden="true" />
-          <span className={appStyles.walletPointsStack}>
-            <span className={appStyles.walletPointsRow}>
-              <span className={appStyles.walletPointsLabel}>{copy.remaining}</span>
-              <span className={appStyles.walletPointsValue}>{points}</span>
-            </span>
-            <span className={appStyles.walletPointsRow}>
-              <span className={appStyles.walletPointsLabel}>{copy.modelCredits}</span>
-              <span className={appStyles.walletPointsValue}>{modelPoints}</span>
-            </span>
-          </span>
+          <span className={appStyles.walletPointsValue}>{points}</span>
         </Link>
       </Popover.Anchor>
       <Popover.Portal>
@@ -149,16 +156,24 @@ export function WalletPoints({
           onPointerEnter={show}
           onPointerLeave={hide}
         >
-          <div className={styles.balanceGrid}>
-            <div className={styles.balance}>
-              <span className={styles.balanceLabel}>{copy.remaining}</span>
-              <strong className={styles.balanceValue}>{points}</strong>
-            </div>
-            <div className={styles.balance}>
-              <span className={styles.balanceLabel}>{copy.modelCredits}</span>
-              <strong className={styles.balanceValue}>{modelPoints}</strong>
-            </div>
+          <div className={styles.balance}>
+            <span className={styles.balanceLabel}>{copy.remaining}</span>
+            <strong className={styles.balanceValue}>{points}</strong>
           </div>
+
+          {modelBuckets.length > 0 ? (
+            <div className={styles.modelBlock}>
+              <h3 className={styles.heading}>{copy.modelCredits}</h3>
+              <ul className={styles.modelList}>
+                {modelBuckets.map((bucket) => (
+                  <li key={bucket.id} className={styles.modelRow}>
+                    <span className={styles.modelName}>{bucket.name[lang]}</span>
+                    <strong className={styles.modelAmount}>{bucket.amount}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           <h3 className={styles.heading}>{copy.quick}</h3>
           <div className={styles.packs}>

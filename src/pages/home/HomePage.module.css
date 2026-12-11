@@ -3218,6 +3218,20 @@
   color: #fff;
 }
 
+.actFileCover {
+  background: var(--surface-muted);
+}
+
+.actFileKind {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+}
+
 .actCoverText {
   max-width: 86%;
   overflow: hidden;
@@ -3267,48 +3281,38 @@
     transform: none;
   }
 }
-/* 首页动态: both rails share one grid cell so switching tabs never changes the section height. */
+/* 首页动态: both rails share one grid cell; inactive is absolute so height follows the active rail. */
 .actsStage {
+  position: relative;
   display: grid;
 }
 
-/* Same-size stage: the section keeps the taller rail's height, so tab switches never shift the page.
-   The inactive rail hides instantly (no cross-fade overlap) and the active one fades in. */
 .actsStage > .actsList {
   grid-area: 1 / 1;
-  align-self: stretch;
+  align-self: start;
   min-width: 0;
-  /* Scrollport padding so folder fan / hover plate aren't clipped by overflow-x. */
-  padding-block: 16px 12px;
-  margin-block: -16px -12px;
+  padding-block: 0;
+  margin-block: 0;
   transition: opacity 180ms ease;
 }
 
-/* Activity cards: cover on top at 16:9, text right below. The stage keeps the taller (project) rail's height so tab switches never jump. */
+/* Rail cards: cover on top at 16:9, text right below — both tabs share the same sizing. */
 .actsStage > .actsList > .actsItem {
   display: flex;
-}
-
-/* Activity rail: five cards fill the row at 16:9; the rest overflow and scroll sideways. */
-.actsStage > .actsList:first-child > .actsItem {
-  flex: 0 0 calc((100% - 4 * var(--rail-gap)) / 5);
+  align-self: start;
+  flex: 0 0 calc((100% - 4 * var(--rail-gap)) / var(--rail-count, 5));
 }
 
 @media (max-width: 1100px) {
-  .actsStage > .actsList:first-child > .actsItem {
+  .actsStage > .actsList > .actsItem {
     flex-basis: calc((100% - var(--rail-gap)) / 2);
   }
 }
 
 @media (max-width: 640px) {
-  .actsStage > .actsList:first-child > .actsItem {
+  .actsStage > .actsList > .actsItem {
     flex-basis: 78%;
   }
-}
-
-/* Acts cards: size to content (no stretch padding under the title). Projects still fill. */
-.actsStage > .actsList:first-child > .actsItem {
-  align-self: start;
 }
 
 .actsStage > .actsList > .actsItem > .act {
@@ -3317,17 +3321,67 @@
   width: 100%;
 }
 
-.actsStage > .actsList:not(:first-child) > .actsItem > .act,
-.actsStage > .actsList:not(:first-child) > .actsItem > :global([class*="folderCard"]) {
-  flex: 1 1 auto;
-  width: 100%;
-}
-
 .actsStage > .actsList[data-active="false"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
+  z-index: 0;
   transition: none;
+}
+
+/* Thin draggable scrubber under the active rail. */
+.actsScrub {
+  --scrub-h: 3px;
+  --scrub-thumb: color-mix(in oklab, var(--foreground) 38%, transparent);
+  --scrub-track: color-mix(in oklab, var(--foreground) 12%, transparent);
+  position: relative;
+  height: 14px;
+  margin-top: 2px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.actsScrub[data-overflow="false"] {
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.actsScrub[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.actsScrubTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--scrub-h);
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--scrub-track);
+}
+
+.actsScrubThumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: var(--scrub-h);
+  min-width: 28px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--scrub-thumb);
+  pointer-events: none;
+}
+
+.actsScrub:hover .actsScrubThumb,
+.actsScrub[data-dragging="true"] .actsScrubThumb {
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

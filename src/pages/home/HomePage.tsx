@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -6,7 +7,9 @@ import {
   useSyncExternalStore,
   type CSSProperties,
   type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type RefObject,
   type UIEvent,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -15,7 +18,9 @@ import LiquidGlass from "@/ApexUI-Kit/LiquidGlass/LiquidGlass";
 import { Icon } from "@/components/Icon";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { useWorkspace } from "@/pages/space/useWorkspace";
-import { ProjectFolderCard } from "@/pages/space/ProjectFolderCard";
+import { FILE_KIND_ICON, type FileKind } from "@/pages/space/spaceData";
+import { allProjectFiles, useExtraFiles } from "@/pages/space/spaceFileStore";
+import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
@@ -90,6 +95,128 @@ const fadeSwap = {
 
 type ActsTab = "acts" | "projects";
 
+/** Thin track + thumb under a horizontal rail; drag the thumb (or track) to scroll. */
+function ActsRailScrubber({
+  listRef,
+  label,
+}: {
+  listRef: RefObject<HTMLUListElement | null>;
+  label: string;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ pointerId: number; startX: number; startScroll: number } | null>(null);
+  const [metrics, setMetrics] = useState({ ratio: 1, offset: 0, overflow: false });
+  const [dragging, setDragging] = useState(false);
+
+  const sync = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
+    const overflow = scrollWidth > clientWidth + 1;
+    const ratio = overflow ? clientWidth / scrollWidth : 1;
+    const maxScroll = Math.max(1, scrollWidth - clientWidth);
+    const travel = Math.max(0, 1 - ratio);
+    const offset = overflow ? (scrollLeft / maxScroll) * travel : 0;
+    setMetrics({ ratio, offset, overflow });
+  }, [listRef]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    sync();
+    const ro = new ResizeObserver(() => sync());
+    ro.observe(el);
+    el.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, [listRef, sync]);
+
+  const scrollFromClientX = (clientX: number) => {
+    const el = listRef.current;
+    const track = trackRef.current;
+    if (!el || !track || !metrics.overflow) return;
+    const rect = track.getBoundingClientRect();
+    const travelPx = rect.width * (1 - metrics.ratio);
+    if (travelPx <= 0) return;
+    const thumbCenter = clientX - rect.left - (rect.width * metrics.ratio) / 2;
+    const t = Math.min(1, Math.max(0, thumbCenter / travelPx));
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    el.scrollLeft = t * maxScroll;
+  };
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!metrics.overflow || event.button !== 0) return;
+    const el = listRef.current;
+    if (!el) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+    scrollFromClientX(event.clientX);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startScroll: el.scrollLeft,
+    };
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const el = listRef.current;
+    const track = trackRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !el || !track) return;
+    const { scrollWidth, clientWidth } = el;
+    const ratio = clientWidth / Math.max(1, scrollWidth);
+    const travelPx = track.getBoundingClientRect().width * Math.max(0, 1 - ratio);
+    if (travelPx <= 0) return;
+    const maxScroll = scrollWidth - clientWidth;
+    const delta = ((event.clientX - drag.startX) / travelPx) * maxScroll;
+    el.scrollLeft = drag.startScroll + delta;
+  };
+
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      /* already released */
+    }
+  };
+
+  return (
+    <div
+      ref={trackRef}
+      className={styles.actsScrub}
+      role="scrollbar"
+      aria-label={label}
+      aria-orientation="horizontal"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(metrics.offset * 100)}
+      data-overflow={metrics.overflow ? "true" : "false"}
+      data-dragging={dragging ? "true" : "false"}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      <span className={styles.actsScrubTrack} aria-hidden="true" />
+      <span
+        className={styles.actsScrubThumb}
+        aria-hidden="true"
+        style={{
+          width: `${metrics.ratio * 100}%`,
+          left: `${metrics.offset * 100}%`,
+        }}
+      />
+    </div>
+  );
+}
+
 const ACTS_COPY = {
   zh: {
     tabs: { acts: "近期上新", projects: "最近项目" },
@@ -102,8 +229,9 @@ const ACTS_COPY = {
       { tag: "项目", title: "文件可移交成员", when: "昨天", href: "/space" },
       { tag: "画布", title: "分镜批量出图", when: "3 天前", href: "/canvas" },
     ],
-    emptyTitle: "还没有项目，去新建一个",
+    emptyTitle: "还没有文件，去项目里新建",
     emptyMeta: "进入项目资源",
+    fileKinds: { episode: "剧集", canvas: "画布", short: "短视频", script: "剧本" } as Record<FileKind, string>,
     newBadge: "新上线",
     ago: (min: number) =>
       min < 1 ? "刚刚" : min < 60 ? `${min} 分钟前` : min < 1440 ? `${Math.floor(min / 60)} 小时前` : `${Math.floor(min / 1440)} 天前`,
@@ -119,13 +247,21 @@ const ACTS_COPY = {
       { tag: "Projects", title: "Hand over files", when: "Yesterday", href: "/space" },
       { tag: "Canvas", title: "Batch storyboard images", when: "3 d ago", href: "/canvas" },
     ],
-    emptyTitle: "No projects yet — create one",
+    emptyTitle: "No files yet — create one in a project",
     emptyMeta: "Open Project assets",
+    fileKinds: { episode: "Episode", canvas: "Canvas", short: "Short", script: "Script" } as Record<FileKind, string>,
     newBadge: "New",
     ago: (min: number) =>
       min < 1 ? "Just now" : min < 60 ? `${min} min ago` : min < 1440 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} d ago`,
   },
 } as const;
+
+const FILE_KIND_HUE: Record<FileKind, number> = {
+  episode: 250,
+  canvas: 160,
+  short: 340,
+  script: 80,
+};
 
 /** Corner arrow that slides in when a card is hovered / focused. */
 function ActArrow() {
@@ -235,15 +371,20 @@ export function HomePage() {
   const actSlots = actCarousel ? ACTS_PAGE_SIZE : Math.max(2, ACTIVITIES.length);
   const actPageCount = actCarousel ? Math.ceil(ACTIVITIES.length / ACTS_PAGE_SIZE) : 1;
   const actsRef = useRef<HTMLUListElement>(null);
+  const projectsRef = useRef<HTMLUListElement>(null);
   const [actIndex, setActIndex] = useState(0);
   const [actPaused, setActPaused] = useState(false);
   const [actsTab, setActsTab] = useState<ActsTab>("acts");
+  const activeActsRailRef = actsTab === "acts" ? actsRef : projectsRef;
   const actsCopy = ACTS_COPY[lang];
   const workspace = useWorkspace();
-  const recentProjects = useMemo(
-    () => [...workspace.projects].sort((a, b) => a.editedMin - b.editedMin).slice(0, 5),
-    [workspace.projects],
-  );
+  const extraFiles = useExtraFiles();
+  const recentFiles = useMemo(() => {
+    const rows = workspace.projects.flatMap((project) =>
+      allProjectFiles(project, extraFiles).map((file) => ({ project, file })),
+    );
+    return rows.sort((a, b) => a.file.editedMin - b.file.editedMin).slice(0, 10);
+  }, [workspace.projects, extraFiles]);
   const carouselOn = actsTab === "acts" && actPageCount > 1;
 
   useEffect(() => {
@@ -452,12 +593,13 @@ export function HomePage() {
             })}
           </ul>
           <ul
+            ref={projectsRef}
             className={styles.actsList}
             data-active={actsTab === "projects"}
             inert={actsTab !== "projects"}
-            style={{ "--rail-count": 5 } as CSSProperties}
+            style={{ "--rail-count": Math.min(5, Math.max(2, recentFiles.length || 1)) } as CSSProperties}
           >
-            {recentProjects.length === 0 ? (
+            {recentFiles.length === 0 ? (
               <li className={styles.actsItem}>
                 <Link className={styles.act} to="/space">
                   <span className={`${styles.actMedia} ${styles.actCover}`} style={{ "--cover-hue": 250 } as CSSProperties}>
@@ -471,14 +613,45 @@ export function HomePage() {
                 </Link>
               </li>
             ) : (
-              recentProjects.map((project) => (
-                <li key={project.id} className={styles.actsItem}>
-                  <ProjectFolderCard project={project} lang={lang} rail />
-                </li>
-              ))
+              recentFiles.map(({ project, file }) => {
+                const href = `/space/${project.id}/files/${file.id}`;
+                const kindLabel = actsCopy.fileKinds[file.kind];
+                return (
+                  <li key={file.id} className={styles.actsItem}>
+                    <Link className={styles.act} to={href} state={{ project }}>
+                      <span
+                        className={`${styles.actMedia} ${styles.actCover} ${file.cover ? styles.actFileCover : ""}`}
+                        style={{ "--cover-hue": FILE_KIND_HUE[file.kind] } as CSSProperties}
+                        data-kind={file.kind}
+                      >
+                        {file.cover ? (
+                          <img src={file.cover} alt="" loading="lazy" />
+                        ) : (
+                          <span className={styles.actFileKind}>
+                            <UseAnimIcon name={FILE_KIND_ICON[file.kind]} size={28} aria-hidden="true" />
+                            <span>{kindLabel}</span>
+                          </span>
+                        )}
+                        <ActArrow />
+                      </span>
+                      <span className={styles.actBody}>
+                        <strong className={styles.actTitle}>{file.name[lang]}</strong>
+                        <span className={styles.actMeta}>
+                          {kindLabel} · {project.name[lang]} · {actsCopy.ago(file.editedMin)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })
             )}
           </ul>
         </div>
+        <ActsRailScrubber
+          key={actsTab}
+          listRef={activeActsRailRef}
+          label={lang === "zh" ? "横向滑动指示器" : "Horizontal scroll indicator"}
+        />
       </section>
       )}
 
