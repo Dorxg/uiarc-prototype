@@ -546,7 +546,7 @@
 
 .folderCardRail .folderStage {
   border-radius: var(--radius-panel);
-  background: var(--surface-muted);
+  background: transparent;
 }
 
 .folderCardRail .folderFit {
