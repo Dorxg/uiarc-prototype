@@ -226,7 +226,7 @@ const zhCN: MessageTree = {
     pointsAria: "积分 {points}，开通会员",
     vip: "开通会员",
     vipTag: "限时赠积分",
-    login: "登录",
+    login: "登陆领积分",
     contact: "联系我们",
     contactTitle: "联系我们",
     contactHint: "扫码添加企微",

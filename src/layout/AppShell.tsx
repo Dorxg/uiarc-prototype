@@ -244,7 +244,7 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
     if (!rows.length) continue;
     sections.push({
       title: groupTitle[key],
-      divider: key === "mine" || key === "learn" || undefined,
+      divider: key === "learn" || undefined,
       items: rows.map(
         (page): SidebarNavItem => ({
           id: page.id,
