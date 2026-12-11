@@ -695,8 +695,8 @@ export function AppShell() {
   /* Full lockup: sidebar header on wide screens, top-bar logo on narrow screens. */
   const brandLockupSrc = locale.startsWith("zh")
     ? shellTheme === "light"
-      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.png?v=3`
-      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.png?v=3`
+      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.png?v=4`
+      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.png?v=4`
     : `${import.meta.env.BASE_URL}brand/vistap-lockup.svg?v=4`;
 
   useEffect(() => {
