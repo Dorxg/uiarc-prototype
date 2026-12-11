@@ -118,10 +118,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: var(--touch);
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface-muted) 88%, var(--foreground) 4%);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 13px;
@@ -130,17 +132,22 @@
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
-  transition: color 160ms ease;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+  corner-shape: round;
 }
 
 .homeLink:hover {
+  border-color: color-mix(in oklab, var(--border) 70%, var(--foreground) 12%);
+  background: color-mix(in oklab, var(--surface-muted) 72%, var(--foreground) 8%);
   color: var(--foreground);
 }
 
 .homeLink:focus-visible {
-  outline: 2px solid var(--border-strong);
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
   outline-offset: 2px;
-  border-radius: 5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
