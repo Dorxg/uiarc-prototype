@@ -11,6 +11,10 @@
   --sn-tip-fg: #171717;
   --sn-width-expanded: 15.5rem;
   --sn-width-collapsed: 4.25rem;
+  /* One vertical rhythm for nav: item gap, title→list, section→section. */
+  --sn-item-gap: 4px;
+  --sn-title-gap: 8px;
+  --sn-section-gap: 16px;
 
   position: relative;
   display: flex;
@@ -213,9 +217,12 @@
 
 .nav {
   position: relative;
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--sn-section-gap);
   min-height: 0;
-  padding: 0 10px 12px;
+  padding: 8px 10px 12px;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -223,15 +230,11 @@
 }
 
 .section {
-  margin-top: 6px;
-}
-
-.section:first-child {
-  margin-top: 4px;
+  margin: 0;
 }
 
 .sectionTitle {
-  margin: 0 0 4px;
+  margin: 0 0 var(--sn-title-gap);
   padding: 0 10px;
   color: var(--sn-muted);
   font-size: 0.72rem;
@@ -243,7 +246,7 @@
 .sectionDivider {
   display: block;
   height: 1px;
-  margin: 0 10px 6px;
+  margin: 0 10px var(--sn-title-gap);
   background: color-mix(in oklab, var(--sn-panel-fg) 5%, transparent);
 }
 
@@ -251,14 +254,14 @@
   display: block;
   width: 24px;
   height: 1px;
-  margin: 0 auto 8px;
+  margin: 0 auto var(--sn-title-gap);
   background: var(--sn-border);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sn-item-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -398,8 +401,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 2px 0 0;
+  gap: var(--sn-item-gap);
+  margin: var(--sn-item-gap) 0 0;
   padding: 0;
   list-style: none;
   overflow: hidden;
