@@ -1003,6 +1003,7 @@
   /* Keep round icon buttons from being squeezed off-screen. */
   .topActions .moreBtn,
   .topActions .navToggle,
+  .topActions .loginBeam,
   .topActions .loginBtn,
   .topActions .vipClose,
   .topActions > button,
