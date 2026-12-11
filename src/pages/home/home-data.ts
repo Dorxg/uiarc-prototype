@@ -96,20 +96,35 @@ export const MODELS = [
   { name: "Nano Banana", kind: "图片编辑" },
 ];
 
-export type ActivityId = "freeFirst" | "creatorSupport" | "double11" | "contest" | "trialVip";
+export type ActivityId =
+  | "freeFirst"
+  | "creatorSupport"
+  | "double11"
+  | "contest"
+  | "trialVip"
+  | "modelSeedance"
+  | "modelKling"
+  | "modelHappyWan"
+  | "featureStoryboard"
+  | "featureHandover";
 
 /** `{locale}` is replaced with `zh` / `en` at render time; copy is baked into the art. */
-const ACT_ART = (name: string) => `/assets/home/acts/${name}-{locale}.jpg?v=11`;
+const ACT_ART = (name: string) => `/assets/home/acts/${name}-{locale}.jpg?v=12`;
 
 export const ACTIVITIES: {
   id: ActivityId;
   href: string;
   art: string;
 }[] = [
+  { id: "modelSeedance", href: "/film", art: ACT_ART("model-seedance") },
+  { id: "modelKling", href: "/short", art: ACT_ART("model-kling") },
+  { id: "featureStoryboard", href: "/canvas", art: ACT_ART("feature-storyboard") },
   { id: "freeFirst", href: "/film", art: ACT_ART("free-first") },
+  { id: "modelHappyWan", href: "/film", art: ACT_ART("model-happywan") },
+  { id: "featureHandover", href: "/space", art: ACT_ART("feature-handover") },
   { id: "creatorSupport", href: "/short", art: ACT_ART("creator-support") },
   { id: "double11", href: "/", art: ACT_ART("membership") },
-  { id: "contest", href: "/", art: ACT_ART("contest") },
+  { id: "contest", href: "/contest", art: ACT_ART("contest") },
   { id: "trialVip", href: "/", art: COVER("cn91uhn") },
 ];
 
