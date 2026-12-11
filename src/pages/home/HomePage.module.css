@@ -3279,8 +3279,8 @@
   align-self: stretch;
   min-width: 0;
   /* Scrollport padding so folder fan / hover plate aren't clipped by overflow-x. */
-  padding-block: 22px 18px;
-  margin-block: -22px -18px;
+  padding-block: 16px 12px;
+  margin-block: -16px -12px;
   transition: opacity 180ms ease;
 }
 
