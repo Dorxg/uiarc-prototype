@@ -530,19 +530,22 @@
   overflow: visible;
 }
 
-/* Home「最近项目」rail: match 近期上新 card chrome (no padded shell). */
+/* Home「最近项目」rail: rest flush; hover shows a soft card plate. */
 .folderCardRail {
-  padding: 0;
-  border: 0;
+  padding: 8px 8px 12px;
+  border: 1px solid transparent;
   background: transparent;
   box-shadow: none;
+  /* Keep outer box size stable so hover doesn't shift the rail. */
+  margin: -8px -8px -12px;
+  width: calc(100% + 16px);
 }
 
 .folderCardRail:hover,
 .folderCardRail[data-open] {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
+  border-color: var(--border);
+  background: color-mix(in oklab, var(--surface-muted) 72%, var(--surface));
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
 .folderCoverBtn {
