@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -7,9 +6,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
   type MouseEvent,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
-  type RefObject,
   type UIEvent,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -94,128 +91,6 @@ const fadeSwap = {
 };
 
 type ActsTab = "acts" | "projects";
-
-/** Thin track + thumb under a horizontal rail; drag the thumb (or track) to scroll. */
-function ActsRailScrubber({
-  listRef,
-  label,
-}: {
-  listRef: RefObject<HTMLUListElement | null>;
-  label: string;
-}) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ pointerId: number; startX: number; startScroll: number } | null>(null);
-  const [metrics, setMetrics] = useState({ ratio: 1, offset: 0, overflow: false });
-  const [dragging, setDragging] = useState(false);
-
-  const sync = useCallback(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    const overflow = scrollWidth > clientWidth + 1;
-    const ratio = overflow ? clientWidth / scrollWidth : 1;
-    const maxScroll = Math.max(1, scrollWidth - clientWidth);
-    const travel = Math.max(0, 1 - ratio);
-    const offset = overflow ? (scrollLeft / maxScroll) * travel : 0;
-    setMetrics({ ratio, offset, overflow });
-  }, [listRef]);
-
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    sync();
-    const ro = new ResizeObserver(() => sync());
-    ro.observe(el);
-    el.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
-    return () => {
-      ro.disconnect();
-      el.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
-    };
-  }, [listRef, sync]);
-
-  const scrollFromClientX = (clientX: number) => {
-    const el = listRef.current;
-    const track = trackRef.current;
-    if (!el || !track || !metrics.overflow) return;
-    const rect = track.getBoundingClientRect();
-    const travelPx = rect.width * (1 - metrics.ratio);
-    if (travelPx <= 0) return;
-    const thumbCenter = clientX - rect.left - (rect.width * metrics.ratio) / 2;
-    const t = Math.min(1, Math.max(0, thumbCenter / travelPx));
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    el.scrollLeft = t * maxScroll;
-  };
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!metrics.overflow || event.button !== 0) return;
-    const el = listRef.current;
-    if (!el) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDragging(true);
-    scrollFromClientX(event.clientX);
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startScroll: el.scrollLeft,
-    };
-  };
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    const el = listRef.current;
-    const track = trackRef.current;
-    if (!drag || drag.pointerId !== event.pointerId || !el || !track) return;
-    const { scrollWidth, clientWidth } = el;
-    const ratio = clientWidth / Math.max(1, scrollWidth);
-    const travelPx = track.getBoundingClientRect().width * Math.max(0, 1 - ratio);
-    if (travelPx <= 0) return;
-    const maxScroll = scrollWidth - clientWidth;
-    const delta = ((event.clientX - drag.startX) / travelPx) * maxScroll;
-    el.scrollLeft = drag.startScroll + delta;
-  };
-
-  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    setDragging(false);
-    try {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    } catch {
-      /* already released */
-    }
-  };
-
-  return (
-    <div
-      ref={trackRef}
-      className={styles.actsScrub}
-      role="scrollbar"
-      aria-label={label}
-      aria-orientation="horizontal"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(metrics.offset * 100)}
-      data-overflow={metrics.overflow ? "true" : "false"}
-      data-dragging={dragging ? "true" : "false"}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-    >
-      <span className={styles.actsScrubTrack} aria-hidden="true" />
-      <span
-        className={styles.actsScrubThumb}
-        aria-hidden="true"
-        style={{
-          width: `${metrics.ratio * 100}%`,
-          left: `${metrics.offset * 100}%`,
-        }}
-      />
-    </div>
-  );
-}
 
 const ACTS_COPY = {
   zh: {
@@ -364,11 +239,9 @@ export function HomePage() {
   const actSlots = actCarousel ? ACTS_PAGE_SIZE : Math.max(2, ACTIVITIES.length);
   const actPageCount = actCarousel ? Math.ceil(ACTIVITIES.length / ACTS_PAGE_SIZE) : 1;
   const actsRef = useRef<HTMLUListElement>(null);
-  const projectsRef = useRef<HTMLUListElement>(null);
   const [actIndex, setActIndex] = useState(0);
   const [actPaused, setActPaused] = useState(false);
   const [actsTab, setActsTab] = useState<ActsTab>("acts");
-  const activeActsRailRef = actsTab === "acts" ? actsRef : projectsRef;
   const actsCopy = ACTS_COPY[lang];
   const workspace = useWorkspace();
   const extraFiles = useExtraFiles();
@@ -586,7 +459,6 @@ export function HomePage() {
             })}
           </ul>
           <ul
-            ref={projectsRef}
             className={styles.actsList}
             data-active={actsTab === "projects"}
             inert={actsTab !== "projects"}
@@ -639,11 +511,6 @@ export function HomePage() {
             )}
           </ul>
         </div>
-        <ActsRailScrubber
-          key={actsTab}
-          listRef={activeActsRailRef}
-          label={lang === "zh" ? "横向滑动指示器" : "Horizontal scroll indicator"}
-        />
       </section>
       )}
 

@@ -3341,57 +3341,6 @@
   transition: none;
 }
 
-/* Thin draggable scrubber under the active rail. */
-.actsScrub {
-  --scrub-h: 3px;
-  --scrub-thumb: color-mix(in oklab, var(--foreground) 38%, transparent);
-  --scrub-track: color-mix(in oklab, var(--foreground) 12%, transparent);
-  position: relative;
-  height: 14px;
-  margin-top: 2px;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.actsScrub[data-overflow="false"] {
-  cursor: default;
-  pointer-events: none;
-  opacity: 0.45;
-}
-
-.actsScrub[data-dragging="true"] {
-  cursor: grabbing;
-}
-
-.actsScrubTrack {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: var(--scrub-h);
-  translate: 0 -50%;
-  border-radius: 999px;
-  background: var(--scrub-track);
-}
-
-.actsScrubThumb {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  height: var(--scrub-h);
-  min-width: 28px;
-  translate: 0 -50%;
-  border-radius: 999px;
-  background: var(--scrub-thumb);
-  pointer-events: none;
-}
-
-.actsScrub:hover .actsScrubThumb,
-.actsScrub[data-dragging="true"] .actsScrubThumb {
-  background: color-mix(in oklab, var(--foreground) 55%, transparent);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .actsStage > .actsList,
   .actsStage > .actsList[data-active="false"] {
