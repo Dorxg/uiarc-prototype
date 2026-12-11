@@ -745,9 +745,32 @@
   place-items: center;
   width: 168px;
   height: 168px;
+  margin: 0;
+  padding: 0;
   border: 1px dashed var(--border);
   border-radius: var(--radius-panel);
   background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.zhQr:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+.zhQr:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.zhQr:disabled {
+  cursor: wait;
+  opacity: 0.72;
 }
 
 .zhQrMark {

@@ -427,22 +427,18 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: LoginDialogProps
 
               {!narrow && zhMode === "wechat" ? (
                 <div className={styles.zhWechat} role="tabpanel">
-                  <div className={styles.zhQr} aria-hidden="true">
-                    <span className={styles.zhQrMark}>
-                      <UseAnimIcon name="messaging-message-circle" size={28} hoverPlay={false} />
-                    </span>
-                  </div>
-                  <p>{L.wechatHint}</p>
-                  <Button
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="md"
-                    className={styles.submit}
+                    className={styles.zhQr}
+                    aria-label={L.tabWechat}
                     disabled={busy}
                     onClick={() => onSocial("wechat")}
                   >
-                    {L.tabWechat}
-                  </Button>
+                    <span className={styles.zhQrMark} aria-hidden="true">
+                      <UseAnimIcon name="messaging-message-circle" size={28} hoverPlay={false} />
+                    </span>
+                  </button>
+                  <p>{L.wechatHint}</p>
                   <p id={descId} className={`${styles.lead} ${styles.leadUnderSubmit}`}>
                     {L.autoRegister}
                   </p>
