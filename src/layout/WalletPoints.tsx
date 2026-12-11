@@ -33,6 +33,7 @@ export const CREDIT_RECORDS: CreditRecord[] = [
 const COPY = {
   zh: {
     remaining: "剩余积分",
+    modelCredits: "专属模型积分",
     recent: "最近消耗记录",
     quick: "快捷充值",
     credits: "积分",
@@ -42,6 +43,7 @@ const COPY = {
   },
   en: {
     remaining: "Credits left",
+    modelCredits: "Model credits",
     recent: "Recent activity",
     quick: "Quick top-up",
     credits: "credits",
@@ -52,6 +54,8 @@ const COPY = {
 };
 
 export const WALLET_BALANCE = "19,000";
+/** Prototype: exclusive model credits shown next to remaining balance. */
+export const WALLET_MODEL_CREDITS = "3,600";
 
 const PREVIEW = 5;
 
@@ -63,7 +67,16 @@ export const CREDIT_PACKS = [
 ];
 
 /** Top-bar credit balance: hovering (or focusing) it previews the balance and the latest records. */
-export function WalletPoints({ points, ariaLabel }: { points: string; ariaLabel: string }) {
+export function WalletPoints({
+  points,
+  modelPoints = WALLET_MODEL_CREDITS,
+  ariaLabel,
+}: {
+  points: string;
+  /** Exclusive model credits shown beside remaining balance. */
+  modelPoints?: string;
+  ariaLabel: string;
+}) {
   const { locale } = useLocale();
   const lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
@@ -87,6 +100,9 @@ export function WalletPoints({ points, ariaLabel }: { points: string; ariaLabel:
 
   const rows = expanded ? CREDIT_RECORDS : CREDIT_RECORDS.slice(0, PREVIEW);
   const format = new Intl.NumberFormat(locale);
+  const chipAria =
+    ariaLabel ||
+    `${copy.remaining} ${points}，${copy.modelCredits} ${modelPoints}`;
 
   return (
     <Popover.Root
@@ -101,14 +117,23 @@ export function WalletPoints({ points, ariaLabel }: { points: string; ariaLabel:
         <Link
           className={appStyles.walletPoints}
           to="/points"
-          aria-label={ariaLabel}
+          aria-label={chipAria}
           onPointerEnter={show}
           onPointerLeave={hide}
           onFocus={show}
           onBlur={hide}
         >
           <UseAnimIcon name="money-coins" size={16} aria-hidden="true" />
-          <span>{points}</span>
+          <span className={appStyles.walletPointsStack}>
+            <span className={appStyles.walletPointsRow}>
+              <span className={appStyles.walletPointsLabel}>{copy.remaining}</span>
+              <span className={appStyles.walletPointsValue}>{points}</span>
+            </span>
+            <span className={appStyles.walletPointsRow}>
+              <span className={appStyles.walletPointsLabel}>{copy.modelCredits}</span>
+              <span className={appStyles.walletPointsValue}>{modelPoints}</span>
+            </span>
+          </span>
         </Link>
       </Popover.Anchor>
       <Popover.Portal>
@@ -124,9 +149,15 @@ export function WalletPoints({ points, ariaLabel }: { points: string; ariaLabel:
           onPointerEnter={show}
           onPointerLeave={hide}
         >
-          <div className={styles.balance}>
-            <span className={styles.balanceLabel}>{copy.remaining}</span>
-            <strong className={styles.balanceValue}>{points}</strong>
+          <div className={styles.balanceGrid}>
+            <div className={styles.balance}>
+              <span className={styles.balanceLabel}>{copy.remaining}</span>
+              <strong className={styles.balanceValue}>{points}</strong>
+            </div>
+            <div className={styles.balance}>
+              <span className={styles.balanceLabel}>{copy.modelCredits}</span>
+              <strong className={styles.balanceValue}>{modelPoints}</strong>
+            </div>
           </div>
 
           <h3 className={styles.heading}>{copy.quick}</h3>

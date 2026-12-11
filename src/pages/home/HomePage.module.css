@@ -3306,10 +3306,21 @@
   }
 }
 
-/* Title sits right under the cover (normal 8px gap); any spare height stays empty below the card. */
+/* Acts cards: size to content (no stretch padding under the title). Projects still fill. */
+.actsStage > .actsList:first-child > .actsItem {
+  align-self: start;
+}
+
 .actsStage > .actsList > .actsItem > .act {
   align-content: start;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.actsStage > .actsList:not(:first-child) > .actsItem > .act,
+.actsStage > .actsList:not(:first-child) > .actsItem > :global([class*="folderCard"]) {
   flex: 1 1 auto;
+  width: 100%;
 }
 
 .actsStage > .actsList[data-active="false"] {
