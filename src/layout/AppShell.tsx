@@ -210,10 +210,10 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
     "": undefined,
     // 首页 is merged into this group: its row (创作) acts as the group header.
     create: undefined,
-    // 我的 is a plain divider rather than a text title.
+    // 我的 has no title (plain list under 创作).
     mine: undefined,
-    // 发现 is a plain divider too.
-    learn: undefined,
+    // 发现 shows a text section label above 学院 / 赛事 / 生态.
+    learn: t.group.learn,
   };
   const groupSource = {
     "": "",
@@ -245,7 +245,7 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
     if (!rows.length) continue;
     sections.push({
       title: groupTitle[key],
-      divider: key === "learn" || undefined,
+      divider: undefined,
       items: rows.map(
         (page): SidebarNavItem => ({
           id: page.id,
