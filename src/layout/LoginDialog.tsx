@@ -251,6 +251,12 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: LoginDialogProps
 
   const onSocial = (id: string) => {
     const identity = `${id}@vistap.local`;
+    // Prototype WeChat QR: click signs in immediately (no beta-code gate).
+    if (id === "wechat") {
+      registerAccount(identity);
+      void finish(identity);
+      return;
+    }
     if (pending === identity) {
       completeNewAccount(identity);
       return;

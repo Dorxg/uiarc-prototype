@@ -1767,7 +1767,7 @@
 
   .feedTitleRow :global(a),
   .feedTitleRow :global(button) {
-    padding-bottom: 4px;
+    padding-block: 6px;
   }
 
   .orderGrid,

@@ -62,7 +62,7 @@
 }
 
 .wrap[data-embedded="true"] .link {
-  padding: 4px 0 8px;
+  padding: 6px 0;
   border-radius: 0;
   font-size: 0.9375rem;
   font-weight: 500;
