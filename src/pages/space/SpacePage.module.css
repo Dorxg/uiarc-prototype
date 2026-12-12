@@ -455,20 +455,20 @@
 .folderFileBadge {
   display: inline-block;
   max-width: 100%;
-  padding: 6px 11px 5px;
+  padding: 5px 10px 4px;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, white 12%, transparent);
+  border: 1px solid color-mix(in oklab, white 10%, transparent);
   border-radius: 999px;
-  background: color-mix(in oklab, #12141a 78%, transparent);
+  background: color-mix(in oklab, #2a2b30 78%, transparent);
   box-shadow:
-    0 6px 16px color-mix(in oklab, black 36%, transparent),
-    inset 0 1px 0 color-mix(in oklab, white 14%, transparent);
-  backdrop-filter: blur(10px) saturate(1.1);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    0 8px 18px color-mix(in oklab, black 42%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 10%, transparent);
+  backdrop-filter: blur(12px) saturate(1.05);
+  -webkit-backdrop-filter: blur(12px) saturate(1.05);
   color: color-mix(in oklab, white 92%, transparent);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -476,15 +476,15 @@
 }
 
 .folderCreditBadge[data-mode="独立额度"] {
-  border-color: color-mix(in oklab, white 14%, transparent);
-  background: color-mix(in oklab, #10131a 82%, transparent);
+  border-color: color-mix(in oklab, white 10%, transparent);
+  background: color-mix(in oklab, #2c2d32 82%, transparent);
   color: color-mix(in oklab, white 94%, transparent);
 }
 
 .folderCreditBadge[data-mode="团队共享积分"] {
-  border-color: color-mix(in oklab, white 10%, transparent);
-  background: color-mix(in oklab, #161922 76%, transparent);
-  color: color-mix(in oklab, white 78%, transparent);
+  border-color: color-mix(in oklab, white 8%, transparent);
+  background: color-mix(in oklab, #141820 74%, transparent);
+  color: color-mix(in oklab, white 80%, transparent);
 }
 
 /*
