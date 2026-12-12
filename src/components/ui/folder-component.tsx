@@ -46,7 +46,7 @@ function isOverflowSheet(sheet: FolderSheet): sheet is FolderOverflow {
 }
 
 const PAPER = {
-  cardFill: "#F2F2F4",
+  cardFill: "#E9E9ED",
   cardStroke: "#E4E4E8",
   cardLineFill: "#D2D2D6",
   cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",
@@ -110,7 +110,7 @@ function themeFromAccent(mode: "dark" | "light"): Theme {
       "inset 0 -12px 22px rgba(0,0,0,0.34)",
     ].join(", "),
     /* Cool milky wash — keep flap grayscale; do not tint with accent. */
-    flapFill: "rgba(196,204,218,0.2)",
+    flapFill: "rgba(168,176,190,0.14)",
     flapStroke: "rgba(255,255,255,0.62)",
     ...PAPER,
   };
@@ -189,8 +189,8 @@ function fanPose(index: number, total: number, maxLift: number) {
   return {
     rest: {
       x: side * 0.35 - t * side * 0.85,
-      y: -6 - t * 7,
-      rotate: 3 - t * 6,
+      y: -4 - t * 5,
+      rotate: 2 - t * 4,
       scale: 1,
     },
     hover: {
@@ -219,12 +219,12 @@ function glassFaceBackground(mode: "dark" | "light", flapFill: string): string {
   }
 
   return [
-    /* Bright center bloom — the mock’s milky hotspot. */
-    "radial-gradient(112% 88% at 38% 24%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.18) 34%, rgba(255,255,255,0.04) 58%, transparent 74%)",
-    /* Diagonal glass sheen from top-left rim. */
-    "linear-gradient(128deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 32%, transparent 64%)",
-    /* Soft top highlight → cooler mid → slight floor shade (keeps papers readable). */
-    "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 42%, rgba(18,20,26,0.18) 78%, rgba(12,14,18,0.28) 100%)",
+    /* Soft milky hotspot — bright enough to read as glass, not a white plate. */
+    "radial-gradient(108% 86% at 38% 26%, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.07) 36%, rgba(255,255,255,0.015) 58%, transparent 74%)",
+    /* Diagonal rim sheen from top-left. */
+    "linear-gradient(128deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 34%, transparent 66%)",
+    /* Cool mid-gray frost veil — target ~L130–140 like banner.pj. */
+    "linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(30,32,38,0.28) 32%, rgba(16,18,24,0.4) 64%, rgba(10,12,16,0.48) 100%)",
     flapFill,
   ].join(", ");
 }
@@ -393,14 +393,14 @@ const FolderComponent = ({
               style={{
                 clipPath: `path('${FLAP_PATH}')`,
                 WebkitClipPath: `path('${FLAP_PATH}')`,
-                backdropFilter: darkGlass ? "blur(14px) saturate(1.06)" : "blur(16px) saturate(1.12)",
-                WebkitBackdropFilter: darkGlass ? "blur(14px) saturate(1.06)" : "blur(16px) saturate(1.12)",
+                backdropFilter: darkGlass ? "blur(12px) saturate(1.04)" : "blur(16px) saturate(1.12)",
+                WebkitBackdropFilter: darkGlass ? "blur(12px) saturate(1.04)" : "blur(16px) saturate(1.12)",
                 background: glassFaceBackground(documentTheme, theme.flapFill),
                 boxShadow: darkGlass
                   ? [
-                      "inset 0 1px 0 rgba(255,255,255,0.42)",
-                      "inset 1px 0 0 rgba(255,255,255,0.14)",
-                      "inset 0 -18px 28px rgba(0,0,0,0.14)",
+                      "inset 0 1px 0 rgba(255,255,255,0.34)",
+                      "inset 1px 0 0 rgba(255,255,255,0.12)",
+                      "inset 0 -18px 28px rgba(0,0,0,0.18)",
                     ].join(", ")
                   : [
                       "inset 0 1px 0 rgba(255,255,255,0.7)",
@@ -476,7 +476,9 @@ const Card = ({
   item: FolderItem | null;
   more?: number;
 }) => {
-  const darkPaper = theme.cardFill.toLowerCase() !== "#f2f2f4";
+  const darkPaper = !["#f2f2f4", "#e9e9ed", "#f0f0f2", "#f1f1f1"].includes(
+    theme.cardFill.toLowerCase(),
+  );
   const ink = darkPaper ? "#f5f5f5" : "#1a1a1a";
   const muted = darkPaper ? "rgba(245,245,245,0.62)" : "#737373";
   const rule = darkPaper ? "rgba(245,245,245,0.18)" : "#e5e5e5";
