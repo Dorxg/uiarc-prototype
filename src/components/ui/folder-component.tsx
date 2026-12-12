@@ -43,26 +43,26 @@ function isOverflowSheet(sheet: FolderSheet): sheet is FolderOverflow {
 }
 
 const PAPER = {
-  /* Slightly muted so frosted glass composites near mid-gray like the mock. */
-  cardFill: "#E8E8EA",
-  cardStroke: "#D6D6D8",
-  cardLineFill: "#C4C4C6",
+  /* Soft gray sheets so frosted glass reads paper edges like the mock. */
+  cardFill: "#E6E6E8",
+  cardStroke: "#D2D2D4",
+  cardLineFill: "#C0C0C2",
   cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",
 } as const;
 
 const themes = {
   black: {
-    backFill: "#18191e",
+    backFill: "#1a1b20",
     backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.37 0",
     backInsetShadow: [
-      "0 24px 52px rgba(0,0,0,0.58)",
-      "0 0 0 1px rgba(255,255,255,0.07)",
-      "inset 0 0 16px 2px rgba(255,255,255,0.1)",
+      "0 20px 44px rgba(0,0,0,0.55)",
+      "0 0 0 1px rgba(255,255,255,0.08)",
+      "inset 0 0 14px 2px rgba(255,255,255,0.08)",
       "inset 0 1px 0 rgba(255,255,255,0.2)",
     ].join(", "),
-    flapFill: "#e8ebf2",
-    flapFillOpacity: 0.16,
-    flapStroke: "rgba(255,255,255,0.48)",
+    flapFill: "#b8bec9",
+    flapFillOpacity: 0.2,
+    flapStroke: "rgba(255,255,255,0.5)",
     flapInsetColor: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0",
     ...PAPER,
   },
@@ -82,42 +82,40 @@ const themes = {
 } as const;
 
 /**
- * Accent folder — match the product glass mock: charcoal body + milky frosted flap.
- * Keep accent influence tiny so the face stays grayscale glass, not a tinted plate.
+ * Product mock: charcoal body + milky frosted flap (grayscale glass, not accent-tinted).
+ * Accent tint only whispers into the back panel so colour pickers still register.
  */
 function themeFromAccent(mode: "dark" | "light"): Theme {
   if (mode === "light") {
     return {
-      backFill: "color-mix(in oklab, var(--folder-accent, var(--accent)) 12%, #e6e7eb 88%)",
+      backFill: "color-mix(in oklab, var(--folder-accent, var(--accent)) 10%, #e8e8ea 90%)",
       backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0",
       backInsetShadow: [
-        "0 18px 40px rgba(15, 18, 28, 0.16)",
-        "0 2px 0 rgba(255,255,255,0.7)",
+        "0 18px 40px rgba(15, 18, 28, 0.14)",
         "inset 0 1px 0 rgba(255,255,255,0.78)",
         "inset 0 0 14px 2px rgba(255,255,255,0.42)",
       ].join(", "),
       flapFill: "#ffffff",
-      flapFillOpacity: 0.38,
-      flapStroke: "rgba(255,255,255,0.85)",
+      flapFillOpacity: 0.36,
+      flapStroke: "rgba(255,255,255,0.9)",
       flapInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.14 0",
       ...PAPER,
     };
   }
 
-  /* Reference glass composites to ~#8d mid-gray — tone white papers with a cool wash. */
   return {
-    backFill: "color-mix(in oklab, #1c1d22 96%, var(--folder-accent, var(--accent)) 4%)",
+    backFill: "color-mix(in oklab, #1a1b20 97%, var(--folder-accent, var(--accent)) 3%)",
     backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0",
     backInsetShadow: [
-      "0 24px 52px rgba(0,0,0,0.58)",
+      "0 20px 44px rgba(0,0,0,0.55)",
       "0 0 0 1px rgba(255,255,255,0.08)",
-      "inset 0 1px 0 rgba(255,255,255,0.18)",
-      "inset 0 0 16px 2px rgba(255,255,255,0.06)",
-      "inset 0 -18px 30px rgba(0,0,0,0.4)",
+      "inset 0 1px 0 rgba(255,255,255,0.2)",
+      "inset 0 0 14px 2px rgba(255,255,255,0.06)",
+      "inset 0 -14px 26px rgba(0,0,0,0.36)",
     ].join(", "),
-    flapFill: "#c5c9d4",
-    flapFillOpacity: 0.12,
-    flapStroke: "rgba(255,255,255,0.4)",
+    flapFill: "#b8bec9",
+    flapFillOpacity: 0.2,
+    flapStroke: "rgba(255,255,255,0.5)",
     flapInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.1 0",
     ...PAPER,
   };
@@ -194,12 +192,12 @@ function fanPose(index: number, total: number, maxLift: number) {
   const side = Math.min(maxLift * 0.75, 42);
   const hoverLift = maxLift * (0.5 + t * 0.18);
   const openLift = maxLift * (0.72 + t * 0.2);
-  /* Rest: tight stack peeking above the tab — matches the glass mock. */
+  /* Rest: clear stagger so sheet silhouettes survive under frost (mock). */
   return {
     rest: {
-      x: side * 0.45 - t * side * 0.9,
-      y: -10 - t * 8,
-      rotate: 4 - t * 8,
+      x: side * 0.65 - t * side * 1.3,
+      y: -11 - t * 11,
+      rotate: 6 - t * 11,
       scale: 1,
     },
     hover: {
@@ -240,13 +238,14 @@ const FolderComponent = ({
   const glassSheen =
     documentTheme === "light"
       ? [
-          "linear-gradient(125deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.28) 42%, rgba(255,255,255,0.06) 78%, transparent 100%)",
-          "linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 52%, rgba(255,255,255,0.04) 100%)",
+          "radial-gradient(120% 90% at 42% 28%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.2) 42%, transparent 70%)",
+          "linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.12) 55%, rgba(255,255,255,0.04) 100%)",
         ].join(", ")
       : [
-          /* Soft rim light — charcoal veil below handles mid-gray composite. */
-          "linear-gradient(128deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.1) 28%, transparent 60%)",
-          "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 40%, transparent 72%)",
+          /* Soft rim + light center — cool glass wash, not a white plate. */
+          "radial-gradient(105% 85% at 36% 26%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 42%, transparent 70%)",
+          "linear-gradient(128deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.05) 38%, transparent 70%)",
+          "linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(20,22,28,0.12) 55%, rgba(10,12,16,0.2) 100%)",
         ].join(", ");
   const scale = sizeScales[size];
   const room = FAN_ROOM[size];
@@ -381,18 +380,18 @@ const FolderComponent = ({
               height: 241,
               /* No CSS `filter` here — it kills backdrop-filter on the glass face. */
             }}
-            /* Rest nearly closed — frosted face covers the stack like the mock. */
-            animate={{ rotateX: isOpen ? -40 : isHovered ? -28 : -6 }}
+            /* Rest nearly closed so frosted glass covers the stack like the mock. */
+            animate={{ rotateX: isOpen ? -40 : isHovered ? -28 : -7 }}
             transition={FLAP_SPRING}
           >
-            {/* Frosted glass: blur layer + separate charcoal veil (keeps mock mid-gray). */}
+            {/* Milky frosted flap — match product mock glass (papers read through). */}
             <div
               className="absolute inset-0"
               style={{
                 clipPath: `path('${FLAP_PATH}')`,
                 WebkitClipPath: `path('${FLAP_PATH}')`,
-                backdropFilter: "blur(18px) saturate(1.02)",
-                WebkitBackdropFilter: "blur(18px) saturate(1.02)",
+                backdropFilter: "blur(12px) saturate(1.04)",
+                WebkitBackdropFilter: "blur(12px) saturate(1.04)",
                 background: [
                   glassSheen,
                   `color-mix(in oklab, ${theme.flapFill} ${Math.round(theme.flapFillOpacity * 100)}%, transparent)`,
@@ -415,17 +414,17 @@ const FolderComponent = ({
                   }}
                 />
               ) : null}
-              {/* Veil sits above blur so white paper glow composites to ~#8d. */}
+              {/* Tone paper glow to ~mid-gray frost like the product mock. */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
                 style={{
                   zIndex: 1,
                   background:
-                    "linear-gradient(180deg, rgba(30,32,38,0.18) 0%, rgba(22,24,30,0.34) 48%, rgba(18,20,26,0.4) 100%)",
+                    "linear-gradient(180deg, rgba(28,30,36,0.16) 0%, rgba(20,22,28,0.3) 50%, rgba(14,16,22,0.38) 100%)",
                   boxShadow: [
                     "inset 0 1px 0 rgba(255,255,255,0.3)",
-                    "inset 0 -18px 30px rgba(0,0,0,0.16)",
+                    "inset 0 -20px 32px rgba(0,0,0,0.16)",
                   ].join(", "),
                 }}
               />
@@ -485,7 +484,7 @@ const Card = ({
   more?: number;
 }) => {
   /* White folders use dark paper sheets — flip ink for contrast. */
-  const darkPaper = !["#f6f6f7", "#e8e8ea", "#f1f1f1"].includes(theme.cardFill.toLowerCase());
+  const darkPaper = !["#f1f1f1", "#e6e6e8"].includes(theme.cardFill.toLowerCase());
   const ink = darkPaper ? "#f5f5f5" : "#1a1a1a";
   const muted = darkPaper ? "rgba(245,245,245,0.62)" : "#737373";
   const rule = darkPaper ? "rgba(245,245,245,0.18)" : "#e5e5e5";

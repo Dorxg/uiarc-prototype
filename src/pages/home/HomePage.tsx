@@ -15,7 +15,8 @@ import LiquidGlass from "@/ApexUI-Kit/LiquidGlass/LiquidGlass";
 import { Icon } from "@/components/Icon";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { useWorkspace } from "@/pages/space/useWorkspace";
-import { ProjectFolderCard } from "@/pages/space/ProjectFolderCard";
+import { type FileKind } from "@/pages/space/spaceData";
+import { allProjectFiles, useExtraFiles } from "@/pages/space/spaceFileStore";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
@@ -30,6 +31,7 @@ import { MarketingComposer } from "./MarketingComposer";
 import { FilmComposer } from "./FilmComposer";
 import { DesktopCreateHint } from "./DesktopCreateHint";
 import { JumpTvFeed } from "./JumpTvFeed";
+import { RecentFileCard } from "./RecentFileCard";
 import styles from "./HomePage.module.css";
 
 /** Phone chrome + Duo inner landscape — creation flows belong on desktop. */
@@ -102,8 +104,9 @@ const ACTS_COPY = {
       { tag: "项目", title: "文件可移交成员", when: "昨天", href: "/space" },
       { tag: "画布", title: "分镜批量出图", when: "3 天前", href: "/canvas" },
     ],
-    emptyTitle: "还没有项目，去新建一个",
+    emptyTitle: "还没有文件，去项目里新建",
     emptyMeta: "进入项目资源",
+    fileKinds: { episode: "剧集", canvas: "画布", short: "短视频", script: "剧本" } as Record<FileKind, string>,
     newBadge: "新上线",
     ago: (min: number) =>
       min < 1 ? "刚刚" : min < 60 ? `${min} 分钟前` : min < 1440 ? `${Math.floor(min / 60)} 小时前` : `${Math.floor(min / 1440)} 天前`,
@@ -119,8 +122,9 @@ const ACTS_COPY = {
       { tag: "Projects", title: "Hand over files", when: "Yesterday", href: "/space" },
       { tag: "Canvas", title: "Batch storyboard images", when: "3 d ago", href: "/canvas" },
     ],
-    emptyTitle: "No projects yet — create one",
+    emptyTitle: "No files yet — create one in a project",
     emptyMeta: "Open Project assets",
+    fileKinds: { episode: "Episode", canvas: "Canvas", short: "Short", script: "Script" } as Record<FileKind, string>,
     newBadge: "New",
     ago: (min: number) =>
       min < 1 ? "Just now" : min < 60 ? `${min} min ago` : min < 1440 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} d ago`,
@@ -240,11 +244,13 @@ export function HomePage() {
   const [actsTab, setActsTab] = useState<ActsTab>("projects");
   const actsCopy = ACTS_COPY[lang];
   const workspace = useWorkspace();
-  /* Home「最近项目」: glass project folders (same card as 项目资源 / banner.pj mock). */
-  const recentProjects = useMemo(
-    () => [...workspace.projects].sort((a, b) => a.editedMin - b.editedMin).slice(0, 10),
-    [workspace.projects],
-  );
+  const extraFiles = useExtraFiles();
+  const recentFiles = useMemo(() => {
+    const rows = workspace.projects.flatMap((project) =>
+      allProjectFiles(project, extraFiles).map((file) => ({ project, file })),
+    );
+    return rows.sort((a, b) => a.file.editedMin - b.file.editedMin).slice(0, 10);
+  }, [workspace.projects, extraFiles]);
   const carouselOn = actsTab === "acts" && actPageCount > 1;
 
   useEffect(() => {
@@ -459,9 +465,9 @@ export function HomePage() {
             className={styles.actsList}
             data-active={actsTab === "projects"}
             inert={actsTab !== "projects"}
-            style={{ "--rail-count": Math.min(5, Math.max(2, recentProjects.length || 1)) } as CSSProperties}
+            style={{ "--rail-count": Math.min(5, Math.max(2, recentFiles.length || 1)) } as CSSProperties}
           >
-            {recentProjects.length === 0 ? (
+            {recentFiles.length === 0 ? (
               <li className={styles.actsItem}>
                 <Link className={styles.act} to="/space">
                   <span className={`${styles.actMedia} ${styles.actFileMedia}`}>
@@ -475,9 +481,9 @@ export function HomePage() {
                 </Link>
               </li>
             ) : (
-              recentProjects.map((project) => (
-                <li key={project.id} className={styles.actsItem}>
-                  <ProjectFolderCard project={project} lang={lang} rail />
+              recentFiles.map(({ project, file }) => (
+                <li key={file.id} className={styles.actsItem}>
+                  <RecentFileCard project={project} file={file} lang={lang} />
                 </li>
               ))
             )}
