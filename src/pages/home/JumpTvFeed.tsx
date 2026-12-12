@@ -238,7 +238,7 @@ function CardVideo({ src, poster }: { src: string; poster: string }) {
 type FeedViewerCopy = {
   detailClose: string;
   detailBack: string;
-  detailPlays: string;
+  detailShare: string;
   detailLikes: string;
   detailRemakeHint: string;
   shootSame: string;
@@ -503,7 +503,7 @@ function FeedViewer({
                 preload={Math.abs(index - active) <= 1 ? "auto" : "metadata"}
               />
               <div className={styles.viewerScrim} aria-hidden="true" />
-              <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailPlays}`}>
+              <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailShare}`}>
                 <li>
                   <button
                     type="button"
@@ -526,11 +526,17 @@ function FeedViewer({
                   </button>
                 </li>
                 <li>
-                  <b>{playsFormat.format(item.plays)}</b>
-                  <span className={styles.viewerStatIcon} aria-hidden="true">
-                    <Icon name="playback-play" size={22} />
-                  </span>
-                  <span>{h.detailPlays}</span>
+                  <button
+                    type="button"
+                    className={styles.viewerLike}
+                    aria-label={`${h.detailShare} · ${item.title}`}
+                  >
+                    <b>{playsFormat.format(item.plays)}</b>
+                    <span className={styles.viewerStatIcon} aria-hidden="true">
+                      <Icon name="tools-share" size={22} />
+                    </span>
+                    <span>{h.detailShare}</span>
+                  </button>
                 </li>
               </ul>
               <div className={styles.viewerBody}>

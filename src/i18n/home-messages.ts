@@ -17,6 +17,7 @@ export type HomeMessages = {
   detailClose: string;
   detailBack: string;
   detailPlays: string;
+  detailShare: string;
   detailLikes: string;
   detailSource: string;
   detailRemakeHint: string;
@@ -107,6 +108,7 @@ export const HOME_ZH: HomeMessages = {
   detailClose: "关闭",
   detailBack: "返回",
   detailPlays: "播放",
+  detailShare: "分享",
   detailLikes: "点赞",
   detailSource: "原帖",
   detailRemakeHint: "打开创作工具，按这个作品做同款",
@@ -325,6 +327,7 @@ export const HOME_EN: HomeMessages = {
   detailClose: "Close",
   detailBack: "Back",
   detailPlays: "Plays",
+  detailShare: "Share",
   detailLikes: "Likes",
   detailSource: "Source",
   detailRemakeHint: "Open the create tool and remake this work",
