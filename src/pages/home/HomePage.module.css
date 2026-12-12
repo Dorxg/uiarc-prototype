@@ -2083,21 +2083,32 @@
     );
 }
 
-.viewerBody {
+.viewerDock {
   position: absolute;
   left: 0;
-  right: 72px;
+  right: 0;
   bottom: 0;
   z-index: 1;
   display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding:
+    20px
+    max(16px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.viewerBody {
+  display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding:
-    20px
-    16px
-    max(24px, env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
+  max-width: min(520px, 100%);
+  pointer-events: auto;
 }
 
 .viewerHead {
@@ -2134,18 +2145,20 @@
 }
 
 .viewerStats {
-  position: absolute;
-  right: max(12px, env(safe-area-inset-right));
-  /* Align bottom with .viewerHint (above CTA 48 + gap 12 + body pad). */
-  bottom: max(84px, calc(env(safe-area-inset-bottom) + 60px));
-  z-index: 2;
   display: flex;
+  flex: 0 0 auto;
   flex-direction: row;
-  align-items: flex-end;
-  gap: 16px;
+  align-items: center;
+  gap: 14px;
   margin: 0;
-  padding: 0;
+  padding: 8px 12px;
   list-style: none;
+  border-radius: 999px;
+  background: oklch(0% 0 0 / 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+  corner-shape: round;
 }
 
 .viewerStats li {
@@ -2361,14 +2374,22 @@
 }
 
 @media (min-width: 900px) {
-  .viewerBody {
-    max-width: 520px;
-    left: max(24px, calc(50% - 320px));
-    right: auto;
+  .viewerDock {
+    left: max(24px, calc(50% - 420px));
+    right: max(24px, calc(50% - 420px));
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .viewerDock {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .viewerStats {
-    right: max(28px, calc(50% - 420px));
+    align-self: flex-end;
   }
 }
 

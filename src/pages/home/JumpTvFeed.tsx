@@ -503,76 +503,78 @@ function FeedViewer({
                 preload={Math.abs(index - active) <= 1 ? "auto" : "metadata"}
               />
               <div className={styles.viewerScrim} aria-hidden="true" />
-              <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailShare}`}>
-                <li>
-                  <button
-                    type="button"
-                    className={styles.viewerLike}
-                    aria-pressed={likedOn}
-                    aria-label={`${likedOn ? h.unlike : h.like} · ${item.title}`}
-                    onClick={() => onToggleLike(item.title)}
-                  >
-                    <span className={styles.viewerStatIcon} aria-hidden="true">
-                      <span
-                        key={bump}
-                        className={styles.viewerLikeHeart}
-                        data-bump={bump > 0 || undefined}
-                      >
-                        <Icon name="tools-heart" size={22} />
-                      </span>
-                    </span>
-                    <span className={styles.viewerStatCopy}>
-                      <b>{playsFormat.format(likeCount)}</b>
-                      <span>{h.detailLikes}</span>
-                    </span>
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    className={styles.viewerLike}
-                    aria-label={`${h.detailShare} · ${item.title}`}
-                  >
-                    <span className={styles.viewerStatIcon} aria-hidden="true">
-                      <Icon name="tools-share" size={22} />
-                    </span>
-                    <span className={styles.viewerStatCopy}>
-                      <span>{h.detailShare}</span>
-                    </span>
-                  </button>
-                </li>
-              </ul>
-              <div className={styles.viewerBody}>
-                <div className={styles.viewerHead}>
-                  <div className={styles.cardAvatarWrap}>
-                    <LoadImage
-                      className={styles.cardAvatar}
-                      wrapClassName={styles.avatarLoad}
-                      src={item.avatar}
-                      alt=""
-                    />
-                    {item.badge ? (
-                      <FeedAvatarBadge className={styles.creatorBadge} title={h.badge[item.badge]} />
-                    ) : null}
+              <div className={styles.viewerDock}>
+                <div className={styles.viewerBody}>
+                  <div className={styles.viewerHead}>
+                    <div className={styles.cardAvatarWrap}>
+                      <LoadImage
+                        className={styles.cardAvatar}
+                        wrapClassName={styles.avatarLoad}
+                        src={item.avatar}
+                        alt=""
+                      />
+                      {item.badge ? (
+                        <FeedAvatarBadge className={styles.creatorBadge} title={h.badge[item.badge]} />
+                      ) : null}
+                    </div>
+                    <p className={styles.viewerMeta}>
+                      <span>{item.author}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{h.chip[item.chip] ?? item.chip}</span>
+                    </p>
                   </div>
-                  <p className={styles.viewerMeta}>
-                    <span>{item.author}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{h.chip[item.chip] ?? item.chip}</span>
-                  </p>
+                  <h2
+                    id={index === active ? "feed-detail-title" : undefined}
+                    className={styles.viewerTitle}
+                  >
+                    {item.title}
+                  </h2>
+                  <p className={styles.viewerHint}>{h.detailRemakeHint}</p>
+                  <div className={styles.viewerActions}>
+                    <Link className={styles.viewerPrimary} to={item.href} onClick={onClose}>
+                      {actionLabel}
+                    </Link>
+                  </div>
                 </div>
-                <h2
-                  id={index === active ? "feed-detail-title" : undefined}
-                  className={styles.viewerTitle}
-                >
-                  {item.title}
-                </h2>
-                <p className={styles.viewerHint}>{h.detailRemakeHint}</p>
-                <div className={styles.viewerActions}>
-                  <Link className={styles.viewerPrimary} to={item.href} onClick={onClose}>
-                    {actionLabel}
-                  </Link>
-                </div>
+                <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailShare}`}>
+                  <li>
+                    <button
+                      type="button"
+                      className={styles.viewerLike}
+                      aria-pressed={likedOn}
+                      aria-label={`${likedOn ? h.unlike : h.like} · ${item.title}`}
+                      onClick={() => onToggleLike(item.title)}
+                    >
+                      <span className={styles.viewerStatIcon} aria-hidden="true">
+                        <span
+                          key={bump}
+                          className={styles.viewerLikeHeart}
+                          data-bump={bump > 0 || undefined}
+                        >
+                          <Icon name="tools-heart" size={22} />
+                        </span>
+                      </span>
+                      <span className={styles.viewerStatCopy}>
+                        <b>{playsFormat.format(likeCount)}</b>
+                        <span>{h.detailLikes}</span>
+                      </span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className={styles.viewerLike}
+                      aria-label={`${h.detailShare} · ${item.title}`}
+                    >
+                      <span className={styles.viewerStatIcon} aria-hidden="true">
+                        <Icon name="tools-share" size={22} />
+                      </span>
+                      <span className={styles.viewerStatCopy}>
+                        <span>{h.detailShare}</span>
+                      </span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </article>
           );
