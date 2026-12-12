@@ -239,89 +239,53 @@
   align-items: center;
 }
 
-/* Notifications + account menu docked at the sidebar's bottom-left. */
+/* Account dock on the top-bar right: avatar + name, then help + bell. */
 .accountDock {
-  display: flex;
-  flex: 1 1 100%;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  gap: 8px;
   min-width: 0;
-  padding-bottom: var(--space-3);
+  max-width: min(280px, 42vw);
 }
 
 .dockUser {
   position: relative;
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
 .dockUser > span {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
 .accountDock .dockTrigger {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   min-width: 0;
   justify-content: flex-start;
-  gap: 12px;
-  padding-right: 8px;
+  gap: 10px;
+  padding-inline: 6px 8px;
 }
 
-/* Unread count rides on the avatar; the bell itself only shows a dot. */
-
-/* Bell: bare icon pinned to the right, like the reference. */
 .accountDock .dockBell,
 .accountDock .dockBell:hover,
 .accountDock .dockBell:active {
-  margin-left: -6px; /* sits tight against the help button, which carries the auto margin */
   border-color: transparent;
   background: transparent;
   color: var(--text-muted);
 }
 
 .accountDock .dockHelp {
-  margin-left: auto;
+  flex: none;
 }
 
 .accountDock .dockBell:hover {
   color: var(--foreground);
   background: var(--surface-muted);
-}
-
-.accountDock[data-collapsed] .dockUser {
-  flex: none;
-  justify-content: center;
-  width: auto;
-}
-
-/* Collapsed: drop the expanded dock stretch/padding so the hover pill
-   centers on the avatar instead of shifting top-left in a wide hit box. */
-.accountDock[data-collapsed] .dockUser > span {
-  display: inline-flex;
-  flex: none;
-}
-
-.accountDock[data-collapsed] .dockTrigger {
-  width: auto;
-  min-width: 0;
-  justify-content: center;
-  gap: 0;
-  padding: 0;
-}
-
-.accountDock[data-collapsed] .dockBell,
-.accountDock[data-collapsed] .dockHelp {
-  margin-left: 0;
-}
-
-.accountDock[data-collapsed] {
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
 }
 
 .topbarHome .topActions {

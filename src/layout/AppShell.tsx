@@ -544,10 +544,10 @@ export function AppShell() {
     [accountMenuItems],
   );
 
-  /* Notifications + account menu. Wide screens dock them at the bottom-left of the sidebar; narrow
-     screens (drawer / rail) keep them in the top bar. The theme switch lives inside the account menu. */
+  /* Notifications + account menu live on the top-bar right. Narrow screens keep a compact
+     trigger cluster; wider screens show the full dock (avatar, name, help, bell). */
   const accountCluster = signedIn ? (
-    <div className={narrowNav ? styles.accountCluster : styles.accountDock} data-collapsed={collapsed || undefined}>
+    <div className={narrowNav ? styles.accountCluster : styles.accountDock}>
       {narrowNav ? (
         <>
           <NotificationCenter
@@ -555,7 +555,6 @@ export function AppShell() {
             label={t.top.notify}
             hideTrigger={narrowNav}
             badge="dot"
-            triggerClassName={narrowNav ? undefined : styles.dockBell}
             open={notifyOpen}
             onOpenChange={setNotifyOpen}
             onUnreadCountChange={setNotifyUnread}
@@ -568,11 +567,10 @@ export function AppShell() {
 
           <UserMenu
             user={account}
-            align={narrowNav ? "end" : "start"}
-            showName={!narrowNav && !collapsed}
-            showId={!narrowNav && !collapsed}
+            align="end"
+            showName={false}
+            showId={false}
             showChevron={false}
-            className={narrowNav ? undefined : styles.dockTrigger}
             labels={t.userMenu}
             theme={themePreference}
             onThemeChange={(next) => commitTheme(next)}
@@ -606,61 +604,59 @@ export function AppShell() {
       ) : (
         <>
           <div className={styles.dockUser}>
-              <UserMenu
-                user={account}
-                align={narrowNav ? "end" : "start"}
-                showName={!narrowNav && !collapsed}
-                showId={!narrowNav && !collapsed}
-                showChevron={false}
-                className={narrowNav ? undefined : styles.dockTrigger}
-                labels={t.userMenu}
-                theme={themePreference}
-                onThemeChange={(next) => commitTheme(next)}
-                membership={{
-                  paid: memberPaid,
-                  plan: memberPaid ? t.account.plan : t.account.planFree,
-                  planIcon: <UseAnimIcon name="tools-crown" size={16} type="duotone" aria-hidden="true" />,
-                  upgradeLabel: memberPaid ? t.account.vip : t.account.joinVip,
-                  freeHint: t.account.freeHint,
-                  onUpgrade: () => setTrialOfferOpen(true),
-                  points: {
-                    title: t.account.pointsTitle,
-                    icon: <UseAnimIcon name="money-coins" size={13} aria-hidden="true" />,
-                    total: MEMBER_POINTS_TOTAL,
-                    used: MEMBER_POINTS_USED,
-                  },
-                  expiresKey: t.account.expiresKey,
-                  expiresValue: MEMBER_EXPIRES,
-                  expiresIcon: <UseAnimIcon name="schedule-calendar" size={13} aria-hidden="true" />,
-                }}
-                items={accountMenuItems}
-                onEditName={() => setAccountOverlay("rename")}
-                tenants={tenants}
-                activeTenantId={activeTenantId}
-                onTenantChange={(tenant) => setActiveTenantId(tenant.id)}
-                dismissOnOutsidePress={false}
-                onCreateTeam={() => setAccountOverlay("createTeam")}
-                onSignOut={() => commitSignedIn(false)}
-              />
-          </div>
-            {helpItems ? <DockHelpMenu label={t.top.helpCenter} items={helpItems} className={styles.dockHelp} /> : null}
-            <NotificationCenter
-              notifications={notifications}
-              label={t.top.notify}
-              hideTrigger={narrowNav}
-              badge="dot"
-              variant="drawer"
-              triggerClassName={narrowNav ? undefined : styles.dockBell}
-              open={notifyOpen}
-              onOpenChange={setNotifyOpen}
-              onUnreadCountChange={setNotifyUnread}
-              viewLabels={{
-                all: t.notify.all,
-                unread: t.notify.unread,
-                filterAria: t.notify.filterAria,
+            <UserMenu
+              user={account}
+              align="end"
+              showName
+              showId
+              showChevron={false}
+              className={styles.dockTrigger}
+              labels={t.userMenu}
+              theme={themePreference}
+              onThemeChange={(next) => commitTheme(next)}
+              membership={{
+                paid: memberPaid,
+                plan: memberPaid ? t.account.plan : t.account.planFree,
+                planIcon: <UseAnimIcon name="tools-crown" size={16} type="duotone" aria-hidden="true" />,
+                upgradeLabel: memberPaid ? t.account.vip : t.account.joinVip,
+                freeHint: t.account.freeHint,
+                onUpgrade: () => setTrialOfferOpen(true),
+                points: {
+                  title: t.account.pointsTitle,
+                  icon: <UseAnimIcon name="money-coins" size={13} aria-hidden="true" />,
+                  total: MEMBER_POINTS_TOTAL,
+                  used: MEMBER_POINTS_USED,
+                },
+                expiresKey: t.account.expiresKey,
+                expiresValue: MEMBER_EXPIRES,
+                expiresIcon: <UseAnimIcon name="schedule-calendar" size={13} aria-hidden="true" />,
               }}
+              items={accountMenuItems}
+              onEditName={() => setAccountOverlay("rename")}
+              tenants={tenants}
+              activeTenantId={activeTenantId}
+              onTenantChange={(tenant) => setActiveTenantId(tenant.id)}
+              dismissOnOutsidePress={false}
+              onCreateTeam={() => setAccountOverlay("createTeam")}
+              onSignOut={() => commitSignedIn(false)}
             />
-
+          </div>
+          {helpItems ? <DockHelpMenu label={t.top.helpCenter} items={helpItems} className={styles.dockHelp} /> : null}
+          <NotificationCenter
+            notifications={notifications}
+            label={t.top.notify}
+            badge="dot"
+            variant="drawer"
+            triggerClassName={styles.dockBell}
+            open={notifyOpen}
+            onOpenChange={setNotifyOpen}
+            onUnreadCountChange={setNotifyUnread}
+            viewLabels={{
+              all: t.notify.all,
+              unread: t.notify.unread,
+              filterAria: t.notify.filterAria,
+            }}
+          />
         </>
       )}
     </div>
@@ -790,15 +786,11 @@ export function AppShell() {
           theme={shellTheme}
           onSelect={onNavSelect}
           footer={
-            <>
-              {/* Phone drawer: language lives here instead of the top bar. */}
-              {phoneNav ? (
-                <div className={styles.drawerTools}>
-                  <LanguageSwitcher />
-                </div>
-              ) : null}
-              {narrowNav ? null : accountCluster}
-            </>
+            phoneNav ? (
+              <div className={styles.drawerTools}>
+                <LanguageSwitcher />
+              </div>
+            ) : null
           }
           collapseIcon={
             <UseAnimIcon
@@ -896,8 +888,7 @@ export function AppShell() {
                 </BorderBeam>
               ) : null}
 
-              {narrowNav ? accountCluster : null}
-
+              {accountCluster}
             </div>
           </header>
 
