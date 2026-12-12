@@ -512,7 +512,6 @@ function FeedViewer({
                     aria-label={`${likedOn ? h.unlike : h.like} · ${item.title}`}
                     onClick={() => onToggleLike(item.title)}
                   >
-                    <b>{playsFormat.format(likeCount)}</b>
                     <span className={styles.viewerStatIcon} aria-hidden="true">
                       <span
                         key={bump}
@@ -522,7 +521,10 @@ function FeedViewer({
                         <Icon name="tools-heart" size={22} />
                       </span>
                     </span>
-                    <span>{h.detailLikes}</span>
+                    <span className={styles.viewerStatCopy}>
+                      <b>{playsFormat.format(likeCount)}</b>
+                      <span>{h.detailLikes}</span>
+                    </span>
                   </button>
                 </li>
                 <li>
@@ -534,7 +536,9 @@ function FeedViewer({
                     <span className={styles.viewerStatIcon} aria-hidden="true">
                       <Icon name="tools-share" size={22} />
                     </span>
-                    <span>{h.detailShare}</span>
+                    <span className={styles.viewerStatCopy}>
+                      <span>{h.detailShare}</span>
+                    </span>
                   </button>
                 </li>
               </ul>
