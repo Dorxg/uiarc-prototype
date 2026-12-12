@@ -94,7 +94,7 @@ type ActsTab = "acts" | "projects";
 
 const ACTS_COPY = {
   zh: {
-    tabs: { acts: "近期上新", projects: "最近项目" },
+    tabs: { acts: "近期上新", projects: "最近文件" },
     plays: (n: string) => `${n} 播放`,
     aria: "首页动态",
     featuresLabel: "最近更新的功能",
@@ -112,7 +112,7 @@ const ACTS_COPY = {
       min < 1 ? "刚刚" : min < 60 ? `${min} 分钟前` : min < 1440 ? `${Math.floor(min / 60)} 小时前` : `${Math.floor(min / 1440)} 天前`,
   },
   en: {
-    tabs: { acts: "What's new", projects: "Recent projects" },
+    tabs: { acts: "What's new", projects: "Recent files" },
     plays: (n: string) => `${n} plays`,
     aria: "Home highlights",
     featuresLabel: "Recently updated features",

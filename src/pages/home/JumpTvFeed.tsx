@@ -36,6 +36,7 @@ import {
   type CreateKind,
   type CreatorBadge,
 } from "./home-data";
+import { FeedAvatarBadge } from "./FeedAvatarBadge";
 import {
   ORDER_FILTERS,
   ORDER_ITEMS,
@@ -542,9 +543,7 @@ function FeedViewer({
                       alt=""
                     />
                     {item.badge ? (
-                      <span className={styles.creatorBadge} title={h.badge[item.badge]}>
-                        <img src={CREATOR_BADGES[item.badge]} alt={h.badge[item.badge]} />
-                      </span>
+                      <FeedAvatarBadge className={styles.creatorBadge} title={h.badge[item.badge]} />
                     ) : null}
                   </div>
                   <p className={styles.viewerMeta}>
@@ -1396,9 +1395,7 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
                     alt=""
                   />
                   {item.badge ? (
-                    <span className={styles.creatorBadge} title={h.badge[item.badge]}>
-                      <img src={CREATOR_BADGES[item.badge]} alt={h.badge[item.badge]} />
-                    </span>
+                    <FeedAvatarBadge className={styles.creatorBadge} title={h.badge[item.badge]} />
                   ) : null}
                 </div>
                 <div className={styles.cardCopy}>

@@ -18,7 +18,7 @@ const COPY = {
   },
 } as const;
 
-/** Home「最近项目」rail: file card (cover + title + meta). */
+/** Home「最近文件」rail: file card (cover + title + meta). */
 export function RecentFileCard({
   project,
   file,

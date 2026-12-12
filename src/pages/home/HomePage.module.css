@@ -1487,25 +1487,23 @@
   corner-shape: round;
 }
 
-/* Badge follows its own star silhouette: transparent PNG, no circular clip. */
+/* Badge follows its own starburst silhouette — no circular clip. */
 .creatorBadge {
   position: absolute;
-  right: -5px;
-  bottom: -4px;
+  right: -6px;
+  bottom: -5px;
   z-index: 1;
   display: block;
   line-height: 0;
   pointer-events: none;
 }
 
+.creatorBadge svg,
 .creatorBadge img {
   display: block;
   width: 20px;
   height: auto;
-  filter:
-    drop-shadow(0 0 0.5px var(--background))
-    drop-shadow(0 0 1px var(--background))
-    drop-shadow(0 1px 1.5px oklch(0% 0 0 / 0.35));
+  overflow: visible;
 }
 
 .cardCopy {

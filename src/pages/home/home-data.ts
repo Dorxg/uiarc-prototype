@@ -222,27 +222,7 @@ export type FeedItemData = {
   badge?: CreatorBadge;
 };
 
-/** First-party showcase clip (AI-generated), pinned at the top of the feed. */
-const VISTAP_FEED_ITEM: FeedItemData = {
-  title: "Vistap Layers",
-  meta: "画布",
-  author: "Vistap",
-  like: 2486,
-  plays: 31240,
-  chip: "精选画布",
-  createKind: "canvas",
-  art: "/assets/feed/vistap-agate-poster.jpg",
-  video: "/assets/feed/vistap-agate.mp4",
-  avatar: "/favicon.svg",
-  action: "做同款",
-  href: "/canvas",
-  awarded: false,
-  verified: true,
-  badge: "chief",
-};
-
 export const FEED_ITEMS: FeedItemData[] = [
-  VISTAP_FEED_ITEM,
   ...RECENT_FEED.map((row, index): FeedItemData => {
   const kind = FEED_KINDS[index % FEED_KINDS.length];
   return {
