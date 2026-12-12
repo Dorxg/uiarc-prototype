@@ -866,7 +866,7 @@ export function AppShell() {
                     type="button"
                     className={styles.walletVip}
                     aria-label={t.top.vip}
-                    onClick={() => setTrialOfferOpen(true)}
+                    onClick={() => navigate("/vip")}
                   >
                     <UseAnimIcon name="tools-crown" size={16} type="duotone" aria-hidden="true" />
                     <span>{t.top.vip}</span>

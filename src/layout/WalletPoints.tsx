@@ -125,7 +125,6 @@ export function WalletPoints({
   const chipAria = ariaLabel || `${copy.remaining} ${points}`;
 
   return (
-    <div className={appStyles.walletPointsCluster}>
     <Popover.Root
       open={open}
       onOpenChange={(next) => {
@@ -161,9 +160,20 @@ export function WalletPoints({
           onPointerEnter={show}
           onPointerLeave={hide}
         >
-          <div className={styles.balance}>
-            <span className={styles.balanceLabel}>{copy.remaining}</span>
-            <strong className={styles.balanceValue}>{points}</strong>
+          <div className={styles.balanceRow}>
+            <div className={styles.balance}>
+              <span className={styles.balanceLabel}>{copy.remaining}</span>
+              <strong className={styles.balanceValue}>{points}</strong>
+            </div>
+            <Link
+              className={styles.buy}
+              to="/points?tab=buy"
+              aria-label={copy.buyAria}
+              onClick={() => setOpen(false)}
+            >
+              <UseAnimIcon name="indicators-plus" size={14} aria-hidden="true" />
+              <span>{copy.buy}</span>
+            </Link>
           </div>
 
           {modelBuckets.length > 0 ? (
@@ -222,15 +232,5 @@ export function WalletPoints({
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-      <Link
-        className={appStyles.walletBuy}
-        to="/points?tab=buy"
-        aria-label={copy.buyAria}
-        onClick={() => setOpen(false)}
-      >
-        <UseAnimIcon name="indicators-plus" size={14} aria-hidden="true" />
-        <span>{copy.buy}</span>
-      </Link>
-    </div>
   );
 }

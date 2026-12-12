@@ -578,12 +578,6 @@
   corner-shape: round;
 }
 
-.walletPointsCluster {
-  display: inline-flex;
-  align-items: stretch;
-  min-width: 0;
-}
-
 .walletPoints,
 .walletVip {
   display: inline-flex;
@@ -600,40 +594,9 @@
   corner-shape: round;
 }
 
-.walletPoints {
-  padding-inline-end: 8px;
-}
-
 .walletPointsValue {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.walletBuy {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin: 2px 2px 2px 0;
-  padding: 0 10px 0 6px;
-  border-radius: 999px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 160ms ease, color 160ms ease;
-  corner-shape: round;
-}
-
-.walletBuy:hover {
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-  color: var(--foreground);
-}
-
-.walletBuy:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
-  outline-offset: 1px;
 }
 
 .walletPoints:hover {
