@@ -1,9 +1,10 @@
 .page {
   display: grid;
   gap: 22px;
-  max-width: 760px;
+  width: 100%;
+  max-width: none;
   padding-block: 4px 32px;
-  margin-inline: auto;
+  margin-inline: 0;
 }
 
 .head {
