@@ -57,7 +57,6 @@ const themes = {
     backFill: "#16171c",
     backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.37 0",
     backInsetShadow: [
-      "0 18px 40px rgba(0,0,0,0.5)",
       "0 0 0 1px rgba(255,255,255,0.08)",
       "inset 0 1px 0 rgba(255,255,255,0.18)",
       "inset 0 0 12px 2px rgba(255,255,255,0.06)",
@@ -89,7 +88,6 @@ function themeFromAccent(mode: "dark" | "light"): Theme {
       backFill: "color-mix(in oklab, var(--folder-accent, var(--accent)) 10%, #e9e9ec 90%)",
       backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0",
       backInsetShadow: [
-        "0 16px 36px rgba(15,18,28,0.14)",
         "inset 0 1px 0 rgba(255,255,255,0.8)",
         "inset 0 0 12px 2px rgba(255,255,255,0.4)",
       ].join(", "),
@@ -103,7 +101,6 @@ function themeFromAccent(mode: "dark" | "light"): Theme {
     backFill: "color-mix(in oklab, #16171c 97%, var(--folder-accent, var(--accent)) 3%)",
     backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.22 0",
     backInsetShadow: [
-      "0 18px 40px rgba(0,0,0,0.52)",
       "0 0 0 1px rgba(255,255,255,0.08)",
       "inset 0 1px 0 rgba(255,255,255,0.18)",
       "inset 0 0 12px 2px rgba(255,255,255,0.05)",
@@ -490,7 +487,6 @@ const Card = ({
       style={{
         width: 152,
         height: 198,
-        filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.32))",
       }}
     >
       <svg
