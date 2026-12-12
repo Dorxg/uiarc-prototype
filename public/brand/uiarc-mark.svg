@@ -1,0 +1,36 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="415.437" height="339.946" viewBox="0 0 415.437 339.946" fill="none" xmlns="http://www.w3.org/2000/svg">
+<title>跳跃视界</title>
+<g id="blue wave design">
+<path id="Vector" d="M415.437 149.304C415.437 150.994 401.537 163.494 393.627 168.924C380.387 178.014 365.377 184.434 349.037 187.984C343.627 189.164 338.387 189.504 325.707 189.494C310.967 189.484 308.437 189.264 299.967 187.264C279.657 182.454 265.167 174.824 238.637 154.964C208.847 132.664 200.447 127.004 188.607 121.234C171.277 112.804 158.307 109.444 142.887 109.424C123.637 109.404 111.807 112.084 93.437 120.644C81.817 126.054 79.9171 127.144 59.057 140.374C42.487 150.884 25.467 159.224 15.447 161.744C6.82705 163.914 0.717046 164.874 0.017046 164.174C-0.232954 163.924 2.29705 161.834 5.62705 159.514C14.847 153.094 24.287 144.854 34.387 134.404C46.927 121.424 54.857 111.524 69.067 91.0738L81.697 72.9138C109.697 32.6638 136.927 11.1538 171.027 2.34383C179.307 0.203826 181.547 -0.0361733 193.637 0.00382672C208.157 0.0538267 212.827 0.803827 226.757 5.36383C242.817 10.6238 257.367 18.6638 271.607 30.1538C278.937 36.0738 296.687 53.5038 302.327 60.3338C303.847 62.1738 306.807 65.5938 308.907 67.9338C310.997 70.2638 316.097 76.3038 320.237 81.3538C339.717 105.114 358.267 123.764 371.557 132.954C383.527 141.234 397.157 146.634 408.617 147.634C413.317 148.044 415.437 148.564 415.437 149.304Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_radial_0_4)"/>
+<path id="Vector_2" d="M2.02705 209.254C16.557 194.044 23.747 187.804 34.027 181.484C59.577 165.784 82.717 159.824 111.037 161.634C122.477 162.364 127.097 163.204 138.297 166.604C154.847 171.624 169.587 179.254 189.867 193.304C219.107 213.554 230.257 220.704 239.097 224.874C257.107 233.364 268.867 235.824 287.557 235.014C303.957 234.304 317.707 229.994 342.897 217.664C359.297 209.634 368.997 205.454 375.937 203.434L381.887 201.704L387.967 200.884C395.857 199.824 402.257 199.794 401.617 200.834C401.347 201.274 397.827 203.774 393.807 206.394C389.787 209.004 386.407 211.474 386.087 212.614C368.077 224.144 356.427 234.824 327.507 266.314C306.087 289.634 296.507 299.154 284.717 308.844C259.847 329.284 239.767 338.244 215.267 339.824C205.477 340.454 191.047 338.594 181.477 335.454C171.377 332.154 155.427 323.654 145.657 316.384C135.937 309.154 112.517 286.204 97.967 269.644C85.437 255.384 68.7271 238.254 62.017 232.804C44.797 218.784 29.617 212.154 10.087 210.104L2.02705 209.254Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint1_linear_0_4)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(274.239 226.783) scale(278.88 278.88)">
+<stop stop-color="#004AFF" style="stop-color:#004AFF;stop-color:color(display-p3 0.0000 0.2902 1.0000);stop-opacity:1;"/>
+<stop offset="0.11" stop-color="#004AFF" style="stop-color:#004AFF;stop-color:color(display-p3 0.0000 0.2902 1.0000);stop-opacity:1;"/>
+<stop offset="0.19" stop-color="#0053FF" style="stop-color:#0053FF;stop-color:color(display-p3 0.0000 0.3255 1.0000);stop-opacity:1;"/>
+<stop offset="0.4" stop-color="#006EFD" style="stop-color:#006EFD;stop-color:color(display-p3 0.0000 0.4314 0.9922);stop-opacity:1;"/>
+<stop offset="0.52" stop-color="#0085FE" style="stop-color:#0085FE;stop-color:color(display-p3 0.0000 0.5216 0.9961);stop-opacity:1;"/>
+<stop offset="0.72" stop-color="#00B2FE" style="stop-color:#00B2FE;stop-color:color(display-p3 0.0000 0.6980 0.9961);stop-opacity:1;"/>
+<stop offset="0.76" stop-color="#00B9FE" style="stop-color:#00B9FE;stop-color:color(display-p3 0.0000 0.7255 0.9961);stop-opacity:1;"/>
+<stop offset="0.84" stop-color="#00C4FE" style="stop-color:#00C4FE;stop-color:color(display-p3 0.0000 0.7686 0.9961);stop-opacity:1;"/>
+<stop offset="0.88" stop-color="#00CEFF" style="stop-color:#00CEFF;stop-color:color(display-p3 0.0000 0.8078 1.0000);stop-opacity:1;"/>
+<stop offset="0.92" stop-color="#00D2FF" style="stop-color:#00D2FF;stop-color:color(display-p3 0.0000 0.8235 1.0000);stop-opacity:1;"/>
+<stop offset="0.96" stop-color="#00D2FF" style="stop-color:#00D2FF;stop-color:color(display-p3 0.0000 0.8235 1.0000);stop-opacity:1;"/>
+<stop offset="1" stop-color="#00CDFF" style="stop-color:#00CDFF;stop-color:color(display-p3 0.0000 0.8039 1.0000);stop-opacity:1;"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_4" x1="244.577" y1="336.804" x2="98.1271" y2="134.914" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0031FA" style="stop-color:#0031FA;stop-color:color(display-p3 0.0000 0.1922 0.9804);stop-opacity:1;"/>
+<stop offset="0.05" stop-color="#0029FC" style="stop-color:#0029FC;stop-color:color(display-p3 0.0000 0.1608 0.9882);stop-opacity:1;"/>
+<stop offset="0.14" stop-color="#0023FF" style="stop-color:#0023FF;stop-color:color(display-p3 0.0000 0.1373 1.0000);stop-opacity:1;"/>
+<stop offset="0.23" stop-color="#002CFD" style="stop-color:#002CFD;stop-color:color(display-p3 0.0000 0.1725 0.9922);stop-opacity:1;"/>
+<stop offset="0.36" stop-color="#0040FD" style="stop-color:#0040FD;stop-color:color(display-p3 0.0000 0.2510 0.9922);stop-opacity:1;"/>
+<stop offset="0.64" stop-color="#0068FE" style="stop-color:#0068FE;stop-color:color(display-p3 0.0000 0.4078 0.9961);stop-opacity:1;"/>
+<stop offset="0.73" stop-color="#0077FD" style="stop-color:#0077FD;stop-color:color(display-p3 0.0000 0.4667 0.9922);stop-opacity:1;"/>
+<stop offset="0.82" stop-color="#0088FE" style="stop-color:#0088FE;stop-color:color(display-p3 0.0000 0.5333 0.9961);stop-opacity:1;"/>
+<stop offset="0.91" stop-color="#0097FF" style="stop-color:#0097FF;stop-color:color(display-p3 0.0000 0.5922 1.0000);stop-opacity:1;"/>
+<stop offset="0.95" stop-color="#00A0FE" style="stop-color:#00A0FE;stop-color:color(display-p3 0.0000 0.6275 0.9961);stop-opacity:1;"/>
+<stop offset="1" stop-color="#00A9FD" style="stop-color:#00A9FD;stop-color:color(display-p3 0.0000 0.6627 0.9922);stop-opacity:1;"/>
+</linearGradient>
+</defs>
+</svg>

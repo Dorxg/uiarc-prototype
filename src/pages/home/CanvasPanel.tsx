@@ -95,7 +95,7 @@ export function CanvasPanel({
       >
         <ComposerActions className={styles.promptRow}>
           <ComposerActionGroup className={styles.promptInput}>
-            <img className={styles.avatar} src="/brand/uiarc-mark.png" alt="" aria-hidden="true" />
+            <img className={styles.avatar} src="/brand/uiarc-mark.svg?v=5" alt="" aria-hidden="true" />
             <ComposerInput aria-label={copy.placeholder} placeholder={copy.placeholder} />
           </ComposerActionGroup>
           <ComposerActionGroup align="end">

@@ -695,8 +695,8 @@ export function AppShell() {
   /* Full lockup: sidebar header on wide screens, top-bar logo on narrow screens. */
   const brandLockupSrc = locale.startsWith("zh")
     ? shellTheme === "light"
-      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.png?v=4`
-      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.png?v=4`
+      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.svg?v=5`
+      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=5`
     : `${import.meta.env.BASE_URL}brand/vistap-lockup.svg?v=4`;
 
   useEffect(() => {
@@ -776,7 +776,7 @@ export function AppShell() {
               : `${import.meta.env.BASE_URL}brand/vistap-wave.svg?v=1`,
             // Collapsed sidebar shows the mark only, never the wordmark.
             markSrc: locale.startsWith("zh")
-              ? `${import.meta.env.BASE_URL}brand/uiarc-mark.png?v=3`
+              ? `${import.meta.env.BASE_URL}brand/uiarc-mark.svg?v=5`
               : `${import.meta.env.BASE_URL}brand/vistap-wave.svg?v=1`,
           }}
           onBrandClick={() => navigate("/")}

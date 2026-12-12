@@ -130,8 +130,8 @@ export function LoginDialog({ open, onOpenChange, onSignedIn }: LoginDialogProps
       : undefined;
   const brandLogoSrc = zh
     ? theme === "light"
-      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.png?v=4`
-      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.png?v=4`
+      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.svg?v=5`
+      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=5`
     : `${import.meta.env.BASE_URL}brand/vistap-lockup.svg?v=4`;
   const brandLogo = (
     <img className={styles.brandLogo} src={brandLogoSrc} alt={t.brand} height={22} draggable={false} />
