@@ -241,7 +241,7 @@ export function HomePage() {
   const actsRef = useRef<HTMLUListElement>(null);
   const [actIndex, setActIndex] = useState(0);
   const [actPaused, setActPaused] = useState(false);
-  const [actsTab, setActsTab] = useState<ActsTab>("acts");
+  const [actsTab, setActsTab] = useState<ActsTab>("projects");
   const actsCopy = ACTS_COPY[lang];
   const workspace = useWorkspace();
   const extraFiles = useExtraFiles();
@@ -405,8 +405,8 @@ export function HomePage() {
               setActIndex(0);
             }}
             options={[
-              { value: "acts", label: actsCopy.tabs.acts },
               { value: "projects", label: actsCopy.tabs.projects },
+              { value: "acts", label: actsCopy.tabs.acts },
             ]}
           />
           {carouselOn ? (
