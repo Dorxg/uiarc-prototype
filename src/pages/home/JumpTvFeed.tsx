@@ -531,7 +531,6 @@ function FeedViewer({
                     className={styles.viewerLike}
                     aria-label={`${h.detailShare} · ${item.title}`}
                   >
-                    <b>{playsFormat.format(item.plays)}</b>
                     <span className={styles.viewerStatIcon} aria-hidden="true">
                       <Icon name="tools-share" size={22} />
                     </span>

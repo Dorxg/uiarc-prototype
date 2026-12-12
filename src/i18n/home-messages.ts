@@ -16,7 +16,6 @@ export type HomeMessages = {
   unlike: string;
   detailClose: string;
   detailBack: string;
-  detailPlays: string;
   detailShare: string;
   detailLikes: string;
   detailSource: string;
@@ -107,7 +106,6 @@ export const HOME_ZH: HomeMessages = {
   unlike: "取消点赞",
   detailClose: "关闭",
   detailBack: "返回",
-  detailPlays: "播放",
   detailShare: "分享",
   detailLikes: "点赞",
   detailSource: "原帖",
@@ -326,7 +324,6 @@ export const HOME_EN: HomeMessages = {
   unlike: "Unlike",
   detailClose: "Close",
   detailBack: "Back",
-  detailPlays: "Plays",
   detailShare: "Share",
   detailLikes: "Likes",
   detailSource: "Source",
