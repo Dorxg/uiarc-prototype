@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
+import FloatingNavbar from "@/ApexUI-Kit/FloatingNavbar/FloatingNavbar";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Icon } from "@/components/Icon";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -48,11 +49,15 @@ import {
   initialPrimaryFromKind,
   syncsCreateKind,
   type FeedPrimaryId,
+  FEED_GROUPS,
 } from "./feed-primaries";
 import styles from "./HomePage.module.css";
 
 /** 创作者 switch and the creators strip are hidden for now; flip to true to bring both back. */
 const CREATORS_ENABLED = false;
+
+/** Boards listed in the home feed tab bar: 跳跃精选 + 学院课程. */
+const VISIBLE_FEED_TABS: readonly FeedPrimaryId[] = ["canvas", "academy"];
 
 const CONTEST_STATUS_FILTER: Record<ContestStatus, string> = {
   live: "进行中",
@@ -109,6 +114,25 @@ type JumpTvFeedProps = {
 };
 
 type FeedItem = (typeof FEED_ITEMS)[number];
+
+function useDocumentTheme(): "dark" | "light" {
+  const [theme, setTheme] = useState<"dark" | "light">(() =>
+    typeof document !== "undefined" && document.documentElement.dataset.theme === "light"
+      ? "light"
+      : "dark",
+  );
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setTheme(root.dataset.theme === "light" ? "light" : "dark");
+    read();
+    const obs = new MutationObserver(read);
+    obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
+
+  return theme;
+}
 
 /**
  * Image with a shimmer skeleton underneath. The skeleton fades out once the
@@ -764,6 +788,7 @@ function ContestBoardCard({
 
 export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvFeedProps) {
   const reduce = useReducedMotion();
+  const theme = useDocumentTheme();
   const { t, locale } = useLocale();
   const h = t.home;
   const isZh = locale.startsWith("zh");
@@ -795,8 +820,28 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
   const orderSearchRef = useRef<HTMLInputElement>(null);
   const orderSearchExpanded = orderSearchOpen || orderQuery.trim().length > 0;
   const [orderMenu, setOrderMenu] = useState<"audience" | "region" | "status" | null>(null);
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+  const filterMenuRef = useRef<HTMLDivElement>(null);
+
+  /* Mobile filter dropdown: close on outside tap, Escape, or when the tab changes. */
+  useEffect(() => {
+    if (!filterMenuOpen) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!filterMenuRef.current?.contains(event.target as Node)) setFilterMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFilterMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filterMenuOpen]);
 
   useEffect(() => {
+    setFilterMenuOpen(false);
     setOrderMenu(null);
   }, [feedPrimary]);
   const [detailIndex, setDetailIndex] = useState<number | null>(null);
@@ -862,6 +907,18 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
       }),
     [filter],
   );
+
+  const feedNavLinks = useMemo(() => {
+    const ids = FEED_GROUPS.flatMap((group) => group.ids).filter((id) => VISIBLE_FEED_TABS.includes(id));
+    return ids
+      .map((id) => primaries.find((primary) => primary.id === id))
+      .filter((primary): primary is NonNullable<typeof primary> => Boolean(primary))
+      .map((primary) => ({
+        id: primary.id,
+        label: h.feedPrimary[primary.id] ?? primary.title,
+        href: `#feed-${primary.id}`,
+      }));
+  }, [h, primaries]);
 
   function toggleLike(title: string) {
     setLiked((current) => {
@@ -1020,76 +1077,131 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
   return (
     <section ref={feedRef} className={styles.feed} aria-label={activeTitle}>
       <div className={styles.feedBar}>
-        <h2 className={styles.feedTitle}>{activeTitle}</h2>
         {isOrder ? (
-          <div className={styles.orderTools}>
-            <div className={styles.orderFilters}>
-              <OrderFilterDropdown
-                label="受众"
-                value={filter}
-                options={ORDER_FILTERS}
-                open={orderMenu === "audience"}
-                onOpenChange={(next) => setOrderMenu(next ? "audience" : null)}
-                onChange={setFilter}
-              />
-              <OrderFilterDropdown
-                label="市场"
-                value={orderRegion}
-                options={ORDER_REGIONS}
-                open={orderMenu === "region"}
-                onOpenChange={(next) => setOrderMenu(next ? "region" : null)}
-                onChange={setOrderRegion}
-              />
-              <OrderFilterDropdown
-                label="状态"
-                value={orderStatus}
-                options={ORDER_STATUSES}
-                open={orderMenu === "status"}
-                onOpenChange={(next) => setOrderMenu(next ? "status" : null)}
-                onChange={setOrderStatus}
-              />
-            </div>
-            <div
-              className={styles.orderSearchWrap}
-              data-open={orderSearchExpanded || undefined}
-            >
-              <button
-                type="button"
-                className={styles.orderSearchToggle}
-                aria-label="搜索项目"
-                aria-expanded={orderSearchExpanded}
-                onClick={() => {
-                  setOrderSearchOpen(true);
-                  requestAnimationFrame(() => orderSearchRef.current?.focus());
-                }}
+          <>
+            <h2 className={styles.feedTitle}>{activeTitle}</h2>
+            <div className={styles.orderTools}>
+              <div className={styles.orderFilters}>
+                <OrderFilterDropdown
+                  label="受众"
+                  value={filter}
+                  options={ORDER_FILTERS}
+                  open={orderMenu === "audience"}
+                  onOpenChange={(next) => setOrderMenu(next ? "audience" : null)}
+                  onChange={setFilter}
+                />
+                <OrderFilterDropdown
+                  label="市场"
+                  value={orderRegion}
+                  options={ORDER_REGIONS}
+                  open={orderMenu === "region"}
+                  onOpenChange={(next) => setOrderMenu(next ? "region" : null)}
+                  onChange={setOrderRegion}
+                />
+                <OrderFilterDropdown
+                  label="状态"
+                  value={orderStatus}
+                  options={ORDER_STATUSES}
+                  open={orderMenu === "status"}
+                  onOpenChange={(next) => setOrderMenu(next ? "status" : null)}
+                  onChange={setOrderStatus}
+                />
+              </div>
+              <div
+                className={styles.orderSearchWrap}
+                data-open={orderSearchExpanded || undefined}
               >
-                <Icon name="tools-search" size={16} aria-hidden="true" />
-              </button>
-              <input
-                ref={orderSearchRef}
-                type="search"
-                className={styles.orderSearch}
-                placeholder="搜索项目"
-                aria-label="搜索项目名称"
-                value={orderQuery}
-                onChange={(event) => setOrderQuery(event.target.value)}
-                onFocus={() => setOrderSearchOpen(true)}
-              />
-              <button
-                type="button"
-                className={styles.orderSearchClose}
-                aria-label="关闭搜索"
-                onClick={() => {
-                  setOrderQuery("");
-                  setOrderSearchOpen(false);
-                }}
-              >
-                <Icon name="indicators-circle-x" size={16} aria-hidden="true" />
-              </button>
+                <button
+                  type="button"
+                  className={styles.orderSearchToggle}
+                  aria-label="搜索项目"
+                  aria-expanded={orderSearchExpanded}
+                  onClick={() => {
+                    setOrderSearchOpen(true);
+                    requestAnimationFrame(() => orderSearchRef.current?.focus());
+                  }}
+                >
+                  <Icon name="tools-search" size={16} aria-hidden="true" />
+                </button>
+                <input
+                  ref={orderSearchRef}
+                  type="search"
+                  className={styles.orderSearch}
+                  placeholder="搜索项目"
+                  aria-label="搜索项目名称"
+                  value={orderQuery}
+                  onChange={(event) => setOrderQuery(event.target.value)}
+                  onFocus={() => setOrderSearchOpen(true)}
+                />
+                <button
+                  type="button"
+                  className={styles.orderSearchClose}
+                  aria-label="关闭搜索"
+                  onClick={() => {
+                    setOrderQuery("");
+                    setOrderSearchOpen(false);
+                  }}
+                >
+                  <Icon name="indicators-circle-x" size={16} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
+          </>
         ) : (
           <>
+            <div className={styles.feedTabRow}>
+              <FloatingNavbar
+                className={styles.feedTitleRow}
+                embedded
+                brand={null}
+                cta={null}
+                hideOnScroll={false}
+                theme={theme}
+                accentColor="var(--accent)"
+                aria-label={h.feedSectionsAria}
+                active={activeTitle}
+                links={feedNavLinks}
+                onNavigate={(link, event) => {
+                  event.preventDefault();
+                  const id = link.href.replace("#feed-", "") as FeedPrimaryId;
+                  if (FEED_PRIMARIES.some((item) => item.id === id)) selectPrimary(id);
+                }}
+              />
+              <div className={styles.filterMenuWrap} ref={filterMenuRef}>
+                <button
+                  type="button"
+                  className={styles.filterTrigger}
+                  aria-haspopup="listbox"
+                  aria-expanded={filterMenuOpen}
+                  aria-label={`${h.feedFiltersAria}：${h.filter[filter] ?? filter}`}
+                  onClick={() => setFilterMenuOpen((open) => !open)}
+                >
+                  <Icon name="metrics-sliders-horizontal" size={16} aria-hidden="true" />
+                  <span>{h.filter[filter] ?? filter}</span>
+                </button>
+                {filterMenuOpen ? (
+                  <ul className={styles.filterMenu} role="listbox" aria-label={h.feedFiltersAria}>
+                    {activePrimary.filters.map((item) => (
+                      <li key={`${feedPrimary}-menu-${item}`}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={filter === item}
+                          className={styles.filterOption}
+                          onClick={() => {
+                            setFilter(item);
+                            setAuthor(null);
+                            setFilterMenuOpen(false);
+                          }}
+                        >
+                          {h.filter[item] ?? item}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            </div>
             <div className={styles.filterRow}>
             <div
               className={styles.filters}
