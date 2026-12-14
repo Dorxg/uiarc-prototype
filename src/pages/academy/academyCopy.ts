@@ -1,3 +1,5 @@
+import type { CourseAccess, MemberPlan } from "./academyData";
+
 export type Lang = "zh" | "en";
 
 const compact = (n: number, lang: Lang) =>
@@ -6,6 +8,12 @@ const compact = (n: number, lang: Lang) =>
       ? `${(n / 10000).toFixed(1)} 万`
       : n.toLocaleString("zh-CN")
     : new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
+/** Display names aligned with VipPage plan cards. */
+export const PLAN_LABEL: Record<Lang, Record<MemberPlan, string>> = {
+  zh: { basic: "Basic", pro: "Pro", creator: "Creator" },
+  en: { basic: "Basic", pro: "Pro", creator: "Creator" },
+};
 
 export const COPY = {
   zh: {
@@ -33,9 +41,17 @@ export const COPY = {
     filter: { label: "内容形式", all: "全部", graphic: "图文", video: "视频", empty: "这一类内容暂时还没有。" },
     enroll: "立即学习",
     memberTag: "会员",
+    courseUnlockTag: "需解锁",
     enrollMember: "开通会员",
+    enrollMemberPlan: (plan: string) => `开通 ${plan}`,
+    enrollCourse: "解锁课程",
     memberGateTitle: "会员专享内容",
+    courseGateTitle: "课程待解锁",
     memberGateLead: "开通会员后即可观看完整课程",
+    memberGateLeadPlan: (plan: string) => `开通 ${plan} 及以上会员即可观看完整课程`,
+    courseGateLead: "开通本课程即可观看完整内容",
+    courseGateLeadPlan: (plan: string) => `${plan} 及以上会员可解锁本课程`,
+    tipUnlockCourse: "课程解锁尚未接入（原型）",
     learners: (n: number) => (n >= 10000 ? `${compact(n, "zh")} 人在学` : `${n} 人在学`),
     // Detail
     tipStart: "课程播放尚未接入（原型）",
@@ -102,9 +118,17 @@ export const COPY = {
     filter: { label: "Content format", all: "All", graphic: "Graphic", video: "Video", empty: "Nothing in this format yet." },
     enroll: "Start learning",
     memberTag: "Members",
+    courseUnlockTag: "Unlock",
     enrollMember: "Get membership",
+    enrollMemberPlan: (plan: string) => `Get ${plan}`,
+    enrollCourse: "Unlock course",
     memberGateTitle: "Members only",
+    courseGateTitle: "Course locked",
     memberGateLead: "Upgrade to watch the full course",
+    memberGateLeadPlan: (plan: string) => `Get ${plan} or higher to watch the full course`,
+    courseGateLead: "Unlock this course to watch the full content",
+    courseGateLeadPlan: (plan: string) => `${plan} or higher can unlock this course`,
+    tipUnlockCourse: "Course unlock not connected yet (prototype)",
     learners: (n: number) => `${compact(n, "en")} learning`,
     tipStart: "Course playback not connected yet (prototype)",
     tipPlay: "Preview playback not connected yet (prototype)",
@@ -149,3 +173,24 @@ export const COPY = {
 } as const;
 
 export type Copy = (typeof COPY)["zh"] | (typeof COPY)["en"];
+
+/** Resolve gate copy for a course access rule. */
+export function gateCopy(copy: Copy, lang: Lang, access: CourseAccess) {
+  const plan = access.minPlan ? PLAN_LABEL[lang][access.minPlan] : undefined;
+  if (access.kind === "course") {
+    return {
+      title: copy.courseGateTitle,
+      lead: plan ? copy.courseGateLeadPlan(plan) : copy.courseGateLead,
+      cta: copy.enrollCourse,
+      badge: copy.courseUnlockTag,
+      toVip: Boolean(plan),
+    };
+  }
+  return {
+    title: copy.memberGateTitle,
+    lead: plan ? copy.memberGateLeadPlan(plan) : copy.memberGateLead,
+    cta: plan ? copy.enrollMemberPlan(plan) : copy.enrollMember,
+    badge: plan ?? copy.memberTag,
+    toVip: true,
+  };
+}

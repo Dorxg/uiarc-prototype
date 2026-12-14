@@ -170,13 +170,27 @@ export const ADVANCED_COURSES: MasterClass[] = [
 export interface Lesson { title: string; duration: string; free?: boolean }
 export interface Chapter { title: string; lessons: Lesson[] }
 
+/** VIP tiers that can unlock academy courses (matches VipPage plan ids). */
+export type MemberPlan = "basic" | "pro" | "creator";
+
+/**
+ * How a gated course unlocks:
+ * - member: any VIP at or above `minPlan` can watch
+ * - course: needs a separate course unlock; `minPlan` (when set) is the lowest VIP that may buy it
+ */
+export type CourseAccess =
+  | { kind: "member"; minPlan: MemberPlan }
+  | { kind: "course"; minPlan?: MemberPlan };
+
 export interface CourseDetail {
   key: string;
   title: string;
   desc?: string;
   cover: string;
-  /** free: 免费公开课；member: 会员可看 */
+  /** free: 免费公开课；member: 会员可看（兼容旧字段；新逻辑以 access 为准） */
   tag?: "free" | "member";
+  /** Gate mode + minimum VIP tier. When set, the cover shows a member/course gate. */
+  access?: CourseAccess;
   /** 章节与介绍来自草稿（academyDrafts.ts），页面会标注“草稿”。 */
   draft?: boolean;
   learners?: number;
@@ -187,6 +201,21 @@ export interface CourseDetail {
   chapters: Chapter[];
   intro: { lead?: string; learn?: string[]; audience?: string[]; requirement?: string };
 }
+
+/** Featured courses rotate Basic → Pro → Creator so the gate can demo each tier. */
+export const FEATURED_MIN_PLAN: MemberPlan[] = ["basic", "pro", "creator", "pro"];
+
+/** Advanced courses use course-unlock; some also name a VIP floor. */
+const ADVANCED_ACCESS: Array<CourseAccess | undefined> = [
+  { kind: "course", minPlan: "pro" },
+  { kind: "course", minPlan: "basic" },
+  { kind: "course", minPlan: "creator" },
+  { kind: "course" },
+  { kind: "course", minPlan: "pro" },
+  { kind: "course", minPlan: "basic" },
+  { kind: "course", minPlan: "creator" },
+  { kind: "course", minPlan: "pro" },
+];
 
 export const COURSE: CourseDetail = {
   key: "demo",
@@ -244,11 +273,13 @@ export const courseHref = (group: CourseGroup, index: number) => `/academy/cours
 
 const masterDetail = (course: MasterClass, index: number, group: "open" | "advanced"): CourseDetail => {
   const bio = MENTORS.find((m) => m.name === course.mentor)?.bio;
+  const access = group === "advanced" ? ADVANCED_ACCESS[index] : undefined;
   return {
     key: `${group}-${index}`,
     title: course.title,
     cover: course.cover,
-    tag: group === "open" ? "free" : undefined,
+    tag: group === "open" ? "free" : access ? "member" : undefined,
+    access,
     learners: course.learners,
     mentor: { name: course.mentor, avatar: course.avatar, bio },
     chapters: [],
@@ -284,12 +315,14 @@ function baseCourse(key: string | null): CourseDetail {
       const course = FEATURED[index];
       if (!course) return COURSE;
       const avatar = MENTORS.find((m) => m.name === course.author)?.avatar;
+      const minPlan = FEATURED_MIN_PLAN[index] ?? "basic";
       return {
         key,
         title: course.title,
         desc: course.desc,
         cover: course.cover,
         tag: "member",
+        access: { kind: "member", minPlan },
         learners: course.learners,
         mentor: { name: course.author, avatar, role: "课程主讲" },
         chapters: [],

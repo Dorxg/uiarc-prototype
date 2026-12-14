@@ -7,10 +7,17 @@ import { Breadcrumb } from "@/components/arc/breadcrumb/breadcrumb";
 import { Button } from "@/components/arc/button/button";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { RELATED, academyImg, courseHref, resolveCourse, type CourseDetail } from "./academyData";
-import { COPY, type Copy, type Lang } from "./academyCopy";
+import { RELATED, academyImg, courseHref, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
+import { COPY, gateCopy, type Copy, type Lang } from "./academyCopy";
 import { useTip } from "./useTip";
 import styles from "./AcademyCoursePage.module.css";
+
+/** Prefer explicit access; fall back to legacy tag:"member" as Basic membership. */
+function courseAccessOf(course: CourseDetail): CourseAccess | undefined {
+  if (course.access) return course.access;
+  if (course.tag === "member") return { kind: "member", minPlan: "basic" };
+  return undefined;
+}
 
 // 学院二级页：课程详情（章节目录 / 课程介绍 / 侧栏讲师）。课程由卡片上的 ?c= 参数决定。
 export function AcademyCoursePage() {
@@ -48,6 +55,8 @@ export function AcademyCoursePage() {
   };
 
   const { mentor, intro } = course;
+  const access = courseAccessOf(course);
+  const gate = access ? gateCopy(copy, lang, access) : null;
   // 面包屑中间一级跟随课程所在的分类（精选课 / 进阶课 / 公开课）。
   const crumbGroup = course.key.startsWith("featured")
     ? copy.tabs.featured
@@ -57,6 +66,15 @@ export function AcademyCoursePage() {
   const hasIntro = Boolean(intro.lead || intro.learn?.length || intro.audience?.length || intro.requirement);
   const hasMeta = course.lessons !== undefined || course.learners !== undefined || course.rating !== undefined;
   const hasSide = Boolean(mentor) || course.chapters.length > 0;
+
+  const onGateCta = () => {
+    if (!gate) return;
+    if (gate.toVip) {
+      navigate("/vip");
+      return;
+    }
+    showTip(copy.tipUnlockCourse);
+  };
 
   return (
     <div ref={pageRef} className={styles.page}>
@@ -80,15 +98,15 @@ export function AcademyCoursePage() {
           <header className={styles.hero}>
             <div className={styles.cover}>
               <img src={academyImg(course.cover)} alt="" />
-              {course.tag === "member" ? (
-                <div className={styles.memberGate} role="group" aria-label={copy.memberGateTitle}>
+              {gate ? (
+                <div className={styles.memberGate} role="group" aria-label={gate.title}>
                   <span className={styles.memberGateIcon} aria-hidden="true">
                     <UseAnimIcon name="identity-lock" size={22} hoverPlay={false} />
                   </span>
-                  <p className={styles.memberGateTitle}>{copy.memberGateTitle}</p>
-                  <p className={styles.memberGateLead}>{copy.memberGateLead}</p>
-                  <Button size="md" variant="primary" onClick={() => navigate("/vip")}>
-                    {copy.enrollMember}
+                  <p className={styles.memberGateTitle}>{gate.title}</p>
+                  <p className={styles.memberGateLead}>{gate.lead}</p>
+                  <Button size="md" variant="primary" onClick={onGateCta}>
+                    {gate.cta}
                   </Button>
                 </div>
               ) : (
@@ -101,7 +119,7 @@ export function AcademyCoursePage() {
             </div>
 
             <div className={styles.heroInfo}>
-              {course.tag || course.draft || hasMeta ? (
+              {course.tag || course.draft || hasMeta || gate ? (
                 <div className={styles.badgeRow}>
                   <div className={styles.tagGroup}>
                     {course.draft ? (
@@ -113,9 +131,9 @@ export function AcademyCoursePage() {
                       <Badge tone="info" pill className={styles.freeBadge}>
                         {copy.freeOpen}
                       </Badge>
-                    ) : course.tag === "member" ? (
+                    ) : gate ? (
                       <Badge tone="warning" pill className={styles.freeBadge}>
-                        {copy.memberTag}
+                        {gate.badge}
                       </Badge>
                     ) : null}
                   </div>
