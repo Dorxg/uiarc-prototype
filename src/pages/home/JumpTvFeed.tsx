@@ -945,12 +945,17 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
     });
   };
 
-  /* Sidebar 接单广场 → /#feed-order-plaza: open that board and bring the feed into view. */
+  /* Sidebar 剧本创作 → /#feed-order-plaza; leaving that hash returns to the home feed board. */
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash !== "#feed-order-plaza") return;
-    selectPrimary("order-plaza");
-    window.setTimeout(() => feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    if (hash === "#feed-order-plaza") {
+      selectPrimary("order-plaza");
+      window.setTimeout(() => feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      return;
+    }
+    if (feedPrimary === "order-plaza") {
+      selectPrimary(initialPrimaryFromKind(kind));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hash]);
 

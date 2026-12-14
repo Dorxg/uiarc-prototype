@@ -261,16 +261,14 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
   }
   // 接单广场 is the content of 剧本创作: one row, no separate 接单广场 entry (it opens the order plaza).
   if (showScript) {
-    let orders: SidebarNavItem | undefined;
     for (const section of sections) {
       const at = section.items.findIndex((item) => item.id === "orders");
-      if (at >= 0) orders = section.items.splice(at, 1)[0];
+      if (at >= 0) section.items.splice(at, 1);
     }
-    if (orders) {
-      for (const section of sections) {
-        const script = section.items.find((item) => item.id === "script");
-        if (script) script.href = orders.href;
-      }
+    for (const section of sections) {
+      const script = section.items.find((item) => item.id === "script");
+      // Land on the home feed hash directly (avoid /orders → redirect bounce).
+      if (script) script.href = "/#feed-order-plaza";
     }
   }
   return sections.filter((section) => section.items.length > 0);
@@ -711,7 +709,13 @@ export function AppShell() {
   };
 
   const onNavSelect = (item: SidebarNavItem) => {
-    if (item.href) navigate(item.href);
+    if (!item.href) return;
+    // 创作 and 剧本创作 share "/"; clear the order-plaza hash when returning to 创作.
+    if (item.id === "home") {
+      navigate({ pathname: "/", hash: "" });
+      return;
+    }
+    navigate(item.href);
   };
 
   // Narrow screens: the drawer closes after navigation and on Escape.
