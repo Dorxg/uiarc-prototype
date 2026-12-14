@@ -115,11 +115,6 @@ export function AcademyCoursePage() {
     runGateAction(gate.action);
   };
 
-  const onGateSecondary = () => {
-    if (!gate?.secondaryAction) return;
-    runGateAction(gate.secondaryAction);
-  };
-
   return (
     <div ref={pageRef} className={styles.page}>
       <div className={styles.topRow}>
@@ -149,16 +144,9 @@ export function AcademyCoursePage() {
                   </span>
                   <p className={styles.memberGateTitle}>{gate.title}</p>
                   <p className={styles.memberGateLead}>{gate.lead}</p>
-                  <div className={styles.memberGateActions}>
-                    <Button size="md" variant="primary" onClick={onGateCta}>
-                      {gate.cta}
-                    </Button>
-                    {gate.secondaryCta ? (
-                      <Button size="md" variant="secondary" className={styles.memberGateSecondary} onClick={onGateSecondary}>
-                        {gate.secondaryCta}
-                      </Button>
-                    ) : null}
-                  </div>
+                  <Button size="md" variant="primary" onClick={onGateCta}>
+                    {gate.cta}
+                  </Button>
                 </div>
               ) : (
                 <button type="button" className={styles.play} aria-label={copy.play} onClick={() => showTip(copy.tipPlay)}>

@@ -544,8 +544,8 @@ export function AppShell() {
     [accountMenuItems],
   );
 
-  /* Notifications + account menu live on the top-bar right. Narrow screens keep a compact
-     trigger cluster; wider screens show the full dock (avatar, name, help, bell). */
+  /* Account menu sits at the far right of the top bar. Narrow screens keep a compact
+     trigger cluster; wider screens show help + bell, then the avatar dock last. */
   const accountCluster = signedIn ? (
     <div className={narrowNav ? styles.accountCluster : styles.accountDock}>
       {narrowNav ? (
@@ -603,6 +603,22 @@ export function AppShell() {
         </>
       ) : (
         <>
+          {helpItems ? <DockHelpMenu label={t.top.helpCenter} items={helpItems} className={styles.dockHelp} /> : null}
+          <NotificationCenter
+            notifications={notifications}
+            label={t.top.notify}
+            badge="dot"
+            variant="drawer"
+            triggerClassName={styles.dockBell}
+            open={notifyOpen}
+            onOpenChange={setNotifyOpen}
+            onUnreadCountChange={setNotifyUnread}
+            viewLabels={{
+              all: t.notify.all,
+              unread: t.notify.unread,
+              filterAria: t.notify.filterAria,
+            }}
+          />
           <div className={styles.dockUser}>
             <UserMenu
               user={account}
@@ -641,22 +657,6 @@ export function AppShell() {
               onSignOut={() => commitSignedIn(false)}
             />
           </div>
-          {helpItems ? <DockHelpMenu label={t.top.helpCenter} items={helpItems} className={styles.dockHelp} /> : null}
-          <NotificationCenter
-            notifications={notifications}
-            label={t.top.notify}
-            badge="dot"
-            variant="drawer"
-            triggerClassName={styles.dockBell}
-            open={notifyOpen}
-            onOpenChange={setNotifyOpen}
-            onUnreadCountChange={setNotifyUnread}
-            viewLabels={{
-              all: t.notify.all,
-              unread: t.notify.unread,
-              filterAria: t.notify.filterAria,
-            }}
-          />
         </>
       )}
     </div>

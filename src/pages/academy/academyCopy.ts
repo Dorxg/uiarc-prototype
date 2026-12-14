@@ -202,9 +202,6 @@ export type GateView = {
   cta: string;
   badge: string;
   action: GateAction;
-  /** Optional secondary CTA (e.g. upgrade while free-unlock is primary). */
-  secondaryCta?: string;
-  secondaryAction?: GateAction;
 };
 
 export type GateViewerContext = {
@@ -229,8 +226,6 @@ export function gateCopy(copy: Copy, lang: Lang, access: CourseAccess, viewer?: 
         cta: copy.enrollFreeUnlock,
         badge: courseBadge,
         action: "free-unlock",
-        secondaryCta: plan ? copy.enrollMemberPlan(plan) : copy.enrollMember,
-        secondaryAction: "vip",
       };
     }
     if (viewer?.eligible && left <= 0) {
