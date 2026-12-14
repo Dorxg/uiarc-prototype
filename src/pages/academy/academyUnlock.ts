@@ -115,3 +115,52 @@ export function redeemWithPoints(courseKey: string): boolean {
   write({ ...state, unlocked: [...state.unlocked, courseKey] });
   return true;
 }
+
+/** Prototype gate demos — switch these from the course page top bar. */
+export type DemoScenario = "guest" | "free-unlock" | "exhausted" | "unlocked";
+
+function withoutCourse(unlocked: string[], courseKey: string) {
+  return unlocked.filter((key) => key !== courseKey);
+}
+
+/** Snap storage into a named demo so the gate can be reviewed without hunting localStorage. */
+export function applyDemoScenario(courseKey: string, scenario: DemoScenario, minPlan: MemberPlan = "basic") {
+  const state = read();
+  const unlocked = withoutCourse(state.unlocked, courseKey);
+  switch (scenario) {
+    case "guest":
+      write({ viewer: { paid: false, plan: "basic" }, unlocked, used: 0 });
+      return;
+    case "free-unlock":
+      write({ viewer: { paid: true, plan: minPlan }, unlocked, used: 0 });
+      return;
+    case "exhausted":
+      write({
+        viewer: { paid: true, plan: minPlan },
+        unlocked,
+        used: UNLOCK_QUOTA[minPlan],
+      });
+      return;
+    case "unlocked":
+      write({
+        viewer: { paid: true, plan: minPlan },
+        unlocked: [...unlocked, courseKey],
+        used: state.used,
+      });
+      return;
+  }
+}
+
+/** Infer which demo chip matches current storage for this course. */
+export function detectDemoScenario(courseKey: string, minPlan?: MemberPlan): DemoScenario {
+  const state = read();
+  if (state.unlocked.includes(courseKey)) return "unlocked";
+  if (!state.viewer.paid) return "guest";
+  const floor = minPlan ?? "basic";
+  if (PLAN_RANK[state.viewer.plan] < PLAN_RANK[floor]) return "guest";
+  const total = UNLOCK_QUOTA[state.viewer.plan];
+  if (state.used >= total) return "exhausted";
+  return "free-unlock";
+}
+
+export { PLAN_BELOW };

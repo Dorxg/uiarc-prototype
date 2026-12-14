@@ -49,6 +49,21 @@
   padding-bottom: var(--space-3);
 }
 
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+
+.demoSwitch {
+  flex: none;
+  max-width: 100%;
+}
+
 .topRow > nav {
   width: 100%;
   min-width: 0;

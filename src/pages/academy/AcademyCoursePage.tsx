@@ -5,18 +5,22 @@ import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Breadcrumb } from "@/components/arc/breadcrumb/breadcrumb";
 import { Button } from "@/components/arc/button/button";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { RELATED, academyImg, courseHref, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
 import { COPY, gateCopy, type Copy, type GateAction, type Lang } from "./academyCopy";
 import {
+  applyDemoScenario,
   canFreeUnlock,
+  detectDemoScenario,
   getAcademyViewer,
   isCourseUnlocked,
   redeemWithPoints,
   spendFreeUnlock,
   unlockQuotaOf,
   unlockRemaining,
+  type DemoScenario,
 } from "./academyUnlock";
 import { useTip } from "./useTip";
 import styles from "./AcademyCoursePage.module.css";
@@ -118,13 +122,45 @@ export function AcademyCoursePage() {
     showTip(copy.tipUnlockCourse);
   };
 
+  const demoMinPlan = access?.kind === "course" ? access.minPlan ?? "basic" : access?.kind === "member" ? access.minPlan : "basic";
+  const demoValue = useMemo(() => {
+    void unlockTick;
+    return detectDemoScenario(course.key, demoMinPlan);
+  }, [course.key, demoMinPlan, unlockTick]);
+  const demoOptions = useMemo(
+    () => [
+      { value: "guest", label: copy.demoGuest },
+      { value: "free-unlock", label: copy.demoFreeUnlock },
+      { value: "exhausted", label: copy.demoExhausted },
+      { value: "unlocked", label: copy.demoUnlocked },
+    ],
+    [copy],
+  );
+  const onDemoChange = (value: string) => {
+    applyDemoScenario(course.key, value as DemoScenario, demoMinPlan);
+    setUnlocked(isCourseUnlocked(course.key));
+    setUnlockTick((n) => n + 1);
+  };
+
   return (
     <div ref={pageRef} className={styles.page}>
       <div className={styles.topRow}>
-        <button type="button" className={styles.backLink} onClick={goAcademy}>
-          <UseAnimIcon name="arrows-arrow-left" size={16} hoverPlay={false} aria-hidden="true" />
-          {copy.back}
-        </button>
+        <div className={styles.topBar}>
+          <button type="button" className={styles.backLink} onClick={goAcademy}>
+            <UseAnimIcon name="arrows-arrow-left" size={16} hoverPlay={false} aria-hidden="true" />
+            {copy.back}
+          </button>
+          {access ? (
+            <SegmentedControl
+              className={styles.demoSwitch}
+              size="sm"
+              label={copy.demoLabel}
+              options={demoOptions}
+              value={demoValue}
+              onValueChange={onDemoChange}
+            />
+          ) : null}
+        </div>
         <Breadcrumb
           ariaLabel={copy.crumbHome}
           items={[
