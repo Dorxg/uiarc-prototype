@@ -1,0 +1,493 @@
+# UIArc OKLCH color tokens (normalized)
+# Format: oklch(L% C H / A) — L percent, C with leading zero, alpha with leading zero
+# DTCG colorSpace: oklch, components: [L 0-1, C, H]
+# Generated from src/components/arc/foundation.css
+
+$schema: "https://www.designtokens.org/tr/2025.10/color/"
+meta:
+  name: "UIArc"
+  description: "Normalized OKLCH design tokens from foundation.css"
+  colorSpace: "oklch"
+  convention:
+    css: "oklch(L% C H / A)"
+    L: "percentage 0%–100%"
+    C: "number ≈0–0.4 (leading zero required)"
+    H: "hue degrees 0–360"
+    A: "optional alpha 0–1 after slash"
+    dtcg: "components [L 0–1, C, H], alpha optional 0–1"
+  source: "src/components/arc/foundation.css"
+themes:
+  light:
+    neutral-0:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    neutral-1:
+      colorSpace: "oklch"
+      components: [0.99, 0, 0]
+      css: "oklch(99% 0 0)"
+    neutral-2:
+      colorSpace: "oklch"
+      components: [0.978, 0, 0]
+      css: "oklch(97.8% 0 0)"
+    neutral-3:
+      colorSpace: "oklch"
+      components: [0.958, 0, 0]
+      css: "oklch(95.8% 0 0)"
+    neutral-4:
+      colorSpace: "oklch"
+      components: [0.915, 0, 0]
+      css: "oklch(91.5% 0 0)"
+    neutral-5:
+      colorSpace: "oklch"
+      components: [0.84, 0, 0]
+      css: "oklch(84% 0 0)"
+    neutral-6:
+      colorSpace: "oklch"
+      components: [0.72, 0, 0]
+      css: "oklch(72% 0 0)"
+    neutral-7:
+      colorSpace: "oklch"
+      components: [0.59, 0, 0]
+      css: "oklch(59% 0 0)"
+    neutral-8:
+      colorSpace: "oklch"
+      components: [0.46, 0, 0]
+      css: "oklch(46% 0 0)"
+    neutral-9:
+      colorSpace: "oklch"
+      components: [0.34, 0, 0]
+      css: "oklch(34% 0 0)"
+    neutral-10:
+      colorSpace: "oklch"
+      components: [0.23, 0, 0]
+      css: "oklch(23% 0 0)"
+    neutral-11:
+      colorSpace: "oklch"
+      components: [0.15, 0, 0]
+      css: "oklch(15% 0 0)"
+    background:
+      css: "var(--neutral-0)"
+      ref: "var(--neutral-0)"
+    surface:
+      css: "var(--neutral-0)"
+      ref: "var(--neutral-0)"
+    surface-raised:
+      css: "var(--neutral-0)"
+      ref: "var(--neutral-0)"
+    surface-muted:
+      css: "var(--neutral-2)"
+      ref: "var(--neutral-2)"
+    foreground:
+      css: "var(--neutral-11)"
+      ref: "var(--neutral-11)"
+    overlay-scrim:
+      css: "color-mix(in oklab, var(--background) 48%, transparent)"
+      ref: null
+    overlay-scrim-strong:
+      css: "color-mix(in oklab, var(--background) 62%, transparent)"
+      ref: null
+    overlay-blur:
+      css: "blur(10px) saturate(1.15)"
+    text-secondary:
+      css: "var(--neutral-8)"
+      ref: "var(--neutral-8)"
+    text-muted:
+      css: "var(--neutral-7)"
+      ref: "var(--neutral-7)"
+    border:
+      colorSpace: "oklch"
+      components: [0.935, 0, 0]
+      css: "oklch(93.5% 0 0)"
+    border-subtle:
+      colorSpace: "oklch"
+      components: [0.965, 0, 0]
+      css: "oklch(96.5% 0 0)"
+    border-strong:
+      colorSpace: "oklch"
+      components: [0.82, 0, 0]
+      css: "oklch(82% 0 0)"
+    accent:
+      colorSpace: "oklch"
+      components: [0.542, 0.226, 260.6]
+      css: "oklch(54.2% 0.226 260.6)"
+    accent-strong:
+      colorSpace: "oklch"
+      components: [0.452, 0.179, 260.2]
+      css: "oklch(45.2% 0.179 260.2)"
+    accent-subtle:
+      colorSpace: "oklch"
+      components: [0.542, 0.226, 260.6]
+      css: "oklch(54.2% 0.226 260.6 / 0.12)"
+      alpha: 0.12
+    accent-foreground:
+      css: "var(--background)"
+      ref: "var(--background)"
+    control-on:
+      colorSpace: "oklch"
+      components: [0.542, 0.226, 260.6]
+      css: "oklch(54.2% 0.226 260.6)"
+    control-glyph:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    control-track:
+      colorSpace: "oklch"
+      components: [0.895, 0, 0]
+      css: "oklch(89.5% 0 0)"
+    control-track-hover:
+      colorSpace: "oklch"
+      components: [0.86, 0, 0]
+      css: "oklch(86% 0 0)"
+    control-thumb:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    control-thumb-on:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    control-thumb-shadow:
+      css: "0 0 0 .5px oklch(0% 0 0 / 0.07), 0 1px 2px oklch(0% 0 0 / 0.14), 0 2px 6px oklch(0% 0 0 / 0.06)"
+      ref: null
+    control-on-subtle:
+      css: "color-mix(in oklab, var(--control-on) 10%, transparent)"
+      ref: null
+    control-fill:
+      css: "var(--control-on)"
+      ref: "var(--control-on)"
+    focus-ring:
+      css: "transparent"
+    tone-teal:
+      colorSpace: "oklch"
+      components: [0.5, 0.095, 182]
+      css: "oklch(50% 0.095 182)"
+    tone-sky:
+      colorSpace: "oklch"
+      components: [0.51, 0.11, 240]
+      css: "oklch(51% 0.11 240)"
+    tone-orchid:
+      colorSpace: "oklch"
+      components: [0.52, 0.17, 322]
+      css: "oklch(52% 0.17 322)"
+    tone-violet:
+      colorSpace: "oklch"
+      components: [0.51, 0.16, 290]
+      css: "oklch(51% 0.16 290)"
+    tone-rose:
+      colorSpace: "oklch"
+      components: [0.53, 0.18, 10]
+      css: "oklch(53% 0.18 10)"
+    tone-amber:
+      colorSpace: "oklch"
+      components: [0.55, 0.12, 68]
+      css: "oklch(55% 0.12 68)"
+    tone-green:
+      colorSpace: "oklch"
+      components: [0.5, 0.12, 162]
+      css: "oklch(50% 0.12 162)"
+    success:
+      css: "var(--tone-green)"
+      ref: "var(--tone-green)"
+    warning:
+      css: "var(--tone-amber)"
+      ref: "var(--tone-amber)"
+    danger:
+      css: "var(--tone-rose)"
+      ref: "var(--tone-rose)"
+    info:
+      css: "var(--tone-sky)"
+      ref: "var(--tone-sky)"
+    shadow-resting:
+      css: "0 1px 2px oklch(0% 0 0 / 0.035)"
+      ref: null
+    shadow-raised:
+      css: "0 6px 18px oklch(0% 0 0 / 0.065), 0 1px 3px oklch(0% 0 0 / 0.035)"
+      ref: null
+    shadow-floating:
+      css: "0 20px 48px oklch(0% 0 0 / 0.105), 0 3px 10px oklch(0% 0 0 / 0.045)"
+      ref: null
+    arc-gradient-from:
+      colorSpace: "oklch"
+      components: [0.9, 0.045, 300]
+      css: "oklch(90% 0.045 300)"
+    arc-gradient-to:
+      colorSpace: "oklch"
+      components: [0.92, 0.045, 65]
+      css: "oklch(92% 0.045 65)"
+    arc-gradient:
+      css: "linear-gradient(100deg, var(--arc-gradient-from), var(--arc-gradient-to))"
+      ref: null
+    arc-gradient-foreground:
+      colorSpace: "oklch"
+      components: [0.22, 0.01, 300]
+      css: "oklch(22% 0.01 300)"
+    arc-gradient-soft:
+      css: "linear-gradient(135deg, oklch(97.5% 0.016 300), oklch(98% 0.016 65))"
+      ref: null
+    arc-gradient-line:
+      css: "linear-gradient(100deg, oklch(83% 0.06 300), oklch(86% 0.06 65))"
+      ref: null
+    arc-gradient-ink:
+      css: "linear-gradient(100deg, oklch(47% 0.1 300), oklch(50% 0.09 55))"
+      ref: null
+  dark:
+    neutral-0:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    neutral-1:
+      colorSpace: "oklch"
+      components: [0.99, 0, 0]
+      css: "oklch(99% 0 0)"
+    neutral-2:
+      colorSpace: "oklch"
+      components: [0.978, 0, 0]
+      css: "oklch(97.8% 0 0)"
+    neutral-3:
+      colorSpace: "oklch"
+      components: [0.958, 0, 0]
+      css: "oklch(95.8% 0 0)"
+    neutral-4:
+      colorSpace: "oklch"
+      components: [0.915, 0, 0]
+      css: "oklch(91.5% 0 0)"
+    neutral-5:
+      colorSpace: "oklch"
+      components: [0.84, 0, 0]
+      css: "oklch(84% 0 0)"
+    neutral-6:
+      colorSpace: "oklch"
+      components: [0.72, 0, 0]
+      css: "oklch(72% 0 0)"
+    neutral-7:
+      colorSpace: "oklch"
+      components: [0.59, 0, 0]
+      css: "oklch(59% 0 0)"
+    neutral-8:
+      colorSpace: "oklch"
+      components: [0.46, 0, 0]
+      css: "oklch(46% 0 0)"
+    neutral-9:
+      colorSpace: "oklch"
+      components: [0.34, 0, 0]
+      css: "oklch(34% 0 0)"
+    neutral-10:
+      colorSpace: "oklch"
+      components: [0.23, 0, 0]
+      css: "oklch(23% 0 0)"
+    neutral-11:
+      colorSpace: "oklch"
+      components: [0.15, 0, 0]
+      css: "oklch(15% 0 0)"
+    background:
+      colorSpace: "oklch"
+      components: [0.19, 0, 0]
+      css: "oklch(19% 0 0)"
+    surface:
+      colorSpace: "oklch"
+      components: [0.215, 0, 0]
+      css: "oklch(21.5% 0 0)"
+    surface-raised:
+      colorSpace: "oklch"
+      components: [0.24, 0, 0]
+      css: "oklch(24% 0 0)"
+    surface-muted:
+      colorSpace: "oklch"
+      components: [0.26, 0, 0]
+      css: "oklch(26% 0 0)"
+    foreground:
+      colorSpace: "oklch"
+      components: [0.96, 0, 0]
+      css: "oklch(96% 0 0)"
+    overlay-scrim:
+      css: "color-mix(in oklab, var(--background) 48%, transparent)"
+      ref: null
+    overlay-scrim-strong:
+      css: "color-mix(in oklab, var(--background) 62%, transparent)"
+      ref: null
+    overlay-blur:
+      css: "blur(10px) saturate(1.15)"
+    text-secondary:
+      colorSpace: "oklch"
+      components: [0.77, 0, 0]
+      css: "oklch(77% 0 0)"
+    text-muted:
+      colorSpace: "oklch"
+      components: [0.64, 0, 0]
+      css: "oklch(64% 0 0)"
+    border:
+      colorSpace: "oklch"
+      components: [0.29, 0, 0]
+      css: "oklch(29% 0 0)"
+    border-subtle:
+      colorSpace: "oklch"
+      components: [0.25, 0, 0]
+      css: "oklch(25% 0 0)"
+    border-strong:
+      colorSpace: "oklch"
+      components: [0.4, 0, 0]
+      css: "oklch(40% 0 0)"
+    accent:
+      colorSpace: "oklch"
+      components: [0.717, 0.147, 259.9]
+      css: "oklch(71.7% 0.147 259.9)"
+    accent-strong:
+      colorSpace: "oklch"
+      components: [0.824, 0.088, 259.7]
+      css: "oklch(82.4% 0.088 259.7)"
+    accent-subtle:
+      colorSpace: "oklch"
+      components: [0.542, 0.226, 260.6]
+      css: "oklch(54.2% 0.226 260.6 / 0.22)"
+      alpha: 0.22
+    accent-foreground:
+      css: "var(--background)"
+      ref: "var(--background)"
+    control-on:
+      colorSpace: "oklch"
+      components: [0.623, 0.188, 259.8]
+      css: "oklch(62.3% 0.188 259.8)"
+    control-glyph:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    control-track:
+      colorSpace: "oklch"
+      components: [0.33, 0, 0]
+      css: "oklch(33% 0 0)"
+    control-track-hover:
+      colorSpace: "oklch"
+      components: [0.37, 0, 0]
+      css: "oklch(37% 0 0)"
+    control-thumb:
+      colorSpace: "oklch"
+      components: [0.97, 0, 0]
+      css: "oklch(97% 0 0)"
+    control-thumb-on:
+      colorSpace: "oklch"
+      components: [1, 0, 0]
+      css: "oklch(100% 0 0)"
+    control-thumb-shadow:
+      css: "0 0 0 .5px oklch(0% 0 0 / 0.3), 0 1px 2px oklch(0% 0 0 / 0.35), 0 2px 6px oklch(0% 0 0 / 0.2)"
+      ref: null
+    control-on-subtle:
+      css: "color-mix(in oklab, var(--control-on) 10%, transparent)"
+      ref: null
+    control-fill:
+      colorSpace: "oklch"
+      components: [0.623, 0.188, 259.8]
+      css: "oklch(62.3% 0.188 259.8)"
+    focus-ring:
+      css: "transparent"
+    tone-teal:
+      colorSpace: "oklch"
+      components: [0.79, 0.13, 182]
+      css: "oklch(79% 0.13 182)"
+    tone-sky:
+      colorSpace: "oklch"
+      components: [0.79, 0.095, 236]
+      css: "oklch(79% 0.095 236)"
+    tone-orchid:
+      colorSpace: "oklch"
+      components: [0.76, 0.15, 322]
+      css: "oklch(76% 0.15 322)"
+    tone-violet:
+      colorSpace: "oklch"
+      components: [0.74, 0.125, 290]
+      css: "oklch(74% 0.125 290)"
+    tone-rose:
+      colorSpace: "oklch"
+      components: [0.71, 0.155, 8]
+      css: "oklch(71% 0.155 8)"
+    tone-amber:
+      colorSpace: "oklch"
+      components: [0.83, 0.12, 78]
+      css: "oklch(83% 0.12 78)"
+    tone-green:
+      colorSpace: "oklch"
+      components: [0.79, 0.14, 162]
+      css: "oklch(79% 0.14 162)"
+    success:
+      css: "var(--tone-green)"
+      ref: "var(--tone-green)"
+    warning:
+      css: "var(--tone-amber)"
+      ref: "var(--tone-amber)"
+    danger:
+      css: "var(--tone-rose)"
+      ref: "var(--tone-rose)"
+    info:
+      css: "var(--tone-sky)"
+      ref: "var(--tone-sky)"
+    shadow-resting:
+      css: "0 1px 2px oklch(0% 0 0 / 0.18)"
+      ref: null
+    shadow-raised:
+      css: "0 8px 22px oklch(0% 0 0 / 0.22)"
+      ref: null
+    shadow-floating:
+      css: "0 22px 55px oklch(0% 0 0 / 0.34)"
+      ref: null
+    arc-gradient-from:
+      colorSpace: "oklch"
+      components: [0.38, 0.05, 300]
+      css: "oklch(38% 0.05 300)"
+    arc-gradient-to:
+      colorSpace: "oklch"
+      components: [0.4, 0.045, 60]
+      css: "oklch(40% 0.045 60)"
+    arc-gradient:
+      css: "linear-gradient(100deg, var(--arc-gradient-from), var(--arc-gradient-to))"
+      ref: null
+    arc-gradient-foreground:
+      colorSpace: "oklch"
+      components: [0.96, 0.005, 300]
+      css: "oklch(96% 0.005 300)"
+    arc-gradient-soft:
+      css: "linear-gradient(135deg, oklch(23.5% 0.016 300), oklch(24% 0.014 65))"
+      ref: null
+    arc-gradient-line:
+      css: "linear-gradient(100deg, oklch(48% 0.06 300), oklch(52% 0.055 65))"
+      ref: null
+    arc-gradient-ink:
+      css: "linear-gradient(100deg, oklch(82% 0.07 300), oklch(86% 0.065 70))"
+      ref: null
+
+folderColors:
+  blue:
+    colorSpace: "oklch"
+    components: [0.68, 0.16, 250]
+    css: "oklch(68% 0.16 250)"
+  purple:
+    colorSpace: "oklch"
+    components: [0.66, 0.18, 300]
+    css: "oklch(66% 0.18 300)"
+  pink:
+    colorSpace: "oklch"
+    components: [0.72, 0.17, 350]
+    css: "oklch(72% 0.17 350)"
+  red:
+    colorSpace: "oklch"
+    components: [0.65, 0.19, 25]
+    css: "oklch(65% 0.19 25)"
+  orange:
+    colorSpace: "oklch"
+    components: [0.74, 0.16, 60]
+    css: "oklch(74% 0.16 60)"
+  yellow:
+    colorSpace: "oklch"
+    components: [0.82, 0.15, 95]
+    css: "oklch(82% 0.15 95)"
+  green:
+    colorSpace: "oklch"
+    components: [0.72, 0.16, 150]
+    css: "oklch(72% 0.16 150)"
+  teal:
+    colorSpace: "oklch"
+    components: [0.74, 0.12, 200]
+    css: "oklch(74% 0.12 200)"
+  gray:
+    colorSpace: "oklch"
+    components: [0.65, 0.02, 260]
+    css: "oklch(65% 0.02 260)"

@@ -37,15 +37,15 @@ export type SpaceProject = {
 
 /** Folder tints offered in the project menu. */
 export const FOLDER_COLORS = [
-  { id: "blue", value: "oklch(0.68 0.16 250)", zh: "蓝色", en: "Blue" },
-  { id: "purple", value: "oklch(0.66 0.18 300)", zh: "紫色", en: "Purple" },
-  { id: "pink", value: "oklch(0.72 0.17 350)", zh: "粉色", en: "Pink" },
-  { id: "red", value: "oklch(0.65 0.19 25)", zh: "红色", en: "Red" },
-  { id: "orange", value: "oklch(0.74 0.16 60)", zh: "橙色", en: "Orange" },
-  { id: "yellow", value: "oklch(0.82 0.15 95)", zh: "黄色", en: "Yellow" },
-  { id: "green", value: "oklch(0.72 0.16 150)", zh: "绿色", en: "Green" },
-  { id: "teal", value: "oklch(0.74 0.12 200)", zh: "青色", en: "Teal" },
-  { id: "gray", value: "oklch(0.65 0.02 260)", zh: "灰色", en: "Gray" },
+  { id: "blue", value: "oklch(68% 0.16 250)", zh: "蓝色", en: "Blue" },
+  { id: "purple", value: "oklch(66% 0.18 300)", zh: "紫色", en: "Purple" },
+  { id: "pink", value: "oklch(72% 0.17 350)", zh: "粉色", en: "Pink" },
+  { id: "red", value: "oklch(65% 0.19 25)", zh: "红色", en: "Red" },
+  { id: "orange", value: "oklch(74% 0.16 60)", zh: "橙色", en: "Orange" },
+  { id: "yellow", value: "oklch(82% 0.15 95)", zh: "黄色", en: "Yellow" },
+  { id: "green", value: "oklch(72% 0.16 150)", zh: "绿色", en: "Green" },
+  { id: "teal", value: "oklch(74% 0.12 200)", zh: "青色", en: "Teal" },
+  { id: "gray", value: "oklch(65% 0.02 260)", zh: "灰色", en: "Gray" },
 ] as const;
 
 export function folderTint(id: string | undefined): string | undefined {

@@ -29,7 +29,7 @@
   /* Product accent locked to blue. */
   --accent: oklch(54.2% 0.226 260.6);
   --accent-strong: oklch(45.2% 0.179 260.2);
-  --accent-subtle: oklch(54.2% 0.226 260.6 / .12);
+  --accent-subtle: oklch(54.2% 0.226 260.6 / 0.12);
   --accent-foreground: var(--background);
   /* Selection controls (switch, checkbox, radio, slider). --control-on fills a chosen control; --control-glyph is the check or dot drawn on it;
      thumbs stay white in both states so they always read against the track. */
@@ -39,7 +39,7 @@
   --control-track-hover: oklch(86% 0 0);
   --control-thumb: oklch(100% 0 0);
   --control-thumb-on: oklch(100% 0 0);
-  --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / .07), 0 1px 2px oklch(0% 0 0 / .14), 0 2px 6px oklch(0% 0 0 / .06);
+  --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / 0.07), 0 1px 2px oklch(0% 0 0 / 0.14), 0 2px 6px oklch(0% 0 0 / 0.06);
   --control-on-subtle: color-mix(in oklab, var(--control-on) 10%, transparent);
   /* Slider fills. Same as --control-on except neutral dark, where a mid grey keeps the white thumb distinct. */
   --control-fill: var(--control-on);
@@ -48,32 +48,32 @@
   --focus-ring: transparent;
   /* Categorical palette: one cool pastel family for tags, method labels, chart series and status. Light values are deepened so text
      reads at AA on a soft tint of itself; dark values are the bright pastels. Tint them with color-mix(in oklab, …), never oklch. */
-  --tone-teal: oklch(50% .095 182);
-  --tone-sky: oklch(51% .11 240);
-  --tone-orchid: oklch(52% .17 322);
-  --tone-violet: oklch(51% .16 290);
-  --tone-rose: oklch(53% .18 10);
-  --tone-amber: oklch(55% .12 68);
-  --tone-green: oklch(50% .12 162);
+  --tone-teal: oklch(50% 0.095 182);
+  --tone-sky: oklch(51% 0.11 240);
+  --tone-orchid: oklch(52% 0.17 322);
+  --tone-violet: oklch(51% 0.16 290);
+  --tone-rose: oklch(53% 0.18 10);
+  --tone-amber: oklch(55% 0.12 68);
+  --tone-green: oklch(50% 0.12 162);
   /* Status roles sit in the same family: success leans teal green, danger rose, warning a soft amber, info sky. */
   --success: var(--tone-green);
   --warning: var(--tone-amber);
   --danger: var(--tone-rose);
   --info: var(--tone-sky);
-  --shadow-resting: 0 1px 2px oklch(0% 0 0 / .035);
-  --shadow-raised: 0 6px 18px oklch(0% 0 0 / .065), 0 1px 3px oklch(0% 0 0 / .035);
-  --shadow-floating: 0 20px 48px oklch(0% 0 0 / .105), 0 3px 10px oklch(0% 0 0 / .045);
+  --shadow-resting: 0 1px 2px oklch(0% 0 0 / 0.035);
+  --shadow-raised: 0 6px 18px oklch(0% 0 0 / 0.065), 0 1px 3px oklch(0% 0 0 / 0.035);
+  --shadow-floating: 0 20px 48px oklch(0% 0 0 / 0.105), 0 3px 10px oklch(0% 0 0 / 0.045);
   /* Brand gradient: soft lavender to warm peach. Light enough for dark text (--arc-gradient-foreground, >12:1). */
-  --arc-gradient-from: oklch(90% .045 300);
-  --arc-gradient-to: oklch(92% .045 65);
+  --arc-gradient-from: oklch(90% 0.045 300);
+  --arc-gradient-to: oklch(92% 0.045 65);
   --arc-gradient: linear-gradient(100deg, var(--arc-gradient-from), var(--arc-gradient-to));
-  --arc-gradient-foreground: oklch(22% .01 300);
+  --arc-gradient-foreground: oklch(22% 0.01 300);
   /* Faint wash for backgrounds and tinted panels. */
-  --arc-gradient-soft: linear-gradient(135deg, oklch(97.5% .016 300), oklch(98% .016 65));
+  --arc-gradient-soft: linear-gradient(135deg, oklch(97.5% 0.016 300), oklch(98% 0.016 65));
   /* Hairline borders and rules. */
-  --arc-gradient-line: linear-gradient(100deg, oklch(83% .06 300), oklch(86% .06 65));
+  --arc-gradient-line: linear-gradient(100deg, oklch(83% 0.06 300), oklch(86% 0.06 65));
   /* Text-safe stops for gradient text and small marks (>4.5:1 on the surface). */
-  --arc-gradient-ink: linear-gradient(100deg, oklch(47% .1 300), oklch(50% .09 55));
+  --arc-gradient-ink: linear-gradient(100deg, oklch(47% 0.1 300), oklch(50% 0.09 55));
   --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
   --space-5: 1.125rem; --space-6: 1.25rem; --space-8: 1.5rem; --space-10: 2rem;
   --space-12: 2.5rem; --space-16: 3rem; --space-20: 3.5rem; --space-24: 4rem;
@@ -130,7 +130,7 @@
   --focus-ring: transparent;
   --accent: oklch(71.7% 0.147 259.9);
   --accent-strong: oklch(82.4% 0.088 259.7);
-  --accent-subtle: oklch(54.2% 0.226 260.6 / .22);
+  --accent-subtle: oklch(54.2% 0.226 260.6 / 0.22);
   --control-on: oklch(62.3% 0.188 259.8);
   --control-glyph: oklch(100% 0 0);
   --control-track: oklch(33% 0 0);
@@ -138,27 +138,27 @@
   --control-thumb: oklch(97% 0 0);
   --control-thumb-on: oklch(100% 0 0);
   --control-fill: oklch(62.3% 0.188 259.8);
-  --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / .3), 0 1px 2px oklch(0% 0 0 / .35), 0 2px 6px oklch(0% 0 0 / .2);
-  --tone-teal: oklch(79% .13 182);
-  --tone-sky: oklch(79% .095 236);
-  --tone-orchid: oklch(76% .15 322);
-  --tone-violet: oklch(74% .125 290);
-  --tone-rose: oklch(71% .155 8);
-  --tone-amber: oklch(83% .12 78);
-  --tone-green: oklch(79% .14 162);
+  --control-thumb-shadow: 0 0 0 .5px oklch(0% 0 0 / 0.3), 0 1px 2px oklch(0% 0 0 / 0.35), 0 2px 6px oklch(0% 0 0 / 0.2);
+  --tone-teal: oklch(79% 0.13 182);
+  --tone-sky: oklch(79% 0.095 236);
+  --tone-orchid: oklch(76% 0.15 322);
+  --tone-violet: oklch(74% 0.125 290);
+  --tone-rose: oklch(71% 0.155 8);
+  --tone-amber: oklch(83% 0.12 78);
+  --tone-green: oklch(79% 0.14 162);
   --success: var(--tone-green);
   --warning: var(--tone-amber);
   --danger: var(--tone-rose);
   --info: var(--tone-sky);
-  --shadow-resting: 0 1px 2px oklch(0% 0 0 / .18);
-  --shadow-raised: 0 8px 22px oklch(0% 0 0 / .22);
-  --shadow-floating: 0 22px 55px oklch(0% 0 0 / .34);
-  --arc-gradient-from: oklch(38% .05 300);
-  --arc-gradient-to: oklch(40% .045 60);
-  --arc-gradient-foreground: oklch(96% .005 300);
-  --arc-gradient-soft: linear-gradient(135deg, oklch(23.5% .016 300), oklch(24% .014 65));
-  --arc-gradient-line: linear-gradient(100deg, oklch(48% .06 300), oklch(52% .055 65));
-  --arc-gradient-ink: linear-gradient(100deg, oklch(82% .07 300), oklch(86% .065 70));
+  --shadow-resting: 0 1px 2px oklch(0% 0 0 / 0.18);
+  --shadow-raised: 0 8px 22px oklch(0% 0 0 / 0.22);
+  --shadow-floating: 0 22px 55px oklch(0% 0 0 / 0.34);
+  --arc-gradient-from: oklch(38% 0.05 300);
+  --arc-gradient-to: oklch(40% 0.045 60);
+  --arc-gradient-foreground: oklch(96% 0.005 300);
+  --arc-gradient-soft: linear-gradient(135deg, oklch(23.5% 0.016 300), oklch(24% 0.014 65));
+  --arc-gradient-line: linear-gradient(100deg, oklch(48% 0.06 300), oklch(52% 0.055 65));
+  --arc-gradient-ink: linear-gradient(100deg, oklch(82% 0.07 300), oklch(86% 0.065 70));
 }
 
 /* data-accent kept as blue alias for older markup; product no longer switches accents. */
@@ -172,7 +172,7 @@
 :root[data-accent="rose"] {
   --accent: oklch(54.2% 0.226 260.6);
   --accent-strong: oklch(45.2% 0.179 260.2);
-  --accent-subtle: oklch(54.2% 0.226 260.6 / .12);
+  --accent-subtle: oklch(54.2% 0.226 260.6 / 0.12);
   --control-on: oklch(54.2% 0.226 260.6);
   --control-thumb-on: oklch(100% 0 0);
   --control-glyph: oklch(100% 0 0);
@@ -188,7 +188,7 @@
 :root[data-theme="dark"][data-accent="rose"] {
   --accent: oklch(71.7% 0.147 259.9);
   --accent-strong: oklch(82.4% 0.088 259.7);
-  --accent-subtle: oklch(54.2% 0.226 260.6 / .22);
+  --accent-subtle: oklch(54.2% 0.226 260.6 / 0.22);
   --control-on: oklch(62.3% 0.188 259.8);
   --control-thumb-on: oklch(100% 0 0);
   --control-glyph: oklch(100% 0 0);
