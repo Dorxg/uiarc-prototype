@@ -132,10 +132,10 @@
   justify-content: space-between;
   gap: 24px;
   box-sizing: border-box;
-  height: 240px;
-  min-height: 240px;
-  max-height: 240px;
-  padding: 22px 28px;
+  height: 160px;
+  min-height: 160px;
+  max-height: 160px;
+  padding: 16px 24px;
   border-radius: var(--vip-radius-banner);
   overflow: hidden;
   color: #fff;
