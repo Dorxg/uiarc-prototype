@@ -11,7 +11,6 @@ import {
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
-import FloatingNavbar from "@/ApexUI-Kit/FloatingNavbar/FloatingNavbar";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Icon } from "@/components/Icon";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -49,15 +48,11 @@ import {
   initialPrimaryFromKind,
   syncsCreateKind,
   type FeedPrimaryId,
-  FEED_GROUPS,
 } from "./feed-primaries";
 import styles from "./HomePage.module.css";
 
 /** 创作者 switch and the creators strip are hidden for now; flip to true to bring both back. */
 const CREATORS_ENABLED = false;
-
-/** Boards listed in the feed tab bar: 跳跃精选 + 学院课程. */
-const VISIBLE_FEED_TABS: readonly FeedPrimaryId[] = ["canvas", "academy"];
 
 const CONTEST_STATUS_FILTER: Record<ContestStatus, string> = {
   live: "进行中",
@@ -114,25 +109,6 @@ type JumpTvFeedProps = {
 };
 
 type FeedItem = (typeof FEED_ITEMS)[number];
-
-function useDocumentTheme(): "dark" | "light" {
-  const [theme, setTheme] = useState<"dark" | "light">(() =>
-    typeof document !== "undefined" && document.documentElement.dataset.theme === "light"
-      ? "light"
-      : "dark",
-  );
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const read = () => setTheme(root.dataset.theme === "light" ? "light" : "dark");
-    read();
-    const obs = new MutationObserver(read);
-    obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
-
-  return theme;
-}
 
 /**
  * Image with a shimmer skeleton underneath. The skeleton fades out once the
@@ -788,7 +764,6 @@ function ContestBoardCard({
 
 export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvFeedProps) {
   const reduce = useReducedMotion();
-  const theme = useDocumentTheme();
   const { t, locale } = useLocale();
   const h = t.home;
   const isZh = locale.startsWith("zh");
@@ -820,28 +795,8 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
   const orderSearchRef = useRef<HTMLInputElement>(null);
   const orderSearchExpanded = orderSearchOpen || orderQuery.trim().length > 0;
   const [orderMenu, setOrderMenu] = useState<"audience" | "region" | "status" | null>(null);
-  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
-  const filterMenuRef = useRef<HTMLDivElement>(null);
-
-  /* Mobile filter dropdown: close on outside tap, Escape, or when the tab changes. */
-  useEffect(() => {
-    if (!filterMenuOpen) return undefined;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!filterMenuRef.current?.contains(event.target as Node)) setFilterMenuOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFilterMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [filterMenuOpen]);
 
   useEffect(() => {
-    setFilterMenuOpen(false);
     setOrderMenu(null);
   }, [feedPrimary]);
   const [detailIndex, setDetailIndex] = useState<number | null>(null);
@@ -908,21 +863,6 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
     [filter],
   );
 
-  const feedNavLinks = useMemo(() => {
-    // Only 跳跃精选 (canvas) and 学院课程 are listed; the other boards stay reachable by hash only.
-    const ids = FEED_GROUPS.flatMap((group) => group.ids).filter((id) => VISIBLE_FEED_TABS.includes(id));
-    return ids
-      .map((id) => primaries.find((primary) => primary.id === id))
-      .filter((primary): primary is NonNullable<typeof primary> => Boolean(primary))
-      .map((primary) => ({
-        id: primary.id,
-        label: h.feedPrimary[primary.id] ?? primary.title,
-        href: `#feed-${primary.id}`,
-      }));
-  }, [h, primaries]);
-
-  /* The feed only offers 跳跃精选 / 学院课程 now, so it no longer follows the create tabs. */
-
   function toggleLike(title: string) {
     setLiked((current) => {
       const next = new Set(current);
@@ -940,7 +880,6 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
     const next = primaries.find((item) => item.id === id);
     if (!next) return;
     if (next.id === feedPrimary) return;
-    /* Keep FloatingNavbar local active snappy; defer heavy feed/create work. */
     startTransition(() => {
       setFeedPrimary(id);
       setFilter("全部");
@@ -1081,60 +1020,7 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
   return (
     <section ref={feedRef} className={styles.feed} aria-label={activeTitle}>
       <div className={styles.feedBar}>
-        <div className={styles.feedTabRow}>
-          <FloatingNavbar
-            className={styles.feedTitleRow}
-            embedded
-            brand={null}
-            cta={null}
-            hideOnScroll={false}
-            theme={theme}
-            accentColor="var(--accent)"
-            aria-label={h.feedSectionsAria}
-            active={activeTitle}
-            links={feedNavLinks}
-            onNavigate={(link, event) => {
-              event.preventDefault();
-              const id = link.href.replace("#feed-", "") as FeedPrimaryId;
-              if (FEED_PRIMARIES.some((item) => item.id === id)) selectPrimary(id);
-            }}
-          />
-          {/* Narrow screens: second-level filter collapses into a dropdown beside the tabs. */}
-          <div className={styles.filterMenuWrap} ref={filterMenuRef} hidden={isOrder || undefined}>
-            <button
-              type="button"
-              className={styles.filterTrigger}
-              aria-haspopup="listbox"
-              aria-expanded={filterMenuOpen}
-              aria-label={`${h.feedFiltersAria}：${h.filter[filter] ?? filter}`}
-              onClick={() => setFilterMenuOpen((open) => !open)}
-            >
-              <Icon name="metrics-sliders-horizontal" size={16} aria-hidden="true" />
-              <span>{h.filter[filter] ?? filter}</span>
-            </button>
-            {filterMenuOpen ? (
-              <ul className={styles.filterMenu} role="listbox" aria-label={h.feedFiltersAria}>
-                {activePrimary.filters.map((item) => (
-                  <li key={`${feedPrimary}-menu-${item}`}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={filter === item}
-                      className={styles.filterOption}
-                      onClick={() => {
-                        setFilter(item);
-                        setAuthor(null);
-                        setFilterMenuOpen(false);
-                      }}
-                    >
-                      {h.filter[item] ?? item}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </div>
+        <h2 className={styles.feedTitle}>{activeTitle}</h2>
         {isOrder ? (
           <div className={styles.orderTools}>
             <div className={styles.orderFilters}>

@@ -863,6 +863,9 @@
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
 }
 
 .filters {
@@ -2416,7 +2419,7 @@
 }
 
 /* ---- 接单广场 (order board): mirrors the online layout ---- */
-/* Tool row sits inside .feedBar under the tabs: one compact line. */
+/* Tool row sits inside .feedBar under the section title: one compact line. */
 .orderTools {
   display: flex;
   flex-wrap: nowrap;
