@@ -13,6 +13,7 @@ import {
   canFreeUnlock,
   getAcademyViewer,
   isCourseUnlocked,
+  redeemWithPoints,
   spendFreeUnlock,
   unlockQuotaOf,
   unlockRemaining,
@@ -94,8 +95,15 @@ export function AcademyCoursePage() {
   const hasSide = Boolean(mentor) || course.chapters.length > 0;
 
   const runGateAction = (action: GateAction) => {
-    if (action === "vip" || action === "exhausted") {
+    if (action === "vip") {
       navigate("/vip");
+      return;
+    }
+    if (action === "points") {
+      redeemWithPoints(course.key);
+      setUnlocked(true);
+      setUnlockTick((n) => n + 1);
+      showTip(copy.tipUnlockPoints);
       return;
     }
     if (!access || access.kind !== "course") return;
@@ -108,11 +116,6 @@ export function AcademyCoursePage() {
     setUnlocked(true);
     setUnlockTick((n) => n + 1);
     showTip(copy.tipUnlockCourse);
-  };
-
-  const onGateCta = () => {
-    if (!gate) return;
-    runGateAction(gate.action);
   };
 
   return (
@@ -144,9 +147,19 @@ export function AcademyCoursePage() {
                   </span>
                   <p className={styles.memberGateTitle}>{gate.title}</p>
                   <p className={styles.memberGateLead}>{gate.lead}</p>
-                  <Button size="md" variant="primary" onClick={onGateCta}>
-                    {gate.cta}
-                  </Button>
+                  <div className={styles.memberGateActions} data-count={gate.buttons.length}>
+                    {gate.buttons.map((button) => (
+                      <Button
+                        key={button.action}
+                        size="md"
+                        variant={button.variant === "primary" ? "primary" : "secondary"}
+                        className={button.variant === "secondary" ? styles.memberGateSecondary : undefined}
+                        onClick={() => runGateAction(button.action)}
+                      >
+                        {button.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <button type="button" className={styles.play} aria-label={copy.play} onClick={() => showTip(copy.tipPlay)}>

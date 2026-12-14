@@ -107,3 +107,11 @@ export function spendFreeUnlock(courseKey: string, minPlan?: MemberPlan): boolea
   });
   return true;
 }
+
+/** Unlock with points — does not consume the monthly free-unlock quota (prototype). */
+export function redeemWithPoints(courseKey: string): boolean {
+  if (isCourseUnlocked(courseKey)) return true;
+  const state = read();
+  write({ ...state, unlocked: [...state.unlocked, courseKey] });
+  return true;
+}
