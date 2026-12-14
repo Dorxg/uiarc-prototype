@@ -532,6 +532,10 @@
   opacity: 1;
   transform: none;
 }
+/* Submenu opens to the left — hint arrow eases in from the right. */
+.subArrow {
+  transform: translateX(4px);
+}
 
 /* Sign-out gets its own outlined row so it reads as a separate action. */
 .signOut {
@@ -987,10 +991,11 @@
   .memberGlow::before { animation: none; }
 }
 
-/* Second-level dropdown: hangs beside the panel, bottom-aligned with the row that opened it. */
+/* Second-level dropdown: hangs to the left of the panel (account menu sits on the right edge). */
 .subMenu {
   position: absolute;
-  left: calc(100% + 8px);
+  right: calc(100% + 8px);
+  left: auto;
   z-index: 2;
   box-sizing: border-box;
   display: flex;

@@ -517,7 +517,7 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
     const go = (to: HTMLElement | undefined) => { event.preventDefault(); event.stopPropagation(); to?.focus({ preventScroll: true }); };
     if (event.key === "ArrowDown") return go(buttons[(index + 1) % buttons.length]);
     if (event.key === "ArrowUp") return go(buttons[index <= 0 ? buttons.length - 1 : index - 1]);
-    if (event.key === "ArrowLeft" || event.key === "Escape") {
+    if (event.key === "ArrowRight" || event.key === "Escape") {
       event.preventDefault(); event.stopPropagation();
       const parent = listRef.current?.querySelector<HTMLElement>(`[data-label="${CSS.escape(sub?.label ?? "")}"]`);
       closeSub(parent ?? null);
@@ -729,11 +729,11 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
                 aria-haspopup="menu" aria-expanded={subOpen} data-open={subOpen || undefined}
                 onPointerMove={onItemPointerMove}
                 onPointerEnter={(event) => { if (!sheet && event.pointerType !== "touch") openSub(item, event.currentTarget); }}
-                onKeyDown={(event) => { if (event.key === "ArrowRight" && !sheet) { event.preventDefault(); event.stopPropagation(); openSub(item, event.currentTarget, true); } }}
+                onKeyDown={(event) => { if (event.key === "ArrowLeft" && !sheet) { event.preventDefault(); event.stopPropagation(); openSub(item, event.currentTarget, true); } }}
                 onClick={(event) => (subOpen && sheet ? closeSub() : openSub(item, event.currentTarget, event.detail === 0))}>
                 <span className={styles.icon} aria-hidden="true">{item.icon}</span>
                 <span className={styles.itemLabel}>{item.label}</span>
-                <UseAnimIcon name="arrows-chevron-right" size={14} className={`${styles.itemArrow} ${styles.subArrow}`} aria-hidden="true" />
+                <UseAnimIcon name="arrows-chevron-left" size={14} className={`${styles.itemArrow} ${styles.subArrow}`} aria-hidden="true" />
               </motion.button>
               {subOpen && sheet && (
                 <div className={styles.subInline} role="menu" aria-label={item.label}>
