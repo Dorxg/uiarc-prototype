@@ -175,8 +175,9 @@ export type MemberPlan = "basic" | "pro" | "creator";
 
 /**
  * How a gated course unlocks:
- * - member: any VIP at or above `minPlan` can watch
- * - course: needs a separate course unlock; `minPlan` (when set) is the lowest VIP that may buy it
+ * - member: any VIP at or above `minPlan` can watch (included with membership)
+ * - course: needs a separate unlock; members at or above `minPlan` may free-unlock
+ *   with a monthly quota; others are asked to upgrade
  */
 export type CourseAccess =
   | { kind: "member"; minPlan: MemberPlan }
@@ -322,7 +323,8 @@ function baseCourse(key: string | null): CourseDetail {
         desc: course.desc,
         cover: course.cover,
         tag: "member",
-        access: { kind: "member", minPlan },
+        // Featured tickets need an unlock; members at minPlan+ spend a monthly free unlock.
+        access: { kind: "course", minPlan },
         learners: course.learners,
         mentor: { name: course.author, avatar, role: "课程主讲" },
         chapters: [],

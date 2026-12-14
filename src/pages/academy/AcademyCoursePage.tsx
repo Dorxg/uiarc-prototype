@@ -8,7 +8,15 @@ import { Button } from "@/components/arc/button/button";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { RELATED, academyImg, courseHref, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
-import { COPY, gateCopy, type Copy, type Lang } from "./academyCopy";
+import { COPY, gateCopy, type Copy, type GateAction, type Lang } from "./academyCopy";
+import {
+  canFreeUnlock,
+  getAcademyViewer,
+  isCourseUnlocked,
+  spendFreeUnlock,
+  unlockQuotaOf,
+  unlockRemaining,
+} from "./academyUnlock";
 import { useTip } from "./useTip";
 import styles from "./AcademyCoursePage.module.css";
 
@@ -28,6 +36,8 @@ export function AcademyCoursePage() {
   const [params] = useSearchParams();
   const course = useMemo(() => resolveCourse(params.get("c")), [params]);
   const [saved, setSaved] = useState(false);
+  const [unlocked, setUnlocked] = useState(() => isCourseUnlocked(course.key));
+  const [unlockTick, setUnlockTick] = useState(0);
   const [tipNode, showTip] = useTip(styles.tip);
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -36,6 +46,10 @@ export function AcademyCoursePage() {
     let scroller: HTMLElement | null = pageRef.current?.parentElement ?? null;
     while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
     scroller?.scrollTo({ top: 0 });
+  }, [course.key]);
+
+  useEffect(() => {
+    setUnlocked(isCourseUnlocked(course.key));
   }, [course.key]);
 
   const goAcademy = () => navigate("/academy");
@@ -56,7 +70,19 @@ export function AcademyCoursePage() {
 
   const { mentor, intro } = course;
   const access = courseAccessOf(course);
-  const gate = access ? gateCopy(copy, lang, access) : null;
+  const viewer = useMemo(() => {
+    void unlockTick;
+    const current = getAcademyViewer();
+    const quota = unlockRemaining();
+    return {
+      paid: current.paid,
+      plan: current.plan,
+      unlockLeft: quota.left,
+      unlockTotal: current.paid ? unlockQuotaOf(current.plan) : unlockQuotaOf("pro"),
+      eligible: canFreeUnlock(access?.kind === "course" ? access.minPlan : undefined) && access?.kind === "course",
+    };
+  }, [access, unlockTick]);
+  const gate = access && !unlocked ? gateCopy(copy, lang, access, viewer) : null;
   // 面包屑中间一级跟随课程所在的分类（精选课 / 进阶课 / 公开课）。
   const crumbGroup = course.key.startsWith("featured")
     ? copy.tabs.featured
@@ -67,13 +93,31 @@ export function AcademyCoursePage() {
   const hasMeta = course.lessons !== undefined || course.learners !== undefined || course.rating !== undefined;
   const hasSide = Boolean(mentor) || course.chapters.length > 0;
 
-  const onGateCta = () => {
-    if (!gate) return;
-    if (gate.toVip) {
+  const runGateAction = (action: GateAction) => {
+    if (action === "vip" || action === "exhausted") {
       navigate("/vip");
       return;
     }
+    if (!access || access.kind !== "course") return;
+    const ok = spendFreeUnlock(course.key, access.minPlan);
+    if (!ok) {
+      showTip(copy.tipUnlockExhausted);
+      setUnlockTick((n) => n + 1);
+      return;
+    }
+    setUnlocked(true);
+    setUnlockTick((n) => n + 1);
     showTip(copy.tipUnlockCourse);
+  };
+
+  const onGateCta = () => {
+    if (!gate) return;
+    runGateAction(gate.action);
+  };
+
+  const onGateSecondary = () => {
+    if (!gate?.secondaryAction) return;
+    runGateAction(gate.secondaryAction);
   };
 
   return (
@@ -105,9 +149,16 @@ export function AcademyCoursePage() {
                   </span>
                   <p className={styles.memberGateTitle}>{gate.title}</p>
                   <p className={styles.memberGateLead}>{gate.lead}</p>
-                  <Button size="md" variant="primary" onClick={onGateCta}>
-                    {gate.cta}
-                  </Button>
+                  <div className={styles.memberGateActions}>
+                    <Button size="md" variant="primary" onClick={onGateCta}>
+                      {gate.cta}
+                    </Button>
+                    {gate.secondaryCta ? (
+                      <Button size="md" variant="secondary" className={styles.memberGateSecondary} onClick={onGateSecondary}>
+                        {gate.secondaryCta}
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               ) : (
                 <button type="button" className={styles.play} aria-label={copy.play} onClick={() => showTip(copy.tipPlay)}>

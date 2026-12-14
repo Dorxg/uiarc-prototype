@@ -45,13 +45,23 @@ export const COPY = {
     enrollMember: "开通会员",
     enrollMemberPlan: (plan: string) => `开通 ${plan}`,
     enrollCourse: "解锁课程",
+    enrollFreeUnlock: "免费解锁",
     memberGateTitle: "会员专享内容",
     courseGateTitle: "课程待解锁",
     memberGateLead: "开通会员后即可观看完整课程",
     memberGateLeadPlan: (plan: string) => `开通 ${plan} 及以上会员即可观看完整课程`,
     courseGateLead: "开通本课程即可观看完整内容",
     courseGateLeadPlan: (plan: string) => `${plan} 及以上会员可解锁本课程`,
-    tipUnlockCourse: "课程解锁尚未接入（原型）",
+    courseGateLeadMember: (left: number, total: number) =>
+      `会员可免费解锁本课程，本月剩余 ${left} / ${total} 次`,
+    courseGateLeadMemberPlan: (plan: string, left: number, total: number) =>
+      `${plan} 及以上会员可免费解锁，本月剩余 ${left} / ${total} 次`,
+    courseGateLeadExhausted: "本月免费解锁次数已用完，下月刷新或升级会员增加次数",
+    courseGateLeadNonMember: (total: number) => `开通会员后可免费解锁本课程（每月 ${total} 次）`,
+    courseGateLeadNonMemberPlan: (plan: string, total: number) =>
+      `开通 ${plan} 及以上会员后可免费解锁（每月 ${total} 次）`,
+    tipUnlockCourse: "已免费解锁本课程（原型）",
+    tipUnlockExhausted: "本月免费解锁次数已用完",
     learners: (n: number) => (n >= 10000 ? `${compact(n, "zh")} 人在学` : `${n} 人在学`),
     // Detail
     tipStart: "课程播放尚未接入（原型）",
@@ -122,13 +132,23 @@ export const COPY = {
     enrollMember: "Get membership",
     enrollMemberPlan: (plan: string) => `Get ${plan}`,
     enrollCourse: "Unlock course",
+    enrollFreeUnlock: "Unlock free",
     memberGateTitle: "Members only",
     courseGateTitle: "Course locked",
     memberGateLead: "Upgrade to watch the full course",
     memberGateLeadPlan: (plan: string) => `Get ${plan} or higher to watch the full course`,
     courseGateLead: "Unlock this course to watch the full content",
     courseGateLeadPlan: (plan: string) => `${plan} or higher can unlock this course`,
-    tipUnlockCourse: "Course unlock not connected yet (prototype)",
+    courseGateLeadMember: (left: number, total: number) =>
+      `Members can unlock this course free. ${left} / ${total} left this month`,
+    courseGateLeadMemberPlan: (plan: string, left: number, total: number) =>
+      `${plan} or higher can unlock free. ${left} / ${total} left this month`,
+    courseGateLeadExhausted: "No free unlocks left this month. Wait for refresh or upgrade for more",
+    courseGateLeadNonMember: (total: number) => `Get membership to unlock free (${total} per month)`,
+    courseGateLeadNonMemberPlan: (plan: string, total: number) =>
+      `Get ${plan} or higher to unlock free (${total} per month)`,
+    tipUnlockCourse: "Course unlocked free (prototype)",
+    tipUnlockExhausted: "No free unlocks left this month",
     learners: (n: number) => `${compact(n, "en")} learning`,
     tipStart: "Course playback not connected yet (prototype)",
     tipPlay: "Preview playback not connected yet (prototype)",
@@ -174,16 +194,63 @@ export const COPY = {
 
 export type Copy = (typeof COPY)["zh"] | (typeof COPY)["en"];
 
-/** Resolve gate copy for a course access rule. */
-export function gateCopy(copy: Copy, lang: Lang, access: CourseAccess) {
+export type GateAction = "vip" | "free-unlock" | "exhausted";
+
+export type GateView = {
+  title: string;
+  lead: string;
+  cta: string;
+  badge: string;
+  action: GateAction;
+  /** Optional secondary CTA (e.g. upgrade while free-unlock is primary). */
+  secondaryCta?: string;
+  secondaryAction?: GateAction;
+};
+
+export type GateViewerContext = {
+  paid: boolean;
+  plan: MemberPlan;
+  unlockLeft: number;
+  unlockTotal: number;
+  eligible: boolean;
+};
+
+/** Resolve gate copy for a course access rule and the current viewer. */
+export function gateCopy(copy: Copy, lang: Lang, access: CourseAccess, viewer?: GateViewerContext): GateView {
   const plan = access.minPlan ? PLAN_LABEL[lang][access.minPlan] : undefined;
   if (access.kind === "course") {
+    const total = viewer?.unlockTotal ?? 0;
+    const left = viewer?.unlockLeft ?? 0;
+    const courseBadge = plan ?? copy.courseUnlockTag;
+    if (viewer?.eligible && left > 0) {
+      return {
+        title: copy.courseGateTitle,
+        lead: plan ? copy.courseGateLeadMemberPlan(plan, left, total) : copy.courseGateLeadMember(left, total),
+        cta: copy.enrollFreeUnlock,
+        badge: courseBadge,
+        action: "free-unlock",
+        secondaryCta: plan ? copy.enrollMemberPlan(plan) : copy.enrollMember,
+        secondaryAction: "vip",
+      };
+    }
+    if (viewer?.eligible && left <= 0) {
+      return {
+        title: copy.courseGateTitle,
+        lead: copy.courseGateLeadExhausted,
+        cta: plan ? copy.enrollMemberPlan(plan) : copy.enrollMember,
+        badge: courseBadge,
+        action: "exhausted",
+      };
+    }
+    const nonMemberTotal = viewer?.paid ? total : Math.max(total, 3);
     return {
       title: copy.courseGateTitle,
-      lead: plan ? copy.courseGateLeadPlan(plan) : copy.courseGateLead,
-      cta: copy.enrollCourse,
-      badge: copy.courseUnlockTag,
-      toVip: Boolean(plan),
+      lead: plan
+        ? copy.courseGateLeadNonMemberPlan(plan, nonMemberTotal || 3)
+        : copy.courseGateLeadNonMember(nonMemberTotal || 3),
+      cta: plan ? copy.enrollMemberPlan(plan) : copy.enrollMember,
+      badge: courseBadge,
+      action: "vip",
     };
   }
   return {
@@ -191,6 +258,6 @@ export function gateCopy(copy: Copy, lang: Lang, access: CourseAccess) {
     lead: plan ? copy.memberGateLeadPlan(plan) : copy.memberGateLead,
     cta: plan ? copy.enrollMemberPlan(plan) : copy.enrollMember,
     badge: plan ?? copy.memberTag,
-    toVip: true,
+    action: "vip",
   };
 }

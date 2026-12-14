@@ -182,10 +182,27 @@
 
 .memberGateLead {
   margin: 0 0 var(--space-2);
-  max-width: 28ch;
+  max-width: 32ch;
   font-size: var(--text-sm);
   line-height: 1.5;
   color: oklch(92% 0 0 / 0.78);
+}
+
+.memberGateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.memberGateSecondary {
+  background: oklch(100% 0 0 / 0.12) !important;
+  color: oklch(98% 0 0) !important;
+  border-color: oklch(100% 0 0 / 0.22) !important;
+}
+
+.memberGateSecondary:hover {
+  background: oklch(100% 0 0 / 0.2) !important;
 }
 
 .heroInfo {
