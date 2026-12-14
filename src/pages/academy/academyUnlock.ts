@@ -162,5 +162,3 @@ export function detectDemoScenario(courseKey: string, minPlan?: MemberPlan): Dem
   if (state.used >= total) return "exhausted";
   return "free-unlock";
 }
-
-export { PLAN_BELOW };

@@ -131,8 +131,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  aspect-ratio: 21 / 9;
-  min-height: 0;
+  box-sizing: border-box;
+  height: 240px;
+  min-height: 240px;
+  max-height: 240px;
   padding: 22px 28px;
   border-radius: var(--vip-radius-banner);
   overflow: hidden;
@@ -879,9 +881,10 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    aspect-ratio: 21 / 9;
+    height: auto;
+    min-height: 160px;
+    max-height: none;
     padding: 14px 16px;
-    min-height: 0;
   }
 
   .bannerHeadline {
