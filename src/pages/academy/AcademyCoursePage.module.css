@@ -182,10 +182,11 @@
 
 .memberGateLead {
   margin: 0 0 var(--space-2);
-  max-width: 32ch;
+  max-width: min(100%, 42ch);
   font-size: var(--text-sm);
   line-height: 1.5;
   color: oklch(92% 0 0 / 0.78);
+  white-space: nowrap;
 }
 
 .heroInfo {
