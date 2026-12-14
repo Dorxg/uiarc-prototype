@@ -8,7 +8,7 @@ import { Button } from "@/components/arc/button/button";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { RELATED, academyImg, courseHref, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
+import { RELATED, academyImg, courseHref, pointsCostOf, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
 import { COPY, gateCopy, type Copy, type GateAction, type Lang } from "./academyCopy";
 import {
   applyDemoScenario,
@@ -104,10 +104,11 @@ export function AcademyCoursePage() {
       return;
     }
     if (action === "points") {
+      const cost = pointsCostOf(access) ?? 1000;
       redeemWithPoints(course.key);
       setUnlocked(true);
       setUnlockTick((n) => n + 1);
-      showTip(copy.tipUnlockPoints);
+      showTip(copy.tipUnlockPointsCost(cost));
       return;
     }
     if (!access || access.kind !== "course") return;

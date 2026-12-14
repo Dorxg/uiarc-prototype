@@ -1,4 +1,4 @@
-import type { CourseAccess, MemberPlan } from "./academyData";
+import { pointsCostOf, type CourseAccess, type MemberPlan } from "./academyData";
 
 export type Lang = "zh" | "en";
 
@@ -47,6 +47,7 @@ export const COPY = {
     enrollCourse: "解锁课程",
     enrollFreeUnlock: "免费解锁",
     enrollPoints: "积分兑换",
+    enrollPointsCost: (n: number) => `积分兑换 ${n.toLocaleString("zh-CN")}`,
     enrollUpgrade: "升级会员",
     memberGateTitle: "会员专享内容",
     courseGateTitle: "课程待解锁",
@@ -59,11 +60,14 @@ export const COPY = {
     courseGateLeadMemberPlan: (plan: string, left: number, total: number) =>
       `${plan} 及以上会员可免费解锁，本月剩余 ${left} / ${total} 次`,
     courseGateLeadExhausted: "免费次数已用完，可用积分兑换或升级会员",
+    courseGateLeadExhaustedCost: (n: number) =>
+      `免费次数已用完，可用 ${n.toLocaleString("zh-CN")} 积分兑换或升级会员`,
     courseGateLeadNonMember: (total: number) => `开通会员后可免费解锁本课程（每月 ${total} 次）`,
     courseGateLeadNonMemberPlan: (plan: string, total: number) =>
       `开通 ${plan} 及以上会员后可免费解锁（每月 ${total} 次）`,
     tipUnlockCourse: "已免费解锁本课程（原型）",
     tipUnlockPoints: "已用积分兑换本课程（原型）",
+    tipUnlockPointsCost: (n: number) => `已消耗 ${n.toLocaleString("zh-CN")} 积分兑换本课程（原型）`,
     tipUnlockExhausted: "本月免费解锁次数已用完",
     demoLabel: "门禁演示",
     demoGuest: "未开通",
@@ -142,6 +146,7 @@ export const COPY = {
     enrollCourse: "Unlock course",
     enrollFreeUnlock: "Unlock free",
     enrollPoints: "Redeem with points",
+    enrollPointsCost: (n: number) => `Redeem ${n.toLocaleString("en-US")} pts`,
     enrollUpgrade: "Upgrade plan",
     memberGateTitle: "Members only",
     courseGateTitle: "Course locked",
@@ -154,11 +159,14 @@ export const COPY = {
     courseGateLeadMemberPlan: (plan: string, left: number, total: number) =>
       `${plan} or higher can unlock free. ${left} / ${total} left this month`,
     courseGateLeadExhausted: "No free unlocks left. Redeem with points or upgrade your plan",
+    courseGateLeadExhaustedCost: (n: number) =>
+      `No free unlocks left. Redeem with ${n.toLocaleString("en-US")} pts or upgrade`,
     courseGateLeadNonMember: (total: number) => `Get membership to unlock free (${total} per month)`,
     courseGateLeadNonMemberPlan: (plan: string, total: number) =>
       `Get ${plan} or higher to unlock free (${total} per month)`,
     tipUnlockCourse: "Course unlocked free (prototype)",
     tipUnlockPoints: "Course redeemed with points (prototype)",
+    tipUnlockPointsCost: (n: number) => `Spent ${n.toLocaleString("en-US")} pts to unlock (prototype)`,
     tipUnlockExhausted: "No free unlocks left this month",
     demoLabel: "Gate demo",
     demoGuest: "Guest",
@@ -250,12 +258,13 @@ export function gateCopy(copy: Copy, lang: Lang, access: CourseAccess, viewer?: 
       };
     }
     if (viewer?.eligible && left <= 0) {
+      const cost = pointsCostOf(access) ?? 1000;
       return {
         title: copy.courseGateTitle,
-        lead: copy.courseGateLeadExhausted,
+        lead: copy.courseGateLeadExhaustedCost(cost),
         badge: courseBadge,
         buttons: [
-          { label: copy.enrollPoints, action: "points", variant: "primary" },
+          { label: copy.enrollPointsCost(cost), action: "points", variant: "primary" },
           { label: copy.enrollUpgrade, action: "vip", variant: "secondary" },
         ],
       };

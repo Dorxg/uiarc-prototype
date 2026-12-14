@@ -177,11 +177,25 @@ export type MemberPlan = "basic" | "pro" | "creator";
  * How a gated course unlocks:
  * - member: any VIP at or above `minPlan` can watch (included with membership)
  * - course: needs a separate unlock; members at or above `minPlan` may free-unlock
- *   with a monthly quota; others are asked to upgrade
+ *   with a monthly quota; others are asked to upgrade. `pointsCost` is the
+ *   points price when free unlocks are exhausted.
  */
 export type CourseAccess =
   | { kind: "member"; minPlan: MemberPlan }
-  | { kind: "course"; minPlan?: MemberPlan };
+  | { kind: "course"; minPlan?: MemberPlan; pointsCost?: number };
+
+/** Default points price by the course’s minimum VIP floor (prototype). */
+export const POINTS_COST_BY_PLAN: Record<MemberPlan, number> = {
+  basic: 800,
+  pro: 1200,
+  creator: 2000,
+};
+
+export function pointsCostOf(access: CourseAccess | undefined): number | undefined {
+  if (!access || access.kind !== "course") return undefined;
+  if (typeof access.pointsCost === "number" && access.pointsCost > 0) return access.pointsCost;
+  return access.minPlan ? POINTS_COST_BY_PLAN[access.minPlan] : 1000;
+}
 
 export interface CourseDetail {
   key: string;
@@ -208,14 +222,14 @@ export const FEATURED_MIN_PLAN: MemberPlan[] = ["basic", "pro", "creator", "pro"
 
 /** Advanced courses use course-unlock; some also name a VIP floor. */
 const ADVANCED_ACCESS: Array<CourseAccess | undefined> = [
-  { kind: "course", minPlan: "pro" },
-  { kind: "course", minPlan: "basic" },
-  { kind: "course", minPlan: "creator" },
-  { kind: "course" },
-  { kind: "course", minPlan: "pro" },
-  { kind: "course", minPlan: "basic" },
-  { kind: "course", minPlan: "creator" },
-  { kind: "course", minPlan: "pro" },
+  { kind: "course", minPlan: "pro", pointsCost: 1200 },
+  { kind: "course", minPlan: "basic", pointsCost: 800 },
+  { kind: "course", minPlan: "creator", pointsCost: 2000 },
+  { kind: "course", pointsCost: 1000 },
+  { kind: "course", minPlan: "pro", pointsCost: 1500 },
+  { kind: "course", minPlan: "basic", pointsCost: 900 },
+  { kind: "course", minPlan: "creator", pointsCost: 2200 },
+  { kind: "course", minPlan: "pro", pointsCost: 1300 },
 ];
 
 export const COURSE: CourseDetail = {
@@ -324,7 +338,7 @@ function baseCourse(key: string | null): CourseDetail {
         cover: course.cover,
         tag: "member",
         // Featured tickets need an unlock; members at minPlan+ spend a monthly free unlock.
-        access: { kind: "course", minPlan },
+        access: { kind: "course", minPlan, pointsCost: POINTS_COST_BY_PLAN[minPlan] },
         learners: course.learners,
         mentor: { name: course.author, avatar, role: "课程主讲" },
         chapters: [],
