@@ -516,13 +516,18 @@ function baseCourse(key: string | null): CourseDetail {
     case "advanced":
       return ADVANCED_COURSES[index] ? masterDetail(ADVANCED_COURSES[index], index, "advanced") : COURSE;
     case "activity": {
+      // 热门课程详情：走会员解锁 + 侧栏 CourseOffer。
       const activity = ACTIVITIES[index];
       if (!activity) return COURSE;
       const bio = MENTORS.find((m) => m.name === activity.host)?.bio;
+      const hot = HOT_COURSES.find((item) => item.hrefIndex === index);
       return {
         key,
         title: activity.title,
+        desc: hot?.desc,
         cover: activity.cover,
+        tag: "member",
+        access: { kind: "course", minPlan: "basic", pointsCost: POINTS_COST_BY_PLAN.basic },
         mentor: { name: activity.host, avatar: activity.avatar, role: activity.role, bio },
         chapters: [],
         intro: {},

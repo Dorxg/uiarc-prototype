@@ -43,14 +43,14 @@
   mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 72%, transparent 100%);
 }
 
-/* ---------- Hero: fill content pane width, keep 21:9 inset media ---------- */
+/* ---------- Hero: 21:9, bleed to content-pane edges, fade into page ---------- */
 
 .hero {
-  /* Break out of AppShell 1200 column to the content pane (pad inclusive). */
+  /* Break out of AppShell 1200 column and content-pad gutters (same math as .page::before). */
   position: relative;
-  width: calc(100cqw - 2 * var(--content-pad, 24px));
+  width: calc(100cqw + 2 * var(--content-pad, 24px));
   max-width: none;
-  margin-inline: calc(50% - 50cqw + var(--content-pad, 24px));
+  margin-inline: calc(50% - 50cqw - var(--content-pad, 24px));
   color: #fff;
 }
 
@@ -62,6 +62,19 @@
   aspect-ratio: 21 / 9;
   min-height: 280px;
   background: oklch(18% 0 0);
+}
+
+/* Soft handoff into the page background under the 21:9 frame. */
+.heroMedia::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: clamp(72px, 18%, 140px);
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, var(--background) 100%);
 }
 
 .video {
