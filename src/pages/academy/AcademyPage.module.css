@@ -58,10 +58,10 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  width: 100%;
   border-radius: var(--radius-panel);
-  /* Keep 21:9 intent, but cap height when the hero bleeds full content width. */
-  aspect-ratio: 21 / 9;
-  max-height: 520px;
+  /* Full-bleed width first; fixed height so aspect-ratio max-height cannot shrink width. */
+  height: clamp(320px, 28vw, 520px);
   min-height: 280px;
   background: oklch(18% 0 0);
 }
