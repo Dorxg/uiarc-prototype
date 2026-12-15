@@ -17,10 +17,10 @@ export const PLAN_LABEL: Record<Lang, Record<MemberPlan, string>> = {
 
 export const COPY = {
   zh: {
-    // Home
-    heroTitle: "每一次起跳，都从这里开始。",
-    heroLead: "头部创作者亲授 AI 短剧与爆款工作流，从选题到成片一步到位。",
-    mentorsTitle: "学院导师",
+    // Home — copy aligned with tiaoyue-academy-share.html (text only)
+    heroTitle: "让每一份灵感，都成为被看见的爆款。",
+    heroLead: "与全国头部MCN同行，为你的表达造一所学院。",
+    mentorsTitle: "学院导师团",
     recruit: "导师招募",
     recruitQrAlt: "导师招募二维码",
     recruitQrLine1: "扫码联系学院小助手",
@@ -118,8 +118,8 @@ export const COPY = {
     related: "相关课程",
   },
   en: {
-    heroTitle: "Every jump starts here.",
-    heroLead: "Learn AI short dramas and hit workflows from top creators, from idea to final cut.",
+    heroTitle: "Turn every spark into a hit worth seeing.",
+    heroLead: "Learn alongside top MCNs — an academy built for your voice.",
     mentorsTitle: "Academy mentors",
     recruit: "Become a mentor",
     recruitQrAlt: "QR code for mentor applications",

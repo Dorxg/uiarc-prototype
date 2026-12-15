@@ -10,13 +10,13 @@ export const RECRUIT_QR = `${ASSET}recruit-qr.png`;
 
 export interface Mentor { name: string; fansWan: number; bio: string; avatar: string }
 export const MENTORS: Mentor[] = [
-  { name: "旧梦留声机", fansWan: 386.5, bio: "千万级播放爆款创作者，首部 AI 短剧作品 21 小时破亿曝光。专注 AI 短剧叙事结构与情感表达，主讲《工作流全解：千万级爆款复盘》。", avatar: "be5032f4e1" },
-  { name: "嘉豪幻想局", fansWan: 214.6, bio: "AI 短剧导演，擅长世界观搭建与系列化叙事，《梵高接广告》系列全网热议。主讲选题策划与爆款选题库的批量生产方法。", avatar: "66ec2aa339" },
-  { name: "林小婉呀", fansWan: 151.0, bio: "30 条视频捏出 151 万人追捧的奇幻宇宙，抖音累计获赞 1413.2 万。擅长角色一致性与系列化内容运营。", avatar: "ab79a5fca0" },
-  { name: "B面人生", fansWan: 58.6, bio: "把 AI 账号做成一座乌托邦：38 条视频狂揽 549.5 万赞。主张「内容由 AI 构成，但情感比真的还真」，主讲情感表达与账号调性塑造。", avatar: "8be08a6aaf" },
-  { name: "日行一善", fansWan: 96.2, bio: "专研 AI 视频高级感的底层秘密，从影调、节奏到质感细节逐一拆解，帮助创作者摆脱「一眼廉价」的 AI 感。", avatar: "1dfd256b83" },
-  { name: "孙晨熙", fansWan: 45.8, bio: "AIGC 导演实战课·声音课主讲，6 节课系统讲透 AI 短剧的配音、音效与情绪声场设计，让作品「先声夺人」。", avatar: "a3143a2b5b" },
-  { name: "草帽小蔡", fansWan: 32.4, bio: "AIGC 导演实战课「画面与导演」模块主讲，24 节实战课覆盖构图、运镜、光影与导演思维，带学员从会操作到会表达。", avatar: "7c9077a220" },
+  { name: "旧梦留声机", fansWan: 386.5, bio: "跳跃视界签约导演。从 0 到 1，拍好你的第一部 AI 短片——拆解镜头语言与叙事节奏，带你把脑海里的画面，变成一部真正打动人的成片。", avatar: "be5032f4e1" },
+  { name: "嘉豪幻想局", fansWan: 214.6, bio: "AI 短剧导演 · 叙事结构专家。如何写出让人追下去的短剧故事？从结构到反转，讲透短剧剧本的钩子设计与情绪曲线。", avatar: "66ec2aa339" },
+  { name: "林小婉呀", fansWan: 151.0, bio: "抖音 1413.2 万获赞。千万赞账号的内容方法论——用数据复盘爆款逻辑，从选题到表达，教你找到属于自己的内容风格。", avatar: "ab79a5fca0" },
+  { name: "B面人生", fansWan: 58.6, bio: "抖音粉丝 58.6 万。内容由 AI 构成，情感比真的还真——把 AI 账号做成一座乌托邦：38 条视频狂揽 549.5 万赞，主讲情感表达与账号调性塑造。", avatar: "8be08a6aaf" },
+  { name: "日行一善", fansWan: 96.2, bio: "抖音粉丝 96.2 万。AI 视频高级感的底层秘密——从影调、节奏到质感细节逐一拆解，帮你摆脱「一眼廉价」的 AI 感。", avatar: "1dfd256b83" },
+  { name: "孙晨熙", fansWan: 45.8, bio: "声音课主讲 · 抖音粉丝 45.8 万。让作品「先声夺人」——6 节课系统讲透 AI 短剧的配音、音效与情绪声场设计。", avatar: "a3143a2b5b" },
+  { name: "草帽小蔡", fansWan: 32.4, bio: "画面与导演主讲 · 抖音粉丝 32.4 万。从会操作，到会表达——24 节实战课覆盖构图、运镜、光影与导演思维。", avatar: "7c9077a220" },
 ];
 
 export interface Activity {
@@ -30,7 +30,7 @@ export interface Activity {
   role?: string;
 }
 export const ACTIVITIES: Activity[] = [
-  { title: "赛事训练营 · AIGC 创作大赛", date: "11-20 15:00", verb: "live", cover: "activity-0", host: "旧梦留声机", avatar: "be5032f4e1", role: "赛事导师" },
+  { title: "AIGC 创作大赛 · 赛事训练营", date: "11-20 15:00", verb: "live", cover: "activity-0", host: "旧梦留声机", avatar: "be5032f4e1", role: "赛事导师" },
   { title: "AIGC 训练营 · 大师直播课", date: "12-02 11:00", verb: "live", cover: "activity-1", badge: "官方", host: "嘉豪幻想局", avatar: "66ec2aa339", role: "直播主讲" },
   { title: "跳跃创作者 · 线下沙龙", date: "12-14 14:00", verb: "start", cover: "activity-2", host: "林小婉呀", avatar: "ab79a5fca0", role: "沙龙嘉宾" },
   { title: "新年创作马拉松 · 48 小时挑战", date: "01-01 00:00", verb: "start", cover: "activity-3", host: "B面人生", avatar: "8be08a6aaf", role: "挑战导师" },
@@ -118,9 +118,9 @@ export const OPEN_COURSES: MasterClass[] = [
   { title: "为什么你的 AI 视频一眼就\"廉价\"？高级感的底层秘密", mentor: "日行一善", format: "video", learners: 12000, cover: "664c152b53", avatar: "1dfd256b83" },
   { title: "从 0 起号别走弯路！新手账号破局的第一把钥匙", mentor: "嘉豪幻想局", format: "video", learners: 9860, cover: "4f6b9990e8", avatar: "66ec2aa339" },
   { title: "30 条视频捏出 151 万人追捧的奇幻宇宙", mentor: "林小婉呀", format: "video", learners: 15000, cover: "b2cc44fcca", avatar: "ab79a5fca0" },
-  { title: "情感叙事入门：让观众为 AI 故事掉眼泪", mentor: "B面人生", format: "video", learners: 9600, cover: "e897eed665", avatar: "8be08a6aaf" },
-  { title: "声音先行：AI 短剧配音与音效入门", mentor: "孙晨熙", format: "video", learners: 7600, cover: "1f9b1db90e", avatar: "a3143a2b5b" },
-  { title: "导演思维入门：从会操作到会表达", mentor: "草帽小蔡", format: "video", learners: 8200, cover: "7a2cf95927", avatar: "7c9077a220" },
+  { title: "漫剧入门：画面叙事的基本功", mentor: "林小婉呀", format: "video", learners: 9600, cover: "be5032f4e1", avatar: "ab79a5fca0" },
+  { title: "短剧编剧第一课：从梗概到分场的完整流程", mentor: "嘉豪幻想局", format: "video", learners: 7600, cover: "66ec2aa339", avatar: "66ec2aa339" },
+  { title: "剧本不是小说：短剧写作的思维转换", mentor: "嘉豪幻想局", format: "video", learners: 8200, cover: "c0986a2aa7", avatar: "66ec2aa339" },
 ];
 
 /** Prototype watch history — open courses with a progress ratio. */
@@ -156,10 +156,10 @@ export const ADVANCED_COURSES: MasterClass[] = [
   { title: "别再靠灵感做视频！爆款选题库的批量生产术", mentor: "林小婉呀", format: "video", learners: 7200, cover: "321b144c3b", avatar: "ab79a5fca0" },
   { title: "别再瞎选题！千万播放的内容早就有迹可循", mentor: "旧梦留声机", format: "video", learners: 6900, cover: "44235cf4a6", avatar: "be5032f4e1" },
   { title: "38 条视频狂揽 549.5 万赞，她把 AI 账号做成一座乌托邦", mentor: "B面人生", format: "video", learners: 5400, cover: "e897eed665", avatar: "8be08a6aaf" },
-  { title: "情绪声场设计进阶：让作品先声夺人", mentor: "孙晨熙", format: "video", learners: 4800, cover: "6fa081cc0d", avatar: "a3143a2b5b" },
-  { title: "光影与运镜进阶工作坊", mentor: "草帽小蔡", format: "video", learners: 4300, cover: "498b493d13", avatar: "7c9077a220" },
-  { title: "MJ 与配乐进阶：氛围感的最后一块拼图", mentor: "命比梦长", format: "video", learners: 3900, cover: "7a2cf95927", avatar: "b8027b1e4d" },
-  { title: "系列化世界观搭建：从单条爆款到宇宙", mentor: "嘉豪幻想局", format: "video", learners: 3600, cover: "0b2ee9066f", avatar: "66ec2aa339" },
+  { title: "声音设计：情绪声场与配乐的情绪杠杆", mentor: "孙晨熙", format: "video", learners: 4800, cover: "6fa081cc0d", avatar: "a3143a2b5b" },
+  { title: "镜头语言进阶课：推拉摇移里的情绪设计", mentor: "草帽小蔡", format: "video", learners: 4300, cover: "498b493d13", avatar: "7c9077a220" },
+  { title: "导演思维进阶：从\"会拍\"到\"会讲故事\"", mentor: "草帽小蔡", format: "video", learners: 3900, cover: "7a2cf95927", avatar: "7c9077a220" },
+  { title: "账号运营进阶：百万粉丝的系统化增长打法", mentor: "日行一善", format: "video", learners: 3600, cover: "0b2ee9066f", avatar: "1dfd256b83" },
 ];
 
 // ---------------------------------------------------------------------------
