@@ -14,7 +14,6 @@ import {
   ACTIVITIES,
   ADVANCED_COURSES,
   FEATURED,
-  FEATURED_MIN_PLAN,
   HERO_POSTER,
   HERO_VIDEO,
   MENTORS,
@@ -27,7 +26,7 @@ import {
   type FeaturedTone,
   type MasterClass,
 } from "./academyData";
-import { COPY, PLAN_LABEL, type Lang } from "./academyCopy";
+import { COPY, type Lang } from "./academyCopy";
 import styles from "./AcademyPage.module.css";
 
 type FormatFilter = "all" | CourseFormat;
@@ -338,8 +337,6 @@ export function AcademyPage() {
                   {featured.map((course) => {
                     const featuredIndex = FEATURED.indexOf(course);
                     const href = courseHref("featured", featuredIndex);
-                    const minPlan = FEATURED_MIN_PLAN[featuredIndex] ?? "basic";
-                    const planLabel = PLAN_LABEL[lang][minPlan];
                     return (
                       <li key={course.title} className={styles.featuredItem}>
                         <Link to={href} className={styles.featuredCover} tabIndex={-1} aria-hidden="true">
@@ -376,9 +373,9 @@ export function AcademyPage() {
                               className={styles.featuredEnroll}
                               variant="secondary"
                               size="md"
-                              onClick={() => navigate("/vip")}
+                              onClick={() => navigate(href)}
                             >
-                              {copy.enrollMemberPlan(planLabel)}
+                              {copy.goLearn}
                             </Button>
                           </div>
                         </div>
