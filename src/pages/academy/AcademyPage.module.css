@@ -137,7 +137,7 @@
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: var(--tracking-display);
-  white-space: nowrap;
+  white-space: normal;
   /* Light sheen sweeping across the type. */
   background-image: linear-gradient(
     100deg,
@@ -430,8 +430,11 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.courseTab[aria-selected="true"] {
+.courseTab[aria-selected="true"],
+.courseTab[data-on] {
   color: var(--foreground);
+  border-bottom: 2px solid var(--foreground);
+  margin-bottom: -1px;
 }
 
 .courseTabIndicator {
@@ -1078,7 +1081,7 @@
 
 .classGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-10) var(--space-6);
   margin: 0;
   padding: 0;
@@ -1294,5 +1297,424 @@
 
   .historyTrigger {
     position: relative;
+  }
+}
+
+
+/* ---------- Share-align additions ---------- */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.block {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.heroKicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: #ffd479;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.laurel {
+  flex: none;
+  opacity: 0.9;
+}
+
+.laurelFlip {
+  transform: scaleX(-1);
+}
+
+.kickerText {
+  font-size: clamp(1rem, 1.6vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.heroKickerLabel {
+  margin: 0 0 8px;
+  padding-left: 2px;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  color: color-mix(in oklab, var(--foreground) 62%, transparent);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+.sectionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.sectionLink:hover {
+  color: var(--foreground);
+}
+
+.hotGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hotCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hotCover {
+  flex: none;
+  width: min(42%, 220px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.hotCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.hotBody {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.hotTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hotDesc {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hotCard:hover .hotCover img {
+    transform: scale(1.04);
+  }
+}
+
+.mentorSection {
+  gap: var(--space-4);
+}
+
+.mentorHead {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  text-align: center;
+}
+
+.mentorTitle {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mentorSub {
+  margin: 0;
+  font-size: var(--text-sm);
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.mentorCarousel {
+  position: relative;
+}
+
+.mentorNav {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.mentorArrow {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.mentorArrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mentorCardViewport {
+  overflow: hidden;
+}
+
+.mentorGrid {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  will-change: transform;
+}
+
+.mentorCard {
+  flex: 0 0 calc((min(1200px, 100cqw) - 40px) / 3);
+  max-width: 380px;
+  min-width: 260px;
+  overflow: hidden;
+  cursor: default;
+}
+
+.mentorPhoto {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.mentorPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.mentorPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 10, 15, 0.9) 0%, rgba(10, 10, 15, 0.15) 45%, transparent 70%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mentorCard:hover .mentorPhoto img {
+    transform: scale(1.04);
+  }
+}
+
+.mentorTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in oklab, black 42%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: white;
+}
+
+.mentorTag strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mentorTag small {
+  font-size: 11px;
+  line-height: 1.2;
+  opacity: 0.82;
+}
+
+.mentorTopic {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.mentorCardBody {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) 2px 0;
+}
+
+.mentorQuote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.mentorFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mentorWho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.mentorWho b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.levelTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.levelTab {
+  margin: 0;
+  padding: 7px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    border-color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+  corner-shape: round;
+}
+
+.levelTab:hover {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+
+.levelTab[aria-selected="true"],
+.levelTab[data-on] {
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.courseTab[data-on] {
+  color: var(--foreground);
+}
+
+.courseTag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  corner-shape: round;
+}
+
+.tagNew {
+  background: color-mix(in oklab, var(--accent) 88%, white);
+  color: white;
+}
+
+.tagVip {
+  background: color-mix(in oklab, var(--foreground) 78%, transparent);
+  color: var(--background);
+}
+
+.classCover {
+  position: relative;
+}
+
+@media (max-width: 900px) {
+  .hotGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .mentorCard {
+    flex-basis: min(340px, 78vw);
+  }
+
+  .classGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hotCard {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hotCover {
+    width: 100%;
+  }
+
+  .classGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .kickerText {
+    white-space: normal;
   }
 }
