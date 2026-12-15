@@ -1,15 +1,13 @@
 /* Academy L1 — share HTML structure, UIArc tokens/components.
    Order: Hero → 热门 → 导师团 → 短视频/短剧/精英班.
-   Column stays in the default AppShell 1200 page (inset hero, not Contest bleed). */
+   Width column comes from AppShell `.page` (1200) — do not restate max-width here
+   (SpacePage pattern). Inset hero, not Contest bleed. */
 
 .page {
   position: relative;
   isolation: isolate;
   display: grid;
   gap: var(--space-12);
-  width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
   min-width: 0;
   padding-bottom: var(--space-12);
 }
@@ -33,7 +31,7 @@
   mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 72%, transparent 100%);
 }
 
-/* ---------- Hero: inset rounded video + light overlay (share + Vip-like inset) ---------- */
+/* ---------- Hero: inset rounded video + share-style overlay ---------- */
 
 .hero {
   position: relative;
@@ -52,42 +50,30 @@
   background: oklch(18% 0 0);
 }
 
-.video,
-.scrim {
+.video {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.video {
   z-index: 0;
   object-fit: cover;
 }
 
-/* Share overlay: readable text without crushing the picture. */
-.scrim {
+/* Share `.hero-overlay`: fills heroMedia, carries gradient + copy. */
+.heroOverlay {
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(var(--space-6), 4vw, var(--space-10));
   background: linear-gradient(
     to top,
     rgba(10, 10, 15, 0.62) 0%,
     rgba(10, 10, 15, 0.42) 50%,
     rgba(10, 10, 15, 0.55) 100%
   );
-  pointer-events: none;
-}
-
-.heroBody {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  padding: clamp(var(--space-6), 4vw, var(--space-10));
 }
 
 .heroIntro {

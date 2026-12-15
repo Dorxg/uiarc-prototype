@@ -87,8 +87,8 @@ export function AcademyPage() {
             preload="metadata"
             aria-hidden="true"
           />
-          <div className={styles.scrim} aria-hidden="true" />
-          <div className={styles.heroBody}>
+          {/* Share `.hero-overlay`: one absolute layer = gradient + copy (not a separate scrim). */}
+          <div className={styles.heroOverlay}>
             <div className={styles.heroRow}>
               <div className={styles.heroIntro}>
                 <div className={styles.heroKicker} aria-hidden="true">
