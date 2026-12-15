@@ -44,7 +44,7 @@ import { TransferProjectDialog } from "./TransferProjectDialog";
 import { AssetLibrary } from "./AssetLibrary";
 import styles from "./SpacePage.module.css";
 
-type TabValue = "all" | "assets" | "official" | "trash";
+type TabValue = "all" | "mine" | "joined" | "assets" | "official" | "trash";
 type ViewMode = "grid" | "list";
 
 // A project is a folder. What it contains (film, canvas, short, redraw, script) is shown on the card.
@@ -561,14 +561,16 @@ export function SpacePage() {
 
   const trashCount = trashed.length;
 
-  // 素材库 lives in the header next to the space name, not in the category tabs.
-  const tabs: TabValue[] = ["all", "trash"];
+  // Project filters live in the list action bar; 素材库 / 资产库 stay in the header section tabs.
+  const tabs: TabValue[] = ["all", "mine", "joined", "trash"];
   const inTrash = tab === "trash";
 
   const rows = useMemo(() => {
     const base = tab === "trash" ? trashed : live;
     const keyword = query.trim().toLowerCase();
     const filtered = base.filter((p) => {
+      if (tab === "mine" && p.owner !== "me") return false;
+      if (tab === "joined" && p.owner === "me") return false;
       if (keyword && !p.name[lang].toLowerCase().includes(keyword)) return false;
       return true;
     });
@@ -673,8 +675,8 @@ export function SpacePage() {
       creditRemaining: activeTeam ? TEAM.remainingPoints : SPACE.points,
       creditTotal: activeTeam ? TEAM.remainingPoints : SPACE.points,
     };
-    mutate((list) => [activeTeam ? { ...project, owner: { zh: activeTeam.name, en: teamLabel(activeTeam) } } : project, ...list]);
-    setTab("all");
+    mutate((list) => [project, ...list]);
+    setTab("mine");
     setQuery("");
     showTip(copy.created(project.name[lang]));
   }
@@ -715,7 +717,7 @@ export function SpacePage() {
         progress: 0,
         editedMin: 0,
         cover: project.cover,
-        owner: activeTeam ? { zh: activeTeam.name, en: teamLabel(activeTeam) } : "me",
+        owner: "me",
         collaborators: [],
       };
       mutate((list) => [clone, ...list]);
@@ -929,10 +931,21 @@ export function SpacePage() {
         />
       );
     }
+    if (tab === "joined") {
+      return (
+        <EmptyState
+          title={copy.empty.sharedTitle}
+          description={copy.empty.sharedDesc}
+          icon={<UseAnimIcon name="documents-folder" size={28} hoverPlay aria-hidden="true" />}
+        />
+      );
+    }
+    const emptyTitle = tab === "mine" ? copy.empty.mineTitle : copy.empty.title;
+    const emptyDesc = tab === "mine" ? copy.empty.mineDesc : copy.empty.desc;
     return (
       <EmptyState
-        title={copy.empty.title}
-        description={copy.empty.desc}
+        title={emptyTitle}
+        description={emptyDesc}
         icon={<UseAnimIcon name="documents-folder" size={28} hoverPlay aria-hidden="true" />}
         action={
           <Button type="button" variant="primary" size="md" onClick={() => createProject()}>

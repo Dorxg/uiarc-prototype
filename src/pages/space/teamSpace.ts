@@ -9,10 +9,17 @@ import { KIND_HUE, type SpaceProject } from "./spaceData";
  */
 export function seedTeamSpaceProjects(teamName: string): SpaceProject[] {
   return getTeamProjects().map((project, index) => {
-    const collaborators = membersOfProject(project.id)
+    const members = membersOfProject(project.id);
+    const self = members.find((member) => member.isSelf);
+    const admin = members.find((member) => member.role === "管理员");
+    const collaborators = members
       .filter((member) => !member.isSelf)
       .map((member) => TEAM_EN[member.name] ?? member.name);
     const kind = project.creditMode === "独立额度" ? "film" : "short";
+    // Admin on the project → “created by me”; otherwise treat as joined/shared.
+    const ownerName = admin?.name ?? teamName;
+    const owner: SpaceProject["owner"] =
+      self?.role === "管理员" ? "me" : { zh: ownerName, en: TEAM_EN[ownerName] ?? ownerName };
     return {
       id: project.id,
       name: { zh: project.name, en: TEAM_EN[project.name] ?? project.name },
@@ -21,7 +28,7 @@ export function seedTeamSpaceProjects(teamName: string): SpaceProject[] {
       progress: 100,
       editedMin: 90 + index * 420,
       hue: KIND_HUE[kind],
-      owner: { zh: teamName, en: TEAM_EN[teamName] ?? teamName },
+      owner,
       collaborators,
       items: 8 + index * 6,
       creditMode: project.creditMode,
