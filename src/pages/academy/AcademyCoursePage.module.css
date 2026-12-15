@@ -745,6 +745,139 @@
   color: var(--text-secondary);
 }
 
+/* Membership offer — course unlock path in the side column. */
+.offerCard {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface-raised);
+}
+
+.offerTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.offerPlans {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.offerPlan {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-panel) - 8px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.offerPlan[data-on] {
+  border-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+}
+
+.offerBadge {
+  position: absolute;
+  top: -8px;
+  left: var(--space-3);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffd479;
+  color: #1a1200;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  corner-shape: round;
+}
+
+.offerPlanMain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.offerPlanName {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.offerPlanLead {
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.offerPrice {
+  font-size: var(--text-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.offerPerks {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.offerPerksTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #ffd479;
+}
+
+.offerPerkList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.offerPerkList li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.offerCta {
+  width: 100%;
+  justify-content: center;
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.offerNote {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-align: center;
+}
+
 /* ---------- Related ---------- */
 
 .relatedHead {

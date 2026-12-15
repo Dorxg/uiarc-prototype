@@ -90,13 +90,15 @@ export const MENTORS: Mentor[] = [
     tagLine: "抖音粉丝 32.4 万",
   },
 ];
-/** Share-page hot courses under the hero. */
+/** Share-page hot courses under the hero (member-offer card structure). */
 export interface HotCourse {
   title: string;
   desc: string;
   cover: string;
   hrefGroup: "activity";
   hrefIndex: number;
+  sold: number;
+  priceWas: string;
 }
 export const HOT_COURSES: HotCourse[] = [
   {
@@ -105,6 +107,8 @@ export const HOT_COURSES: HotCourse[] = [
     cover: "activity-0",
     hrefGroup: "activity",
     hrefIndex: 0,
+    sold: 8642,
+    priceWas: "¥199",
   },
   {
     title: "AIGC 训练营 · 大师直播课",
@@ -112,6 +116,8 @@ export const HOT_COURSES: HotCourse[] = [
     cover: "activity-1",
     hrefGroup: "activity",
     hrefIndex: 1,
+    sold: 6128,
+    priceWas: "¥199",
   },
 ];
 

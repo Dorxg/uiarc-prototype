@@ -19,6 +19,11 @@
   max-width: 100%;
 }
 
+/* Hero intentionally spans the content pane, not the 1200 text column. */
+.page > .hero {
+  max-width: none;
+}
+
 /* Soft accents behind sections (kept out of the hero media). */
 .page::before {
   content: "";
@@ -38,12 +43,14 @@
   mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 72%, transparent 100%);
 }
 
-/* ---------- Hero: inset rounded video + share-style overlay ---------- */
+/* ---------- Hero: fill content pane width, keep 21:9 inset media ---------- */
 
 .hero {
+  /* Break out of AppShell 1200 column to the content pane (pad inclusive). */
   position: relative;
-  width: 100%;
-  margin: 0;
+  width: calc(100cqw - 2 * var(--content-pad, 24px));
+  max-width: none;
+  margin-inline: calc(50% - 50cqw + var(--content-pad, 24px));
   color: #fff;
 }
 
@@ -318,31 +325,28 @@
   color: var(--foreground);
 }
 
-/* ---------- Hot courses ---------- */
+/* ---------- Hot courses (cover → title/sold → perk → price + CTA) ---------- */
 
 .hotGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .hotCard {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
   min-width: 0;
   color: inherit;
-  text-decoration: none;
 }
 
 .hotCover {
-  flex: none;
-  width: min(42%, 220px);
-  aspect-ratio: 16 / 10;
+  display: block;
   overflow: hidden;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius-panel);
   background: var(--surface-muted);
 }
@@ -361,17 +365,73 @@
   min-width: 0;
 }
 
+.hotTitleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .hotCardTitle {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
   font-size: var(--text-base);
   font-weight: 600;
   line-height: 1.4;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.hotDesc {
+.hotSold {
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hotPerk {
+  margin: 0;
   font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--text-secondary);
-  text-wrap: pretty;
+  line-height: 1.5;
+  color: color-mix(in oklab, #ff6b4a 88%, white);
+}
+
+.hotFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.hotPrice {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.hotPrice s {
+  font-weight: 400;
+}
+
+.hotPrice span {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: #ffd479;
+}
+
+.hotCta {
+  flex: none;
+  border-radius: 999px;
+  corner-shape: round;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -957,13 +1017,16 @@
 }
 
 @media (max-width: 640px) {
-  .hotCard {
-    flex-direction: column;
-    align-items: stretch;
+  .hotGrid {
+    grid-template-columns: 1fr;
   }
 
-  .hotCover {
-    width: 100%;
+  .hotTitleRow {
+    flex-wrap: wrap;
+  }
+
+  .hotCardTitle {
+    white-space: normal;
   }
 
   .classGrid {

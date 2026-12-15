@@ -328,6 +328,7 @@ export function AcademyCoursePage() {
                 </li>
               </ul>
             </section>
+            {access && !unlocked ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
           </aside>
         ) : null}
       </div>
@@ -428,6 +429,80 @@ function Chapters({ copy, course }: { copy: Copy; course: CourseDetail }) {
         ),
       }))}
     />
+  );
+}
+
+const OFFER_PLANS = [
+  { id: "pro", price: "¥229", points: "4,600", recommended: true },
+  { id: "max", price: "¥499", points: "11,700", recommended: false },
+] as const;
+
+function CourseOffer({
+  copy,
+  lessonCount,
+  onJoin,
+}: {
+  copy: Copy;
+  lessonCount: number;
+  onJoin: () => void;
+}) {
+  const [planId, setPlanId] = useState<(typeof OFFER_PLANS)[number]["id"]>("pro");
+  const planName = (id: (typeof OFFER_PLANS)[number]["id"]) => (id === "pro" ? copy.offerPlanPro : copy.offerPlanMax);
+
+  return (
+    <section className={styles.offerCard} aria-label={copy.offerTitle}>
+      <h2 className={styles.offerTitle}>{copy.offerTitle}</h2>
+      <div className={styles.offerPlans} role="radiogroup" aria-label={copy.offerTitle}>
+        {OFFER_PLANS.map((plan) => {
+          const selected = planId === plan.id;
+          const name = planName(plan.id);
+          return (
+            <button
+              key={plan.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              className={styles.offerPlan}
+              data-on={selected || undefined}
+              onClick={() => setPlanId(plan.id)}
+            >
+              {plan.recommended ? <span className={styles.offerBadge}>{copy.offerRecommended}</span> : null}
+              <span className={styles.offerPlanMain}>
+                <span className={styles.offerPlanName}>{copy.offerPlanPlus(name, plan.points)}</span>
+                <span className={styles.offerPlanLead}>{copy.offerPlanLead(name, plan.points)}</span>
+              </span>
+              <span className={styles.offerPrice}>{plan.price}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.offerPerks}>
+        <h3 className={styles.offerPerksTitle}>
+          <UseAnimIcon name="money-gift" size={14} hoverPlay={false} aria-hidden="true" />
+          {copy.offerPerksTitle}
+        </h3>
+        <ul className={styles.offerPerkList}>
+          {[
+            copy.offerPerkLessons(lessonCount),
+            copy.offerPerkCanvas,
+            copy.offerPerkForever,
+            copy.offerPerkInstant,
+            copy.offerPerkPoints,
+          ].map((item) => (
+            <li key={item}>
+              <span className={styles.includeCheck} aria-hidden="true">
+                <UseAnimIcon name="indicators-check" size={12} hoverPlay={false} />
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Button className={styles.offerCta} variant="primary" size="md" onClick={onJoin}>
+        {copy.offerCta}
+      </Button>
+      <p className={styles.offerNote}>{copy.offerNote}</p>
+    </section>
   );
 }
 

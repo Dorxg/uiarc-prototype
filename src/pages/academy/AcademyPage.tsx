@@ -141,19 +141,39 @@ export function AcademyPage() {
           </button>
         </div>
         <ul className={styles.hotGrid}>
-          {HOT_COURSES.map((course) => (
-            <li key={course.title}>
-              <Link to={courseHref(course.hrefGroup, course.hrefIndex)} className={styles.hotCard}>
-                <span className={styles.hotCover}>
+          {HOT_COURSES.map((course) => {
+            const href = courseHref(course.hrefGroup, course.hrefIndex);
+            return (
+              <li key={course.title} className={styles.hotCard}>
+                <Link to={href} className={styles.hotCover} tabIndex={-1} aria-hidden="true">
                   <img src={academyImg(course.cover)} alt="" loading="lazy" />
-                </span>
-                <span className={styles.hotBody}>
-                  <span className={styles.hotCardTitle}>{course.title}</span>
-                  <span className={styles.hotDesc}>{course.desc}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+                </Link>
+                <div className={styles.hotBody}>
+                  <div className={styles.hotTitleRow}>
+                    <Link to={href} className={styles.hotCardTitle}>
+                      {course.title}
+                    </Link>
+                    <span className={styles.hotSold}>{copy.hotSold(course.sold)}</span>
+                  </div>
+                  <p className={styles.hotPerk}>{copy.hotPerk}</p>
+                  <div className={styles.hotFoot}>
+                    <p className={styles.hotPrice}>
+                      <s>{course.priceWas}</s>
+                      <span>{copy.hotPriceMember}</span>
+                    </p>
+                    <Button
+                      className={styles.hotCta}
+                      variant="primary"
+                      size="sm"
+                      onClick={() => navigate("/vip")}
+                    >
+                      {copy.hotCta}
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
