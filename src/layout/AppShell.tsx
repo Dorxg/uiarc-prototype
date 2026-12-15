@@ -670,6 +670,7 @@ export function AppShell() {
   const onContestArticle = Boolean(contestRulesMatch && contestRulesMatch[1] in CONTEST_ARTICLES);
   const onContestRulesPage = Boolean(contestRulesMatch) && !onContestArticle;
   const onContestChrome = onContestPage || onContestRulesPage;
+  const onAcademyL1 = location.pathname === "/academy";
   const onCoursePage = location.pathname === "/academy/course" || onContestArticle;
   const onPersonalCenter = location.pathname === "/personal-center";
   const onPointsPage = location.pathname === "/points";
@@ -897,7 +898,7 @@ export function AppShell() {
           </header>
 
           <main
-            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}`}
+            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}`}
           >
             {isHomeChrome ? (
               <DotWaveBackground

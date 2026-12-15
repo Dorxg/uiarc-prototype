@@ -710,6 +710,11 @@
   padding-top: 0;
 }
 
+/* Academy L1 hero sits flush under the topbar (media bleeds the content pad). */
+.contentAcademy {
+  padding-top: 0;
+}
+
 .contentHome {
   container-type: inline-size;
   padding: 0;
