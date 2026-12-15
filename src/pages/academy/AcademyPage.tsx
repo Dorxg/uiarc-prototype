@@ -1,43 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
-import { GlassTooltip, GlassTooltipContent, GlassTooltipTrigger } from "@/components/liquid-glass";
 import { Button } from "@/components/arc/button/button";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
-import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
-  ACTIVITIES,
-  ADVANCED_COURSES,
+  CATALOG,
+  COURSE_LEVELS,
   FEATURED,
+  HOT_COURSES,
   HERO_POSTER,
   HERO_VIDEO,
   MENTORS,
-  OPEN_COURSES,
-  RECENT_WATCHES,
   RECRUIT_QR,
   academyImg,
+  catalogCourseHref,
   courseHref,
-  type CourseFormat,
+  type CatalogCourse,
+  type CourseCategory,
+  type CourseLevel,
   type FeaturedTone,
-  type MasterClass,
 } from "./academyData";
 import { COPY, type Lang } from "./academyCopy";
 import styles from "./AcademyPage.module.css";
 
-type FormatFilter = "all" | CourseFormat;
-type CourseTab = "featured" | "open" | "advanced";
-
-/** Demo counts for the activity rail: 2–4 fill the row; more than 4 pages as a carousel of 4. */
-const ACTIVITY_DEMO_COUNTS = [2, 3, 4, 5, 6, 7, 8] as const;
-const ACTIVITY_PAGE_SIZE = 4;
-
-// 头图已铺满内容区；滚动时视频轻微放大（--expand 0→1）。
 const EXPAND_DISTANCE = 240;
+const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite"];
+const BADGE_TONE: Record<FeaturedTone, BadgeTone> = { hot: "info", ticket: "neutral", new: "info" };
 
 function useHeroExpand(ref: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -68,68 +61,48 @@ function useHeroExpand(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
-const BADGE_TONE: Record<FeaturedTone, BadgeTone> = { hot: "info", ticket: "neutral", new: "info" };
+function topicLines(topic: string): string[] {
+  const parts = topic.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
+  if (parts.length >= 2) return [parts[0], parts.slice(1).join("，")];
+  return [topic];
+}
 
-// 学院首页：视频头图 + 导师、活动预告、三类课程。所有课程卡片先指向同一门示例课程。
+/** 学院首页：对齐分享稿结构 — Hero → 热门课程 → 导师团 → 短视频/短剧/精英班. */
 export function AcademyPage() {
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
-  const [filter, setFilter] = useState<FormatFilter>("all");
-  const [tab, setTab] = useState<CourseTab>("featured");
   const heroRef = useRef<HTMLElement>(null);
   useHeroExpand(heroRef);
+
   const [qrOpen, setQrOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const historyRef = useRef<HTMLDivElement>(null);
-  const [formatMenuOpen, setFormatMenuOpen] = useState(false);
-  const formatMenuRef = useRef<HTMLDivElement>(null);
-  // Close watch-history / format menu on outside press; Escape closes all overlays.
-  useEffect(() => {
-    if (!qrOpen && !historyOpen && !formatMenuOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (historyOpen && !historyRef.current?.contains(target)) setHistoryOpen(false);
-      if (formatMenuOpen && !formatMenuRef.current?.contains(target)) setFormatMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setQrOpen(false);
-      setHistoryOpen(false);
-      setFormatMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [qrOpen, historyOpen, formatMenuOpen]);
+  const [category, setCategory] = useState<CourseCategory>("short");
+  const [level, setLevel] = useState<CourseLevel>("qihang");
 
   useEffect(() => {
     if (!qrOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setQrOpen(false);
+    };
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, [qrOpen]);
-  const matches = (format: CourseFormat) => filter === "all" || filter === format;
-  const featured = useMemo(() => FEATURED.filter((c) => matches(c.format)), [filter]);
-  const openClasses = useMemo(() => OPEN_COURSES.filter((c) => matches(c.format)), [filter]);
-  const advancedClasses = useMemo(() => ADVANCED_COURSES.filter((c) => matches(c.format)), [filter]);
-  const tabOptions = [
-    { value: "featured", label: copy.tabs.featured },
-    { value: "open", label: copy.tabs.open },
-    { value: "advanced", label: copy.tabs.advanced },
-  ];
-  const filterOptions = [
-    { value: "all", label: copy.filter.all },
-    { value: "graphic", label: copy.filter.graphic },
-    { value: "video", label: copy.filter.video },
-  ];
+
+  const catalogItems = useMemo(() => {
+    if (category === "elite") return [] as CatalogCourse[];
+    return CATALOG.filter((course) => course.category === category && course.level === level);
+  }, [category, level]);
+
+  const showLevels = category !== "elite";
+  // 精英班对齐分享稿产品卡（前三门）；第四门「萌宠」仍保留在数据里但不占目录首屏。
+  const eliteCourses = FEATURED.slice(0, 3);
 
   return (
     <div className={styles.page}>
@@ -149,8 +122,22 @@ export function AcademyPage() {
         <div className={styles.heroBody}>
           <div className={styles.heroRow}>
             <div className={styles.heroIntro}>
+              <div className={styles.heroKicker} aria-hidden="true">
+                <Laurel className={styles.laurel} />
+                <span className={styles.kickerText}>{copy.heroKicker}</span>
+                <Laurel className={`${styles.laurel} ${styles.laurelFlip}`} />
+              </div>
+              <p className={styles.heroKickerLabel}>{copy.heroLabel}</p>
               <h1 id="academy-title" className={styles.heroTitle}>
-                {copy.heroTitle}
+                {lang === "zh" ? (
+                  <>
+                    让每一份灵感，
+                    <br />
+                    都成为被看见的爆款。
+                  </>
+                ) : (
+                  copy.heroTitle
+                )}
               </h1>
               <p className={styles.heroLead}>{copy.heroLead}</p>
             </div>
@@ -169,156 +156,98 @@ export function AcademyPage() {
               </Button>
             </div>
           </div>
-
-          <div role="region" aria-label={copy.mentorsTitle} className={styles.mentors}>
-            <MentorMarquee fans={copy.fans} />
-          </div>
         </div>
       </section>
 
-      <section aria-labelledby="academy-activities">
-        <ActivityRail
-          heading={copy.activitiesTitle}
-          prev={copy.activitiesPrev}
-          next={copy.activitiesNext}
-          demoLabel={copy.activitiesDemo}
-          pageLabel={copy.activitiesPage}
-          verbs={copy.activityVerb}
-          reserve={copy.activityReserve}
-        />
-      </section>
-
-      <section aria-labelledby="academy-courses">
+      <section className={styles.block} aria-labelledby="academy-hot">
         <div className={styles.sectionHead}>
-          <h2 id="academy-courses" className={styles.sectionTitle}>
-            <UseAnimIcon name="playback-video" size={20} hoverPlay={false} aria-hidden="true" />
-            {copy.coursesTitle}
+          <h2 id="academy-hot" className={styles.sectionTitle}>
+            {copy.hotTitle}
           </h2>
-          <div ref={historyRef} className={styles.history} data-open={historyOpen}>
-            <button
-              type="button"
-              className={styles.historyTrigger}
-              aria-expanded={historyOpen}
-              aria-controls="academy-history-panel"
-              onClick={() => setHistoryOpen((open) => !open)}
-            >
-              <UseAnimIcon name="schedule-clock" size={14} hoverPlay={false} aria-hidden="true" />
-              {copy.historyTitle}
-              <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay={false} aria-hidden="true" />
-            </button>
-            <div
-              id="academy-history-panel"
-              role="dialog"
-              aria-label={copy.historyTitle}
-              className={styles.historyPanel}
-            >
-              <ul className={styles.historyList}>
-                {RECENT_WATCHES.map((item) => {
-                  const pct = Math.round(item.progress * 100);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        to={item.href}
-                        className={styles.historyRow}
-                        onClick={() => setHistoryOpen(false)}
-                      >
-                        <span className={styles.historyThumb}>
-                          <img src={academyImg(item.cover)} alt="" loading="lazy" />
-                          <span
-                            className={styles.historyMeter}
-                            role="progressbar"
-                            aria-label={copy.historyProgress(pct)}
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={pct}
-                          >
-                            <span className={styles.historyFill} style={{ width: `${pct}%` }} />
-                          </span>
-                        </span>
-                        <span className={styles.historyBody}>
-                          <span className={styles.historyName}>{item.title}</span>
-                          <span className={styles.historyMeta}>
-                            <span className={styles.historyMentor}>{item.mentor}</span>
-                            <span className={styles.historyPct}>{copy.historyProgress(pct)}</span>
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
+          <button type="button" className={styles.sectionLink}>
+            {copy.more}
+            <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay={false} aria-hidden="true" />
+          </button>
         </div>
+        <ul className={styles.hotGrid}>
+          {HOT_COURSES.map((course) => (
+            <li key={course.title}>
+              <Link to={courseHref(course.hrefGroup, course.hrefIndex)} className={styles.hotCard}>
+                <span className={styles.hotCover}>
+                  <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                </span>
+                <span className={styles.hotBody}>
+                  <span className={styles.hotCardTitle}>{course.title}</span>
+                  <span className={styles.hotDesc}>{course.desc}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <div className={styles.tabsRow}>
-          <div className={styles.courseTabs} role="tablist" aria-label={copy.tabs.featured}>
-            {tabOptions.map((option) => (
+      <section className={`${styles.block} ${styles.mentorSection}`} aria-labelledby="academy-mentors">
+        <div className={styles.mentorHead}>
+          <h2 id="academy-mentors" className={styles.mentorSectionTitle}>
+            {copy.mentorsTitle}
+          </h2>
+          <p className={styles.mentorSub}>{copy.mentorsSub}</p>
+        </div>
+        <MentorCarousel />
+      </section>
+
+      <section className={styles.block} aria-labelledby="academy-catalog">
+        <div className={styles.sectionHead}>
+          <div className={styles.courseTabs} role="tablist" aria-label={copy.coursesTitle}>
+            {CATEGORY_ORDER.map((id) => (
               <button
-                key={option.value}
+                key={id}
                 type="button"
                 role="tab"
-                aria-selected={tab === option.value}
+                id={`academy-cat-${id}`}
+                aria-selected={category === id}
                 className={styles.courseTab}
-                onClick={() => setTab(option.value as CourseTab)}
+                data-on={category === id || undefined}
+                onClick={() => {
+                  setCategory(id);
+                  if (id !== "elite") setLevel("qihang");
+                }}
               >
-                {option.label}
-                {tab === option.value ? (
-                  <motion.span
-                    className={styles.courseTabIndicator}
-                    layoutId={reducedMotion ? undefined : "academy-course-tab"}
-                    transition={reducedMotion ? { duration: 0 } : motionTokens.spring.snappy}
-                    aria-hidden="true"
-                  />
-                ) : null}
+                {copy.categories[id]}
               </button>
             ))}
           </div>
-          <SegmentedControl
-            className={styles.formatSegments}
-            label={copy.filter.label}
-            options={filterOptions}
-            value={filter}
-            onValueChange={(next) => setFilter(next as FormatFilter)}
-          />
-          <div className={styles.formatMenuWrap} ref={formatMenuRef}>
-            <button
-              type="button"
-              className={styles.formatTrigger}
-              aria-expanded={formatMenuOpen}
-              aria-haspopup="listbox"
-              aria-label={copy.filter.label}
-              onClick={() => setFormatMenuOpen((open) => !open)}
-            >
-              {filterOptions.find((option) => option.value === filter)?.label ?? copy.filter.all}
-              <UseAnimIcon name="arrows-chevron-down" size={14} hoverPlay={false} aria-hidden="true" />
-            </button>
-            {formatMenuOpen ? (
-              <ul className={styles.formatMenu} role="listbox" aria-label={copy.filter.label}>
-                {filterOptions.map((option) => (
-                  <li key={option.value} role="none">
-                    <button
-                      type="button"
-                      role="option"
-                      className={styles.formatOption}
-                      aria-selected={filter === option.value}
-                      onClick={() => {
-                        setFilter(option.value as FormatFilter);
-                        setFormatMenuOpen(false);
-                      }}
-                    >
-                      {option.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <button type="button" className={styles.sectionLink}>
+            {copy.more}
+            <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay={false} aria-hidden="true" />
+          </button>
         </div>
+
+        {showLevels ? (
+          <div className={styles.levelTabs} role="tablist" aria-label={lang === "zh" ? "课程级别" : "Course level"}>
+            {COURSE_LEVELS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={level === item.id}
+                className={styles.levelTab}
+                data-on={level === item.id || undefined}
+                onClick={() => setLevel(item.id)}
+              >
+                {lang === "zh" ? item.zh : item.en}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <h2 id="academy-catalog" className={styles.srOnly}>
+          {copy.coursesTitle}
+        </h2>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={`${tab}-${filter}`}
+            key={category === "elite" ? "elite" : `${category}-${level}`}
             className={styles.panel}
             aria-live="polite"
             initial={reducedMotion ? false : { opacity: 0, y: 10, filter: `blur(${motionTokens.blur.subtle}px)` }}
@@ -330,64 +259,82 @@ export function AcademyPage() {
                 : { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard }
             }
           >
-            {tab === "featured" ? (
-              <>
-                {featured.length === 0 ? <p className={styles.empty}>{copy.filter.empty}</p> : null}
-                <ul className={styles.featured}>
-                  {featured.map((course) => {
-                    const featuredIndex = FEATURED.indexOf(course);
-                    const href = courseHref("featured", featuredIndex);
-                    return (
-                      <li key={course.title} className={styles.featuredItem}>
-                        <Link to={href} className={styles.featuredCover} tabIndex={-1} aria-hidden="true">
-                          <img src={academyImg(course.cover)} alt="" loading="lazy" />
-                          <Badge className={styles.coverBadge} tone={BADGE_TONE[course.tone]} pill>
+            {category === "elite" ? (
+              <ul className={styles.featured}>
+                {eliteCourses.map((course) => {
+                  const featuredIndex = FEATURED.indexOf(course);
+                  const href = courseHref("featured", featuredIndex);
+                  return (
+                    <li key={course.title} className={styles.featuredItem}>
+                      <Link to={href} className={styles.featuredCover} tabIndex={-1} aria-hidden="true">
+                        <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                        <Badge className={styles.coverBadge} tone={BADGE_TONE[course.tone]} pill>
+                          {lang === "zh" ? course.badge : course.badgeEn}
+                        </Badge>
+                      </Link>
+                      <div className={styles.featuredBody}>
+                        <h3 className={styles.featuredTitle}>
+                          <Badge className={styles.titleBadge} tone={BADGE_TONE[course.tone]} size="sm" pill>
                             {lang === "zh" ? course.badge : course.badgeEn}
                           </Badge>
-                        </Link>
-                        <div className={styles.featuredBody}>
-                          <h3 className={styles.featuredTitle}>
-                            <Badge className={styles.titleBadge} tone={BADGE_TONE[course.tone]} size="sm" pill>
-                              {lang === "zh" ? course.badge : course.badgeEn}
-                            </Badge>
-                            <Link to={href}>{course.title}</Link>
-                          </h3>
-                          <p className={styles.featuredDesc}>{course.desc}</p>
-                          <ul className={styles.features}>
-                            {course.features.map((feature) => (
-                              <li key={feature}>{feature}</li>
-                            ))}
-                          </ul>
-                          <div className={styles.featuredFoot}>
-                            <div className={styles.featuredMeta}>
-                              <Avatar name={course.author} size="sm" />
-                              <span className={styles.featuredMetaText}>
-                                <span className={styles.featuredAuthorName}>{course.author}</span>
-                                <span className={styles.learners}>
-                                  <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
-                                  {copy.learners(course.learners)}
-                                </span>
+                          <Link to={href}>{course.title}</Link>
+                        </h3>
+                        <p className={styles.featuredDesc}>{course.desc}</p>
+                        <ul className={styles.features}>
+                          {course.features.map((feature) => (
+                            <li key={feature}>{feature}</li>
+                          ))}
+                        </ul>
+                        <div className={styles.featuredFoot}>
+                          <div className={styles.featuredMeta}>
+                            <Avatar name={course.author} size="sm" />
+                            <span className={styles.featuredMetaText}>
+                              <span className={styles.featuredAuthorName}>{course.author}</span>
+                              <span className={styles.learners}>
+                                <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
+                                {copy.learners(course.learners)}
                               </span>
-                            </div>
-                            <Button
-                              className={styles.featuredEnroll}
-                              variant="secondary"
-                              size="md"
-                              onClick={() => navigate(href)}
-                            >
-                              {copy.goLearn}
-                            </Button>
+                            </span>
                           </div>
+                          <Button
+                            className={styles.featuredEnroll}
+                            variant="secondary"
+                            size="md"
+                            onClick={() => navigate(href)}
+                          >
+                            {copy.goLearn}
+                          </Button>
                         </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            ) : tab === "open" ? (
-              <ClassGrid group="open" items={openClasses} learners={copy.learners} empty={copy.filter.empty} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : catalogItems.length === 0 ? (
+              <p className={styles.empty}>{copy.catalogEmpty}</p>
             ) : (
-              <ClassGrid group="advanced" items={advancedClasses} learners={copy.learners} empty={copy.filter.empty} />
+              <ul className={styles.classGrid}>
+                {catalogItems.map((course) => (
+                  <li key={`${course.category}-${course.level}-${course.title}`}>
+                    <Link to={catalogCourseHref(course)} className={styles.classCard}>
+                      <span className={styles.classCover}>
+                        <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                        {course.tag === "new" ? (
+                          <span className={`${styles.courseTag} ${styles.tagNew}`}>{copy.tagNew}</span>
+                        ) : null}
+                        {course.tag === "vip" ? (
+                          <span className={`${styles.courseTag} ${styles.tagVip}`}>{copy.tagVip}</span>
+                        ) : null}
+                      </span>
+                      <span className={styles.classTitle}>{course.title}</span>
+                      <span className={styles.classMeta}>
+                        <Avatar name={course.mentor} src={academyImg(course.avatar)} size="sm" />
+                        <span className={styles.classMentor}>{course.mentor}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             )}
           </motion.div>
         </AnimatePresence>
@@ -395,11 +342,7 @@ export function AcademyPage() {
 
       {qrOpen
         ? createPortal(
-            <div
-              className={styles.qrScrim}
-              role="presentation"
-              onClick={() => setQrOpen(false)}
-            >
+            <div className={styles.qrScrim} role="presentation" onClick={() => setQrOpen(false)}>
               <div
                 id="academy-recruit-qr"
                 role="dialog"
@@ -431,71 +374,37 @@ export function AcademyPage() {
   );
 }
 
-function ClassGrid({
-  group,
-  items,
-  learners,
-  empty,
-}: {
-  group: "open" | "advanced";
-  items: MasterClass[];
-  learners: (n: number) => string;
-  empty: string;
-}) {
-  if (items.length === 0) return <p className={styles.empty}>{empty}</p>;
-  const source = group === "open" ? OPEN_COURSES : ADVANCED_COURSES;
+function Laurel({ className }: { className?: string }) {
   return (
-    <ul className={styles.classGrid}>
-      {items.map((item) => (
-        <li key={item.title}>
-          <Link to={courseHref(group, source.indexOf(item))} className={styles.classCard}>
-            <span className={styles.classCover}>
-              <img src={academyImg(item.cover)} alt="" loading="lazy" />
-            </span>
-            <span className={styles.classTitle}>{item.title}</span>
-            <span className={styles.classMeta}>
-              <Avatar name={item.mentor} src={academyImg(item.avatar)} size="sm" />
-              <span className={styles.classMentor}>{item.mentor}</span>
-              <span className={styles.classLearners}>{learners(item.learners)}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <svg className={className} viewBox="0 0 24 24" width={22} height={22} aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 2c-2.4 3.2-4.8 5-7.2 6.2 1.5 3.8 3.6 6.6 7.2 9.8 3.6-3.2 5.7-6 7.2-9.8C16.8 7 14.4 5.2 12 2zm0 4.2c1.4 1.6 2.7 2.6 4.1 3.3-.9 2.2-2.2 3.9-4.1 5.8-1.9-1.9-3.2-3.6-4.1-5.8 1.4-.7 2.7-1.7 4.1-3.3z"
+      />
+    </svg>
   );
 }
 
-// Auto-scrolls when the mentor row overflows. Duplicates the list for a seamless loop; pauses on hover / focus.
-// Hovering or focusing a pill shows the mentor's bio in a liquid-glass tooltip.
-function MentorMarquee({ fans }: { fans: (wan: number) => string }) {
+function MentorCarousel() {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLUListElement>(null);
-  const [marquee, setMarquee] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const [pageCount, setPageCount] = useState(1);
 
   useEffect(() => {
     const viewport = viewportRef.current;
     const track = trackRef.current;
     if (!viewport || !track) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const measure = () => {
-      // Only the first half of the track is real content when marquee is on (list is duplicated).
-      const itemCount = MENTORS.length;
-      const items = track.querySelectorAll<HTMLElement>(`.${styles.mentorItem}`);
-      let contentWidth = 0;
-      for (let i = 0; i < itemCount && i < items.length; i += 1) {
-        contentWidth += items[i].offsetWidth;
-      }
-      const gap = Number.parseFloat(getComputedStyle(track).gap) || 0;
-      contentWidth += gap * Math.max(0, itemCount - 1);
-      const overflowing = contentWidth > viewport.clientWidth + 1;
-      setMarquee(overflowing);
-      if (overflowing) {
-        // ~36px per second keeps the row readable.
-        track.style.setProperty("--mentor-marquee-duration", `${Math.max(18, contentWidth / 36)}s`);
-      } else {
-        track.style.removeProperty("--mentor-marquee-duration");
-      }
+      const card = track.querySelector<HTMLElement>(`.${styles.mentorCard}`);
+      if (!card) return;
+      const gap = Number.parseFloat(getComputedStyle(track).gap) || 20;
+      const cardWidth = card.offsetWidth + gap;
+      const visible = Math.max(1, Math.floor((viewport.clientWidth + gap) / cardWidth));
+      const count = Math.max(1, Math.ceil(MENTORS.length / visible));
+      setPageCount(count);
+      setPage((current) => Math.min(current, count - 1));
     };
 
     measure();
@@ -505,191 +414,81 @@ function MentorMarquee({ fans }: { fans: (wan: number) => string }) {
     return () => observer.disconnect();
   }, []);
 
-  const renderItems = (suffix: string, interactive: boolean) =>
-    MENTORS.map((mentor) => (
-      <li key={`${suffix}-${mentor.name}`} className={styles.mentorItem} aria-hidden={interactive ? undefined : true}>
-        <GlassTooltip>
-          <GlassTooltipTrigger className={styles.mentor} tabIndex={interactive ? undefined : -1}>
-            <Avatar name={mentor.name} src={academyImg(mentor.avatar)} size="md" />
-            <span className={styles.mentorText}>
-              <span className={styles.mentorName}>{mentor.name}</span>
-              <span className={styles.mentorFans}>{fans(mentor.fansWan)}</span>
-            </span>
-          </GlassTooltipTrigger>
-          <GlassTooltipContent>
-            <span className={styles.mentorTipName}>{mentor.name}</span>
-            {mentor.bio}
-          </GlassTooltipContent>
-        </GlassTooltip>
-      </li>
-    ));
-
-  return (
-    <div ref={viewportRef} className={styles.mentorViewport}>
-      <ul
-        ref={trackRef}
-        className={styles.mentorList}
-        data-marquee={marquee || undefined}
-      >
-        {renderItems("a", true)}
-        {marquee ? renderItems("b", false) : null}
-      </ul>
-    </div>
-  );
-}
-
-function ActivityRail({
-  heading,
-  prev,
-  next,
-  demoLabel,
-  pageLabel,
-  verbs,
-  reserve,
-}: {
-  heading: string;
-  prev: string;
-  next: string;
-  demoLabel: string;
-  pageLabel: (current: number, total: number) => string;
-  verbs: Record<"live" | "start" | "camp", string>;
-  reserve: string;
-}) {
-  const navigate = useNavigate();
-  const rail = useRef<HTMLUListElement>(null);
-  const [demoCount, setDemoCount] = useState(4);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const [pageIndex, setPageIndex] = useState(0);
-
-  const items = useMemo(() => ACTIVITIES.slice(0, Math.max(2, Math.min(demoCount, ACTIVITIES.length))), [demoCount]);
-  const carousel = items.length > ACTIVITY_PAGE_SIZE;
-  const slots = carousel ? ACTIVITY_PAGE_SIZE : Math.max(2, items.length);
-  const pageCount = carousel ? Math.ceil(items.length / ACTIVITY_PAGE_SIZE) : 1;
-
-  const measure = useCallback(() => {
-    const node = rail.current;
-    if (!node) return;
-    const max = Math.max(0, node.scrollWidth - node.clientWidth);
-    const nextEdge = { start: node.scrollLeft <= 1, end: node.scrollLeft >= max - 1 };
-    setEdge((current) => (current.start === nextEdge.start && current.end === nextEdge.end ? current : nextEdge));
-    if (max > 0) {
-      const nextPage = Math.min(pageCount - 1, Math.max(0, Math.round(node.scrollLeft / node.clientWidth)));
-      setPageIndex((current) => (current === nextPage ? current : nextPage));
-    } else {
-      setPageIndex(0);
-    }
-  }, [pageCount]);
-
   useEffect(() => {
-    const node = rail.current;
-    if (!node) return;
-    node.scrollLeft = 0;
-    setPageIndex(0);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [measure, items.length]);
-
-  const page = (direction: 1 | -1) => {
-    const node = rail.current;
-    if (!node) return;
+    const track = trackRef.current;
+    const viewport = viewportRef.current;
+    if (!track || !viewport) return;
+    const card = track.querySelector<HTMLElement>(`.${styles.mentorCard}`);
+    if (!card) return;
+    const gap = Number.parseFloat(getComputedStyle(track).gap) || 20;
+    const cardWidth = card.offsetWidth + gap;
+    const visible = Math.max(1, Math.floor((viewport.clientWidth + gap) / cardWidth));
+    const offset = page * visible * cardWidth;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    node.scrollBy({ left: direction * node.clientWidth, behavior: reduce ? "auto" : "smooth" });
-  };
-
-  const goToPage = (index: number) => {
-    const node = rail.current;
-    if (!node) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    node.scrollTo({ left: index * node.clientWidth, behavior: reduce ? "auto" : "smooth" });
-  };
+    track.style.transition = reduce ? "none" : "transform 0.45s var(--ease-standard, ease)";
+    track.style.transform = `translateX(-${offset}px)`;
+  }, [page, pageCount]);
 
   return (
-    <>
-      <div className={`${styles.sectionHead} ${styles.activitiesHead}`}>
-        <h2 id="academy-activities" className={styles.sectionTitle}>
-          <UseAnimIcon name="schedule-calendar" size={20} hoverPlay={false} aria-hidden="true" />
-          {heading}
-        </h2>
-        <SegmentedControl
-          label={demoLabel}
-          className={styles.activitiesDemo}
-          options={ACTIVITY_DEMO_COUNTS.map((count) => ({ value: String(count), label: String(count) }))}
-          value={String(demoCount)}
-          onValueChange={(next) => setDemoCount(Number(next))}
-        />
-        <div className={styles.activitiesControls}>
-          {carousel || !(edge.start && edge.end) ? (
-            <>
-              {carousel ? (
-                <div className={styles.pageIndicator} aria-label={pageLabel(pageIndex + 1, pageCount)}>
-                  {Array.from({ length: pageCount }, (_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      className={styles.pageDot}
-                      data-active={index === pageIndex}
-                      aria-label={pageLabel(index + 1, pageCount)}
-                      aria-current={index === pageIndex ? "true" : undefined}
-                      onClick={() => goToPage(index)}
-                    />
-                  ))}
+    <div className={styles.mentorCarousel}>
+      {pageCount > 1 ? (
+        <div className={styles.mentorNav}>
+          <button
+            type="button"
+            className={styles.mentorArrow}
+            aria-label="Previous mentors"
+            disabled={page <= 0}
+            onClick={() => setPage((current) => Math.max(0, current - 1))}
+          >
+            <UseAnimIcon name="arrows-chevron-left" size={16} hoverPlay={false} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={styles.mentorArrow}
+            aria-label="Next mentors"
+            disabled={page >= pageCount - 1}
+            onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
+          >
+            <UseAnimIcon name="arrows-chevron-right" size={16} hoverPlay={false} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+      <div ref={viewportRef} className={styles.mentorCardViewport}>
+        <div ref={trackRef} className={styles.mentorCardTrack}>
+          {MENTORS.map((mentor) => {
+            const lines = topicLines(mentor.topic);
+            return (
+              <article key={mentor.name} className={styles.mentorCard}>
+                <div className={styles.mentorPhoto}>
+                  <img src={academyImg(mentor.avatar)} alt="" loading="lazy" />
+                  <div className={styles.mentorTag}>
+                    <strong>{mentor.name}</strong>
+                    <small>{mentor.tagLine}</small>
+                  </div>
+                  <h3 className={styles.mentorTopic}>
+                    {lines.map((line) => (
+                      <span key={line}>
+                        {line}
+                        <br />
+                      </span>
+                    ))}
+                  </h3>
                 </div>
-              ) : null}
-              <div className={styles.pager}>
-                <Button variant="secondary" size="sm" className={styles.pagerButton} aria-label={prev} disabled={edge.start} onClick={() => page(-1)}>
-                  <UseAnimIcon name="arrows-chevron-left" size={16} hoverPlay={false} aria-hidden="true" />
-                </Button>
-                <Button variant="secondary" size="sm" className={styles.pagerButton} aria-label={next} disabled={edge.end} onClick={() => page(1)}>
-                  <UseAnimIcon name="arrows-chevron-right" size={16} hoverPlay={false} aria-hidden="true" />
-                </Button>
-              </div>
-            </>
-          ) : null}
+                <div className={styles.mentorCardBody}>
+                  <p className={styles.mentorQuote}>“ {mentor.quote} ”</p>
+                  <div className={styles.mentorFooter}>
+                    <Avatar name={mentor.name} src={academyImg(mentor.avatar)} size="sm" />
+                    <div className={styles.mentorWho}>
+                      <b>{mentor.name}</b>
+                      <span>· {mentor.role}</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
-      <ul
-        ref={rail}
-        className={styles.rail}
-        onScroll={measure}
-        style={{ "--rail-count": slots } as CSSProperties}
-      >
-        {items.map((activity, index) => (
-          <li key={activity.title} className={styles.railItem}>
-            <Link to={courseHref("activity", index)} className={styles.activity}>
-              <span className={styles.activityCover}>
-                <img src={academyImg(activity.cover)} alt="" loading="lazy" />
-              </span>
-              <span className={styles.activityBody}>
-                <span className={styles.activityTitle}>
-                  {activity.badge ? (
-                    <Badge className={styles.titleBadge} tone="info" size="sm" pill>
-                      {activity.badge}
-                    </Badge>
-                  ) : null}
-                  {activity.title}
-                </span>
-                <span className={styles.activityDate}>
-                  <UseAnimIcon name="schedule-calendar" size={13} hoverPlay={false} aria-hidden="true" />
-                  {activity.date} {verbs[activity.verb]}
-                </span>
-              </span>
-            </Link>
-            {/* 按钮与卡片链接并列，避免 a 里嵌套 button；悬停或键盘聚焦卡片时显示在封面底部。 */}
-            <div className={styles.reserveLayer}>
-              <Button
-                className={styles.reserve}
-                variant="primary"
-                size="sm"
-                onClick={() => navigate(courseHref("activity", index))}
-              >
-                {reserve}
-              </Button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
+    </div>
   );
 }
