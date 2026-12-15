@@ -12,6 +12,13 @@
   padding-bottom: var(--space-12);
 }
 
+/* Mentor track is width:max-content; without this, grid min-content (~7 cards)
+   inflates every section (hero/scrim included) past the AppShell 1200 column. */
+.page > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Soft accents behind sections (kept out of the hero media). */
 .page::before {
   content: "";
@@ -402,6 +409,8 @@
 
 .mentorCarousel {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mentorNav {
@@ -434,6 +443,8 @@
 }
 
 .mentorCardViewport {
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
 }
 
