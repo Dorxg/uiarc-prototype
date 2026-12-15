@@ -1,5 +1,4 @@
-/* Same text column as the home page: capped at 1200px and centered in the pane. The pane (.content) already
-   supplies the side padding, so this element adds none. The hero and backdrop still escape to the pane edges. */
+/* Text column capped at 1200px and centered in the content pane. */
 .page {
   position: relative;
   isolation: isolate;
@@ -12,57 +11,45 @@
   padding-bottom: var(--space-12);
 }
 
-/* Page backdrop: soft accent glows and a faint dot grid. Spans the full content pane
-   (same full-bleed math as .hero), so it does not stop at the 1200px page column. */
+/* Soft accent glows + faint dots behind sections (not over the hero media). */
 .page::before {
   content: "";
   position: absolute;
-  top: -16px;
+  top: 0;
   bottom: 0;
   left: calc(50% - 50cqw - var(--content-pad, 24px));
   width: calc(100cqw + 2 * var(--content-pad, 24px));
   z-index: -1;
   pointer-events: none;
   background-image:
-    radial-gradient(38% 30% at 6% 4%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 72%),
-    radial-gradient(34% 26% at 96% 34%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
-    radial-gradient(42% 28% at 46% 92%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
-    radial-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1.2px);
-  background-size: auto, auto, auto, 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+    radial-gradient(38% 30% at 6% 28%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
+    radial-gradient(34% 26% at 96% 48%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
+    radial-gradient(color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1.2px);
+  background-size: auto, auto, 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 70%, transparent 100%);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero (share-aligned: inset rounded video + light overlay) ---------- */
 
 .hero {
-  /* 0 at the top of the page, 1 once scrolled past the expand distance. Written from AcademyPage. */
-  --expand: 0;
   position: relative;
-  isolation: isolate;
-  display: flex;
-  min-height: min(520px, 78vh);
-  /* Full bleed: escape the page's 1200px max width and span the whole content pane, edge to edge.
-     100cqw is the pane's inner width (.content is the query container); the padding is added back on both sides. */
-  width: calc(100cqw + 2 * var(--content-pad, 24px));
-  margin-left: calc(50% - 50cqw - var(--content-pad, 24px));
-  /* Cancel the content pane's 16px top padding so the hero sits flush under the top bar. */
-  margin-top: -16px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 0;
-  /* No fill of its own: the bottom of the video fades to transparent and shows the real page background. */
-  background: transparent;
-
-  /* The hero always sits on dark video, so the semantic tokens are pinned to their dark values here. */
-  --background: oklch(14% 0 0);
+  width: 100%;
+  margin: 0;
+  color: oklch(96% 0 0);
   --foreground: oklch(96% 0 0);
   --text-secondary: oklch(80% 0 0);
   --text-muted: oklch(68% 0 0);
-  --border: oklch(100% 0 0 / 0.16);
-  --border-subtle: oklch(100% 0 0 / 0.1);
-  --surface-raised: oklch(22% 0 0);
-  color: var(--foreground);
+}
+
+.heroMedia {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  aspect-ratio: 21 / 9;
+  min-height: 280px;
+  background: oklch(18% 0 0);
 }
 
 .video,
@@ -74,54 +61,33 @@
 }
 
 .video {
-  z-index: -2;
+  z-index: 0;
   object-fit: cover;
-  /* Eased fade (many stops, slow start and slow finish) so the bottom dissolves into the page without a visible edge. */
-  -webkit-mask-image: var(--hero-fade);
-  mask-image: var(--hero-fade);
-  transform: scale(calc(1 + 0.06 * var(--expand)));
-  transform-origin: 50% 40%;
 }
 
-/* Shared fade curve for the video and the scrim: solid for the top ~50%, then an eased ramp to fully transparent. */
-.hero {
-  --hero-fade: linear-gradient(
-    to bottom,
-    #000 0%,
-    #000 46%,
-    rgb(0 0 0 / 0.92) 54%,
-    rgb(0 0 0 / 0.78) 62%,
-    rgb(0 0 0 / 0.58) 70%,
-    rgb(0 0 0 / 0.36) 78%,
-    rgb(0 0 0 / 0.18) 86%,
-    rgb(0 0 0 / 0.06) 94%,
-    transparent 100%
-  );
-}
-
-/* Legibility scrim for the text. It uses the same fade, so it never leaves a tinted band at the bottom. */
+/* Match share HTML overlay: readable text without crushing the picture. */
 .scrim {
-  z-index: -1;
-  background: linear-gradient(to bottom, oklch(0% 0 0 / 0.2) 0%, oklch(0% 0 0 / 0.38) 60%, oklch(0% 0 0 / 0.5) 100%);
-  -webkit-mask-image: var(--hero-fade);
-  mask-image: var(--hero-fade);
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 15, 0.62) 0%,
+    rgba(10, 10, 15, 0.42) 50%,
+    rgba(10, 10, 15, 0.55) 100%
+  );
+  pointer-events: none;
 }
 
-/* Only the video is full bleed. The text sits in the same column as the page below (same width and side inset as
-   .page), so its left and right edges line up with the sections under it. */
 .heroBody {
+  position: relative;
+  z-index: 2;
   display: flex;
-  flex: 1;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: var(--space-8);
-  width: 100%;
-  max-width: calc(1200px + 2 * var(--content-pad, 24px));
-  margin-inline: auto;
-  min-width: 0;
+  justify-content: center;
   box-sizing: border-box;
-  padding-block: var(--space-10);
-  padding-inline: var(--content-pad, 24px);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: clamp(24px, 4vw, 40px);
 }
 
 .heroIntro {
@@ -133,45 +99,12 @@
 .heroTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.15vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1.15;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: var(--tracking-display);
-  white-space: normal;
-  /* Light sheen sweeping across the type. */
-  background-image: linear-gradient(
-    100deg,
-    var(--foreground) 0%,
-    var(--foreground) 40%,
-    #ffffff 50%,
-    var(--foreground) 60%,
-    var(--foreground) 100%
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: academy-title-shimmer 4.8s var(--ease-standard) 0.8s infinite;
-}
-
-@keyframes academy-title-shimmer {
-  0%,
-  100% {
-    background-position: 120% 0;
-  }
-  60% {
-    background-position: -20% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroTitle {
-    animation: none;
-    background-image: none;
-    color: var(--foreground);
-    -webkit-text-fill-color: var(--foreground);
-  }
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
 }
 
 .heroLead {
@@ -179,25 +112,31 @@
   max-width: 40rem;
   font-size: var(--text-base);
   line-height: 1.6;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
   text-wrap: pretty;
 }
 
-.mentors {
-  display: grid;
-  gap: var(--space-4);
-}
-
-/* Title block and the recruit button share one row, vertically centred on each other. */
 .heroRow {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-6);
 }
 
 .heroRow > .heroIntro {
   min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .heroMedia {
+    aspect-ratio: 16 / 10;
+  }
+
+  .heroRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .recruit {
@@ -1201,21 +1140,8 @@
 }
 
 @media (max-width: 640px) {
-  .heroBody {
-    padding-block: var(--space-6);
-    /* Keep the same side inset as .content / sections below; hero is full-bleed. */
-    padding-inline: var(--content-pad, 16px);
-  }
-
-  .heroRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-  }
-
   .heroTitle {
-    white-space: normal;
-    font-size: clamp(1.75rem, 8vw, 2.25rem);
+    font-size: clamp(1.45rem, 7vw, 2rem);
   }
 
   .mentorViewport {

@@ -28,38 +28,8 @@ import {
 import { COPY, type Lang } from "./academyCopy";
 import styles from "./AcademyPage.module.css";
 
-const EXPAND_DISTANCE = 240;
 const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite"];
 const BADGE_TONE: Record<FeaturedTone, BadgeTone> = { hot: "info", ticket: "neutral", new: "info" };
-
-function useHeroExpand(ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const hero = ref.current;
-    if (!hero) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let scroller: HTMLElement | null = hero.parentElement;
-    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
-    if (!scroller) return;
-    const target = scroller;
-
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const progress = Math.min(1, Math.max(0, target.scrollTop / EXPAND_DISTANCE));
-      hero.style.setProperty("--expand", progress.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    target.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      target.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [ref]);
-}
 
 function topicLines(topic: string): string[] {
   const parts = topic.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
@@ -74,8 +44,6 @@ export function AcademyPage() {
   const copy = COPY[lang];
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  useHeroExpand(heroRef);
 
   const [qrOpen, setQrOpen] = useState(false);
   const [category, setCategory] = useState<CourseCategory>("short");
@@ -106,54 +74,56 @@ export function AcademyPage() {
 
   return (
     <div className={styles.page}>
-      <section ref={heroRef} className={styles.hero} aria-labelledby="academy-title">
-        <video
-          className={styles.video}
-          src={HERO_VIDEO}
-          poster={HERO_POSTER}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
-        <div className={styles.scrim} aria-hidden="true" />
-        <div className={styles.heroBody}>
-          <div className={styles.heroRow}>
-            <div className={styles.heroIntro}>
-              <div className={styles.heroKicker} aria-hidden="true">
-                <Laurel className={styles.laurel} />
-                <span className={styles.kickerText}>{copy.heroKicker}</span>
-                <Laurel className={`${styles.laurel} ${styles.laurelFlip}`} />
+      <section className={styles.hero} aria-labelledby="academy-title">
+        <div className={styles.heroMedia}>
+          <video
+            className={styles.video}
+            src={HERO_VIDEO}
+            poster={HERO_POSTER}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+          />
+          <div className={styles.scrim} aria-hidden="true" />
+          <div className={styles.heroBody}>
+            <div className={styles.heroRow}>
+              <div className={styles.heroIntro}>
+                <div className={styles.heroKicker} aria-hidden="true">
+                  <Laurel className={styles.laurel} />
+                  <span className={styles.kickerText}>{copy.heroKicker}</span>
+                  <Laurel className={`${styles.laurel} ${styles.laurelFlip}`} />
+                </div>
+                <p className={styles.heroKickerLabel}>{copy.heroLabel}</p>
+                <h1 id="academy-title" className={styles.heroTitle}>
+                  {lang === "zh" ? (
+                    <>
+                      让每一份灵感，
+                      <br />
+                      都成为被看见的爆款。
+                    </>
+                  ) : (
+                    copy.heroTitle
+                  )}
+                </h1>
+                <p className={styles.heroLead}>{copy.heroLead}</p>
               </div>
-              <p className={styles.heroKickerLabel}>{copy.heroLabel}</p>
-              <h1 id="academy-title" className={styles.heroTitle}>
-                {lang === "zh" ? (
-                  <>
-                    让每一份灵感，
-                    <br />
-                    都成为被看见的爆款。
-                  </>
-                ) : (
-                  copy.heroTitle
-                )}
-              </h1>
-              <p className={styles.heroLead}>{copy.heroLead}</p>
-            </div>
 
-            <div className={styles.recruit}>
-              <Button
-                size="sm"
-                variant="primary"
-                aria-expanded={qrOpen}
-                aria-controls="academy-recruit-qr"
-                aria-haspopup="dialog"
-                onClick={() => setQrOpen((open) => !open)}
-              >
-                <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
-                {copy.recruit}
-              </Button>
+              <div className={styles.recruit}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  aria-expanded={qrOpen}
+                  aria-controls="academy-recruit-qr"
+                  aria-haspopup="dialog"
+                  onClick={() => setQrOpen((open) => !open)}
+                >
+                  <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
+                  {copy.recruit}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
