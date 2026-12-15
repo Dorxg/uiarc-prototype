@@ -184,7 +184,7 @@
 
 @media (max-width: 720px) {
   .heroMedia {
-    aspect-ratio: 16 / 10;
+    height: clamp(260px, 56vw, 360px);
   }
 
   .heroRow {
