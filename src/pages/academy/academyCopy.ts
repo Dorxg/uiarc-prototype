@@ -78,6 +78,11 @@ export const COPY = {
     tipUnlockPoints: "已用积分兑换本课程（原型）",
     tipUnlockPointsCost: (n: number) => `已消耗 ${n.toLocaleString("zh-CN")} 积分兑换本课程（原型）`,
     tipUnlockExhausted: "本月免费解锁次数已用完",
+    pointsConfirmTitle: "确认积分兑换",
+    pointsConfirmHint: (n: number) =>
+      `将消耗 ${n.toLocaleString("zh-CN")} 积分解锁本课程（原型演示，不实际扣费）。确认继续？`,
+    pointsConfirmCancel: "取消",
+    pointsConfirmOk: "确认兑换",
     demoLabel: "门禁演示",
     demoGuest: "未开通",
     demoFreeUnlock: "免费解锁",
@@ -205,6 +210,11 @@ export const COPY = {
     tipUnlockPoints: "Course redeemed with points (prototype)",
     tipUnlockPointsCost: (n: number) => `Spent ${n.toLocaleString("en-US")} pts to unlock (prototype)`,
     tipUnlockExhausted: "No free unlocks left this month",
+    pointsConfirmTitle: "Confirm points redeem",
+    pointsConfirmHint: (n: number) =>
+      `This will spend ${n.toLocaleString("en-US")} points to unlock this course (prototype — no real charge). Continue?`,
+    pointsConfirmCancel: "Cancel",
+    pointsConfirmOk: "Confirm redeem",
     demoLabel: "Gate demo",
     demoGuest: "Guest",
     demoFreeUnlock: "Free unlock",

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Accordion } from "@/components/arc/accordion/accordion";
 import { Avatar } from "@/components/arc/avatar/avatar";
@@ -43,8 +44,10 @@ export function AcademyCoursePage() {
   const [saved, setSaved] = useState(false);
   const [unlocked, setUnlocked] = useState(() => isCourseUnlocked(course.key));
   const [unlockTick, setUnlockTick] = useState(0);
+  const [pointsConfirmOpen, setPointsConfirmOpen] = useState(false);
   const [tipNode, showTip] = useTip(styles.tip);
   const pageRef = useRef<HTMLDivElement>(null);
+  const pointsConfirmTitleId = useId();
 
   // 切换到另一门课（例如点击相关课程）时，回到滚动容器顶部。
   useEffect(() => {
@@ -55,6 +58,7 @@ export function AcademyCoursePage() {
 
   useEffect(() => {
     setUnlocked(isCourseUnlocked(course.key));
+    setPointsConfirmOpen(false);
   }, [course.key]);
 
   const goAcademy = () => navigate("/academy");
@@ -75,6 +79,7 @@ export function AcademyCoursePage() {
 
   const { mentor, intro } = course;
   const access = courseAccessOf(course);
+  const pointsCost = pointsCostOf(access) ?? 1000;
   const viewer = useMemo(() => {
     void unlockTick;
     const current = getAcademyViewer();
@@ -98,17 +103,21 @@ export function AcademyCoursePage() {
   const hasMeta = course.lessons !== undefined || course.learners !== undefined || course.rating !== undefined;
   const hasSide = Boolean(mentor) || course.chapters.length > 0;
 
+  const confirmPointsRedeem = () => {
+    redeemWithPoints(course.key);
+    setUnlocked(true);
+    setUnlockTick((n) => n + 1);
+    setPointsConfirmOpen(false);
+    showTip(copy.tipUnlockPointsCost(pointsCost));
+  };
+
   const runGateAction = (action: GateAction) => {
     if (action === "vip") {
       navigate("/vip");
       return;
     }
     if (action === "points") {
-      const cost = pointsCostOf(access) ?? 1000;
-      redeemWithPoints(course.key);
-      setUnlocked(true);
-      setUnlockTick((n) => n + 1);
-      showTip(copy.tipUnlockPointsCost(cost));
+      setPointsConfirmOpen(true);
       return;
     }
     if (!access || access.kind !== "course") return;
@@ -122,6 +131,23 @@ export function AcademyCoursePage() {
     setUnlockTick((n) => n + 1);
     showTip(copy.tipUnlockCourse);
   };
+
+  useEffect(() => {
+    if (!pointsConfirmOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setPointsConfirmOpen(false);
+      }
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [pointsConfirmOpen]);
 
   const demoMinPlan = access?.kind === "course" ? access.minPlan ?? "basic" : access?.kind === "member" ? access.minPlan : "basic";
   const demoValue = useMemo(() => {
@@ -362,6 +388,39 @@ export function AcademyCoursePage() {
       </section>
 
       {tipNode}
+
+      {pointsConfirmOpen
+        ? createPortal(
+            <div
+              className={styles.confirmScrim}
+              role="presentation"
+              onClick={() => setPointsConfirmOpen(false)}
+            >
+              <div
+                className={styles.confirmDialog}
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby={pointsConfirmTitleId}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <h2 id={pointsConfirmTitleId} className={styles.confirmTitle}>
+                  {copy.pointsConfirmTitle}
+                </h2>
+                <p className={styles.confirmHint}>{copy.pointsConfirmHint(pointsCost)}</p>
+                <p className={styles.confirmCourse}>{course.title}</p>
+                <div className={styles.confirmActions}>
+                  <Button type="button" variant="secondary" size="sm" onClick={() => setPointsConfirmOpen(false)}>
+                    {copy.pointsConfirmCancel}
+                  </Button>
+                  <Button type="button" variant="primary" size="sm" autoFocus onClick={confirmPointsRedeem}>
+                    {copy.pointsConfirmOk}
+                  </Button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
