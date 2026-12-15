@@ -286,6 +286,7 @@ export function AcademyCoursePage() {
 
         {hasSide ? (
           <aside className={styles.side} aria-label={copy.tabChapters}>
+            {access && !unlocked ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
             {mentor ? (
               <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideMentor}>
                 <div className={styles.sideMentor}>
@@ -328,7 +329,6 @@ export function AcademyCoursePage() {
                 </li>
               </ul>
             </section>
-            {access && !unlocked ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
           </aside>
         ) : null}
       </div>
