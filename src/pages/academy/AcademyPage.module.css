@@ -459,63 +459,44 @@
   }
 }
 
-/* ---------- Mentors: dark stage, glass poster cards ---------- */
+/* ---------- Mentors: theme-aware header, full-bleed poster cards ---------- */
 
 .mentorSection {
-  --mentor-pad: clamp(var(--space-5), 3vw, var(--space-10));
   --mentor-gap: var(--space-5);
-  position: relative;
-  isolation: isolate;
   gap: var(--space-8);
-  padding: var(--mentor-pad);
-  padding-top: calc(var(--mentor-pad) + var(--space-2));
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, white 10%, transparent);
-  border-radius: var(--radius-panel);
-  background:
-    radial-gradient(60% 70% at 12% 0%, color-mix(in oklab, var(--accent) 38%, transparent), transparent 70%),
-    radial-gradient(50% 60% at 100% 100%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 70%),
-    oklch(15% 0.012 270);
-  color: #fff;
-  corner-shape: round;
-}
-
-.mentorSection::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(color-mix(in oklab, white 12%, transparent) 1px, transparent 1.2px);
-  background-size: 20px 20px;
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
-  mask-image: linear-gradient(to bottom, #000, transparent 75%);
 }
 
 .mentorHead {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   justify-items: center;
   text-align: center;
 }
 
+.mentorHead::after {
+  content: "";
+  width: 40px;
+  height: 3px;
+  margin-top: var(--space-2);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 20%, transparent));
+}
+
 .mentorSectionTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.4vw, 2rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
-  background: linear-gradient(100deg, #fff 20%, color-mix(in oklab, var(--accent) 55%, white) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--foreground);
 }
 
 .mentorSub {
   margin: 0;
   font-size: var(--text-sm);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: color-mix(in oklab, white 55%, transparent);
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
 }
 
 .mentorCarousel {
@@ -540,23 +521,16 @@
   height: 36px;
   margin: 0;
   padding: 0;
-  border: 1px solid color-mix(in oklab, white 18%, transparent);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: color-mix(in oklab, white 8%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: #fff;
+  background: var(--surface-raised);
+  color: var(--foreground);
   cursor: pointer;
   corner-shape: round;
   transition:
     background var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     transform var(--duration-fast) var(--ease-standard);
-}
-
-.mentorArrow:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .mentorArrow:disabled {
@@ -566,8 +540,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .mentorArrow:not(:disabled):hover {
-    border-color: color-mix(in oklab, var(--accent) 70%, white);
-    background: color-mix(in oklab, var(--accent) 35%, transparent);
+    border-color: var(--accent);
+    background: var(--accent-subtle);
   }
 }
 
@@ -576,11 +550,11 @@
 }
 
 .mentorCardViewport {
-  width: 100%;
   min-width: 0;
   /* Room for hover lift/glow without clipping. */
   margin-block: calc(-1 * var(--space-3));
   padding-block: var(--space-3);
+  container-type: inline-size;
   overflow: hidden;
 }
 
@@ -592,15 +566,16 @@
 }
 
 .mentorCard {
-  flex: 0 0 calc((min(1200px, 100cqw) - 2 * var(--mentor-pad) - 2 * var(--mentor-gap)) / 3);
-  max-width: 380px;
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 calc((100cqw - 2 * var(--mentor-gap)) / 3);
   min-width: 260px;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 1px solid color-mix(in oklab, white 12%, transparent);
+  border: 1px solid var(--border);
   border-radius: var(--radius-surface);
-  background: color-mix(in oklab, white 5%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: oklch(18% 0.012 270);
+  color: #fff;
   corner-shape: round;
   transition:
     transform var(--duration-standard) var(--ease-standard),
@@ -611,18 +586,15 @@
 @media (hover: hover) and (pointer: fine) {
   .mentorCard:hover {
     transform: translateY(-4px);
-    border-color: color-mix(in oklab, var(--accent) 65%, white);
-    box-shadow:
-      0 18px 40px -12px color-mix(in oklab, var(--accent) 55%, transparent),
-      0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent);
+    border-color: color-mix(in oklab, var(--accent) 70%, white);
+    box-shadow: 0 18px 40px -14px color-mix(in oklab, var(--accent) 60%, transparent);
   }
 }
 
 .mentorPhoto {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: oklch(20% 0 0);
+  position: absolute;
+  inset: 0;
+  z-index: -2;
 }
 
 .mentorPhoto img {
@@ -634,35 +606,54 @@
   transition: transform var(--duration-considered) var(--ease-standard);
 }
 
-.mentorPhoto::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, oklch(12% 0.012 270 / 0.95) 0%, oklch(12% 0.012 270 / 0.2) 50%, transparent 75%);
-  pointer-events: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .mentorCard:hover .mentorPhoto img {
     transform: scale(1.06);
   }
 }
 
+.mentorCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    oklch(12% 0.012 270 / 0.96) 0%,
+    oklch(12% 0.012 270 / 0.82) 34%,
+    oklch(12% 0.012 270 / 0.1) 62%,
+    transparent 80%
+  );
+}
+
+.mentorIndex {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-4);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, white 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
 .mentorTag {
   position: absolute;
   top: var(--space-3);
   left: var(--space-3);
-  z-index: 2;
   display: grid;
   gap: var(--space-1);
-  max-width: calc(100% - 2 * var(--space-3));
+  max-width: 60%;
   padding: var(--space-1) var(--space-3);
   border: 1px solid color-mix(in oklab, white 18%, transparent);
   border-radius: var(--radius-control);
   background: color-mix(in oklab, black 40%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  color: #fff;
   corner-shape: round;
 }
 
@@ -678,33 +669,34 @@
   opacity: 0.82;
 }
 
-.mentorTopic {
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: var(--space-3);
-  z-index: 2;
-  margin: 0;
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--accent);
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
-  font-weight: 700;
-  line-height: 1.35;
-  color: #fff;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-}
-
 .mentorCardBody {
+  position: absolute;
+  inset: auto 0 0;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-4);
 }
 
-.mentorQuote {
+.mentorTopic {
   margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--accent);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.mentorQuote {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
   font-size: var(--text-sm);
-  line-height: 1.7;
-  color: color-mix(in oklab, white 72%, transparent);
+  line-height: 1.6;
+  color: color-mix(in oklab, white 75%, transparent);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
   text-wrap: pretty;
 }
 
@@ -714,7 +706,7 @@
   gap: var(--space-2);
   min-width: 0;
   padding-top: var(--space-3);
-  border-top: 1px solid color-mix(in oklab, white 10%, transparent);
+  border-top: 1px solid color-mix(in oklab, white 14%, transparent);
 }
 
 .mentorWho {
@@ -724,7 +716,7 @@
   gap: var(--space-1) var(--space-2);
   min-width: 0;
   font-size: var(--text-xs);
-  color: color-mix(in oklab, white 60%, transparent);
+  color: color-mix(in oklab, white 62%, transparent);
 }
 
 .mentorWho b {

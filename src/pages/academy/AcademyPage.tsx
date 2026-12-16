@@ -446,16 +446,21 @@ function MentorCarousel() {
       ) : null}
       <div ref={viewportRef} className={styles.mentorCardViewport}>
         <div ref={trackRef} className={styles.mentorCardTrack}>
-          {MENTORS.map((mentor) => {
+          {MENTORS.map((mentor, index) => {
             const lines = topicLines(mentor.topic);
             return (
               <article key={mentor.name} className={styles.mentorCard}>
                 <div className={styles.mentorPhoto}>
                   <img src={academyImg(mentor.avatar)} alt="" loading="lazy" />
-                  <div className={styles.mentorTag}>
-                    <strong>{mentor.name}</strong>
-                    <small>{mentor.tagLine}</small>
-                  </div>
+                </div>
+                <span className={styles.mentorIndex} aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className={styles.mentorTag}>
+                  <strong>{mentor.name}</strong>
+                  <small>{mentor.tagLine}</small>
+                </div>
+                <div className={styles.mentorCardBody}>
                   <h3 className={styles.mentorTopic}>
                     {lines.map((line) => (
                       <span key={line}>
@@ -464,8 +469,6 @@ function MentorCarousel() {
                       </span>
                     ))}
                   </h3>
-                </div>
-                <div className={styles.mentorCardBody}>
                   <p className={styles.mentorQuote}>“ {mentor.quote} ”</p>
                   <div className={styles.mentorFooter}>
                     <Avatar name={mentor.name} src={academyImg(mentor.avatar)} size="sm" />
