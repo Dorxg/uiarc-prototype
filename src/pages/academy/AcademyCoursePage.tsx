@@ -243,11 +243,11 @@ export function AcademyCoursePage() {
                       </Badge>
                     ) : null}
                     {course.tag === "free" ? (
-                      <Badge tone="info" pill className={styles.freeBadge}>
+                      <Badge tone="info" pill>
                         {copy.freeOpen}
                       </Badge>
                     ) : gate ? (
-                      <Badge tone="warning" pill className={styles.freeBadge}>
+                      <Badge tone="warning" pill>
                         {gate.badge}
                       </Badge>
                     ) : null}
