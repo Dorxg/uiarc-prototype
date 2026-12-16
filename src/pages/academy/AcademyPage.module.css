@@ -11,22 +11,29 @@
   min-width: 0;
   width: 100%;
   padding-bottom: var(--space-12);
+  /* Match shell atmosphere — never a flat pure-black panel. */
+  background:
+    radial-gradient(48% 36% at 8% 22%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%),
+    radial-gradient(42% 32% at 96% 58%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
+    var(--background);
 }
 
-/* Soft accents behind the body column (kept out of the hero media). */
+/* Dot grid sits above the wash, fades under the hero. */
 .root::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(38% 30% at 6% 28%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%),
-    radial-gradient(34% 26% at 96% 52%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
-    radial-gradient(color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1.2px);
-  background-size: auto, auto, 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+}
+
+.root > * {
+  position: relative;
+  z-index: 1;
 }
 
 .column {
@@ -386,6 +393,7 @@
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-panel);
   background: var(--surface-muted);
+  corner-shape: round;
 }
 
 .hotCover img {
@@ -481,18 +489,30 @@
 
 .mentorSection {
   --mentor-gap: var(--space-5);
+  /* Apple concentric radii: outer card R, nested chip = R − inset (optical match, not one global px). */
+  --mentor-radius: var(--radius-surface);
+  --mentor-inset: var(--space-3);
+  --mentor-chip-radius: max(0.5rem, calc(var(--mentor-radius) - var(--mentor-inset)));
   gap: var(--space-8);
 }
 
 .mentorHead {
-  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.mentorHeadCopy {
+  grid-column: 1 / -1;
+  grid-row: 1;
   display: grid;
   gap: var(--space-2);
   justify-items: center;
   text-align: center;
 }
 
-.mentorHead::after {
+.mentorHeadCopy::after {
   content: "";
   width: 40px;
   height: 3px;
@@ -517,19 +537,20 @@
   color: var(--text-muted);
 }
 
+.mentorNav {
+  grid-column: 2;
+  grid-row: 1;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2);
+  align-self: start;
+  margin-top: 0.15em;
+}
+
 .mentorCarousel {
   position: relative;
   min-width: 0;
   max-width: 100%;
-}
-
-.mentorNav {
-  position: absolute;
-  top: calc(-1 * var(--space-12));
-  right: 0;
-  z-index: 2;
-  display: flex;
-  gap: var(--space-2);
 }
 
 .mentorArrow {
@@ -591,8 +612,8 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-surface);
-  background: oklch(18% 0.012 270);
+  border-radius: var(--mentor-radius);
+  background: color-mix(in oklab, var(--surface-raised) 55%, oklch(16% 0.012 270));
   color: #fff;
   corner-shape: round;
   transition:
@@ -661,14 +682,15 @@
 
 .mentorTag {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: var(--mentor-inset);
+  left: var(--mentor-inset);
   display: grid;
   gap: var(--space-1);
   max-width: 60%;
   padding: var(--space-1) var(--space-3);
   border: 1px solid color-mix(in oklab, white 18%, transparent);
-  border-radius: var(--radius-control);
+  /* Nested: chip R = card R − inset so curves look concentric. */
+  border-radius: var(--mentor-chip-radius);
   background: color-mix(in oklab, black 40%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -857,12 +879,14 @@
   display: block;
   overflow: hidden;
   background: var(--surface-muted);
+  corner-shape: round;
 }
 
 .featuredCover {
   align-self: stretch;
   min-height: 0;
   border-radius: var(--radius-panel);
+  corner-shape: round;
 }
 
 .featuredCover img,
@@ -1024,6 +1048,7 @@
 .classCover {
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-panel);
+  corner-shape: round;
 }
 
 .classTitle {
@@ -1054,12 +1079,13 @@
 }
 
 .courseTag {
+  /* Nested in 16:9 cover — chip R = cover R − inset for optical match. */
   position: absolute;
   top: 10px;
   left: 10px;
   z-index: 1;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: max(0.5rem, calc(var(--radius-panel) - 10px));
   font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.2;

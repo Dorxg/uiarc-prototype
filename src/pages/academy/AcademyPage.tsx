@@ -179,13 +179,7 @@ export function AcademyPage() {
       </section>
 
       <section className={`${styles.block} ${styles.mentorSection}`} aria-labelledby="academy-mentors">
-        <div className={styles.mentorHead}>
-          <h2 id="academy-mentors" className={styles.mentorSectionTitle}>
-            {copy.mentorsTitle}
-          </h2>
-          <p className={styles.mentorSub}>{copy.mentorsSub}</p>
-        </div>
-        <MentorCarousel />
+        <MentorCarousel title={copy.mentorsTitle} sub={copy.mentorsSub} />
       </section>
 
       <section className={styles.block} aria-labelledby="academy-catalog">
@@ -379,7 +373,7 @@ function Laurel({ className }: { className?: string }) {
   );
 }
 
-function MentorCarousel() {
+function MentorCarousel({ title, sub }: { title: string; sub: string }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
@@ -424,29 +418,38 @@ function MentorCarousel() {
   }, [page, pageCount]);
 
   return (
-    <div className={styles.mentorCarousel}>
-      {pageCount > 1 ? (
-        <div className={styles.mentorNav}>
-          <button
-            type="button"
-            className={styles.mentorArrow}
-            aria-label="Previous mentors"
-            disabled={page <= 0}
-            onClick={() => setPage((current) => Math.max(0, current - 1))}
-          >
-            <UseAnimIcon name="arrows-chevron-left" size={16} hoverPlay={false} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className={styles.mentorArrow}
-            aria-label="Next mentors"
-            disabled={page >= pageCount - 1}
-            onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
-          >
-            <UseAnimIcon name="arrows-chevron-right" size={16} hoverPlay={false} aria-hidden="true" />
-          </button>
+    <>
+      <div className={styles.mentorHead}>
+        <div className={styles.mentorHeadCopy}>
+          <h2 id="academy-mentors" className={styles.mentorSectionTitle}>
+            {title}
+          </h2>
+          <p className={styles.mentorSub}>{sub}</p>
         </div>
-      ) : null}
+        {pageCount > 1 ? (
+          <div className={styles.mentorNav}>
+            <button
+              type="button"
+              className={styles.mentorArrow}
+              aria-label="Previous mentors"
+              disabled={page <= 0}
+              onClick={() => setPage((current) => Math.max(0, current - 1))}
+            >
+              <UseAnimIcon name="arrows-chevron-left" size={16} hoverPlay={false} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={styles.mentorArrow}
+              aria-label="Next mentors"
+              disabled={page >= pageCount - 1}
+              onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
+            >
+              <UseAnimIcon name="arrows-chevron-right" size={16} hoverPlay={false} aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+      </div>
+      <div className={styles.mentorCarousel}>
       <div ref={viewportRef} className={styles.mentorCardViewport}>
         <div ref={trackRef} className={styles.mentorCardTrack}>
           {MENTORS.map((mentor, index) => {
@@ -486,6 +489,7 @@ function MentorCarousel() {
           })}
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
