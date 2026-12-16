@@ -927,7 +927,7 @@ export function AppShell() {
             ) : (
               <>
                 <div
-                  className={`${styles.page}${onVipPage ? ` ${styles.pageWide}` : ""}${onContestChrome ? ` ${styles.pageContest}` : ""}${onCoursePage ? ` ${styles.pageCourse}` : ""}`}
+                  className={`${styles.page}${onVipPage ? ` ${styles.pageWide}` : ""}${onContestChrome ? ` ${styles.pageContest}` : ""}${onAcademyL1 ? ` ${styles.pageAcademy}` : ""}${onCoursePage ? ` ${styles.pageCourse}` : ""}`}
                   data-page-column=""
                 >
                   <Outlet />

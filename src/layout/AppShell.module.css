@@ -710,10 +710,11 @@
   padding-top: 0;
 }
 
-/* Academy L1 hero sits flush under the topbar (media bleeds the content pad). */
+/* Academy L1: Contest-like bleed — hero owns the pane; column lives inside the page. */
 .contentAcademy {
-  padding-top: 0;
+  padding: 0;
 }
+
 
 .contentHome {
   container-type: inline-size;
@@ -778,6 +779,12 @@
 }
 
 .pageContest {
+  max-width: none;
+  margin-inline: 0;
+  gap: 0;
+}
+
+.pageAcademy {
   max-width: none;
   margin-inline: 0;
   gap: 0;

@@ -1,38 +1,23 @@
-/* Academy L1 — share HTML structure, UIArc tokens/components.
+/* Academy L1 — Contest-like bleed shell + 1200 column for body sections.
    Order: Hero → 热门 → 导师团 → 短视频/短剧/精英班.
-   Width column comes from AppShell `.page` (1200) — do not restate max-width here
-   (SpacePage pattern). Inset hero, not Contest bleed. */
+   AppShell `.contentAcademy` / `.pageAcademy` zero the shell padding/column so
+   `.root` owns full pane width; `.column` restores the 1200 reading column. */
 
-.page {
+.root {
   position: relative;
   isolation: isolate;
   display: grid;
   gap: var(--space-12);
   min-width: 0;
+  width: 100%;
   padding-bottom: var(--space-12);
 }
 
-/* Mentor track is width:max-content; without this, grid min-content (~7 cards)
-   inflates every section (hero/scrim included) past the AppShell 1200 column. */
-.page > * {
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Hero intentionally spans the content pane, not the 1200 text column. */
-.page > .hero {
-  max-width: none;
-  margin-top: 0;
-}
-
-/* Soft accents behind sections (kept out of the hero media). */
-.page::before {
+/* Soft accents behind the body column (kept out of the hero media). */
+.root::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 50cqw - var(--content-pad, 24px));
-  width: calc(100cqw + 2 * var(--content-pad, 24px));
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background-image:
@@ -40,18 +25,35 @@
     radial-gradient(34% 26% at 96% 52%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
     radial-gradient(color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1.2px);
   background-size: auto, auto, 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 78%, transparent 100%);
 }
 
-/* ---------- Hero: 21:9, bleed to content-pane edges, fade into page ---------- */
+.column {
+  --academy-pad: var(--content-pad, 24px);
+  display: grid;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--academy-pad));
+  margin-inline: auto;
+  padding-inline: var(--academy-pad);
+  min-width: 0;
+}
+
+/* Mentor track is width:max-content; clamp so grid min-content cannot inflate the column. */
+.column > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---------- Hero: full pane width (no breakout math), fade into page ---------- */
 
 .hero {
-  /* Break out of AppShell 1200 column and content-pad gutters (same math as .page::before). */
   position: relative;
-  width: calc(100cqw + 2 * var(--content-pad, 24px));
+  width: 100%;
   max-width: none;
-  margin-inline: calc(50% - 50cqw - var(--content-pad, 24px));
+  margin: 0;
   color: #fff;
 }
 
@@ -60,14 +62,28 @@
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  /* Flush under topbar: no top radius; soft fade at the bottom edge. */
   border-radius: 0;
   height: clamp(320px, 28vw, 520px);
   min-height: 280px;
   background: oklch(18% 0 0);
-  /* Fade the media itself so the page background (dots/accents) shows through. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, rgba(0, 0, 0, 0.55) 78%, transparent 100%);
+}
+
+/* Bottom fade into page background — does not mask hero copy. */
+.heroMedia::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: clamp(100px, 32%, 180px);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in oklab, var(--background) 45%, transparent) 55%,
+    var(--background) 100%
+  );
 }
 
 .video {
@@ -165,15 +181,17 @@
 }
 
 .heroRow {
-  /* Match AppShell 1200 column / hotGrid alignment inside the full-bleed media. */
+  /* Same reading column as `.column`: 1200 content + side pad. */
+  --academy-pad: var(--content-pad, 24px);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-6);
   box-sizing: border-box;
-  width: min(1200px, 100%);
-  max-width: 1200px;
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--academy-pad));
   margin-inline: auto;
+  padding-inline: var(--academy-pad);
 }
 
 .heroRow > .heroIntro {

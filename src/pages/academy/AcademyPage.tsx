@@ -37,7 +37,7 @@ function topicLines(topic: string): string[] {
   return [topic];
 }
 
-/** 学院首页：对齐分享稿结构 — Hero → 热门课程 → 导师团 → 短视频/短剧/精英班. */
+/** 学院首页：Contest 式 bleed（hero 全宽）+ 1200 栏（热门/导师/目录）. */
 export function AcademyPage() {
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
@@ -73,7 +73,7 @@ export function AcademyPage() {
   const eliteCourses = FEATURED.slice(0, 3);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.root}>
       <section className={styles.hero} aria-labelledby="academy-title">
         <div className={styles.heroMedia}>
           <video
@@ -130,6 +130,7 @@ export function AcademyPage() {
         </div>
       </section>
 
+      <div className={styles.column}>
       <section className={styles.block} aria-labelledby="academy-hot">
         <div className={styles.sectionHead}>
           <h2 id="academy-hot" className={styles.sectionTitle}>
@@ -330,6 +331,8 @@ export function AcademyPage() {
           </motion.div>
         </AnimatePresence>
       </section>
+
+      </div>
 
       {qrOpen
         ? createPortal(
