@@ -35,6 +35,8 @@ export type SidebarNavItem = {
   badge?: number | string;
   /** `accent` follows the sidebar accent colour; `warning` is the amber tag used for promos. */
   badgeTone?: "accent" | "warning";
+  /** Gentle breathing animation on the badge (e.g. live contest). */
+  badgePulse?: boolean;
   children?: SidebarNavItem[];
   /** App-specific payload (e.g. route path); forwarded via onSelect. */
   href?: string;
@@ -302,7 +304,10 @@ export function SidebarNav({
 
           {!collapsed && item.badge != null ? (
             <span
-              className={item.badgeTone === "warning" ? styles.badgeWarning : styles.badge}
+              className={cx(
+                item.badgeTone === "warning" ? styles.badgeWarning : styles.badge,
+                item.badgePulse && styles.badgePulse,
+              )}
               style={item.badgeTone === "warning" ? undefined : { background: accentColor }}
             >
               {item.badge}
@@ -311,7 +316,7 @@ export function SidebarNav({
 
           {collapsed && item.badge != null ? (
             <span
-              className={styles.badgeDot}
+              className={cx(styles.badgeDot, item.badgePulse && styles.badgeDotPulse)}
               style={{ background: item.badgeTone === "warning" ? "var(--warning)" : accentColor }}
               aria-hidden
             />

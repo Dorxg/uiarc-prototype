@@ -146,7 +146,7 @@ export const COPY = {
     hotPerk: "开通会员即赠本课",
     hotPriceWas: "¥199",
     hotPriceMember: "会员 0 元",
-    hotCta: "开通会员免费学",
+    hotCta: "开通会员",
     related: "相关课程",
   },
   en: {
@@ -277,7 +277,7 @@ export const COPY = {
     hotPerk: "Free with membership",
     hotPriceWas: "¥199",
     hotPriceMember: "Members ¥0",
-    hotCta: "Join free with membership",
+    hotCta: "Join membership",
     related: "Related courses",
   },
 } as const;

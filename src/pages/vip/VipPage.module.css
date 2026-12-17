@@ -25,9 +25,9 @@
   --vip-banner-a: #ce5501;
   --vip-banner-b: #c40200;
   --vip-banner-c: #d4643c;
-  --vip-radius-banner: 24px;
-  --vip-radius-card: 24px;
-  --vip-radius-control: 24px;
+  --vip-radius-banner: clamp(20px, 2.5cqw, 28px);
+  --vip-radius-card: clamp(20px, 6cqw, 28px);
+  --vip-radius-control: var(--radius-control);
 
   /* FAQ light */
   --faq-bg: #ecebe9;
@@ -423,6 +423,8 @@
   flex-direction: column;
   min-width: 0;
   border-radius: var(--vip-radius-card);
+  corner-shape: squircle;
+  container-type: inline-size;
   background: var(--vip-surface);
   border: 1px solid var(--vip-border);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
@@ -451,8 +453,7 @@
 
 .cardPopular .cardBody {
   background: var(--vip-surface);
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
+  border-radius: calc(var(--vip-radius-card) - 1px);
 }
 
 /* Runway-style band: full width along the top of the card, clipped by the card's rounded corners. */

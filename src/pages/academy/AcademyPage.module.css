@@ -4,6 +4,10 @@
    `.root` owns full pane width; `.column` restores the 1200 reading column. */
 
 .root {
+  --topbar-overlap: 64px;
+  /* Match Home `.page`: outer = 1200 + side pad, inner reading width = 1200. */
+  --academy-pad: var(--content-pad, 24px);
+  --academy-content-width: calc(1200px + 2 * var(--academy-pad));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -11,24 +15,7 @@
   min-width: 0;
   width: 100%;
   padding-bottom: var(--space-12);
-  /* Match shell atmosphere — never a flat pure-black panel. */
-  background:
-    radial-gradient(48% 36% at 8% 22%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%),
-    radial-gradient(42% 32% at 96% 58%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
-    var(--background);
-}
-
-/* Dot grid sits above the wash, fades under the hero. */
-.root::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  background: var(--background);
 }
 
 .root > * {
@@ -36,20 +23,21 @@
   z-index: 1;
 }
 
-.column {
-  --academy-pad: var(--content-pad, 24px);
-  display: grid;
-  gap: var(--space-12);
+/* Constrained reading column (same role as Home `data-page-column`) — expand bleeds out of this. */
+.columnShell {
+  /* 热门课程 starts where the hero's fade ends. */
+  margin-top: calc(-1 * var(--space-8));
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(1200px + 2 * var(--academy-pad));
+  max-width: var(--academy-content-width);
   margin-inline: auto;
   padding-inline: var(--academy-pad);
   min-width: 0;
+  overflow: visible;
 }
 
 /* Mentor track is width:max-content; clamp so grid min-content cannot inflate the column. */
-.column > * {
+.columnShell > .column > * {
   min-width: 0;
   max-width: 100%;
 }
@@ -70,27 +58,9 @@
   overflow: hidden;
   width: 100%;
   border-radius: 0;
-  height: clamp(320px, 28vw, 520px);
-  min-height: 280px;
-  background: oklch(18% 0 0);
-}
-
-/* Bottom fade into page background — does not mask hero copy. */
-.heroMedia::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  height: clamp(100px, 32%, 180px);
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in oklab, var(--background) 45%, transparent) 55%,
-    var(--background) 100%
-  );
+  height: calc(clamp(280px, 22vw, 400px) + var(--topbar-overlap));
+  min-height: calc(260px + var(--topbar-overlap));
+  background: transparent;
 }
 
 .video {
@@ -104,27 +74,44 @@
   min-height: 100%;
   object-fit: cover;
   object-position: center;
+  transform: translateZ(0);
 }
 
 /* Share `.hero-overlay`: fills heroMedia, carries gradient + copy. */
 .heroOverlay {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
-  padding-block: clamp(var(--space-6), 4vw, var(--space-10));
+  padding-block: calc(var(--topbar-overlap) + var(--space-6)) 40px;
   padding-inline: 0;
-  background: linear-gradient(
-    to top,
-    oklch(12% 0.012 270 / 0.55) 0%,
-    oklch(12% 0.012 270 / 0.35) 45%,
-    oklch(12% 0.012 270 / 0.5) 100%
-  );
+  /* Single composite scrim: top edge shade + deeper bottom fade into page background (avoids expensive per-frame video mask-image). */
+  background:
+    linear-gradient(to bottom, oklch(8% 0.012 270 / 0.56) 0%, transparent 26%),
+    linear-gradient(
+      to bottom,
+      transparent 22%,
+      oklch(8% 0.012 270 / 0.52) 52%,
+      oklch(8% 0.012 270 / 0.88) 76%,
+      var(--background) 100%
+    );
+}
+
+.heroOverlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
 }
 
 .heroIntro {
@@ -144,7 +131,11 @@
 
 .laurel {
   flex: none;
-  opacity: 0.9;
+  display: block;
+  width: auto;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.4));
 }
 
 .laurelFlip {
@@ -152,14 +143,15 @@
 }
 
 .kickerText {
+  font-family: var(--font-display);
   font-size: clamp(1.05rem, 1.8vw, 1.625rem);
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: 0.12em;
   white-space: nowrap;
 }
 
 .heroKickerLabel {
-  margin: 0 0 0 calc(22px + var(--space-2));
+  margin: 0;
   font-size: var(--text-xs);
   letter-spacing: 0.28em;
   color: rgba(255, 255, 255, 0.6);
@@ -177,6 +169,17 @@
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
 }
 
+/* One line on desktop; the break only applies on narrow widths. */
+@media (min-width: 900px) {
+  .titleBreak {
+    display: none;
+  }
+
+  .heroTitle {
+    white-space: nowrap;
+  }
+}
+
 .heroLead {
   margin: 0;
   max-width: 40rem;
@@ -188,16 +191,19 @@
 }
 
 .heroRow {
-  /* Same reading column as `.column`: 1200 content + side pad. */
-  --academy-pad: var(--content-pad, 24px);
+  /* Mirrors `.column`: same centred base box, same expand variables, so hero copy and cards share one width. */
+  --bleed-grow: 0px;
+  --bleed-shift: 0px;
   display: flex;
   align-items: flex-end;
+  align-self: flex-start;
   justify-content: space-between;
   gap: var(--space-6);
   box-sizing: border-box;
-  width: 100%;
-  max-width: calc(1200px + 2 * var(--academy-pad));
-  margin-inline: auto;
+  width: calc(min(100%, var(--academy-content-width)) + var(--bleed-grow));
+  max-width: none;
+  margin-inline: 0;
+  margin-left: calc(max(0px, (100% - var(--academy-content-width)) / 2) + var(--bleed-shift));
   padding-inline: var(--academy-pad);
 }
 
@@ -225,16 +231,27 @@
   flex: none;
 }
 
-/* Dark-overlay secondary CTA — ContestRules `.ctaGhost` pattern. */
+/* Dark-overlay secondary CTA — lightweight native button (avoids SVG glass filter over playing video). */
 .recruitCta {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
+  corner-shape: round;
 }
 
 .recruitCta:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 /* ---------- Recruit QR modal ---------- */
@@ -321,6 +338,44 @@
   gap: var(--space-6);
 }
 
+/* Contest-stage entrance: opacity + translateY(14px), 900ms ease both. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.heroCopy {
+  animation: rise 900ms 80ms ease both;
+}
+
+/* JumpTvFeed-identical expand: grow from 100% of the shell toward the pane edges. */
+.column {
+  --bleed-grow: 0px;
+  --bleed-shift: 0px;
+  display: grid;
+  gap: var(--space-12);
+  box-sizing: border-box;
+  min-width: 0;
+  width: calc(100% + var(--bleed-grow));
+  margin-left: var(--bleed-shift);
+  will-change: width, margin-left;
+  animation: rise 1000ms 200ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroCopy,
+  .column {
+    animation: none;
+    will-change: auto;
+  }
+}
+
 .srOnly {
   position: absolute;
   width: 1px;
@@ -373,8 +428,8 @@
 
 .hotGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -411,10 +466,8 @@
 }
 
 .hotTitleRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
+  display: grid;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -440,9 +493,9 @@
 
 .hotPerk {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   line-height: 1.5;
-  color: var(--danger);
+  color: var(--text-secondary);
 }
 
 .hotFoot {
@@ -454,12 +507,12 @@
 }
 
 .hotPrice {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  display: grid;
+  gap: 2px;
   margin: 0;
   min-width: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  line-height: 1.25;
   color: var(--text-muted);
 }
 
@@ -475,8 +528,28 @@
 
 .hotCta {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
   border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 150ms var(--ease-standard), transform 150ms var(--ease-standard);
   corner-shape: round;
+}
+
+.hotCta:hover {
+  opacity: 0.9;
+}
+
+.hotCta:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -519,6 +592,25 @@
   margin-top: var(--space-2);
   border-radius: 999px;
   background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 20%, transparent));
+}
+
+.mentorTitleRow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.mentorLaurel {
+  flex: none;
+  display: block;
+  width: 24px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.mentorLaurelRight {
+  transform: scaleX(-1);
 }
 
 .mentorSectionTitle {
@@ -590,9 +682,9 @@
 
 .mentorCardViewport {
   min-width: 0;
-  /* Room for hover lift/glow without clipping. */
-  margin-block: calc(-1 * var(--space-3));
-  padding-block: var(--space-3);
+  /* Room for hover lift/glow without clipping on top, bottom, or sides. */
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+  padding: var(--space-4) var(--space-3);
   container-type: inline-size;
   overflow: hidden;
 }
@@ -607,8 +699,8 @@
 .mentorCard {
   position: relative;
   isolation: isolate;
-  flex: 0 0 calc((100cqw - 2 * var(--mentor-gap)) / 3);
-  min-width: 260px;
+  flex: 0 0 calc((100cqw - 3 * var(--mentor-gap)) / 4);
+  min-width: 220px;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -625,8 +717,8 @@
 @media (hover: hover) and (pointer: fine) {
   .mentorCard:hover {
     transform: translateY(-4px);
-    border-color: color-mix(in oklab, var(--accent) 70%, white);
-    box-shadow: 0 18px 40px -14px color-mix(in oklab, var(--accent) 60%, transparent);
+    border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+    box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--accent) 42%, transparent);
   }
 }
 
@@ -634,6 +726,9 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+  overflow: hidden;
+  border-radius: inherit;
+  corner-shape: round;
 }
 
 .mentorPhoto img {
@@ -666,20 +761,6 @@
   );
 }
 
-.mentorIndex {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-4);
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklab, white 55%, transparent);
-  font-variant-numeric: tabular-nums;
-}
-
 .mentorTag {
   position: absolute;
   top: var(--mentor-inset);
@@ -691,9 +772,7 @@
   border: 1px solid color-mix(in oklab, white 18%, transparent);
   /* Nested: chip R = card R − inset so curves look concentric. */
   border-radius: var(--mentor-chip-radius);
-  background: color-mix(in oklab, black 40%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: color-mix(in oklab, black 68%, transparent);
   corner-shape: round;
 }
 
@@ -713,15 +792,15 @@
   position: absolute;
   inset: auto 0 0;
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-3);
 }
 
 .mentorTopic {
   margin: 0;
   padding-left: var(--space-3);
   border-left: 3px solid var(--accent);
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
   font-weight: 700;
   line-height: 1.35;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -787,15 +866,15 @@
   display: inline-flex;
   align-items: center;
   margin: 0;
-  padding: 0 0 6px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: var(--text-base);
-  font-weight: 500;
-  letter-spacing: var(--tracking-body);
-  line-height: 1.4;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
+  line-height: 1.3;
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-standard);
 }
@@ -803,7 +882,6 @@
 .courseTab[aria-selected="true"],
 .courseTab[data-on] {
   color: var(--foreground);
-  box-shadow: inset 0 -2px 0 var(--foreground);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -812,22 +890,233 @@
   }
 }
 
-.levelTabs {
+.courseTab[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 20;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in oklab, var(--warning) 55%, transparent);
+  border-radius: var(--radius-control);
+  corner-shape: squircle;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--warning) 22%, var(--surface-raised)),
+    color-mix(in oklab, var(--warning) 10%, var(--surface-raised))
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--warning) 18%, transparent),
+    0 10px 28px -8px color-mix(in oklab, var(--warning) 42%, transparent),
+    var(--shadow-floating);
+  color: color-mix(in oklab, var(--warning) 45%, var(--foreground));
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.courseTab[data-tooltip]:hover::after,
+.courseTab[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.levelBar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-top: calc(var(--space-2) * -1);
+}
+
+.levelTabs {
+  justify-self: start;
+}
+
+.levelTools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.historyPopover {
+  z-index: 240;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-2);
+  width: min(340px, calc(100vw - 24px));
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  corner-shape: squircle;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-floating);
+}
+
+.historyPopoverHead {
+  padding: 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.historyList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  corner-shape: squircle;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.historyRow:hover,
+.historyRow:focus-visible {
+  background: var(--surface-muted);
+  outline: none;
+}
+
+.historyThumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: calc(var(--radius-control) - 2px);
+  background: var(--surface-muted);
+}
+
+.historyThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.historyInfo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.historyTitle {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historySub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.formatTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.formatTrigger:hover {
+  border-color: color-mix(in oklab, var(--foreground) 28%, transparent);
+  background: var(--surface-raised);
+}
+
+.formatMenu {
+  z-index: 240;
+  box-sizing: border-box;
+  display: grid;
+  gap: 2px;
+  min-width: 120px;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  corner-shape: squircle;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+}
+
+.formatOption {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  corner-shape: squircle;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.formatOption:hover,
+.formatOption:focus-visible {
+  background: var(--surface-muted);
+  color: var(--foreground);
+  outline: none;
+}
+
+.formatOption[data-on] {
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font-weight: 600;
 }
 
 .levelTab {
   margin: 0;
-  padding: var(--space-2) var(--space-5);
+  padding: 5px var(--space-3);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  line-height: 1.4;
   cursor: pointer;
   transition:
     color var(--duration-standard) var(--ease-standard),
@@ -843,14 +1132,20 @@
 
 .levelTab[aria-selected="true"],
 .levelTab[data-on] {
-  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-  color: var(--accent);
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
   font-weight: 500;
 }
 
+.levelTab[aria-selected="true"]:hover,
+.levelTab[data-on]:hover {
+  color: var(--background);
+  border-color: var(--foreground);
+}
+
 .panel {
-  will-change: opacity, transform, filter;
+  min-width: 0;
 }
 
 /* ---------- Elite featured cards ---------- */
@@ -1014,8 +1309,25 @@
 }
 
 .featuredEnroll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
   opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
+  transition: opacity var(--duration-fast) var(--ease-standard), background 150ms var(--ease-standard);
+  corner-shape: round;
+}
+
+.featuredEnroll:hover {
+  background: var(--surface-active);
 }
 
 .featuredItem:hover .featuredEnroll,
@@ -1033,8 +1345,8 @@
 
 .classGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-10) var(--space-6);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1075,6 +1387,29 @@
   overflow: hidden;
   color: var(--text-secondary);
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyBar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 3px;
+  background: color-mix(in oklab, white 28%, transparent);
+}
+
+.historyBar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.historyProgress {
+  margin-left: auto;
+  flex: none;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -1194,5 +1529,12 @@
   .hotCover img,
   .mentorPhoto img {
     transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .column,
+  .heroRow {
+    padding-inline: var(--academy-pad);
   }
 }

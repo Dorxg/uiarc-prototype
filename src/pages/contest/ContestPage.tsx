@@ -1,7 +1,6 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EdgeBlur from "@/ApexUI-Kit/EdgeBlur/EdgeBlur";
-import { GlassLayer, type GlassOptics } from "@/components/liquid-glass";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { CONTESTS, CONTEST_POSTERS, contestRulesHref, type Contest, type ContestStatus } from "./contestData";
 import styles from "./ContestPage.module.css";
@@ -14,9 +13,10 @@ export const COPY = {
     seasonTag: "官方赛事季 2026",
     title: "每一份表达，都有读懂它的眼睛",
     body: "一部片子，一次被认真看见的机会。",
-    prizeBanner: "跳跃视界赛事季，百万积分+",
-    prizeAmount: "跳跃视界赛事季",
-    prizeSub: "百万积分+",
+    prizeBanner: "赛季奖励 1,000,000+，跳跃视界赛事季",
+    prizeTitle: "赛季奖励积分池",
+    prizeAmount: "跳跃视界 · 官方赛事季",
+    prizeSub: "1,000,000+",
     recentTitle: "近期赛事",
     recentCountLabel: "显示数量",
     recentGo: "查看全部赛事",
@@ -60,9 +60,10 @@ export const COPY = {
     seasonTag: "Official Contest Season 2026",
     title: "Every expression finds eyes that understand it",
     body: "One film. One real chance to be noticed.",
-    prizeBanner: "Jump Vision Season, a million points to share",
+    prizeBanner: "Prize pool 1,000,000+, Jump Vision Season",
+    prizeTitle: "PRIZE POOL",
     prizeAmount: "Jump Vision Season",
-    prizeSub: "1,000,000 POINTS TO SHARE",
+    prizeSub: "1,000,000+",
     recentTitle: "Recent contests",
     recentCountLabel: "Show",
     recentGo: "All contests",
@@ -109,31 +110,45 @@ export type Copy = (typeof COPY)["zh"];
 const RECENT_COUNTS = [3, 6, 9, "all"] as const;
 type RecentCount = (typeof RECENT_COUNTS)[number];
 
-/** Laurel wreath as SVG (vectorized from the supplied artwork). Used as a mask: each leaf branch is a liquid-glass piece. */
-const LAUREL_WREATH = new URL("../../assets/contest/laurel-wreath.svg", import.meta.url).href;
-
-/** Glass for the laurel leaves: a cool silver tint, a soft white rim and a bend of what lies behind them. */
-const LAUREL_GLASS: GlassOptics = {
-  tintColor: "rgb(226 232 242)",
-  borderColor: "#ffffff",
-  borderAlpha: 0.95,
-  borderWidth: 1.2,
-  bendMode: "radial",
-  bendDepth: 1.2,
-  bendCurve: 3,
-  dispersion: 0.4,
-  light: 2,
-  rim: 1.5,
-  fresnel: 1.5,
-  reflection: 1.5,
-  shadow: 0,
-};
+/** Laurel sprig artwork (left, plus its mirror for the right), shown in its own colours. */
+const LAUREL_LEFT = new URL("../../assets/contest/laurel-sprig.png", import.meta.url).href;
+const LAUREL_RIGHT = new URL("../../assets/contest/laurel-sprig-flip.png", import.meta.url).href;
 
 export function timingOf(contest: Contest, copy: Copy, lang: Lang = "zh") {
   if (contest.openEnded) return lang === "zh" ? "长期开放" : "Always open";
   if (contest.status === "live") return copy.daysLeft(contest.days);
   if (contest.status === "upcoming") return copy.daysUntil(contest.days);
   return copy.daysAgo(contest.days);
+}
+
+const PRIZE_TARGET = 1_000_000;
+
+function useCountUp(target: number, durationMs = 1400) {
+  const [value, setValue] = useState(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return target;
+    }
+    return 0;
+  });
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setValue(target);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3.5);
+      setValue(Math.round(target * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, durationMs]);
+
+  return value;
 }
 
 export function ContestPage() {
@@ -143,7 +158,26 @@ export function ContestPage() {
   const navigate = useNavigate();
   const [tip, setTip] = useState("");
   const [recentCount, setRecentCount] = useState<RecentCount>("all");
-  const visibleContests = recentCount === "all" ? CONTESTS : CONTESTS.slice(0, recentCount);
+  const [ambientOn, setAmbientOn] = useState(true);
+  const [orderedContests, setOrderedContests] = useState<Contest[]>(() => [...CONTESTS]);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const prizeCount = useCountUp(PRIZE_TARGET);
+  const visibleContests = recentCount === "all" ? orderedContests : orderedContests.slice(0, recentCount);
+  const leadPoster = CONTEST_POSTERS[orderedContests[0]?.id];
+
+  function moveContest(fromId: string, toId: string) {
+    if (fromId === toId) return;
+    setOrderedContests((prev) => {
+      const from = prev.findIndex((c) => c.id === fromId);
+      const to = prev.findIndex((c) => c.id === toId);
+      if (from < 0 || to < 0) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  }
 
   function showTip(message: string) {
     setTip(message);
@@ -157,39 +191,39 @@ export function ContestPage() {
         <EdgeBlur edge="top" size={72} blur={14} />
       </div>
       <section className={styles.stage} aria-label={copy.seasonTag}>
-        {/* Drifting red / blue / green colour blobs. The prize glass refracts them, so they are what makes it read as glass. */}
-        <div className={styles.aurora} aria-hidden="true">
-          <span className={`${styles.blob} ${styles.blobRed}`} />
-          <span className={`${styles.blob} ${styles.blobBlue}`} />
-          <span className={`${styles.blob} ${styles.blobGreen}`} />
-        </div>
+        {leadPoster && (
+          <div className={styles.posterWall} aria-hidden="true">
+            <img className={styles.posterWallImg} src={leadPoster} alt="" />
+          </div>
+        )}
+        {/* Drifting red / blue / green colour blobs. Toggleable via the ambient light switch. */}
+        {ambientOn && (
+          <div className={styles.aurora} aria-hidden="true">
+            <span className={`${styles.blob} ${styles.blobRed}`} />
+            <span className={`${styles.blob} ${styles.blobBlue}`} />
+            <span className={`${styles.blob} ${styles.blobGreen}`} />
+          </div>
+        )}
         <div className={styles.stageInner}>
           <div className={styles.stageCopy}>
             <div
               className={styles.prizeBanner}
               aria-label={copy.prizeBanner}
-              style={{ "--laurel": `url(${LAUREL_WREATH})` } as CSSProperties}
+              style={{ "--laurel-left": `url(${LAUREL_RIGHT})`, "--laurel-right": `url(${LAUREL_LEFT})` } as CSSProperties}
             >
+              <span className={styles.prizeTitle}>{copy.prizeTitle}</span>
               <span className={styles.prizeLockup}>
-                <span className={`${styles.wreath} ${styles.wreathLeft}`} data-glass-host="" aria-hidden="true">
-                  <GlassLayer material="clear" tint={0.3} swell={false} pull={false} optics={LAUREL_GLASS} />
-                  <span className={styles.wreathSheen} />
-                </span>
-                <span className={styles.prizeCopy}>
-                  <span className={styles.prizeAmount}>{copy.prizeSub}</span>
-                  <span className={styles.prizeSub}>{copy.prizeAmount}</span>
-                </span>
-                <span className={`${styles.wreath} ${styles.wreathRight}`} data-glass-host="" aria-hidden="true">
-                  <GlassLayer material="clear" tint={0.3} swell={false} pull={false} optics={LAUREL_GLASS} />
-                  <span className={styles.wreathSheen} />
-                </span>
+                <span className={styles.wreathLeft} aria-hidden="true" />
+                <span className={styles.prizeAmount}>{`${prizeCount.toLocaleString("en-US")}+`}</span>
+                <span className={styles.wreathRight} aria-hidden="true" />
               </span>
+              <span className={styles.prizeSub}>{copy.prizeAmount}</span>
             </div>
             <h1 className={`${styles.stageTitle}${lang === "en" ? ` ${styles.stageTitleEn}` : ""}`}>
               {lang === "zh" ? (
                 <>
                   每一份表达，
-                  <br />
+                  <br className={styles.titleBreak} />
                   都有读懂它的眼睛
                 </>
               ) : (
@@ -203,6 +237,14 @@ export function ContestPage() {
             <div className={styles.recentHead}>
               <h2 className={styles.recentTitle}>{copy.recentTitle}</h2>
               <div className={styles.recentCount} role="group" aria-label={copy.recentCountLabel}>
+                <button
+                  type="button"
+                  className={styles.recentCountBtn}
+                  aria-pressed={ambientOn}
+                  onClick={() => setAmbientOn((on) => !on)}
+                >
+                  {lang === "zh" ? (ambientOn ? "氛围灯 开" : "氛围灯 关") : ambientOn ? "Ambient On" : "Ambient Off"}
+                </button>
                 {RECENT_COUNTS.map((option) => (
                   <button
                     key={String(option)}
@@ -218,7 +260,34 @@ export function ContestPage() {
             </div>
             <ul className={styles.recentList}>
               {visibleContests.map((contest) => (
-                <li key={contest.id}>
+                <li
+                  key={contest.id}
+                  className={styles.recentItem}
+                  draggable
+                  data-dragging={dragId === contest.id || undefined}
+                  data-drag-over={overId === contest.id && dragId !== contest.id ? "true" : undefined}
+                  onDragStart={(e) => {
+                    setDragId(contest.id);
+                    e.dataTransfer.effectAllowed = "move";
+                    e.dataTransfer.setData("text/plain", contest.id);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "move";
+                    if (overId !== contest.id) setOverId(contest.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const fromId = dragId ?? e.dataTransfer.getData("text/plain");
+                    if (fromId) moveContest(fromId, contest.id);
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setOverId(null);
+                  }}
+                >
                   <article className={styles.recentCard}>
                     <Link
                       to={contestRulesHref(contest.id)}
@@ -226,10 +295,11 @@ export function ContestPage() {
                       style={{ "--h": contest.hue } as CSSProperties}
                       tabIndex={-1}
                       aria-hidden="true"
+                      draggable={false}
                     >
                       <span className={styles.recentTag}>{copy.statusLabel[contest.status]}</span>
                       {CONTEST_POSTERS[contest.id] ? (
-                        <img className={styles.recentPoster} src={CONTEST_POSTERS[contest.id]} alt="" />
+                        <img className={styles.recentPoster} src={CONTEST_POSTERS[contest.id]} alt="" draggable={false} />
                       ) : (
                         <span className={styles.recentPrize}>
                           <span className={styles.recentPrizeValue}>{contest.slogan[lang]}</span>

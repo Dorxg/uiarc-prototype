@@ -7,6 +7,7 @@ export const academyImg = (id: string) => `${ASSET}${id}.jpg`;
 export const HERO_VIDEO = `${ASSET}hero.mp4`;
 export const HERO_POSTER = `${ASSET}hero-poster.jpg`;
 export const RECRUIT_QR = `${ASSET}recruit-qr.png`;
+export const HERO_LAUREL = `${ASSET}laurel.png`;
 
 export interface Mentor {
   name: string;
@@ -95,7 +96,7 @@ export interface HotCourse {
   title: string;
   desc: string;
   cover: string;
-  hrefGroup: "activity";
+  hrefGroup: "activity" | "featured";
   hrefIndex: number;
   sold: number;
   priceWas: string;
@@ -118,6 +119,15 @@ export const HOT_COURSES: HotCourse[] = [
     hrefIndex: 1,
     sold: 6128,
     priceWas: "¥199",
+  },
+  {
+    title: "AI 短剧爆款 · 导演实战营",
+    desc: "从剧本钩子、分镜调度到角色一致性控制，完整拆解千万播放量 AI 短剧工业化流程。",
+    cover: "activity-2",
+    hrefGroup: "featured",
+    hrefIndex: 0,
+    sold: 4890,
+    priceWas: "¥299",
   },
 ];
 
@@ -148,6 +158,10 @@ const av = (name: string) => MENTORS.find((m) => m.name === name)?.avatar ?? "be
 export const CATALOG: CatalogCourse[] = [
   { title: "别再瞎选题！千万播放的内容早就有迹可循", mentor: "旧梦留声机", cover: "44235cf4a6", avatar: av("旧梦留声机"), category: "short", level: "qihang", tag: "new", detailGroup: "advanced", detailIndex: 2 },
   { title: "从 0 起号别走弯路！新手账号破局的第一把钥匙", mentor: "嘉豪幻想局", cover: "4f6b9990e8", avatar: av("嘉豪幻想局"), category: "short", level: "qihang", tag: "vip", detailGroup: "open", detailIndex: 3 },
+  { title: "选题三步法：从热点到爆款脚本的最短路径", mentor: "旧梦留声机", cover: "66ec2aa339", avatar: av("旧梦留声机"), category: "short", level: "qihang", detailGroup: "open", detailIndex: 0 },
+  { title: "首条视频就上热门？新号冷启动的五个动作", mentor: "林小婉呀", cover: "ab79a5fca0", avatar: av("林小婉呀"), category: "short", level: "qihang", tag: "new" },
+  { title: "开箱即用的提示词库：从构图到转场的模板", mentor: "日行一善", cover: "1dfd256b83", avatar: av("日行一善"), category: "short", level: "qihang" },
+  { title: "一周更新一条也能涨粉？内容节奏的底层逻辑", mentor: "草帽小蔡", cover: "498b493d13", avatar: av("草帽小蔡"), category: "short", level: "qihang", tag: "vip" },
   { title: "什么？梵高都开始\"接广告\"了", mentor: "嘉豪幻想局", cover: "c0986a2aa7", avatar: av("嘉豪幻想局"), category: "short", level: "qihang", tag: "vip", detailGroup: "open", detailIndex: 1 },
   { title: "别再靠灵感做视频！爆款选题库的批量生产术", mentor: "林小婉呀", cover: "321b144c3b", avatar: av("林小婉呀"), category: "short", level: "qihang", tag: "vip", detailGroup: "advanced", detailIndex: 1 },
   { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", cover: "d51f26559f", avatar: av("旧梦留声机"), category: "short", level: "chengfeng", detailGroup: "open", detailIndex: 0 },

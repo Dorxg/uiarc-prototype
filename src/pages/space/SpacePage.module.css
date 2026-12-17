@@ -1,7 +1,37 @@
+/* Contest-stage entrance. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .page {
   display: grid;
   gap: 24px;
   min-width: 0;
+}
+
+.page > * {
+  animation: rise 900ms 80ms ease both;
+}
+
+.page > *:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.page > *:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page > * {
+    animation: none;
+  }
 }
 
 /* Header */

@@ -247,7 +247,7 @@
   display: block;
   height: 1px;
   margin: 0 10px var(--sn-title-gap);
-  background: color-mix(in oklab, var(--sn-panel-fg) 5%, transparent);
+  background: color-mix(in oklab, var(--sn-panel-fg) 14%, transparent);
 }
 
 .sectionRule {
@@ -382,6 +382,30 @@
   background: var(--sn-accent);
   pointer-events: none;
   corner-shape: round;
+}
+
+@keyframes badgeBreathe {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--warning) 45%, transparent);
+  }
+  50% {
+    opacity: 0.58;
+    box-shadow: 0 0 10px 2px color-mix(in oklab, var(--warning) 28%, transparent);
+  }
+}
+
+.badgePulse,
+.badgeDotPulse {
+  animation: badgeBreathe 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badgePulse,
+  .badgeDotPulse {
+    animation: none;
+  }
 }
 
 .chevron {

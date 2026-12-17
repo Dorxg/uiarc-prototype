@@ -40,14 +40,16 @@ const COPY = {
   },
 } as const;
 
-/** 积分页: 购买积分 (the top-bar balance pill opens it) and 积分明细 (the hover preview's 查看更多 opens it). */
-export function PointsPage() {
+/** 积分页: 购买积分 (the top-bar balance pill opens it) and 积分明细 (the hover preview's 查看消耗详情 opens it). */
+export function PointsPage({ initialTab, onNavigateClose }: { initialTab?: Tab; onNavigateClose?: () => void } = {}) {
   const { locale } = useLocale();
   const lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get("tab") === "usage" ? "usage" : "buy";
+  const isDrawer = initialTab !== undefined;
+  const [localTab, setLocalTab] = useState<Tab>(initialTab ?? "buy");
+  const tab: Tab = isDrawer ? localTab : params.get("tab") === "usage" ? "usage" : "buy";
   const format = new Intl.NumberFormat(locale);
 
   const wanted = Number(params.get("pack"));
@@ -55,6 +57,10 @@ export function PointsPage() {
   const pack = CREDIT_PACKS.find((item) => item.id === packId) ?? CREDIT_PACKS[0];
 
   const setTab = (next: Tab) => {
+    if (isDrawer) {
+      setLocalTab(next);
+      return;
+    }
     const nextParams = new URLSearchParams(params);
     if (next === "usage") nextParams.set("tab", "usage");
     else nextParams.delete("tab");
@@ -72,7 +78,14 @@ export function PointsPage() {
             <span className={styles.balanceLabel}>{copy.balance}</span>
             <strong className={styles.balanceValue}>{WALLET_BALANCE}</strong>
           </div>
-          <button type="button" className={styles.vipLink} onClick={() => navigate("/vip")}>
+          <button
+            type="button"
+            className={styles.vipLink}
+            onClick={() => {
+              onNavigateClose?.();
+              navigate("/vip");
+            }}
+          >
             {copy.toVip}
           </button>
         </div>

@@ -77,7 +77,7 @@
   --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
   --space-5: 1.125rem; --space-6: 1.25rem; --space-8: 1.5rem; --space-10: 2rem;
   --space-12: 2.5rem; --space-16: 3rem; --space-20: 3.5rem; --space-24: 4rem;
-  --radius-control: 24px; --radius-panel: 24px; --radius-surface: 24px; --radius-pill: 9999px;
+  --radius-control: 14px; --radius-panel: 20px; --radius-surface: 24px; --radius-pill: 9999px; --radius-card-dynamic: clamp(14px, 6cqw, 28px);
   --control-height-sm: 2rem; --control-height-md: 2.5rem; --control-height-lg: 2.75rem;
   /* Poppins covers Latin + digits; CJK glyphs fall through the stack. */
   --font-display: var(--font-geist, "Poppins", "Geist Variable"), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -109,7 +109,7 @@
   --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
   --text-4xl: 3.25rem; --text-5xl: 4.5rem; --text-field: .875rem;
   --control-height-sm: 2.25rem; --control-height-md: 2.75rem; --control-height-lg: 3.125rem;
-  --radius-control: 24px; --radius-panel: 24px; --radius-surface: 24px;
+  --radius-control: 14px; --radius-panel: 20px; --radius-surface: 24px;
   --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
   --space-12: 3rem; --space-16: 4rem; --space-20: 5rem; --space-24: 6rem;
 }

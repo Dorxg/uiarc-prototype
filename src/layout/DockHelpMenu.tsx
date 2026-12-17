@@ -20,7 +20,7 @@ export function DockHelpMenu({ label, items, className }: { label: string; items
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className={styles.panel} side="top" align="start" sideOffset={10} collisionPadding={12}>
+        <Popover.Content className={styles.panel} side="bottom" align="end" sideOffset={8} collisionPadding={12}>
           <div role="menu" aria-label={label} className={styles.list}>
             {items.map((item) => (
               <button

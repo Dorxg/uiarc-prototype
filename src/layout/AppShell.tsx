@@ -245,13 +245,14 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
     if (!rows.length) continue;
     sections.push({
       title: groupTitle[key],
-      divider: undefined,
+      divider: key === "mine" && sections.length > 0 ? true : undefined,
       items: rows.map(
         (page): SidebarNavItem => ({
           id: page.id,
           label: t.nav[PAGE_LABEL_KEY[page.id]],
           badge: navTag[page.id],
           badgeTone: navTag[page.id] ? "warning" : undefined,
+          badgePulse: page.id === "contest",
           href: page.path,
           end: page.path === "/",
           icon: <PageIcon id={page.id} active={activeId === page.id} />,
@@ -663,7 +664,6 @@ export function AppShell() {
   const current = pageForPath(location.pathname) ?? PRIMARY_PAGES[0];
 
   const onVipPage = location.pathname === "/vip";
-  const onTeamPage = location.pathname === "/team" || location.pathname.startsWith("/team/");
   const onContestPage = location.pathname === "/contest";
   const contestRulesMatch = /^\/contest\/([^/]+)\/rules$/.exec(location.pathname);
   // 配置了图文详情的赛事规则页沿用学院课程详情的外壳（常规内容区），其余规则页铺满深色底。
@@ -674,7 +674,7 @@ export function AppShell() {
   const onCoursePage = location.pathname === "/academy/course" || onContestArticle;
   const onPersonalCenter = location.pathname === "/personal-center";
   const onPointsPage = location.pathname === "/points";
-  const hideFooter = onVipPage || onTeamPage || onContestChrome;
+  const hideFooter = false;
   const pageTitle = onVipPage
     ? t.top.vip
     : onPersonalCenter
@@ -820,7 +820,12 @@ export function AppShell() {
           <div className={styles.mainAura} aria-hidden="true" />
 
           <header
-            className={[styles.topbar, isHomeChrome ? styles.topbarHome : ""]
+            className={[
+              styles.topbar,
+              styles.topbarGlass,
+              isHomeChrome ? styles.topbarHome : "",
+              onAcademyL1 || onContestChrome || onPersonalCenter ? styles.topbarOverlay : "",
+            ]
               .filter(Boolean)
               .join(" ")}
           >
@@ -898,7 +903,7 @@ export function AppShell() {
           </header>
 
           <main
-            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}`}
+            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}${onPersonalCenter ? ` ${styles.contentPersonal}` : ""}`}
           >
             {isHomeChrome ? (
               <DotWaveBackground
@@ -927,7 +932,7 @@ export function AppShell() {
             ) : (
               <>
                 <div
-                  className={`${styles.page}${onVipPage ? ` ${styles.pageWide}` : ""}${onContestChrome ? ` ${styles.pageContest}` : ""}${onAcademyL1 ? ` ${styles.pageAcademy}` : ""}${onCoursePage ? ` ${styles.pageCourse}` : ""}`}
+                  className={`${styles.page}${onVipPage ? ` ${styles.pageWide}` : ""}${onContestChrome ? ` ${styles.pageContest}` : ""}${onAcademyL1 ? ` ${styles.pageAcademy}` : ""}${onCoursePage ? ` ${styles.pageCourse}` : ""}${onPersonalCenter ? ` ${styles.pagePersonal}` : ""}`}
                   data-page-column=""
                 >
                   <Outlet />

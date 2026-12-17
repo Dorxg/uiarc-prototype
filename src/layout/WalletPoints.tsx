@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as Popover from "@radix-ui/react-popover";
-import { Link } from "react-router-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { PointsPage } from "@/pages/points/PointsPage";
 import appStyles from "./AppShell.module.css";
 import styles from "./WalletPoints.module.css";
 
@@ -42,9 +43,9 @@ const COPY = {
     remaining: "剩余积分",
     modelCredits: "专属模型积分",
     recent: "最近消耗记录",
-    quick: "快捷充值",
+    projectQuotas: "我的项目额度",
     credits: "积分",
-    more: "查看更多",
+    more: "查看消耗详情",
     less: "收起",
     topUp: "更多套餐",
     buy: "充值",
@@ -54,15 +55,30 @@ const COPY = {
     remaining: "Credits left",
     modelCredits: "Model credits",
     recent: "Recent activity",
-    quick: "Quick top-up",
+    projectQuotas: "My project quotas",
     credits: "credits",
-    more: "View more",
+    more: "View usage details",
     less: "Show less",
     topUp: "More plans",
     buy: "Buy",
     buyAria: "Buy credits",
   },
 };
+
+export type ProjectQuota = {
+  id: string;
+  name: { zh: string; en: string };
+  used: number;
+  limit: number;
+  /** When true, remaining displays as ∞. */
+  unlimited?: boolean;
+};
+
+export const PROJECT_QUOTAS: ProjectQuota[] = [
+  { id: "p1", name: { zh: "都市情感短剧", en: "Urban Romance Drama" }, used: 4200, limit: 8000 },
+  { id: "p2", name: { zh: "国风转绘实验", en: "Ink-wash Style Lab" }, used: 1850, limit: 5000 },
+  { id: "p3", name: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" }, used: 1000, limit: 4000, unlimited: true },
+];
 
 export const WALLET_BALANCE = "19,000";
 
@@ -104,20 +120,32 @@ export function WalletPoints({
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<null | "buy" | "usage">(null);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (!drawerTab) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawerTab(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerTab]);
 
   const show = () => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setOpen(true), 80);
   };
-  const hide = () => {
+  const close = () => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      setOpen(false);
-      setExpanded(false);
-    }, 160);
+    setOpen(false);
+    setExpanded(false);
+  };
+  const openDrawer = (tab: "buy" | "usage") => {
+    close();
+    setDrawerTab(tab);
   };
 
   const rows = expanded ? CREDIT_RECORDS : CREDIT_RECORDS.slice(0, PREVIEW);
@@ -125,6 +153,7 @@ export function WalletPoints({
   const chipAria = ariaLabel || `${copy.remaining} ${points}`;
 
   return (
+    <>
     <Popover.Root
       open={open}
       onOpenChange={(next) => {
@@ -134,18 +163,17 @@ export function WalletPoints({
       }}
     >
       <Popover.Anchor asChild>
-        <Link
+        <button
+          type="button"
           className={appStyles.walletPoints}
-          to="/points"
           aria-label={chipAria}
           onPointerEnter={show}
-          onPointerLeave={hide}
           onFocus={show}
-          onBlur={hide}
+          onClick={() => openDrawer("buy")}
         >
           <UseAnimIcon name="money-coins" size={16} aria-hidden="true" />
           <span className={appStyles.walletPointsValue}>{points}</span>
-        </Link>
+        </button>
       </Popover.Anchor>
       <Popover.Portal>
         <Popover.Content
@@ -157,23 +185,43 @@ export function WalletPoints({
           aria-label={copy.remaining}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
-          onPointerEnter={show}
-          onPointerLeave={hide}
+          onInteractOutside={(event) => event.preventDefault()}
+          onEscapeKeyDown={(event) => event.preventDefault()}
         >
           <div className={styles.balanceRow}>
             <div className={styles.balance}>
               <span className={styles.balanceLabel}>{copy.remaining}</span>
               <strong className={styles.balanceValue}>{points}</strong>
             </div>
-            <Link
-              className={styles.buy}
-              to="/points?tab=buy"
-              aria-label={copy.buyAria}
-              onClick={() => setOpen(false)}
-            >
-              <UseAnimIcon name="indicators-plus" size={14} aria-hidden="true" />
-              <span>{copy.buy}</span>
-            </Link>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <button
+                type="button"
+                className={styles.buy}
+                aria-label={copy.buyAria}
+                onClick={() => openDrawer("buy")}
+              >
+                <UseAnimIcon name="indicators-plus" size={14} aria-hidden="true" />
+                <span>{copy.buy}</span>
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                aria-label={lang === "zh" ? "关闭" : "Close"}
+                style={{
+                  display: "grid",
+                  placeItems: "center",
+                  width: 24,
+                  height: 24,
+                  border: 0,
+                  borderRadius: 999,
+                  background: "transparent",
+                  color: "var(--text-muted)",
+                  cursor: "pointer",
+                }}
+              >
+                <UseAnimIcon name="indicators-x" size={14} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           {modelBuckets.length > 0 ? (
@@ -190,20 +238,27 @@ export function WalletPoints({
             </div>
           ) : null}
 
-          <h3 className={styles.heading}>{copy.quick}</h3>
-          <div className={styles.packs}>
-            {CREDIT_PACKS.map((pack) => (
-              <Link
-                key={pack.id}
-                className={styles.pack}
-                to={`/points?pack=${pack.credits}`}
-                onClick={() => setOpen(false)}
-              >
-                <strong>+{format.format(pack.credits)}</strong>
-                <span>{pack.price[lang]}</span>
-              </Link>
-            ))}
-          </div>
+          <h3 className={styles.heading}>{copy.projectQuotas}</h3>
+          <ul className={styles.quotas}>
+            {PROJECT_QUOTAS.map((project) => {
+              const pct = Math.min(100, Math.round((project.used / project.limit) * 100));
+              const remaining = project.unlimited ? "∞" : format.format(project.limit - project.used);
+              return (
+                <li key={project.id} className={styles.quotaRow}>
+                  <div className={styles.quotaHead}>
+                    <span className={styles.quotaName}>{project.name[lang]}</span>
+                    <span className={styles.quotaNums}>
+                      <strong>{remaining}</strong>
+                      <span> / {format.format(project.limit)}</span>
+                    </span>
+                  </div>
+                  <div className={styles.quotaTrack} aria-hidden="true">
+                    <span className={styles.quotaFill} style={{ width: `${pct}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
 
           <h3 className={styles.heading}>{copy.recent}</h3>
           <ul className={styles.list} data-expanded={expanded || undefined}>
@@ -222,15 +277,49 @@ export function WalletPoints({
           </ul>
 
           <div className={styles.foot}>
-            <Link className={styles.more} to="/points?tab=usage" onClick={() => setOpen(false)}>
+            <button type="button" className={styles.more} onClick={() => openDrawer("usage")}>
               {copy.more}
-            </Link>
-            <Link className={styles.topUp} to="/points?tab=buy" onClick={() => setOpen(false)}>
+            </button>
+            <button type="button" className={styles.topUp} onClick={() => openDrawer("buy")}>
               {copy.topUp}
-            </Link>
+            </button>
           </div>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+    {drawerTab && typeof document !== "undefined"
+      ? createPortal(
+          <div className={styles.drawerBackdrop} onClick={() => setDrawerTab(null)}>
+            <aside
+              className={styles.drawer}
+              role="dialog"
+              aria-modal="true"
+              aria-label={lang === "zh" ? "积分详情" : "Credits"}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={styles.drawerHead}>
+                <h2 className={styles.drawerTitle}>{lang === "zh" ? "积分中心" : "Credits"}</h2>
+                <button
+                  type="button"
+                  className={styles.drawerClose}
+                  aria-label={lang === "zh" ? "关闭" : "Close"}
+                  onClick={() => setDrawerTab(null)}
+                >
+                  <UseAnimIcon name="indicators-x" size={16} aria-hidden="true" />
+                </button>
+              </div>
+              <div className={styles.drawerBody}>
+                <PointsPage
+                  key={drawerTab}
+                  initialTab={drawerTab}
+                  onNavigateClose={() => setDrawerTab(null)}
+                />
+              </div>
+            </aside>
+          </div>,
+          document.body,
+        )
+      : null}
+    </>
   );
 }

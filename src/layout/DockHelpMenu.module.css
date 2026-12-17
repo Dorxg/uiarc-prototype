@@ -26,6 +26,7 @@
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
+  corner-shape: squircle;
   background: var(--surface-raised);
   color: var(--foreground);
   box-shadow: var(--shadow-floating);

@@ -1044,14 +1044,19 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
       const end = viewTop + Math.min(96, viewH * 0.1);
       const progress = Math.min(1, Math.max(0, (start - rect.top) / Math.max(1, start - end)));
 
-      /* Bleed toward the main pane edges (not window), leaving a slim gutter. */
+      /* Bleed toward the main pane edges (not window), leaving a slim gutter on both sides. */
       const page = node.closest("[data-page-column]") as HTMLElement | null;
       const pageRect = page?.getBoundingClientRect();
       const padL = page ? parseFloat(getComputedStyle(page).paddingLeft) || 0 : 0;
+      const padR = page ? parseFloat(getComputedStyle(page).paddingRight) || 0 : 0;
       const contentLeft = (pageRect?.left ?? rect.left) + padL;
+      const contentRight = (pageRect?.right ?? rect.right) - padR;
       const paneLeft = rootRect?.left ?? 0;
+      const paneRight = paneLeft + (scrollRoot ? scrollRoot.clientWidth : window.innerWidth);
       const gutter = 28;
-      const room = Math.max(0, contentLeft - paneLeft - gutter);
+      const leftRoom = Math.max(0, contentLeft - paneLeft - gutter);
+      const rightRoom = Math.max(0, paneRight - contentRight - gutter);
+      const room = Math.min(leftRoom, rightRoom);
 
       node.style.setProperty("--feed-grow", `${room * 2 * progress}px`);
       node.style.setProperty("--feed-shift", `${-room * progress}px`);

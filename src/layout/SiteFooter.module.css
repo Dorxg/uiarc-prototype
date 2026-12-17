@@ -49,17 +49,11 @@
 }
 
 .brandMark {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 8px;
-  background: color-mix(in oklab, var(--foreground) 10%, transparent);
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  object-fit: contain;
 }
 
 .brandName {

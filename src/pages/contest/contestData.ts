@@ -43,6 +43,22 @@ export const contestRulesHref = (id: string) => `/contest/${id}/rules`;
  */
 export const CONTESTS: Contest[] = [
   {
+    id: "contest-stardom",
+    name: { zh: "一跃成名", en: "Overnight Stardom" },
+    sponsor: { zh: "跳跃视界", en: "Vistap" },
+    status: "live",
+    prize: 3500000,
+    days: 7,
+    entries: 4210,
+    hue: 40,
+    brief: {
+      zh: "20 万+ 现金｜350 万+ 积分算力等你来拿。",
+      en: "¥200,000+ cash and 3.5M+ compute points up for grabs.",
+    },
+    slogan: { zh: "20 万+ 现金", en: "¥200K+ Cash" },
+    sloganSub: { zh: "350 万+ 积分算力等你来拿", en: "3.5M+ compute points up for grabs" },
+  },
+  {
     id: "contest-mirror",
     name: { zh: "「来，照个镜」AI创作大赛", en: "“Look in the Mirror” AI Contest" },
     sponsor: { zh: "跳跃视界", en: "Vistap" },
@@ -74,22 +90,6 @@ export const CONTESTS: Contest[] = [
     },
     slogan: { zh: "「创作有回响」", en: "“Creation Echoes”" },
     sloganSub: { zh: "入驻即送积分，好作品月月有激励", en: "Points on joining; good work earns monthly rewards" },
-  },
-  {
-    id: "contest-stardom",
-    name: { zh: "一跃成名", en: "Overnight Stardom" },
-    sponsor: { zh: "跳跃视界", en: "Vistap" },
-    status: "live",
-    prize: 3500000,
-    days: 7,
-    entries: 4210,
-    hue: 40,
-    brief: {
-      zh: "20 万+ 现金｜350 万+ 积分算力等你来拿。",
-      en: "¥200,000+ cash and 3.5M+ compute points up for grabs.",
-    },
-    slogan: { zh: "20 万+ 现金", en: "¥200K+ Cash" },
-    sloganSub: { zh: "350 万+ 积分算力等你来拿", en: "3.5M+ compute points up for grabs" },
   },
   {
     id: "contest-happywan",

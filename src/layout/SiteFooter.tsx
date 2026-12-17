@@ -92,9 +92,12 @@ export function SiteFooter({ home = false }: SiteFooterProps) {
       <div className={styles.bar}>
         <div className={styles.brandMeta}>
           <Link className={styles.brand} to="/" aria-label={t.brand}>
-            <span className={styles.brandMark} aria-hidden="true">
-              {f.mark}
-            </span>
+            <img
+              className={styles.brandMark}
+              src={`${import.meta.env.BASE_URL}brand/uiarc-mark.svg`}
+              alt=""
+              aria-hidden="true"
+            />
             <span className={styles.brandName}>{t.brand}</span>
           </Link>
 

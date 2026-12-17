@@ -1,4 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import * as Popover from "@radix-ui/react-popover";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Accordion } from "@/components/arc/accordion/accordion";
@@ -26,6 +27,51 @@ import {
 import { useTip } from "./useTip";
 import styles from "./AcademyCoursePage.module.css";
 
+const CREATE_TYPES = [
+  { id: "short", icon: "documents-file-pen-line", zh: "短视频", en: "Short video" },
+  { id: "drama", icon: "documents-folder", zh: "短剧", en: "Short drama" },
+  { id: "comic", icon: "tools-sparkles", zh: "漫剧", en: "Comic drama" },
+  { id: "article", icon: "schedule-calendar", zh: "图文", en: "Image & text" },
+] as const;
+
+const CONFETTI_COLORS = [
+  "var(--warning)",
+  "var(--accent)",
+  "var(--foreground)",
+  "color-mix(in oklab, var(--warning) 55%, white)",
+];
+
+const CONFETTI_PIECES = Array.from({ length: 26 }, (_, index) => {
+  const angle = (index / 26) * Math.PI * 2 + (index % 2 ? 0.14 : -0.1);
+  const distance = 140 + ((index * 53) % 110);
+  return {
+    dx: `${Math.round(Math.cos(angle) * distance)}px`,
+    dy: `${Math.round(Math.sin(angle) * distance - 60)}px`,
+    rot: `${((index * 97) % 620) - 310}deg`,
+    color: CONFETTI_COLORS[index % CONFETTI_COLORS.length],
+  };
+});
+
+function RedeemConfetti({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, 1700);
+    return () => window.clearTimeout(timer);
+  }, [onDone]);
+
+  return createPortal(
+    <div className={styles.confetti} aria-hidden="true">
+      {CONFETTI_PIECES.map((piece, index) => (
+        <span
+          key={index}
+          className={styles.confettiPiece}
+          style={{ "--dx": piece.dx, "--dy": piece.dy, "--rot": piece.rot, background: piece.color } as CSSProperties}
+        />
+      ))}
+    </div>,
+    document.body,
+  );
+}
+
 /** Prefer explicit access; fall back to legacy tag:"member" as Basic membership. */
 function courseAccessOf(course: CourseDetail): CourseAccess | undefined {
   if (course.access) return course.access;
@@ -45,6 +91,13 @@ export function AcademyCoursePage() {
   const [unlocked, setUnlocked] = useState(() => isCourseUnlocked(course.key));
   const [unlockTick, setUnlockTick] = useState(0);
   const [pointsConfirmOpen, setPointsConfirmOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [burst, setBurst] = useState<number | null>(null);
+  const endBurst = useCallback(() => setBurst(null), []);
+  const celebrate = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setBurst(Date.now());
+  };
   const [tipNode, showTip] = useTip(styles.tip);
   const pageRef = useRef<HTMLDivElement>(null);
   const pointsConfirmTitleId = useId();
@@ -109,6 +162,7 @@ export function AcademyCoursePage() {
     setUnlockTick((n) => n + 1);
     setPointsConfirmOpen(false);
     showTip(copy.tipUnlockPointsCost(pointsCost));
+    celebrate();
   };
 
   const runGateAction = (action: GateAction) => {
@@ -130,6 +184,7 @@ export function AcademyCoursePage() {
     setUnlocked(true);
     setUnlockTick((n) => n + 1);
     showTip(copy.tipUnlockCourse);
+    celebrate();
   };
 
   useEffect(() => {
@@ -292,6 +347,37 @@ export function AcademyCoursePage() {
                   <span />
                 )}
                 <div className={styles.actions}>
+                  <Popover.Root open={createOpen} onOpenChange={setCreateOpen}>
+                    <Popover.Trigger asChild>
+                      <Button size="md" variant="primary" aria-haspopup="menu" aria-expanded={createOpen}>
+                        <UseAnimIcon name="documents-file-pen-line" size={16} hoverPlay={false} aria-hidden="true" />
+                        {lang === "zh" ? "去创作" : "Create"}
+                      </Button>
+                    </Popover.Trigger>
+                    <Popover.Portal>
+                      <Popover.Content className={styles.createMenu} role="menu" align="end" sideOffset={8}>
+                        {CREATE_TYPES.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            role="menuitem"
+                            className={styles.createItem}
+                            onClick={() => {
+                              setCreateOpen(false);
+                              showTip(
+                                lang === "zh"
+                                  ? `已选择「${item.zh}」，即将进入创作（原型演示）`
+                                  : `Selected ${item.en}, opening editor (prototype)`,
+                              );
+                            }}
+                          >
+                            <UseAnimIcon name={item.icon} size={16} hoverPlay={false} aria-hidden="true" />
+                            <span>{lang === "zh" ? item.zh : item.en}</span>
+                          </button>
+                        ))}
+                      </Popover.Content>
+                    </Popover.Portal>
+                  </Popover.Root>
                   <Button size="md" variant="secondary" aria-pressed={saved} onClick={() => setSaved((value) => !value)}>
                     <UseAnimIcon name="documents-book-bookmark" size={16} hoverPlay={false} aria-hidden="true" />
                     {saved ? copy.saved : copy.save}
@@ -312,7 +398,7 @@ export function AcademyCoursePage() {
 
         {hasSide ? (
           <aside className={styles.side} aria-label={copy.tabChapters}>
-            {access && !unlocked ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
+            {(access && !unlocked) || course.key.startsWith("open-") ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
             {mentor ? (
               <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideMentor}>
                 <div className={styles.sideMentor}>
@@ -388,6 +474,7 @@ export function AcademyCoursePage() {
       </section>
 
       {tipNode}
+      {burst !== null ? <RedeemConfetti key={burst} onDone={endBurst} /> : null}
 
       {pointsConfirmOpen
         ? createPortal(

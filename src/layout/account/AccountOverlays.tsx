@@ -302,26 +302,22 @@ export function AccountOverlays({
         size="modal"
         badge={zh ? "财务中心" : "Finance"}
         title={t.account.orders}
-        subtitle={zh ? "当前为个人身份，仅展示个人账号下的订单和发票记录。" : "Showing personal orders and invoices only."}
-        headerExtra={
-          <button type="button" className={styles.primaryBtn}>{zh ? "批量申请开票" : "Batch invoice"}</button>
-        }
       >
-        <div className={styles.summary}>
-          <div className={styles.summaryUser}>
+        <div className={styles.billingSummary}>
+          <div className={styles.billingScope}>
             <span className={styles.summaryAvatar}>{userName.slice(0, 1)}</span>
             <div className={styles.summaryMeta}>
-              <strong>{userName} · {zh ? "个人财务记录" : "Personal billing"}</strong>
+              <span className={styles.scopeTag}>{zh ? "个人身份" : "Personal"}</span>
+              <strong>{userName}</strong>
               <span className={styles.muted}>
-                {zh
-                  ? "团队订单包含团队会员、项目积分和存储扩容等购买记录。"
-                  : "Team purchases include membership, credits, and storage."}
+                {zh ? "仅展示个人账号下的订单与发票" : "Personal orders and invoices only"}
               </span>
             </div>
           </div>
-          <div className={styles.summaryAmount}>
-            <span className={styles.muted}>{zh ? "当前可开票" : "Invoiceable"}</span>
+          <div className={styles.billingInvoice}>
+            <span className={styles.muted}>{zh ? "可开票金额" : "Invoiceable"}</span>
             <span className={styles.amount}>0.01</span>
+            <button type="button" className={styles.primaryBtn}>{zh ? "批量申请开票" : "Batch invoice"}</button>
           </div>
         </div>
 
