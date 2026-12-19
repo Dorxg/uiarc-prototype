@@ -77,7 +77,7 @@
   max-width: 260px;
   padding: 6px;
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--surface-raised, var(--surface)) 88%, transparent);
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);

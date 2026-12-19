@@ -90,14 +90,22 @@
   min-width: 0;
   padding-block: calc(var(--topbar-overlap) + var(--space-6)) 40px;
   padding-inline: 0;
-  /* Single composite scrim: top edge shade + deeper bottom fade into page background (avoids expensive per-frame video mask-image). */
+  /* Top shade plus a long ease into the real page color. Stops stay on --background
+     so the fade never dips darker than the page and then steps back up. */
   background:
-    linear-gradient(to bottom, oklch(8% 0.012 270 / 0.56) 0%, transparent 26%),
     linear-gradient(
       to bottom,
-      transparent 22%,
-      oklch(8% 0.012 270 / 0.52) 52%,
-      oklch(8% 0.012 270 / 0.88) 76%,
+      color-mix(in oklab, var(--background) 52%, transparent) 0%,
+      transparent 28%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 58%,
+      color-mix(in oklab, var(--background) 14%, transparent) 70%,
+      color-mix(in oklab, var(--background) 32%, transparent) 80%,
+      color-mix(in oklab, var(--background) 55%, transparent) 88%,
+      color-mix(in oklab, var(--background) 78%, transparent) 94%,
+      color-mix(in oklab, var(--background) 92%, transparent) 98%,
       var(--background) 100%
     );
 }
@@ -109,6 +117,7 @@
   z-index: -1;
   pointer-events: none;
   opacity: 0.06;
+  mask-image: linear-gradient(to bottom, black 30%, transparent 78%);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 160px 160px;
@@ -151,19 +160,37 @@
 }
 
 .heroKickerLabel {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, black 42%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
   font-size: var(--text-xs);
-  letter-spacing: 0.28em;
-  color: rgba(255, 255, 255, 0.6);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .heroKickerLabel {
+    background: rgba(12, 12, 12, 0.82);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .heroTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 3vw, 2.625rem);
+  font-size: clamp(1.45rem, 2.5vw, 2.25rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.22;
   letter-spacing: var(--tracking-display);
   color: #fff;
   text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
@@ -342,7 +369,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -351,7 +378,7 @@
 }
 
 .heroCopy {
-  animation: rise 900ms 80ms ease both;
+  animation: rise 560ms 40ms var(--ease-enter, cubic-bezier(.16,1,.3,1)) both;
 }
 
 /* JumpTvFeed-identical expand: grow from 100% of the shell toward the pane edges. */
@@ -365,7 +392,7 @@
   width: calc(100% + var(--bleed-grow));
   margin-left: var(--bleed-shift);
   will-change: width, margin-left;
-  animation: rise 1000ms 200ms ease both;
+  animation: rise 640ms 80ms var(--ease-enter, cubic-bezier(.16,1,.3,1)) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -443,12 +470,12 @@
 }
 
 .hotCover {
+  position: relative;
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-panel);
   background: var(--surface-muted);
-  corner-shape: round;
 }
 
 .hotCover img {
@@ -484,10 +511,22 @@
 }
 
 .hotSold {
-  flex: none;
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  left: auto;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: max(0.5rem, calc(var(--radius-panel) - 10px));
+  background: color-mix(in oklab, var(--neutral-11, oklch(15% 0 0)) 72%, transparent);
+  color: var(--neutral-0, oklch(100% 0 0));
   font-size: var(--text-xs);
-  color: var(--text-muted);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 22px;
   white-space: nowrap;
 }
 
@@ -561,12 +600,20 @@
 /* ---------- Mentors: theme-aware header, full-bleed poster cards ---------- */
 
 .mentorSection {
+  position: relative;
+  isolation: isolate;
   --mentor-gap: var(--space-5);
   /* Apple concentric radii: outer card R, nested chip = R − inset (optical match, not one global px). */
   --mentor-radius: var(--radius-surface);
   --mentor-inset: var(--space-3);
   --mentor-chip-radius: max(0.5rem, calc(var(--mentor-radius) - var(--mentor-inset)));
   gap: var(--space-8);
+}
+
+.mentorHead,
+.mentorCarousel {
+  position: relative;
+  z-index: 1;
 }
 
 .mentorHead {
@@ -681,12 +728,15 @@
 }
 
 .mentorCardViewport {
+  /* Glow reaches ~84px on hover; pad inside the clip so halos aren’t sheared off. */
+  --mentor-glow-pad: 56px;
   min-width: 0;
-  /* Room for hover lift/glow without clipping on top, bottom, or sides. */
-  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
-  padding: var(--space-4) var(--space-3);
+  margin: calc(-1 * var(--mentor-glow-pad));
+  padding: var(--mentor-glow-pad);
   container-type: inline-size;
-  overflow: hidden;
+  /* clip + clip-margin where supported; padding already keeps glow inside the box. */
+  overflow: clip;
+  overflow-clip-margin: var(--mentor-glow-pad);
 }
 
 .mentorCardTrack {
@@ -697,29 +747,58 @@
 }
 
 .mentorCard {
+  --mentor-glow: #cbe86b;
   position: relative;
   isolation: isolate;
   flex: 0 0 calc((100cqw - 3 * var(--mentor-gap)) / 4);
   min-width: 220px;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--mentor-radius);
-  background: color-mix(in oklab, var(--surface-raised) 55%, oklch(16% 0.012 270));
-  color: #fff;
+  border: 0;
+  /*
+   * Tombstone arch: oversized radius clamps to half-width → true semicircle top.
+   * corner-shape:round beats the global squircle (which flattens 50% into a soft rect).
+   */
+  border-radius: 9999px 9999px var(--radius-panel) var(--radius-panel);
   corner-shape: round;
+  background: oklch(8% 0.01 120);
+  color: var(--neutral-0, oklch(1 0 0));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, white 10%, transparent),
+    0 18px 40px oklch(0% 0 0 / 0.42),
+    0 0 56px color-mix(in oklab, var(--mentor-glow) 26%, transparent);
   transition:
     transform var(--duration-standard) var(--ease-standard),
-    border-color var(--duration-standard) var(--ease-standard),
     box-shadow var(--duration-standard) var(--ease-standard);
+}
+
+/* Arch specular — thin light catching the curve, not a flat fill. */
+.mentorCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  corner-shape: round;
+  background:
+    radial-gradient(120% 58% at 50% -8%, oklch(1 0 0 / 0.28) 0%, transparent 52%),
+    linear-gradient(180deg, oklch(1 0 0 / 0.1) 0%, transparent 32%);
+  mix-blend-mode: soft-light;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .mentorCard:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
-    box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--accent) 42%, transparent);
+    transform: translateY(-5px);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, white 16%, transparent),
+      0 28px 56px oklch(0% 0 0 / 0.5),
+      0 0 84px color-mix(in oklab, var(--mentor-glow) 42%, transparent);
   }
+}
+
+.mentorCard:active {
+  transform: translateY(-2px) scale(0.985);
 }
 
 .mentorPhoto {
@@ -727,53 +806,73 @@
   inset: 0;
   z-index: -2;
   overflow: hidden;
+  border: 0;
   border-radius: inherit;
   corner-shape: round;
+  box-shadow: none;
+  outline: none;
+  transform: translateZ(0);
 }
 
-.mentorPhoto img {
+.mentorPhoto img,
+.mentorPhoto svg {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  transition: transform var(--duration-considered) var(--ease-standard);
+  filter: saturate(1.1) contrast(1.06);
+  transition:
+    transform var(--duration-considered) var(--ease-standard),
+    filter var(--duration-considered) var(--ease-standard);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .mentorCard:hover .mentorPhoto img {
-    transform: scale(1.06);
+  .mentorCard:hover .mentorPhoto img,
+  .mentorCard:hover .mentorPhoto svg {
+    transform: scale(1.08);
+    filter: saturate(1.16) contrast(1.08);
   }
 }
 
+/* Cinematic scrim — keep the upper marble open so the arch reads. */
 .mentorCard::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    to top,
-    oklch(12% 0.012 270 / 0.96) 0%,
-    oklch(12% 0.012 270 / 0.82) 34%,
-    oklch(12% 0.012 270 / 0.1) 62%,
-    transparent 80%
-  );
+  border-radius: inherit;
+  corner-shape: round;
+  background:
+    linear-gradient(
+      to top,
+      oklch(6% 0.02 120 / 0.94) 0%,
+      oklch(8% 0.02 120 / 0.78) 26%,
+      oklch(10% 0.03 120 / 0.22) 48%,
+      transparent 68%
+    ),
+    radial-gradient(90% 70% at 50% 100%, oklch(0% 0 0 / 0.55) 0%, transparent 70%);
 }
 
 .mentorTag {
   position: absolute;
-  top: var(--mentor-inset);
-  left: var(--mentor-inset);
+  top: max(12%, var(--mentor-inset));
+  left: 50%;
+  z-index: 1;
   display: grid;
   gap: var(--space-1);
-  max-width: 60%;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid color-mix(in oklab, white 18%, transparent);
-  /* Nested: chip R = card R − inset so curves look concentric. */
-  border-radius: var(--mentor-chip-radius);
-  background: color-mix(in oklab, black 68%, transparent);
+  max-width: min(78%, 14rem);
+  padding: 6px 12px;
+  border: 1px solid color-mix(in oklab, white 22%, transparent);
+  border-radius: 999px;
   corner-shape: round;
+  background: color-mix(in oklab, black 45%, transparent);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  box-shadow: 0 10px 28px oklch(0% 0 0 / 0.28);
+  transform: translateX(-50%);
+  text-align: center;
 }
 
 .mentorTag strong {
@@ -798,25 +897,28 @@
 
 .mentorTopic {
   margin: 0;
-  padding-left: var(--space-3);
-  border-left: 3px solid var(--accent);
-  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  padding-left: 0;
+  border-left: 0;
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
   font-weight: 700;
   line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
 .mentorQuote {
-  display: -webkit-box;
+  display: block;
   margin: 0;
+  padding-top: 0;
+  border-top: 0;
   overflow: hidden;
   font-size: var(--text-sm);
   line-height: 1.6;
-  color: color-mix(in oklab, white 75%, transparent);
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  text-wrap: pretty;
+  color: color-mix(in oklab, var(--neutral-0) 75%, transparent);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .mentorFooter {
@@ -824,18 +926,44 @@
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid color-mix(in oklab, white 14%, transparent);
+}
+
+.mentorFace {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--surface-muted);
+}
+
+.mentorFace[data-size="sm"] {
+  width: 28px;
+  height: 28px;
+}
+
+.mentorFace[data-size="lg"] {
+  width: 48px;
+  height: 48px;
 }
 
 .mentorWho {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
+  display: grid;
+  gap: 2px;
   min-width: 0;
   font-size: var(--text-xs);
+  line-height: 1.3;
   color: color-mix(in oklab, white 62%, transparent);
+}
+
+.mentorWho b,
+.mentorWho span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mentorWho b {
@@ -1173,22 +1301,27 @@
   position: relative;
   display: block;
   overflow: hidden;
+  border: 0;
+  outline: none;
+  box-shadow: none;
   background: var(--surface-muted);
-  corner-shape: round;
 }
 
 .featuredCover {
   align-self: stretch;
   min-height: 0;
   border-radius: var(--radius-panel);
-  corner-shape: round;
 }
 
 .featuredCover img,
-.classCover img {
+.classCover img,
+.classCover video {
   display: block;
   width: 100%;
   height: 100%;
+  border: 0;
+  outline: none;
+  box-shadow: none;
   object-fit: cover;
   transition: transform var(--duration-considered) var(--ease-standard);
 }
@@ -1359,33 +1492,69 @@
 
 .classCover {
   aspect-ratio: 16 / 9;
+  border: 0;
   border-radius: var(--radius-panel);
-  corner-shape: round;
-}
-
-.classTitle {
-  display: block;
-  margin-top: var(--space-1);
-  overflow: hidden;
-  font-size: var(--text-base);
-  font-weight: 500;
-  line-height: 1.45;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  box-shadow: none;
+  outline: none;
 }
 
 .classMeta {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: flex-start;
+  gap: var(--space-3);
   min-width: 0;
-  font-size: var(--text-xs);
+  margin-top: var(--space-1);
+}
+
+.verifiedAvatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.verifiedMark {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--card);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.verifiedMark svg {
+  width: 9px;
+  height: 9px;
+}
+
+.classCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.classTitle {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .classMentor {
   min-width: 0;
   overflow: hidden;
   color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1424,7 +1593,6 @@
   font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.2;
-  corner-shape: round;
 }
 
 .tagNew {
@@ -1500,10 +1668,6 @@
 @media (max-width: 640px) {
   .hotGrid {
     grid-template-columns: 1fr;
-  }
-
-  .hotTitleRow {
-    flex-wrap: wrap;
   }
 
   .hotCardTitle {

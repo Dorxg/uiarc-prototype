@@ -22,7 +22,7 @@
 
 .beam {
   width: 100%;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
 }
 
 .dialog {
@@ -35,7 +35,7 @@
   overflow: visible;
   isolation: isolate;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   /* 黑底 + 自底部升起的金色辉光，边缘一线亮边 */
   background:
     radial-gradient(
@@ -389,7 +389,7 @@
   gap: 10px;
   width: 100%;
   padding: 18px 16px 16px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   /* 半透明：漏出卡片底部的辉光，无自带光晕 */
   background: rgb(14 15 19 / 0.58);
   border: 1px solid rgb(255 255 255 / 0.12);
@@ -531,7 +531,7 @@
   gap: 10px;
   width: 100%;
   padding: 14px 14px 12px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, #450a0a 18%, #141518);
 }
 
@@ -569,7 +569,7 @@
   min-width: 0;
   padding: 8px 4px 6px;
   border: 1px solid color-mix(in oklab, #f87171 22%, transparent);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, #450a0a 40%, #1a1b1f);
   box-shadow: inset 0 1px 0 color-mix(in oklab, white 6%, transparent);
 }

@@ -1,8 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import EdgeBlur from "@/ApexUI-Kit/EdgeBlur/EdgeBlur";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { CONTESTS, CONTEST_POSTERS, contestRulesHref, type Contest, type ContestStatus } from "./contestData";
+import { CONTESTS, CONTEST_POSTERS, CONTEST_STATUS_ORDER, contestRulesHref, type Contest, type ContestStatus } from "./contestData";
 import styles from "./ContestPage.module.css";
 
 export type Lang = "zh" | "en";
@@ -20,6 +19,7 @@ export const COPY = {
     recentTitle: "近期赛事",
     recentCountLabel: "显示数量",
     recentGo: "查看全部赛事",
+    seeMore: "查看更多",
     backSeason: "返回赛事季",
     sectionTitle: "赛事",
     sectionBody: "进行中、即将开始与已结束的官方赛事",
@@ -67,6 +67,7 @@ export const COPY = {
     recentTitle: "Recent contests",
     recentCountLabel: "Show",
     recentGo: "All contests",
+    seeMore: "See more",
     backSeason: "Back to season",
     sectionTitle: "Contests",
     sectionBody: "Live, upcoming and finished official contests",
@@ -151,6 +152,12 @@ function useCountUp(target: number, durationMs = 1400) {
   return value;
 }
 
+const QUARTER_GROUPS: { status: ContestStatus; quarter: string; label: { zh: string; en: string } }[] = [
+  { status: "live", quarter: "2026 Q4", label: { zh: "进行中", en: "Live" } },
+  { status: "upcoming", quarter: "2027 Q1", label: { zh: "即将开始", en: "Upcoming" } },
+  { status: "ended", quarter: "2026 Q3", label: { zh: "已结束", en: "Ended" } },
+];
+
 export function ContestPage() {
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
@@ -159,12 +166,27 @@ export function ContestPage() {
   const [tip, setTip] = useState("");
   const [recentCount, setRecentCount] = useState<RecentCount>("all");
   const [ambientOn, setAmbientOn] = useState(true);
-  const [orderedContests, setOrderedContests] = useState<Contest[]>(() => [...CONTESTS]);
+  const [activeLive, setActiveLive] = useState(0);
+  const [orderedContests, setOrderedContests] = useState<Contest[]>(() =>
+    [...CONTESTS].sort(
+      (a, b) => CONTEST_STATUS_ORDER.indexOf(a.status) - CONTEST_STATUS_ORDER.indexOf(b.status)
+    )
+  );
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const prizeCount = useCountUp(PRIZE_TARGET);
   const visibleContests = recentCount === "all" ? orderedContests : orderedContests.slice(0, recentCount);
-  const leadPoster = CONTEST_POSTERS[orderedContests[0]?.id];
+  const liveTop = orderedContests.filter((c) => c.status === "live").slice(0, 3);
+  /** Stable DOM order; only `pos` changes so transform can spring between slots. */
+  const spotlightSlots = liveTop.map((contest, index) => {
+    if (liveTop.length < 3) return { contest, pos: "center" as const, index };
+    let offset = index - activeLive;
+    if (offset > 1) offset -= liveTop.length;
+    if (offset < -1) offset += liveTop.length;
+    const pos = offset === 0 ? ("center" as const) : offset < 0 ? ("left" as const) : ("right" as const);
+    return { contest, pos, index };
+  });
+  const leadPoster = CONTEST_POSTERS[liveTop[activeLive]?.id] ?? CONTEST_POSTERS[orderedContests[0]?.id];
 
   function moveContest(fromId: string, toId: string) {
     if (fromId === toId) return;
@@ -186,10 +208,6 @@ export function ContestPage() {
 
   return (
     <div className={styles.page}>
-      {/* Content melts under the app's top bar when the page scrolls. */}
-      <div className={styles.edgeBlur}>
-        <EdgeBlur edge="top" size={72} blur={14} />
-      </div>
       <section className={styles.stage} aria-label={copy.seasonTag}>
         {leadPoster && (
           <div className={styles.posterWall} aria-hidden="true">
@@ -233,6 +251,93 @@ export function ContestPage() {
             <p className={styles.stageBody}>{copy.body}</p>
           </div>
 
+          <div className={styles.liveSpotlightWrap}>
+            <div className={styles.liveSpotlight} aria-label={copy.statusLabel.live}>
+              {spotlightSlots.map(({ contest, pos, index }) => (
+                <article
+                  key={contest.id}
+                  className={styles.liveCard}
+                  data-pos={pos}
+                  onClick={pos !== "center" ? () => setActiveLive(index) : undefined}
+                >
+                  <Link
+                    to={contestRulesHref(contest.id)}
+                    className={styles.liveMedia}
+                    tabIndex={pos === "center" ? 0 : -1}
+                    aria-hidden={pos !== "center" || undefined}
+                    onClick={pos !== "center" ? (e) => e.preventDefault() : undefined}
+                  >
+                    <span className={styles.recentTag}>{copy.statusLabel.live}</span>
+                    {CONTEST_POSTERS[contest.id] ? (
+                      <img className={styles.recentPoster} src={CONTEST_POSTERS[contest.id]} alt="" />
+                    ) : (
+                      <span className={styles.recentPrize}>
+                        <span className={styles.recentPrizeValue}>{contest.slogan[lang]}</span>
+                        <span className={styles.recentPrizeLabel}>{contest.sloganSub[lang]}</span>
+                      </span>
+                    )}
+                    <div className={styles.liveOverlay}>
+                      <div className={styles.liveOverlayText}>
+                        <span className={styles.liveTitle}>{contest.name[lang]}</span>
+                        <p className={styles.liveBrief}>{contest.brief[lang]}</p>
+                        <span className={styles.recentMeta}>
+                          {timingOf(contest, copy, lang)}
+                          {contest.entries > 0 ? ` · ${copy.entries(contest.entries)}` : ""}
+                        </span>
+                      </div>
+                      {pos === "center" && (
+                        <button
+                          type="button"
+                          className={styles.recentAction}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            showTip(copy.tip(contest.name[lang]));
+                          }}
+                        >
+                          {copy.join}
+                        </button>
+                      )}
+                    </div>
+                  </Link>
+                </article>
+              ))}
+            </div>
+            {liveTop.length > 1 && (
+              <div className={styles.liveControls}>
+                <button
+                  type="button"
+                  className={styles.liveNavBtn}
+                  aria-label={lang === "zh" ? "上一场赛事" : "Previous contest"}
+                  onClick={() => setActiveLive((i) => (i + liveTop.length - 1) % liveTop.length)}
+                >
+                  ‹
+                </button>
+                <div className={styles.liveDots} role="tablist" aria-label={copy.statusLabel.live}>
+                  {liveTop.map((contest, idx) => (
+                    <button
+                      key={contest.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeLive === idx}
+                      aria-label={contest.name[lang]}
+                      className={styles.liveDot}
+                      onClick={() => setActiveLive(idx)}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={styles.liveNavBtn}
+                  aria-label={lang === "zh" ? "下一场赛事" : "Next contest"}
+                  onClick={() => setActiveLive((i) => (i + 1) % liveTop.length)}
+                >
+                  ›
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className={styles.recent}>
             <div className={styles.recentHead}>
               <h2 className={styles.recentTitle}>{copy.recentTitle}</h2>
@@ -258,90 +363,110 @@ export function ContestPage() {
                 ))}
               </div>
             </div>
-            <ul className={styles.recentList}>
-              {visibleContests.map((contest) => (
-                <li
-                  key={contest.id}
-                  className={styles.recentItem}
-                  draggable
-                  data-dragging={dragId === contest.id || undefined}
-                  data-drag-over={overId === contest.id && dragId !== contest.id ? "true" : undefined}
-                  onDragStart={(e) => {
-                    setDragId(contest.id);
-                    e.dataTransfer.effectAllowed = "move";
-                    e.dataTransfer.setData("text/plain", contest.id);
-                  }}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = "move";
-                    if (overId !== contest.id) setOverId(contest.id);
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const fromId = dragId ?? e.dataTransfer.getData("text/plain");
-                    if (fromId) moveContest(fromId, contest.id);
-                    setDragId(null);
-                    setOverId(null);
-                  }}
-                  onDragEnd={() => {
-                    setDragId(null);
-                    setOverId(null);
-                  }}
-                >
-                  <article className={styles.recentCard}>
-                    <Link
-                      to={contestRulesHref(contest.id)}
-                      className={styles.recentMedia}
-                      style={{ "--h": contest.hue } as CSSProperties}
-                      tabIndex={-1}
-                      aria-hidden="true"
-                      draggable={false}
-                    >
-                      <span className={styles.recentTag}>{copy.statusLabel[contest.status]}</span>
-                      {CONTEST_POSTERS[contest.id] ? (
-                        <img className={styles.recentPoster} src={CONTEST_POSTERS[contest.id]} alt="" draggable={false} />
-                      ) : (
-                        <span className={styles.recentPrize}>
-                          <span className={styles.recentPrizeValue}>{contest.slogan[lang]}</span>
-                          <span className={styles.recentPrizeLabel}>{contest.sloganSub[lang]}</span>
-                        </span>
-                      )}
-                    </Link>
-                    <div className={styles.recentFoot}>
-                      <div className={styles.recentInfo}>
-                        <Link to={contestRulesHref(contest.id)} className={styles.recentName}>
-                          {contest.name[lang]}
+            <div className={styles.timeline}>
+              {QUARTER_GROUPS.map((group) => {
+                const items = visibleContests.filter((c) => c.status === group.status);
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.quarter} className={styles.timelineRow} data-status={group.status}>
+                    <aside className={styles.timelineRail} aria-label={group.quarter}>
+                      <div className={styles.timelineSticky}>
+                        <span className={styles.timelineDot} aria-hidden="true" />
+                        <span className={styles.timelineQuarter}>{group.quarter}</span>
+                        <span className={styles.timelineState}>{group.label[lang]}</span>
+                        <Link to="/contest/all" className={styles.timelineMore}>
+                          {copy.seeMore}
                         </Link>
-                        <span className={styles.recentMeta}>
-                          {timingOf(contest, copy, lang)} ·{" "}
-                          {contest.entries > 0
-                            ? copy.entries(contest.entries)
-                            : contest.openEnded
-                              ? copy.openRecruit
-                              : copy.noEntries}
-                        </span>
                       </div>
-                      {/* Plain button, not the glass Button: every glass control repaints its backdrop on each scroll frame. */}
-                      <button
-                        type="button"
-                        className={styles.recentAction}
-                        onClick={() =>
-                          contest.status === "upcoming"
-                            ? navigate(contestRulesHref(contest.id))
-                            : showTip(
-                                contest.status === "ended"
-                                  ? copy.tipView(contest.name[lang])
-                                  : copy.tip(contest.name[lang]),
-                              )
-                        }
-                      >
-                        {contest.status === "ended" ? copy.view : contest.status === "upcoming" ? copy.rules : copy.join}
-                      </button>
-                    </div>
-                  </article>
-                </li>
-              ))}
-            </ul>
+                    </aside>
+                    <ul className={styles.recentList}>
+                      {items.map((contest) => (
+                        <li
+                          key={contest.id}
+                          className={styles.recentItem}
+                          draggable
+                          data-dragging={dragId === contest.id || undefined}
+                          data-drag-over={overId === contest.id && dragId !== contest.id ? "true" : undefined}
+                          onDragStart={(e) => {
+                            setDragId(contest.id);
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", contest.id);
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "move";
+                            if (overId !== contest.id) setOverId(contest.id);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const fromId = dragId ?? e.dataTransfer.getData("text/plain");
+                            if (fromId) moveContest(fromId, contest.id);
+                            setDragId(null);
+                            setOverId(null);
+                          }}
+                          onDragEnd={() => {
+                            setDragId(null);
+                            setOverId(null);
+                          }}
+                        >
+                          <article className={styles.recentCard}>
+                            <Link
+                              to={contestRulesHref(contest.id)}
+                              className={styles.recentMedia}
+                              style={{ "--h": contest.hue } as CSSProperties}
+                              tabIndex={-1}
+                              aria-hidden="true"
+                              draggable={false}
+                            >
+                              <span className={styles.recentTag}>{copy.statusLabel[contest.status]}</span>
+                              {CONTEST_POSTERS[contest.id] ? (
+                                <img className={styles.recentPoster} src={CONTEST_POSTERS[contest.id]} alt="" draggable={false} />
+                              ) : (
+                                <span className={styles.recentPrize}>
+                                  <span className={styles.recentPrizeValue}>{contest.slogan[lang]}</span>
+                                  <span className={styles.recentPrizeLabel}>{contest.sloganSub[lang]}</span>
+                                </span>
+                              )}
+                            </Link>
+                            <div className={styles.recentFoot}>
+                              <div className={styles.recentInfo}>
+                                <Link to={contestRulesHref(contest.id)} className={styles.recentName}>
+                                  {contest.name[lang]}
+                                </Link>
+                                <span className={styles.recentMeta}>
+                                  {timingOf(contest, copy, lang)} ·{" "}
+                                  {contest.entries > 0
+                                    ? copy.entries(contest.entries)
+                                    : contest.openEnded
+                                      ? copy.openRecruit
+                                      : copy.noEntries}
+                                </span>
+                              </div>
+                              {/* Plain button, not the glass Button: every glass control repaints its backdrop on each scroll frame. */}
+                              <button
+                                type="button"
+                                className={styles.recentAction}
+                                onClick={() =>
+                                  contest.status === "upcoming"
+                                    ? navigate(contestRulesHref(contest.id))
+                                    : showTip(
+                                        contest.status === "ended"
+                                          ? copy.tipView(contest.name[lang])
+                                          : copy.tip(contest.name[lang]),
+                                      )
+                                }
+                              >
+                                {contest.status === "ended" ? copy.view : contest.status === "upcoming" ? copy.rules : copy.join}
+                              </button>
+                            </div>
+                          </article>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>

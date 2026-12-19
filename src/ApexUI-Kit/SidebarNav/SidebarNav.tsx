@@ -47,6 +47,8 @@ export type SidebarNavSection = {
   title?: string;
   /** Draws a thin divider above the group instead of a text title. */
   divider?: boolean;
+  /** Pushes this section to the bottom of the nav column with breathing room. */
+  pinBottom?: boolean;
   items: SidebarNavItem[];
 };
 
@@ -443,7 +445,7 @@ export function SidebarNav({
           {sections.map((section, index) => {
             const key = section.title || `section-${index}`;
             return (
-              <div className={styles.section} key={key}>
+              <div className={cx(styles.section, section.pinBottom && styles.sectionBottom)} key={key}>
                 {section.divider ? <span className={styles.sectionDivider} aria-hidden /> : null}
                 {section.title ? (
                   collapsed ? (

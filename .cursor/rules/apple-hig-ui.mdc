@@ -1,0 +1,53 @@
+---
+description: Apple HIG / WWDC25 design system standards for all UIArc UI work
+alwaysApply: true
+---
+
+# Apple Design System (mandatory)
+
+All UI work in this prototype must follow [Apple Design](https://developer.apple.com/design/) and the [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/), including the WWDC25 design system (Liquid Glass, concentric shapes). Do not invent a parallel visual language.
+
+## Shapes (R角)
+
+Three shape types only:
+
+1. **Fixed** — constant corner radius from tokens.
+2. **Concentric** — nested radius = parent radius − padding/inset (`max(8px, calc(parent − inset))`). Use `--radius-nested-panel` / `--radius-nested-surface` or an equivalent local calc. Never nest the same px radius inside a padded parent (looks pinched/flared).
+3. **Capsule** — `border-radius: 999px` + `corner-shape: round` for true pills/circles (icon buttons, chips, dots).
+
+Token hierarchy (hard max **28px**):
+
+- `--radius-control: 14px` → controls, dense chrome
+- `--radius-panel: 22px` → cards, popovers, sheets
+- `--radius-surface: 28px` → large surfaces / hero media frames
+- `--radius-pill: 9999px` → capsules only
+
+Continuous corners: rectangles use global `corner-shape: squircle`. Capsules/avatars/icon circles must force `corner-shape: round`. Do not hardcode radius px when a token fits.
+
+## Materials
+
+- **Liquid Glass / heavy backdrop blur** = functional layer only (top bar, side nav, floating chrome). Do not plaster glass across content cards.
+- Content layer uses solid/standard surfaces (`--card`, `--surface`, light materials).
+- Prefer hierarchy from **layout and grouping**, not extra borders, glows, or decorative chrome.
+
+## Touch & controls
+
+- Minimum hit region **44×44 pt** (`--touch`). Visual glyph may be smaller; the hit box must not.
+- Dense desktop inspectors may use rounded-rect controls; standout / touch-first actions prefer capsules.
+- Every interactive control needs a clear pressed/active state (project already uses ~`scale(0.97)` — keep it).
+
+## Motion
+
+- Prefer `--ease-enter`, `--ease-spring`, `--duration-spring` / `--duration-standard`.
+- Motion must feel continuous (spring settle), not linear hard cuts. Page enter: short travel + ease-enter, not long ease slides.
+- Always honor `prefers-reduced-motion: reduce` (disable or simplify transforms/animations).
+
+## Content & hierarchy
+
+- One job per section; brand/product first on branded surfaces.
+- Avoid decoration-as-hierarchy (extra cards, pill clusters, glow stacks).
+- Popovers/sheets should feel anchored to their source control when possible.
+
+## When changing UI
+
+Before shipping a visual change, sanity-check against this rule and the live tokens in `src/components/arc/foundation.css`. If Apple guidance and an existing one-off conflict, prefer Apple + tokens and remove the one-off.

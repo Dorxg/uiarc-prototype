@@ -156,7 +156,7 @@
 
 .cover {
   aspect-ratio: 16 / 10;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   overflow: hidden;
   background: var(--surface-muted);
 }

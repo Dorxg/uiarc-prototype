@@ -17,6 +17,9 @@ import { TeamProjectPage } from "@/pages/team/TeamProjectPage";
 import { PointsPage } from "@/pages/points/PointsPage";
 import { VipPage } from "@/pages/vip/VipPage";
 import { PersonalCenterPage } from "@/pages/account/PersonalCenterPage";
+import { CanvasHubPage } from "@/pages/canvas/CanvasHubPage";
+import { CanvasPage } from "@/pages/canvas/CanvasPage";
+import { EcosystemPage } from "@/pages/ecosystem/EcosystemPage";
 
 export default function App() {
   return (
@@ -43,8 +46,11 @@ export default function App() {
         <Route path="/contest/all" element={<ContestListPage />} />
         <Route path="/contest/:id/rules" element={<ContestRulesPage />} />
         <Route path="/personal-center" element={<PersonalCenterPage />} />
+        <Route path="/canvas" element={<CanvasHubPage />} />
+        <Route path="/canvas/:canvasId" element={<CanvasPage />} />
+        <Route path="/overseas" element={<EcosystemPage />} />
         {PRIMARY_PAGES.filter(
-          (page) => page.id !== "home" && page.id !== "team" && page.id !== "space" && page.id !== "asset" && page.id !== "orders" && page.id !== "contest" && page.id !== "academy",
+          (page) => page.id !== "home" && page.id !== "team" && page.id !== "space" && page.id !== "asset" && page.id !== "orders" && page.id !== "contest" && page.id !== "academy" && page.id !== "canvas" && page.id !== "overseas",
         ).map((page) => (
           <Route
             key={page.id}

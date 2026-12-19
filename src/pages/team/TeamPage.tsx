@@ -120,6 +120,8 @@ function SeedTeamPage() {
     return TABS.some((item) => item.value === wanted) ? (wanted as TabValue) : "overview";
   });
   const [projectQuery, setProjectQuery] = useState("");
+  const [applicationQuery, setApplicationQuery] = useState("");
+  const [memberQuery, setMemberQuery] = useState("");
   const [applications, setApplications] = useState<Application[]>(APPLICATIONS_SEED);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -212,6 +214,24 @@ function SeedTeamPage() {
         </div>
       </header>
 
+      {pendingCount > 0 ? (
+        <div className={styles.alert} role="status">
+          <div className={styles.alertMain}>
+            <span className={styles.alertIcon} aria-hidden="true">
+              <UseAnimIcon name="indicators-triangle-alert" size={16} hoverPlay aria-hidden="true" />
+            </span>
+            <div className={styles.alertCopy}>
+              <p className={styles.alertTitle}>{tr("待处理")}</p>
+              <p className={styles.alertText}>{tr("{0} 条加入申请待审核", pendingCount)}</p>
+            </div>
+          </div>
+          <Button type="button" variant="primary" size="sm" onClick={() => setTab("applications")}>
+            {tr("去处理")}
+            <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay aria-hidden="true" />
+          </Button>
+        </div>
+      ) : null}
+
       {actionTip ? (
         <p className={styles.boardNote} role="status">
           {actionTip}
@@ -247,27 +267,29 @@ function SeedTeamPage() {
               aria-label={tr("搜索项目名称")}
             />
           ) : null}
+          {tab === "members" ? (
+            <input
+              className={`${styles.search} ${styles.tabSearch}`}
+              type="search"
+              placeholder={tr("搜索成员姓名")}
+              value={memberQuery}
+              onChange={(event) => setMemberQuery(event.target.value)}
+              aria-label={tr("搜索成员姓名")}
+            />
+          ) : null}
+          {tab === "applications" ? (
+            <input
+              className={`${styles.search} ${styles.tabSearch}`}
+              type="search"
+              placeholder={tr("搜索申请人 / 项目")}
+              value={applicationQuery}
+              onChange={(event) => setApplicationQuery(event.target.value)}
+              aria-label={tr("搜索申请人或项目")}
+            />
+          ) : null}
         </div>
 
         <TabsContent value="overview" className={styles.panel}>
-          {pendingCount > 0 ? (
-            <div className={styles.alert} role="status">
-              <div className={styles.alertMain}>
-                <span className={styles.alertIcon} aria-hidden="true">
-                  <UseAnimIcon name="indicators-triangle-alert" size={16} hoverPlay aria-hidden="true" />
-                </span>
-                <div className={styles.alertCopy}>
-                  <p className={styles.alertTitle}>{tr("待处理")}</p>
-                  <p className={styles.alertText}>{tr("{0} 条加入申请待审核", pendingCount)}</p>
-                </div>
-              </div>
-              <Button type="button" variant="primary" size="sm" onClick={() => setTab("applications")}>
-                {tr("去处理")}
-                <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay aria-hidden="true" />
-              </Button>
-            </div>
-          ) : null}
-
           <section className={styles.pointsHero} aria-label={tr("团队积分与项目额度")}>
             <div className={styles.pointsPane}>
               <div className={styles.paneHead}>
@@ -466,11 +488,11 @@ function SeedTeamPage() {
         </TabsContent>
 
         <TabsContent value="members" className={styles.panel}>
-          <TeamMembers />
+          <TeamMembers query={memberQuery} />
         </TabsContent>
 
         <TabsContent value="applications" className={styles.panel}>
-          <TeamApplications applications={applications} onChange={setApplications} />
+          <TeamApplications applications={applications} onChange={setApplications} query={applicationQuery} />
         </TabsContent>
       </Tabs>
 

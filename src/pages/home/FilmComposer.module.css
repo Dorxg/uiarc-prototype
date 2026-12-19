@@ -1,15 +1,16 @@
 form.composer {
   --composer-min-rows: 3;
   --composer-max-rows: 8;
-  margin: 14px;
-  width: calc(100% - 28px);
-  padding: 14px 16px 12px;
-  gap: 11px;
+  margin: 0;
+  width: 100%;
+  padding: 16px 18px 14px;
+  gap: 12px;
   /* Match video / marketing composers so kind switches don't jump. */
-  min-height: 188px;
+  min-height: 248px;
   align-content: space-between;
   box-sizing: border-box;
-}
+      background: transparent;
+  }
 
 .top {
   display: flex;
@@ -24,6 +25,7 @@ form.composer {
   align-items: center;
   height: 30px;
   padding: 0 6px 0 4px;
+  accent-color: var(--primary);
 }
 
 .send {

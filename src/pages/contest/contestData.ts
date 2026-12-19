@@ -26,11 +26,21 @@ export type Contest = {
 
 export const CONTEST_STATUS_ORDER: ContestStatus[] = ["live", "upcoming", "ended"];
 
-/** Posters taken from the 飞书 activity doc; used as the card banner and the rules-page cover when present. */
+const contestCover = (id: string) => `https://cdn.cosmos.so/${id}?format=jpeg&w=1200`;
+
+/** Fresh visual posters for every contest in the hero carousel, recent grid, and rules cover. */
 export const CONTEST_POSTERS: Partial<Record<string, string>> = {
-  "contest-mirror": new URL("../../assets/contest/banner-mirror.png", import.meta.url).href,
-  "contest-wild": new URL("../../assets/contest/banner-wild.png", import.meta.url).href,
-  "contest-stardom": new URL("../../assets/contest/banner-stardom.jpg", import.meta.url).href,
+  "contest-stardom": contestCover("0827d2f6-19b1-42d0-bf01-f64b17912dae"),
+  "contest-mirror": contestCover("2a6070f8-400a-465d-9fc9-47a6d76fabea"),
+  "contest-wild": contestCover("37918a16-047c-4533-993b-a80716f36ea6"),
+  "contest-happywan": contestCover("13a7b675-3afc-4d0a-9b63-0f34941de73e"),
+  "contest-seed": contestCover("616ad42d-827f-47c3-b2ec-21d6e0ba9584"),
+  "contest-frame": contestCover("01a11edd-3196-75ef-8fa4-9caceef8c9b2"),
+  "contest-echo": contestCover("9a7c7de1-6ccf-4b01-bd7c-57a13948cad9"),
+  "contest-canvas": contestCover("9c860abf-1256-4970-b48a-fee3ca4dcb39"),
+  "contest-night": contestCover("9b5fc612-66f4-4030-807b-85e5f9f3dc15"),
+  "contest-pulse": contestCover("275f60e7-39ec-4200-bbee-9d0adc281c79"),
+  "contest-lore": contestCover("de63c2e0-a068-4c18-8aaf-f4c5441ac9ff"),
 };
 
 /** Rules page of a contest. */
@@ -205,22 +215,6 @@ export const CONTESTS: Contest[] = [
     sloganSub: { zh: "短到一分钟，长到一季", en: "A minute long, a season deep" },
   },
   {
-    id: "contest-pet",
-    name: { zh: "萌宠拟人 · 它的一天", en: "Pet Persona · A Day in Their Life" },
-    sponsor: { zh: "跳跃视界", en: "Vistap" },
-    status: "upcoming",
-    prize: 50000,
-    days: 20,
-    entries: 0,
-    hue: 55,
-    brief: {
-      zh: "把你家萌宠拍成主角：拟人剧情、日常喜剧均可。",
-      en: "Make your pet the lead: anthropomorphic plots or everyday comedy.",
-    },
-    slogan: { zh: "「它说了算」", en: "“They Call the Shots”" },
-    sloganSub: { zh: "拟人、不虐宠、正向收尾", en: "Persona OK · no cruelty · positive ending" },
-  },
-  {
     id: "contest-lore",
     name: { zh: "志怪新编 · 冷门篇目改写", en: "Strange Tales Retold" },
     sponsor: { zh: "跳跃视界", en: "Vistap" },
@@ -235,22 +229,6 @@ export const CONTESTS: Contest[] = [
     },
     slogan: { zh: "「一改即新」", en: "“One Change, New Tale”" },
     sloganSub: { zh: "冷门篇目优先", en: "Obscure tales preferred" },
-  },
-  {
-    id: "contest-teach",
-    name: { zh: "教程周 · 把法术写清楚", en: "Tutorial Week · Write the Spell Down" },
-    sponsor: { zh: "跳跃学院", en: "Vistap Academy" },
-    status: "live",
-    prize: 70000,
-    days: 14,
-    entries: 541,
-    hue: 130,
-    brief: {
-      zh: "三分钟以上教学片：选题、模型、提示词、一致性、成片都要讲到。",
-      en: "Tutorials of 3 minutes+: topic, model, prompts, consistency and final cut.",
-    },
-    slogan: { zh: "「照着做」", en: "“Follow Along”" },
-    sloganSub: { zh: "别人看完能复现", en: "Viewers can reproduce it" },
   },
 ];
 

@@ -91,7 +91,7 @@
   min-width: 248px;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-raised, var(--surface));
   box-shadow: 0 12px 32px oklch(0% 0 0 / 0.28);
   color: var(--foreground);
@@ -138,7 +138,7 @@
   min-height: 48px;
   padding: 0 10px;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: transparent;
   color: inherit;
   font: inherit;

@@ -1,14 +1,16 @@
 form.composer {
   --composer-min-rows: 3;
   --composer-max-rows: 8;
-  margin: 14px;
-  width: calc(100% - 28px);
-  padding: 16px 16px 14px;
+  margin: 0;
+  width: 100%;
+  padding: 16px 18px 14px;
   gap: 12px;
   /* Same overall height as the 短剧 / 画布 panels so switching tabs never jumps. */
-  min-height: 184px;
+  min-height: 248px;
   align-content: space-between;
-}
+  box-sizing: border-box;
+      background: transparent;
+  }
 
 .field {
   position: relative;
@@ -100,4 +102,14 @@ form.composer {
   align-items: center;
   height: 30px;
   padding: 0 6px 0 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

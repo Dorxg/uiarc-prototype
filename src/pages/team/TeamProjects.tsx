@@ -5,7 +5,7 @@ import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
-import { creditLineText, creditTone, type CreditMode, type Project } from "./teamData";
+import { TEAM, creditLineText, creditTone, projectCoverSrc, type CreditMode, type Project } from "./teamData";
 import { useTeamOps } from "./teamOpsStore";
 import styles from "./TeamPage.module.css";
 import { useTr } from "./teamI18n";
@@ -20,9 +20,9 @@ type ProjectView = "list" | "grid";
 
 const VIEW_KEY = "uiarc-team-project-view";
 
-const VIEWS: { value: ProjectView; label: string }[] = [
-  { value: "list", label: "列表" },
-  { value: "grid", label: "卡片" },
+const VIEWS: { value: ProjectView; label: string; icon: "layouts-layout-list" | "layouts-layout-grid" }[] = [
+  { value: "list", label: "列表", icon: "layouts-layout-list" },
+  { value: "grid", label: "卡片", icon: "layouts-layout-grid" },
 ];
 
 function readView(): ProjectView {
@@ -31,6 +31,26 @@ function readView(): ProjectView {
   } catch {
     return "list";
   }
+}
+
+function QuotaRing({ project }: { project: Project }) {
+  const total = project.creditTotal ?? TEAM.totalPoints;
+  const remaining = project.creditRemaining ?? TEAM.remainingPoints;
+  const used = total > 0 ? Math.max(0, Math.min(1, 1 - remaining / total)) : 0;
+  const radius = 10;
+  const circ = 2 * Math.PI * radius;
+  return (
+    <svg className={styles.projectQuotaRing} viewBox="0 0 28 28" aria-hidden="true">
+      <circle className={styles.projectQuotaTrack} cx="14" cy="14" r={radius} />
+      <circle
+        className={styles.projectQuotaFill}
+        cx="14"
+        cy="14"
+        r={radius}
+        strokeDasharray={`${circ * used} ${circ}`}
+      />
+    </svg>
+  );
 }
 
 type Props = {
@@ -117,7 +137,11 @@ export function TeamProjects({ projects: projectsProp, query: queryProp, onQuery
             label={tr("项目视图")}
             value={view}
             onValueChange={(next) => changeView(next as ProjectView)}
-            options={VIEWS.map((item) => ({ ...item, label: tr(item.label) }))}
+            options={VIEWS.map((item) => ({
+              value: item.value,
+              ariaLabel: tr(item.label),
+              icon: <UseAnimIcon name={item.icon} size={16} hoverPlay={false} aria-hidden="true" />,
+            }))}
           />
         </div>
       </div>
@@ -146,18 +170,25 @@ export function TeamProjects({ projects: projectsProp, query: queryProp, onQuery
         <ul className={styles.projectList} data-view={view}>
           {rows.map((project) => (
             <li key={project.id} className={styles.projectCard}>
+              <div className={styles.projectCover}>
+                <img src={projectCoverSrc(project)} alt="" loading="lazy" />
+              </div>
               <div className={styles.projectTop}>
                 <div className={styles.projectIdentity}>
-                  <UseAnimIcon name="documents-folder" size={16} hoverPlay aria-hidden="true" />
                   <div>
-                    <p className={styles.projectName}>{tr(project.name)}</p>
-                    <p className={styles.projectMeta}>{creditLineText(project, tr)}</p>
+                    <div className={styles.projectNameRow}>
+                      <p className={styles.projectName}>{tr(project.name)}</p>
+                      <Badge tone={creditTone(project.creditMode)} size="sm" outline>
+                        {tr(project.creditMode)}
+                      </Badge>
+                    </div>
+                    <p className={styles.projectMeta}>
+                      <QuotaRing project={project} />
+                      <span>{creditLineText(project, tr)}</span>
+                    </p>
                   </div>
                 </div>
                 <div className={styles.projectTopActions}>
-                  <Badge tone={creditTone(project.creditMode)} size="sm" outline>
-                    {tr(project.creditMode)}
-                  </Badge>
                   <button
                     type="button"
                     className={styles.iconBtn}

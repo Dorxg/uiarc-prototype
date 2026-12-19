@@ -10,7 +10,7 @@
   min-width: 0;
   padding: 12px 12px 10px;
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--surface) 70%, transparent);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -98,4 +98,14 @@
 .submit:focus-visible {
   outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

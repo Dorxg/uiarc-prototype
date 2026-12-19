@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,7 +17,9 @@ import {
   type SidebarNavSection,
 } from "@/ApexUI-Kit/SidebarNav/SidebarNav";
 import DotWaveBackground from "@/ApexUI-Kit/DotWaveBackground/DotWaveBackground";
+import EdgeBlur from "@/ApexUI-Kit/EdgeBlur/EdgeBlur";
 import { BorderBeam } from "border-beam";
+import { PageSkeleton } from "@/components/arc/skeleton/skeleton";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { NotificationCenter, type NotificationItem } from "@/components/arc/notification-center/notification-center";
 import { runThemeTransition } from "@/ApexUI-Kit/ThemeToggle/runThemeTransition";
@@ -32,6 +35,8 @@ import { PageIcon } from "./icons";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { BusinessPopover } from "./BusinessPopover";
 import { McpCliPopover } from "./McpCliPopover";
+import { FeatureSearch } from "./FeatureSearch";
+import { ScrollArea } from "@/components/arc/scroll-area/scroll-area";
 import { ModelNews } from "./ModelNews";
 import { WALLET_BALANCE, WalletPoints } from "./WalletPoints";
 import { LoginDialog } from "./LoginDialog";
@@ -243,21 +248,31 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
       return true;
     });
     if (!rows.length) continue;
+    const toItem = (page: (typeof rows)[number]): SidebarNavItem => ({
+      id: page.id,
+      label: t.nav[PAGE_LABEL_KEY[page.id]],
+      badge: navTag[page.id],
+      badgeTone: navTag[page.id] ? "warning" : undefined,
+      badgePulse: page.id === "contest",
+      href: page.path,
+      end: page.path === "/",
+      icon: <PageIcon id={page.id} active={activeId === page.id} />,
+    });
+    // Keep 创作 alone, then tools, then a divider before 项目资源 / 团队协作.
+    if (key === "create") {
+      const home = rows.find((page) => page.id === "home");
+      const rest = rows.filter((page) => page.id !== "home");
+      const tools = rest.filter((page) => page.id !== "space" && page.id !== "team");
+      const resources = rest.filter((page) => page.id === "space" || page.id === "team");
+      if (home) sections.push({ title: undefined, items: [toItem(home)] });
+      if (tools.length) sections.push({ title: undefined, divider: true, items: tools.map(toItem) });
+      if (resources.length) sections.push({ title: undefined, divider: true, items: resources.map(toItem) });
+      continue;
+    }
     sections.push({
       title: groupTitle[key],
       divider: key === "mine" && sections.length > 0 ? true : undefined,
-      items: rows.map(
-        (page): SidebarNavItem => ({
-          id: page.id,
-          label: t.nav[PAGE_LABEL_KEY[page.id]],
-          badge: navTag[page.id],
-          badgeTone: navTag[page.id] ? "warning" : undefined,
-          badgePulse: page.id === "contest",
-          href: page.path,
-          end: page.path === "/",
-          icon: <PageIcon id={page.id} active={activeId === page.id} />,
-        }),
-      ),
+      items: rows.map(toItem),
     });
   }
   // 接单广场 is the content of 剧本创作: one row, no separate 接单广场 entry (it opens the order plaza).
@@ -390,7 +405,27 @@ export function AppShell() {
   const navSections = useMemo<SidebarNavSection[]>(() => {
     const lang = locale.startsWith("zh") ? "zh" : "en";
     const recent = [...workspace.projects].sort((a, b) => a.editedMin - b.editedMin).slice(0, 5);
-    if (!recent.length) return sections;
+    if (!recent.length) {
+      return [
+        ...sections,
+        {
+          divider: true,
+          pinBottom: true,
+          items: [
+            {
+              id: "sidebar-community",
+              label: t.footer.joinGroup,
+              icon: <UseAnimIcon name="messaging-message-square" size={18} trigger="parent" hoverPlay aria-hidden="true" />,
+            },
+            {
+              id: "sidebar-business",
+              label: t.footer.business,
+              icon: <UseAnimIcon name="tools-briefcase" size={18} trigger="parent" hoverPlay aria-hidden="true" />,
+            },
+          ],
+        },
+      ];
+    }
     const items: SidebarNavItem[] = recent.map((project) => ({
       id: `recent-${project.id}`,
       label: project.name[lang],
@@ -412,8 +447,27 @@ export function AppShell() {
         },
       ],
     }));
-    return [...sections, { title: lang === "zh" ? "最近项目" : "Recent projects", items }];
-  }, [sections, workspace.projects, extraFiles, locale]);
+    const bottomSection: SidebarNavSection = {
+      divider: true,
+      pinBottom: true,
+      items: [
+        {
+          id: "sidebar-community",
+          label: t.footer.joinGroup,
+          icon: <UseAnimIcon name="messaging-message-square" size={18} trigger="parent" hoverPlay aria-hidden="true" />,
+        },
+        {
+          id: "sidebar-business",
+          label: t.footer.business,
+          icon: <UseAnimIcon name="tools-briefcase" size={18} trigger="parent" hoverPlay aria-hidden="true" />,
+        },
+      ],
+    };
+    const withRecent = recent.length
+      ? [...sections, { title: lang === "zh" ? "最近项目" : "Recent projects", items }]
+      : sections;
+    return [...withRecent, bottomSection];
+  }, [sections, workspace.projects, extraFiles, locale, t.footer.joinGroup, t.footer.business]);
   const notifications = useMemo(() => buildNotifications(t), [t]);
   useEffect(() => {
     setDisplayName(t.account.name);
@@ -514,7 +568,7 @@ export function AppShell() {
           },
           {
             label: t.top.handbook,
-            icon: <UseAnimIcon name="documents-book-bookmark" size={15} aria-hidden="true" />,
+            icon: <UseAnimIcon name="documents-book-open" size={15} aria-hidden="true" />,
             onSelect: () => navigate("/academy"),
           },
         ],
@@ -541,6 +595,18 @@ export function AppShell() {
         .find((item) => item.group === "help" && item.children)
         ?.children?.map((child) => ({ label: child.label, icon: child.icon, onSelect: () => child.onSelect?.() })),
     [accountMenuItems],
+  );
+  const sidebarMovedHelpLabels = useMemo(
+    () => new Set([t.footer.joinGroup, t.footer.business]),
+    [t],
+  );
+  const leadHelpLabels = useMemo(
+    () => new Set([t.top.claimPoints]),
+    [t],
+  );
+  const leadHelpItems = helpItems?.filter((item) => leadHelpLabels.has(item.label));
+  const dockHelpItems = helpItems?.filter(
+    (item) => !leadHelpLabels.has(item.label) && !sidebarMovedHelpLabels.has(item.label),
   );
 
   /* Account menu sits at the far right of the top bar. Narrow screens keep a compact
@@ -602,7 +668,14 @@ export function AppShell() {
         </>
       ) : (
         <>
-          {helpItems ? <DockHelpMenu label={t.top.helpCenter} items={helpItems} className={styles.dockHelp} /> : null}
+          {helpItems && dockHelpItems?.length ? (
+            <DockHelpMenu
+              label={t.top.helpCenter}
+              items={helpItems}
+              inlineItems={dockHelpItems}
+              className={styles.dockHelp}
+            />
+          ) : null}
           <NotificationCenter
             notifications={notifications}
             label={t.top.notify}
@@ -669,11 +742,13 @@ export function AppShell() {
   // 配置了图文详情的赛事规则页沿用学院课程详情的外壳（常规内容区），其余规则页铺满深色底。
   const onContestArticle = Boolean(contestRulesMatch && contestRulesMatch[1] in CONTEST_ARTICLES);
   const onContestRulesPage = Boolean(contestRulesMatch) && !onContestArticle;
-  const onContestChrome = onContestPage || onContestRulesPage;
+  const onEcosystemPage = location.pathname === "/overseas";
+  const onContestChrome = onContestPage || onContestRulesPage || onEcosystemPage;
   const onAcademyL1 = location.pathname === "/academy";
   const onCoursePage = location.pathname === "/academy/course" || onContestArticle;
   const onPersonalCenter = location.pathname === "/personal-center";
   const onPointsPage = location.pathname === "/points";
+  const onCanvasPage = /^\/canvas\/.+/.test(location.pathname);
   const hideFooter = false;
   const pageTitle = onVipPage
     ? t.top.vip
@@ -710,6 +785,14 @@ export function AppShell() {
   };
 
   const onNavSelect = (item: SidebarNavItem) => {
+    if (item.id === "sidebar-community") {
+      setAccountOverlay("community");
+      return;
+    }
+    if (item.id === "sidebar-business") {
+      setAccountOverlay("business");
+      return;
+    }
     if (!item.href) return;
     // 创作 and 剧本创作 share "/"; clear the order-plaza hash when returning to 创作.
     if (item.id === "home") {
@@ -719,9 +802,39 @@ export function AppShell() {
     navigate(item.href);
   };
 
-  // Narrow screens: the drawer closes after navigation and on Escape.
+  const [routeLoading, setRouteLoading] = useState(false);
+  const firstRouteRef = useRef(true);
+  const mainRef = useRef<HTMLDivElement>(null);
+  const topbarRef = useRef<HTMLElement>(null);
+  const [topbarSpace, setTopbarSpace] = useState(72);
+
+  /* Home content starts under the overlay nav. Match that offset to the real bar height so the stuck feed bar meets it. */
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const header = topbarRef.current;
+    if (!main || !header) return;
+    const sync = () => {
+      const height = header.getBoundingClientRect().height;
+      if (height <= 0) return;
+      main.style.setProperty("--topbar-space", `${height}px`);
+      setTopbarSpace((prev) => (Math.abs(prev - height) < 0.5 ? prev : height));
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [narrowNav, isHomeChrome, signedIn]);
+
+  // Route lands first; skeleton covers the page body (content stays mounted but hidden) then clears.
   useEffect(() => {
     setNavOpen(false);
+    if (firstRouteRef.current) {
+      firstRouteRef.current = false;
+      return;
+    }
+    setRouteLoading(true);
+    const hideId = window.setTimeout(() => setRouteLoading(false), 320);
+    return () => window.clearTimeout(hideId);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -808,6 +921,7 @@ export function AppShell() {
         />
 
         <div
+          ref={mainRef}
           className={styles.main}
           onPointerMove={onMainPointerMove}
           style={
@@ -818,13 +932,18 @@ export function AppShell() {
           }
         >
           <div className={styles.mainAura} aria-hidden="true" />
+          {/* Edge blur sits at the top of the main pane, over the nav bar. */}
+          <div className={styles.edgeBlur}>
+            <EdgeBlur edge="top" size={topbarSpace} blur={14} />
+          </div>
 
           <header
+            ref={topbarRef}
             className={[
               styles.topbar,
               styles.topbarGlass,
               isHomeChrome ? styles.topbarHome : "",
-              onAcademyL1 || onContestChrome || onPersonalCenter ? styles.topbarOverlay : "",
+              styles.topbarOverlay,
             ]
               .filter(Boolean)
               .join(" ")}
@@ -848,13 +967,33 @@ export function AppShell() {
                 <img src={brandLockupSrc} alt="" height={26} draggable={false} />
               </Link>
             ) : null}
+            {!narrowNav ? (
+              <div className={styles.featureSearch}>
+                <FeatureSearch />
+              </div>
+            ) : null}
             {isHomeChrome && !narrowNav ? <ModelNews /> : null}
             <span className={styles.topSpacer} aria-hidden="true" />
 
             <div className={styles.topActions}>
               {!narrowNav ? (
                 <>
+                  {signedIn && leadHelpItems?.length ? (
+                    <DockHelpMenu
+                      label={t.top.helpCenter}
+                      items={leadHelpItems}
+                      className={styles.dockHelp}
+                      compact={false}
+                    />
+                  ) : null}
                   <McpCliPopover />
+                  <button
+                    type="button"
+                    className={styles.pointsStoreBtn}
+                    onClick={() => navigate("/points")}
+                  >
+                    {locale.startsWith("zh") ? "积分超市" : "Points Store"}
+                  </button>
                 </>
               ) : null}
 
@@ -903,8 +1042,9 @@ export function AppShell() {
           </header>
 
           <main
-            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}${onPersonalCenter ? ` ${styles.contentPersonal}` : ""}`}
+            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}${onPersonalCenter ? ` ${styles.contentPersonal}` : ""}${onCanvasPage ? ` ${styles.contentCanvas}` : ""}`}
           >
+            <ScrollArea className={styles.contentScroll} viewportClassName={styles.contentViewport} fade={0}>
             {isHomeChrome ? (
               <DotWaveBackground
                 background="transparent"
@@ -924,22 +1064,30 @@ export function AppShell() {
                 containerClassName={styles.homeOrbs}
                 className={styles.homeOrbsContent}
               >
-                <div className={styles.page} data-page-column="">
-                  <Outlet />
+                <div className={styles.page} data-page-column="" data-loading={routeLoading || undefined}>
+                  {routeLoading ? <PageSkeleton /> : null}
+                  <div className={styles.pageBody} aria-hidden={routeLoading || undefined}>
+                    <Outlet />
+                  </div>
                 </div>
                 {!hideFooter && <SiteFooter home={isHomeChrome} />}
               </DotWaveBackground>
             ) : (
               <>
                 <div
-                  className={`${styles.page}${onVipPage ? ` ${styles.pageWide}` : ""}${onContestChrome ? ` ${styles.pageContest}` : ""}${onAcademyL1 ? ` ${styles.pageAcademy}` : ""}${onCoursePage ? ` ${styles.pageCourse}` : ""}${onPersonalCenter ? ` ${styles.pagePersonal}` : ""}`}
+                  className={`${styles.page}${onVipPage ? ` ${styles.pageWide}` : ""}${onContestChrome ? ` ${styles.pageContest}` : ""}${onAcademyL1 ? ` ${styles.pageAcademy}` : ""}${onCoursePage ? ` ${styles.pageCourse}` : ""}${onPersonalCenter ? ` ${styles.pagePersonal}` : ""}${onCanvasPage ? ` ${styles.pageCanvas}` : ""}`}
                   data-page-column=""
+                  data-loading={routeLoading || undefined}
                 >
-                  <Outlet />
+                  {routeLoading ? <PageSkeleton /> : null}
+                  <div className={styles.pageBody} aria-hidden={routeLoading || undefined}>
+                    <Outlet />
+                  </div>
                 </div>
                 {!hideFooter && <SiteFooter home={isHomeChrome} />}
               </>
             )}
+            </ScrollArea>
           </main>
         </div>
       </div>
@@ -1018,7 +1166,7 @@ export function AppShell() {
                 to="/academy"
                 onClick={() => setMoreOpen(false)}
               >
-                <UseAnimIcon name="documents-book-bookmark" size={16} aria-hidden="true" />
+                <UseAnimIcon name="documents-book-open" size={16} aria-hidden="true" />
                 <span>{t.top.handbook}</span>
               </Link>
             </Popover.Content>

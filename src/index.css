@@ -16,6 +16,26 @@
     font: inherit;
     color: inherit;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button,
+    a,
+    [role="button"],
+    [role="tab"] {
+      transition:
+        transform var(--duration-fast) var(--ease-standard),
+        opacity var(--duration-fast) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard),
+        border-color var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+    }
+
+    button:not(:disabled):active,
+    [role="button"]:not([aria-disabled="true"]):active {
+      transform: scale(0.97);
+    }
+  }
 }
 
 *,
@@ -107,8 +127,12 @@ svg {
    */
   [class*="pill" i],
   [class*="Pill"],
+  [class*="mentorCard"],
+  [class*="mentorPhoto"],
   [class*="rounded-full"],
   [class*="avatar" i],
+  [class*="dockHelp"],
+  [class*="dockBell"],
   [class*="plusGlass"],
   [class*="plusLiquid"],
   [class*="send"],
@@ -124,10 +148,18 @@ svg {
   [class*="pill" i]::after,
   [class*="Pill"]::before,
   [class*="Pill"]::after,
+  [class*="mentorCard"]::before,
+  [class*="mentorCard"]::after,
+  [class*="mentorPhoto"]::before,
+  [class*="mentorPhoto"]::after,
   [class*="avatar" i]::before,
   [class*="avatar" i]::after,
   [class*="rounded-full"]::before,
-  [class*="rounded-full"]::after {
+  [class*="rounded-full"]::after,
+  [class*="dockHelp"]::before,
+  [class*="dockHelp"]::after,
+  [class*="dockBell"]::before,
+  [class*="dockBell"]::after {
     corner-shape: round;
   }
 }

@@ -44,7 +44,7 @@
   left: 50%;
   width: min(1080px, calc(100vw - 32px));
   max-height: min(860px, calc(100dvh - 48px));
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   transform: translate(-50%, -50%);
 }
 
@@ -112,7 +112,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
   background: transparent;
   color: inherit;
@@ -386,7 +386,7 @@
   display: grid;
   gap: 1px;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--foreground) 6%, transparent);
 }
 
@@ -599,7 +599,7 @@
   gap: 8px;
   min-width: 220px;
   padding: 8px 12px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
   color: var(--text-muted);
 }
@@ -662,7 +662,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
@@ -715,7 +715,7 @@
   box-sizing: border-box;
   padding: 10px 12px;
   border: 0.5px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface);
   color: var(--foreground);
   font: inherit;
@@ -738,7 +738,7 @@
   margin: 0;
   padding: 10px 8px;
   border: 0.5px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -762,7 +762,7 @@
   display: grid;
   gap: 12px;
   padding: 16px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: linear-gradient(252deg, color-mix(in oklab, #a94eff 18%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
 }
 
@@ -772,7 +772,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--foreground) 6%, transparent);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: var(--text-sm);
@@ -789,7 +789,7 @@
 .qr {
   width: 180px;
   height: 180px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   display: grid;
   place-items: center;
   background:
@@ -804,7 +804,7 @@
   display: block;
   width: 180px;
   height: 180px;
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   object-fit: cover;
   background: #fff;
 }
@@ -866,5 +866,15 @@
 
   .billingInvoice {
     justify-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

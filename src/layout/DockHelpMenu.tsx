@@ -9,39 +9,73 @@ export interface DockHelpItem {
   onSelect: () => void;
 }
 
-/** 帮助中心 button docked next to the bell; opens the same entries as the account menu's 帮助中心 group. */
-export function DockHelpMenu({ label, items, className }: { label: string; items: DockHelpItem[]; className?: string }) {
+/** Help entries sit in the top bar itself so the old headset menu is no longer tucked away. */
+export function DockHelpMenu({
+  label,
+  items,
+  inlineItems,
+  className,
+  compact = true,
+}: {
+  label: string;
+  items: DockHelpItem[];
+  /** Buttons shown in the bar. Defaults to every item. */
+  inlineItems?: DockHelpItem[];
+  className?: string;
+  /** When false, only the inline buttons render. */
+  compact?: boolean;
+}) {
   const [open, setOpen] = useState(false);
+  const barItems = inlineItems ?? items;
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>
-        <button type="button" className={[styles.trigger, className].filter(Boolean).join(" ")} aria-label={label} title={label} data-state={open ? "open" : "closed"}>
-          <UseAnimIcon name="messaging-headset" size={18} aria-hidden="true" />
-        </button>
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content className={styles.panel} side="bottom" align="end" sideOffset={8} collisionPadding={12}>
-          <div role="menu" aria-label={label} className={styles.list}>
-            {items.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                className={styles.item}
-                onClick={() => {
-                  setOpen(false);
-                  item.onSelect();
-                }}
-              >
-                <span className={styles.icon} aria-hidden="true">
-                  {item.icon}
-                </span>
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+    <>
+      <div className={styles.inline} role="group" aria-label={label}>
+        {barItems.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            className={[styles.trigger, className].filter(Boolean).join(" ")}
+            aria-label={item.label}
+            title={item.label}
+            onClick={item.onSelect}
+          >
+            <span className={styles.icon} aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className={styles.label}>{item.label}</span>
+          </button>
+        ))}
+      </div>
+      {compact ? <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Trigger asChild>
+          <button type="button" className={[styles.trigger, styles.compact, className].filter(Boolean).join(" ")} aria-label={label} title={label} data-state={open ? "open" : "closed"}>
+            <UseAnimIcon name="messaging-headset" size={18} aria-hidden="true" />
+          </button>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content className={styles.panel} side="bottom" align="end" sideOffset={8} collisionPadding={12}>
+            <div role="menu" aria-label={label} className={styles.list}>
+              {items.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  className={styles.item}
+                  onClick={() => {
+                    setOpen(false);
+                    item.onSelect();
+                  }}
+                >
+                  <span className={styles.icon} aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root> : null}
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { PROJECTS, TEAM, type CreditMode, type Project, type TeamRole } from "./teamData";
+import { PROJECTS, TEAM, projectCoverId, type CreditMode, type Project, type TeamRole } from "./teamData";
 
 /**
  * Operations the team admin performs in the prototype: quota settings, new projects
@@ -161,6 +161,7 @@ export function createTeamProject(input: { name: string; mode: CreditMode; quota
     manager: TEAM.name.replace(/团队$/, ""),
     createdAt: today(),
     enabled: true,
+    cover: projectCoverId(input.name.trim()),
   };
   commit({ ...state, created: [...state.created, project] });
   return project;

@@ -455,6 +455,7 @@ export function HomePage() {
                         {copy.badge ? <span className={styles.actBadge}>{copy.badge}</span> : null}
                         <span>{copy.title}</span>
                       </strong>
+                      {copy.sub ? <span className={styles.actMeta}>{copy.sub}</span> : null}
                     </span>
                   </Link>
                 </li>

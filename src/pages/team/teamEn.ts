@@ -40,6 +40,7 @@ export const TEAM_EN: Record<string, string> = {
   仅展示申请加入: "Only showing requests to join",
   "个所管项目的请求，通过后成员加入对应项目。": "of your projects. Approved members join the matching project.",
   "{0} 条待审核": "{0} pending",
+  "{0} 条": "{0}",
   暂无加入申请: "No join requests",
   "邀请伙伴，一起创作。分享邀请链接后，成员提交的申请将在此审核。":
     "Invite partners to create together. Requests submitted through your invite link are reviewed here.",
@@ -196,6 +197,10 @@ export const TEAM_EN: Record<string, string> = {
   管理员: "Admin",
   未分配项目: "No projects assigned",
   去项目里管理角色和额度: "Manage roles and quota in the project",
+  查看项目文件: "View project files",
+  这个项目还没有文件: "This project has no files yet",
+  关闭: "Close",
+  打开项目: "Open project",
   "{0} 参与 {1} 个项目": "{0} is in {1} projects",
   "参与 {0} 个项目": "In {0} projects",
   "本月 {0}": "{0} this month",
@@ -482,4 +487,6 @@ export const TEAM_EN: Record<string, string> = {
   "90 天": "90 days",
   "团队共享积分池｜团队剩余 {0}": "Shared team pool | {0} left",
   "独立额度 · 项目总额度 {0}｜项目剩余 {1}": "Dedicated quota · {0} total | {1} left",
+  "团队积分池｜团队剩余 {0}": "Team pool | {0} left",
+  "项目总额度 {0}｜项目剩余 {1}": "{0} total | {1} left",
 };

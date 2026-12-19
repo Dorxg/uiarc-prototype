@@ -31,7 +31,8 @@ const LIKED = RECENT_FEED.slice(1, 3).map((item, index) => ({
   kind: LIKED_KINDS[index],
 }));
 
-const COVER = RECENT_FEED[0]?.poster;
+/** Wide cinematic still. The feed's first poster is a centered mark and crops into a blob. */
+const COVER = `${import.meta.env.BASE_URL}assets/academy/hero-poster.jpg`;
 
 export function PersonalCenterPage() {
   const { t, locale } = useLocale();

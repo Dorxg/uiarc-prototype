@@ -94,7 +94,7 @@
   bottom: -4px;
   width: 20px;
   height: 20px;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   object-fit: cover;
   pointer-events: none;
 }
@@ -226,7 +226,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -299,7 +299,7 @@
   padding: 0 10px 0 12px;
   gap: 10px;
   border-color: var(--border-subtle);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-muted);
   color: var(--foreground);
 }
@@ -479,7 +479,7 @@
   top: 0;
   right: 6px;
   left: 6px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-muted);
   opacity: 0;
   pointer-events: none;
@@ -499,7 +499,7 @@
   margin: 0;
   padding: 0 10px;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -705,7 +705,7 @@
   margin: 0;
   padding: 10px;
   border: 1px solid transparent;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -882,7 +882,7 @@
   min-height: 48px;
   gap: 12px;
   padding: 0 12px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
 }
 
 .sheet .icon {
@@ -929,7 +929,7 @@
 .sheet .createTeamBtn {
   min-height: 52px;
   padding: 12px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -943,7 +943,7 @@
   bottom: -5px;
   width: 22px;
   height: 22px;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   filter: drop-shadow(0 2px 6px color-mix(in oklab, black 35%, transparent));
 }
 

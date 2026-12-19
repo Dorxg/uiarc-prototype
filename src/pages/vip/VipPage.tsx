@@ -34,99 +34,278 @@ const TABS: { value: PlanTab; labelKey: "individual" | "team" }[] = [
   { value: "team", labelKey: "team" },
 ];
 
-const SHARED_FEATURES_BASE = [
-  "Access to all models",
-  "1000+ skills library",
-  "Brand guidebooks",
-  "Commercial use",
-  "Top up credits anytime",
-];
+type PersonalSeed = {
+  id: string;
+  name: string;
+  subtitle: string;
+  price: number;
+  original?: number;
+  unit: string;
+  renew: string;
+  base: number;
+  bonus: number;
+  total: number;
+  percent: number;
+  unitPrice: string;
+  capacity: string;
+  storage: string;
+  tasks: number;
+  projects: number;
+  speed: string;
+  popular?: boolean;
+};
 
-const INDIVIDUAL: PlanCard[] = [
-  {
-    id: "basic",
-    name: "Basic",
-    price: "$9",
-    original: "$12",
-    unit: "/mo",
-    billing: "Billed for 12 months",
-    credits: "1,200 credits/month",
+function formatYuan(value: number) {
+  return `¥${value.toLocaleString("en-US")}`;
+}
+
+function formatPoints(value: number) {
+  return value.toLocaleString("en-US");
+}
+
+function personalPlan(seed: PersonalSeed): PlanCard {
+  const original = seed.original && seed.original !== seed.price ? formatYuan(seed.original) : undefined;
+  return {
+    id: seed.id,
+    name: seed.name,
+    price: formatYuan(seed.price),
+    original,
+    unit: seed.unit,
+    billing: `${seed.subtitle} · ${seed.renew}`,
+    credits: `每月积分 ${formatPoints(seed.base)} · 每月加赠 +${formatPoints(seed.bonus)}`,
     creditsMode: "fixed",
-    cta: "Upgrade",
-    save: "Save $36/year",
-    rates: [
-      { icon: "bytedance", label: "Seedance 2.5", value: "$0.078/s" },
-      { icon: "bytedance", label: "Seedance 2.0", value: "$0.054/s" },
-      { icon: "nanobanana", label: "Nano Banana 2", value: "$0.037/img" },
-      { icon: "openai", label: "GPT Image 2.5", value: "$0.007/img" },
-    ],
-    features: [...SHARED_FEATURES_BASE, "Up to 10 concurrent generations"],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "$17",
-    original: "$29",
-    unit: "/mo",
-    billing: "Billed for 12 months",
-    credits: "3,500 credits/month",
-    creditsMode: "select",
-    cta: "Upgrade",
-    save: "Save $144/year",
-    rates: [
-      { icon: "bytedance", label: "Seedance 2.5", value: "$0.051/s" },
-      { icon: "bytedance", label: "Seedance 2.0", value: "$0.035/s" },
-      { icon: "nanobanana", label: "Nano Banana 2", value: "$0.024/img" },
-      { icon: "openai", label: "GPT Image 2.5", value: "$0.005/img" },
-    ],
-    features: [...SHARED_FEATURES_BASE, "Up to 15 concurrent generations"],
-  },
-  {
-    id: "creator",
-    name: "Creator",
-    price: "$63",
-    original: "$125",
-    unit: "/mo",
-    billing: "Billed for 12 months",
-    credits: "17,000 credits/month",
-    creditsMode: "select",
-    cta: "Upgrade",
-    save: "Save $744/year",
-    popular: true,
-    rates: [
-      { icon: "bytedance", label: "Seedance 2.5", value: "$0.039/s" },
-      { icon: "bytedance", label: "Seedance 2.0", value: "$0.027/s" },
-      { icon: "nanobanana", label: "Nano Banana 2", value: "$0.019/img" },
-      { icon: "openai", label: "GPT Image 2.5", value: "$0.004/img" },
-    ],
+    cta: `订阅${seed.name}`,
+    save: `已含加赠 ${seed.percent}% 积分`,
+    popular: seed.popular,
     features: [
-      ...SHARED_FEATURES_BASE,
-      "Early access to advanced features",
-      "Up to 20 concurrent generations",
+      "官方资产限时不限",
+      "模型使用限时不限",
+      `每月赠送 ${formatPoints(seed.total)} 积分`,
+      "关注公众号每日登录赠送积分",
+      `${seed.storage} 云存储空间`,
+      `支持 ${seed.tasks} 个任务同时生成`,
+      `可创建 ${seed.projects} 个独立创作项目`,
+      seed.speed,
+      "去水印",
+      "个体户商用授权",
+      `1积分 ≈ ¥${seed.unitPrice}`,
+      seed.capacity,
     ],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: "Let's talk",
-    talk: true,
-    billing: "Tailored to how you work",
-    credits: "Custom credits/month",
-    creditsMode: "input",
-    cta: "Contact sales",
-    features: [
-      "Access to all models",
-      "1000+ skills library",
-      "Brand guidebooks",
-      "Commercial use",
-      "Early access to advanced features",
-      "Custom credits & pricing",
-      "Security & compliance",
-      "Custom features & integrations",
-      "Priority support",
-    ],
-  },
-];
+  };
+}
+
+const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
+  month: [
+    {
+      id: "month-trial",
+      name: "月度体验版",
+      subtitle: "轻量体验",
+      price: 69,
+      unit: "/月",
+      renew: "每30天续费",
+      base: 690,
+      bonus: 34,
+      total: 724,
+      percent: 5,
+      unitPrice: "0.0953",
+      capacity: "最多生成约 724 张图片 · 144秒视频",
+      storage: "60 GB",
+      tasks: 8,
+      projects: 10,
+      speed: "基础级加速生成通道",
+    },
+    {
+      id: "month-standard",
+      name: "月度标准版",
+      subtitle: "独立创作",
+      price: 249,
+      unit: "/月",
+      renew: "每30天续费",
+      base: 2490,
+      bonus: 249,
+      total: 2739,
+      percent: 10,
+      unitPrice: "0.0909",
+      capacity: "最多生成约 2,739 张图片 · 558秒视频",
+      storage: "100 GB",
+      tasks: 12,
+      projects: 20,
+      speed: "标准级加速生成通道",
+    },
+    {
+      id: "month-advanced",
+      name: "月度进阶版",
+      subtitle: "稳定更新",
+      price: 599,
+      unit: "/月",
+      renew: "每30天续费",
+      base: 5990,
+      bonus: 810,
+      total: 6800,
+      percent: 14,
+      unitPrice: "0.0881",
+      capacity: "最多生成约 6,800 张图片 · 1,360秒视频",
+      storage: "300 GB",
+      tasks: 20,
+      projects: 30,
+      speed: "高级加速生成通道",
+      popular: true,
+    },
+    {
+      id: "month-premium",
+      name: "月度高级版",
+      subtitle: "高频交付",
+      price: 999,
+      unit: "/月",
+      renew: "每30天续费",
+      base: 9990,
+      bonus: 1710,
+      total: 11700,
+      percent: 17,
+      unitPrice: "0.0854",
+      capacity: "最多生成约 11,700 张图片 · 2,340秒视频",
+      storage: "600 GB",
+      tasks: 30,
+      projects: 50,
+      speed: "旗舰级加速生成通道",
+    },
+    {
+      id: "month-pro",
+      name: "月度专业版",
+      subtitle: "专业生产",
+      price: 2980,
+      unit: "/月",
+      renew: "每30天续费",
+      base: 29800,
+      bonus: 6200,
+      total: 36000,
+      percent: 21,
+      unitPrice: "0.0828",
+      capacity: "最多生成约 36,000 张图片 · 7,200秒视频",
+      storage: "900 GB",
+      tasks: 60,
+      projects: 80,
+      speed: "旗舰级加速生成通道",
+    },
+  ].map(personalPlan),
+  quarter: [
+    {
+      id: "quarter-standard",
+      name: "季度标准版",
+      subtitle: "独立创作",
+      price: 699,
+      original: 747,
+      unit: "/季",
+      renew: "每90天续费",
+      base: 2490,
+      bonus: 373,
+      total: 2863,
+      percent: 15,
+      unitPrice: "0.0814",
+      capacity: "最多生成约 2,863 张图片 · 567秒视频",
+      storage: "100 GB",
+      tasks: 12,
+      projects: 20,
+      speed: "标准级加速生成通道",
+    },
+    {
+      id: "quarter-advanced",
+      name: "季度进阶版",
+      subtitle: "稳定更新",
+      price: 1699,
+      original: 1797,
+      unit: "/季",
+      renew: "每90天续费",
+      base: 5990,
+      bonus: 898,
+      total: 6888,
+      percent: 15,
+      unitPrice: "0.0822",
+      capacity: "最多生成约 6,888 张图片 · 1,377秒视频",
+      storage: "300 GB",
+      tasks: 20,
+      projects: 30,
+      speed: "高级加速生成通道",
+      popular: true,
+    },
+    {
+      id: "quarter-premium",
+      name: "季度高级版",
+      subtitle: "高频交付",
+      price: 2800,
+      original: 2997,
+      unit: "/季",
+      renew: "每90天续费",
+      base: 9990,
+      bonus: 1498,
+      total: 11488,
+      percent: 15,
+      unitPrice: "0.0812",
+      capacity: "最多生成约 11,488 张图片 · 2,297秒视频",
+      storage: "600 GB",
+      tasks: 30,
+      projects: 50,
+      speed: "旗舰级加速生成通道",
+    },
+  ].map(personalPlan),
+  year: [
+    {
+      id: "year-standard",
+      name: "年度标准版",
+      subtitle: "独立创作",
+      price: 2988,
+      unit: "/年",
+      renew: "每365天续费",
+      base: 2490,
+      bonus: 934,
+      total: 3424,
+      percent: 38,
+      unitPrice: "0.0727",
+      capacity: "最多生成约 3,424 张图片 · 684秒视频",
+      storage: "100 GB",
+      tasks: 12,
+      projects: 20,
+      speed: "标准级加速生成通道",
+    },
+    {
+      id: "year-advanced",
+      name: "年度进阶版",
+      subtitle: "稳定更新",
+      price: 7188,
+      unit: "/年",
+      renew: "每365天续费",
+      base: 5990,
+      bonus: 2246,
+      total: 8236,
+      percent: 37,
+      unitPrice: "0.0727",
+      capacity: "最多生成约 8,236 张图片 · 1,647秒视频",
+      storage: "300 GB",
+      tasks: 20,
+      projects: 30,
+      speed: "高级加速生成通道",
+      popular: true,
+    },
+    {
+      id: "year-premium",
+      name: "年度高级版",
+      subtitle: "高频交付",
+      price: 11988,
+      unit: "/年",
+      renew: "每365天续费",
+      base: 9990,
+      bonus: 3529,
+      total: 13519,
+      percent: 35,
+      unitPrice: "0.0739",
+      capacity: "最多生成约 13,519 张图片 · 2,703秒视频",
+      storage: "600 GB",
+      tasks: 30,
+      projects: 50,
+      speed: "旗舰级加速生成通道",
+    },
+  ].map(personalPlan),
+};
 
 const TEAM: PlanCard[] = [
   {
@@ -207,10 +386,12 @@ const TEAM: PlanCard[] = [
   },
 ];
 
-function plansFor(tab: PlanTab): PlanCard[] {
-  const list = tab === "team" ? TEAM : INDIVIDUAL;
-  /* 最受欢迎档位置顶展示。 */
-  return [...list].sort((a, b) => Number(Boolean(b.popular)) - Number(Boolean(a.popular)));
+function plansFor(tab: PlanTab, cycle: BillingCycle): PlanCard[] {
+  if (tab === "team") {
+    /* 团队档仍把最受欢迎档位置顶。 */
+    return [...TEAM].sort((a, b) => Number(Boolean(b.popular)) - Number(Boolean(a.popular)));
+  }
+  return INDIVIDUAL[cycle];
 }
 
 const PAGE_COPY = {
@@ -312,7 +493,7 @@ const FAQ_ITEMS = {
     {
       question: "大概多少钱？",
       answer:
-        "个人档从 Basic 起按月计费，年付最高省约 50%；也可只充值积分。团队按席位，企业可定制。页面价格为示意，以结算账单为准。",
+        "个人连续包年从年度标准版 ¥2,988 起，积分按月下发；也可只充值积分。团队按年付套餐，企业可定制。页面价格为示意，以结算账单为准。",
     },
   ],
   en: [
@@ -344,7 +525,7 @@ const FAQ_ITEMS = {
     {
       question: "What does it cost?",
       answer:
-        "Individual plans start at Basic with monthly billing and up to about 50% off yearly; you can also buy credits only. Teams are per seat; enterprise is custom. Prices on this page are illustrative—final invoices win.",
+        "Personal yearly plans start at 年度标准版 for ¥2,988, with credits issued monthly. You can also buy credits only. Team plans are yearly; enterprise is custom. Prices on this page are illustrative—final invoices win.",
     },
   ],
 } as const;
@@ -386,13 +567,14 @@ export function VipPage() {
   const [tab, setTab] = useState<PlanTab>("individual");
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("year");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const plans = useMemo(() => plansFor(tab), [tab]);
+  const plans = useMemo(() => plansFor(tab, billingCycle), [tab, billingCycle]);
 
   const cycleLabel = (cycle: BillingCycle) =>
     cycle === "month" ? copy.cycleMonth : cycle === "quarter" ? copy.cycleQuarter : copy.cycleYear;
 
   const billingNote = (plan: PlanCard) => {
     if (plan.talk) return plan.billing;
+    if (tab === "individual" && plan.billing) return plan.billing;
     if (tab === "team") {
       if (billingCycle === "month") return zh ? "按月计费 · 10 席位" : "Billed monthly · 10 seats";
       if (billingCycle === "quarter") return zh ? "按季计费 · 10 席位" : "Billed quarterly · 10 seats";

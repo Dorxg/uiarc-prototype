@@ -4,6 +4,7 @@ import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import {
   applicationTone,
   APPLICATIONS_SEED,
@@ -24,24 +25,25 @@ const STATUS_FILTERS: { value: "" | ApplicationStatus; label: string }[] = [
 type Props = {
   applications: Application[];
   onChange: (next: Application[]) => void;
+  query: string;
   managedProjectCount?: number;
 };
 
 export function TeamApplications({
   applications,
   onChange,
+  query,
   managedProjectCount = PROJECTS.length,
 }: Props) {
   const tr = useTr();
-  const [status, setStatus] = useState<"" | ApplicationStatus>("待审核");
-  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<"all" | ApplicationStatus>("待审核");
 
   const pendingCount = applications.filter((item) => item.status === "待审核").length;
 
   const rows = useMemo(() => {
     const keyword = query.trim();
     return applications.filter((item) => {
-      if (status && item.status !== status) return false;
+      if (status !== "all" && item.status !== status) return false;
       if (
         keyword &&
         !item.name.includes(keyword) &&
@@ -62,35 +64,26 @@ export function TeamApplications({
     <section className={styles.listPanel} aria-label={tr("加入申请")}>
       <div className={styles.toolBar}>
         <div className={styles.filters}>
-          <div className={styles.statusTabs} role="tablist" aria-label={tr("申请状态")}>
-            {STATUS_FILTERS.map((item) => {
+          <SegmentedControl
+            className={styles.gooeyTabs}
+            label={tr("申请状态")}
+            value={status}
+            onValueChange={(value) => setStatus(value as "all" | ApplicationStatus)}
+            options={STATUS_FILTERS.map((item) => {
               const count =
                 item.value === ""
                   ? applications.length
                   : applications.filter((row) => row.status === item.value).length;
-              const active = status === item.value;
-              return (
-                <button
-                  key={item.value || "all"}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={active ? styles.statusTabActive : styles.statusTab}
-                  onClick={() => setStatus(item.value)}
-                >
-                  {tr(item.label)}
-                  <em>{count}</em>
-                </button>
-              );
+              return {
+                value: item.value || "all",
+                label: tr(item.label),
+                accessory: (
+                  <span className={styles.tabBadge} aria-label={tr("{0} 条", count)}>
+                    {count}
+                  </span>
+                ),
+              };
             })}
-          </div>
-          <input
-            className={styles.search}
-            type="search"
-            placeholder={tr("搜索申请人 / 项目")}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label={tr("搜索申请人或项目")}
           />
         </div>
         <div className={styles.toolMetaRow}>

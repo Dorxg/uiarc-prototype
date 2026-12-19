@@ -36,7 +36,7 @@ export type HomeMessages = {
   };
   tool: Record<string, string>;
   modelKind: Record<string, string>;
-  activity: Record<string, { title: string; tag: string; badge?: string }>;
+  activity: Record<string, { title: string; tag: string; badge?: string; sub?: string }>;
   feedPrimary: Record<string, string>;
   filter: Record<string, string>;
   chip: Record<string, string>;
@@ -182,16 +182,16 @@ export const HOME_ZH: HomeMessages = {
     "图片编辑": "图片编辑",
   },
   activity: {
-    modelSeedance: { title: "Seedance 2.0 上线", tag: "新模型", badge: "新品" },
-    modelKling: { title: "Kling 2.5 Turbo", tag: "新模型", badge: "新品" },
-    featureStoryboard: { title: "分镜批量出图", tag: "新功能", badge: "新功能" },
-    freeFirst: { title: "首次生成免费", tag: "新人专享" },
-    modelHappyWan: { title: "HappyWan 专属模型", tag: "新模型", badge: "新品" },
-    featureHandover: { title: "文件可移交成员", tag: "新功能", badge: "新功能" },
-    creatorSupport: { title: "创作者扶持计划", tag: "招募中", badge: "热招" },
-    double11: { title: "双 11 季度会员 7.3 折", tag: "限时", badge: "特惠" },
-    contest: { title: "官方赛事", tag: "进行中" },
-    trialVip: { title: "16.8 元体验 7 天会员", tag: "限时" },
+    modelSeedance: { title: "Seedance 2.0 上线", tag: "新模型", badge: "新品", sub: "画质更稳，口型与运镜一起升级" },
+    modelKling: { title: "Kling 2.5 Turbo", tag: "新模型", badge: "新品", sub: "更快出片，适合短视频节奏" },
+    featureStoryboard: { title: "分镜批量出图", tag: "新功能", badge: "新功能", sub: "一键铺开整场戏的镜头草图" },
+    freeFirst: { title: "首次生成免费", tag: "新人专享", sub: "新账号第一次成片不扣积分" },
+    modelHappyWan: { title: "HappyWan 专属模型", tag: "新模型", badge: "新品", sub: "赛事联动模型，入围即送积分" },
+    featureHandover: { title: "文件可移交成员", tag: "新功能", badge: "新功能", sub: "项目文件一键转给团队同事" },
+    creatorSupport: { title: "创作者扶持计划", tag: "招募中", badge: "热招", sub: "流量与积分双扶持，长期开放" },
+    double11: { title: "双 11 季度会员 7.3 折", tag: "限时", badge: "特惠", sub: "季度会员限时折扣，随时可开" },
+    contest: { title: "官方赛事", tag: "进行中", sub: "入驻即赛，跑通创作闭环" },
+    trialVip: { title: "16.8 元体验 7 天会员", tag: "限时", sub: "低门槛试会员权益与并发" },
   },
   feedPrimary: {
     film: "爆款AI剧",
@@ -400,16 +400,16 @@ export const HOME_EN: HomeMessages = {
     "图片编辑": "Image edit",
   },
   activity: {
-    modelSeedance: { title: "Seedance 2.0 live", tag: "New model", badge: "New" },
-    modelKling: { title: "Kling 2.5 Turbo", tag: "New model", badge: "New" },
-    featureStoryboard: { title: "Batch storyboards", tag: "New feature", badge: "Feature" },
-    freeFirst: { title: "First generation free", tag: "New creators" },
-    modelHappyWan: { title: "HappyWan exclusive", tag: "New model", badge: "New" },
-    featureHandover: { title: "Hand over files", tag: "New feature", badge: "Feature" },
-    creatorSupport: { title: "Creator support program", tag: "Hiring", badge: "Hot" },
-    double11: { title: "Q membership 27% off", tag: "Limited", badge: "Deal" },
-    contest: { title: "Official contest", tag: "Live" },
-    trialVip: { title: "$2.30 for 7-day VIP", tag: "Limited" },
+    modelSeedance: { title: "Seedance 2.0 live", tag: "New model", badge: "New", sub: "Steadier frames, better lip sync and camera moves" },
+    modelKling: { title: "Kling 2.5 Turbo", tag: "New model", badge: "New", sub: "Faster renders for short-form pacing" },
+    featureStoryboard: { title: "Batch storyboards", tag: "New feature", badge: "Feature", sub: "Sketch a whole scene’s shots in one pass" },
+    freeFirst: { title: "First generation free", tag: "New creators", sub: "Your first finished piece costs no credits" },
+    modelHappyWan: { title: "HappyWan exclusive", tag: "New model", badge: "New", sub: "Contest model with bonus credits for finalists" },
+    featureHandover: { title: "Hand over files", tag: "New feature", badge: "Feature", sub: "Pass project files to teammates in one tap" },
+    creatorSupport: { title: "Creator support program", tag: "Hiring", badge: "Hot", sub: "Reach and credit boosts, open year-round" },
+    double11: { title: "Q membership 27% off", tag: "Limited", badge: "Deal", sub: "Limited-time quarterly membership discount" },
+    contest: { title: "Official contest", tag: "Live", sub: "Join on day one and close the creative loop" },
+    trialVip: { title: "$2.30 for 7-day VIP", tag: "Limited", sub: "Low-cost trial of member perks and concurrency" },
   },
   feedPrimary: {
     film: "Hit dramas",

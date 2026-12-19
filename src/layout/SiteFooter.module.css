@@ -15,22 +15,25 @@
 
 .bar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
   box-sizing: border-box;
   width: 100%;
+  max-width: none;
+  margin-inline: 0;
   min-height: 64px;
-  padding: 20px clamp(16px, 3vw, 32px);
+  padding: 20px var(--content-pad, clamp(16px, 4vw, 32px));
 }
 
 .brandMeta {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
+  text-align: left;
 }
 
 .brand {
@@ -45,7 +48,7 @@
 .brand:focus-visible {
   outline: 2px solid var(--border-strong);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
 }
 
 .brandMark {
@@ -81,6 +84,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-start;
   gap: 0;
   min-width: 0;
 }
@@ -120,8 +124,9 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: flex-end;
   gap: 2px;
-  margin-top: -6px;
+  margin-top: 0;
 }
 
 .lang {
@@ -155,17 +160,19 @@
 @media (max-width: 720px) {
   .bar {
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: center;
     gap: 12px;
     padding-block: 16px;
   }
 
   .brandMeta {
     flex: 1 1 100%;
+    align-items: center;
   }
 
   .social {
-    margin-left: auto;
+    margin-left: 0;
     margin-top: 0;
   }
 }

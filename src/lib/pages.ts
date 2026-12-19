@@ -94,7 +94,8 @@ export const PRIMARY_PAGES: PrimaryPage[] = [
     id: "team",
     path: "/team",
     label: "团队",
-    group: "我的",
+    // Keep under 项目资源 in the same 创作 block (no divider between them).
+    group: "创作",
     job: "管理积分、席位、项目与成员协作",
     primaryAction: "邀请成员",
   },

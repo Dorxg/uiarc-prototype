@@ -1,17 +1,51 @@
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .trigger {
-  display: grid;
+  display: inline-flex;
   flex: none;
-  width: 40px;
-  height: 40px;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: var(--touch, 44px);
+  padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 999px;
+  corner-shape: round;
   background: transparent;
   color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     color var(--duration-fast) var(--ease-standard),
     background var(--duration-fast) var(--ease-standard);
+}
+
+.compact {
+  display: none;
+  width: var(--touch, 44px);
+  padding: 0;
+}
+
+.label {
+  line-height: 1;
+}
+
+@media (max-width: 1100px) {
+  .inline {
+    display: none;
+  }
+
+  .compact {
+    display: grid;
+  }
 }
 
 .trigger:hover,
@@ -66,4 +100,14 @@
   width: 16px;
   place-items: center;
   color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

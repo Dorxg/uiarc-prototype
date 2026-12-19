@@ -107,7 +107,7 @@
   position: relative;
   margin-inline: auto;
   max-width: 56rem;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   border: 0;
   background: var(--fn-surface);
   color: var(--fn-ink);
@@ -171,7 +171,7 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   color: oklch(14.5% 0 0);
   font-size: 0.875rem;
   font-weight: 900;
@@ -320,7 +320,7 @@
   inset-inline: 0;
   top: 100%;
   margin-top: 0.5rem;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   border: 1px solid var(--fn-border);
   background: var(--fn-menu);
   color: var(--fn-ink);
@@ -340,7 +340,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   color: inherit;
   font-size: 0.95rem;
   font-weight: 500;
@@ -370,7 +370,7 @@
   gap: 0.25rem;
   margin-top: 0.25rem;
   padding: 0.75rem 1rem;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   color: oklch(14.5% 0 0);
   font-size: 0.95rem;
   font-weight: 600;

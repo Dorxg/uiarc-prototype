@@ -41,27 +41,43 @@ export const CREDIT_RECORDS: CreditRecord[] = [
 const COPY = {
   zh: {
     remaining: "剩余积分",
+    panelTitle: "积分消耗详情",
     modelCredits: "专属模型积分",
     recent: "最近消耗记录",
     projectQuotas: "我的项目额度",
     credits: "积分",
-    more: "查看消耗详情",
+    more: "查看全部记录",
     less: "收起",
     topUp: "更多套餐",
     buy: "充值",
     buyAria: "购买积分",
+    canUse: "还能用",
+    unlimited: "不限额",
+    usedOf: "已用",
+    myCap: "我的上限",
+    projectTotal: "项目共",
+    sharedTeam: "团队共享",
+    dedicated: "独立额度",
   },
   en: {
     remaining: "Credits left",
+    panelTitle: "Credit usage",
     modelCredits: "Model credits",
     recent: "Recent activity",
     projectQuotas: "My project quotas",
     credits: "credits",
-    more: "View usage details",
+    more: "View all activity",
     less: "Show less",
     topUp: "More plans",
     buy: "Buy",
     buyAria: "Buy credits",
+    canUse: "Available",
+    unlimited: "Unlimited",
+    usedOf: "Used",
+    myCap: "My cap",
+    projectTotal: "Project",
+    sharedTeam: "Team shared",
+    dedicated: "Dedicated",
   },
 };
 
@@ -70,14 +86,20 @@ export type ProjectQuota = {
   name: { zh: string; en: string };
   used: number;
   limit: number;
-  /** When true, remaining displays as ∞. */
+  /** Remaining credits in the project pool across all members. */
+  projectRemaining: number;
+  /** Total quota pool of the project across all members (personal limit never exceeds this). */
+  projectTotal: number;
+  /** Quota pool mode: dedicated project pool or shared team pool. */
+  poolType: "dedicated" | "shared";
+  /** When true, personal spend has no per-member cap (bounded by projectRemaining). */
   unlimited?: boolean;
 };
 
 export const PROJECT_QUOTAS: ProjectQuota[] = [
-  { id: "p1", name: { zh: "都市情感短剧", en: "Urban Romance Drama" }, used: 4200, limit: 8000 },
-  { id: "p2", name: { zh: "国风转绘实验", en: "Ink-wash Style Lab" }, used: 1850, limit: 5000 },
-  { id: "p3", name: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" }, used: 1000, limit: 4000, unlimited: true },
+  { id: "p1", name: { zh: "都市情感短剧", en: "Urban Romance Drama" }, used: 4200, limit: 8000, projectRemaining: 32000, projectTotal: 50000, poolType: "dedicated" },
+  { id: "p2", name: { zh: "国风转绘实验", en: "Ink-wash Style Lab" }, used: 1850, limit: 5000, projectRemaining: 18500, projectTotal: 30000, poolType: "dedicated" },
+  { id: "p3", name: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" }, used: 1000, limit: 80000, projectRemaining: 54000, projectTotal: 80000, poolType: "shared", unlimited: true },
 ];
 
 export const WALLET_BALANCE = "19,000";
@@ -167,9 +189,14 @@ export function WalletPoints({
           type="button"
           className={appStyles.walletPoints}
           aria-label={chipAria}
+          aria-haspopup="dialog"
+          aria-expanded={open}
           onPointerEnter={show}
           onFocus={show}
-          onClick={() => openDrawer("buy")}
+          onClick={() => {
+            window.clearTimeout(timer.current);
+            setOpen(true);
+          }}
         >
           <UseAnimIcon name="money-coins" size={16} aria-hidden="true" />
           <span className={appStyles.walletPointsValue}>{points}</span>
@@ -182,11 +209,11 @@ export function WalletPoints({
           align="start"
           sideOffset={10}
           collisionPadding={12}
-          aria-label={copy.remaining}
+          aria-label={copy.panelTitle}
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
-          onInteractOutside={(event) => event.preventDefault()}
-          onEscapeKeyDown={(event) => event.preventDefault()}
+          onPointerEnter={show}
+          onPointerLeave={close}
         >
           <div className={styles.balanceRow}>
             <div className={styles.balance}>
@@ -239,21 +266,45 @@ export function WalletPoints({
           ) : null}
 
           <h3 className={styles.heading}>{copy.projectQuotas}</h3>
-          <ul className={styles.quotas}>
+          <p className={styles.quotaHint}>
+            {lang === "zh"
+              ? "额度是项目给你的消费上限；积分才是账户里能花的余额。"
+              : "Quota is your project spend cap; credits are the balance you can spend."}
+          </p>
+          <ul className={styles.quotas} data-scrollable={PROJECT_QUOTAS.length > 2 || undefined}>
             {PROJECT_QUOTAS.map((project) => {
-              const pct = Math.min(100, Math.round((project.used / project.limit) * 100));
-              const remaining = project.unlimited ? "∞" : format.format(project.limit - project.used);
+              const effectiveLimit = Math.min(project.limit, project.projectTotal);
+              const personalLeft = Math.min(Math.max(0, effectiveLimit - project.used), project.projectRemaining);
+              const pct = project.unlimited
+                ? Math.min(100, Math.round(((project.projectTotal - project.projectRemaining) / project.projectTotal) * 100))
+                : Math.min(100, Math.round((project.used / effectiveLimit) * 100));
+              const poolLabel = project.poolType === "dedicated" ? copy.dedicated : copy.sharedTeam;
               return (
                 <li key={project.id} className={styles.quotaRow}>
                   <div className={styles.quotaHead}>
-                    <span className={styles.quotaName}>{project.name[lang]}</span>
-                    <span className={styles.quotaNums}>
-                      <strong>{remaining}</strong>
-                      <span> / {format.format(project.limit)}</span>
+                    <span className={styles.quotaTitleWrap}>
+                      <span className={styles.quotaName}>{project.name[lang]}</span>
+                      <span className={styles.quotaType}>{poolLabel}</span>
                     </span>
+                  </div>
+                  <div className={styles.quotaHero}>
+                    <span className={styles.quotaHeroLabel}>{copy.canUse}</span>
+                    <strong className={styles.quotaHeroValue}>
+                      {project.unlimited ? copy.unlimited : format.format(personalLeft)}
+                    </strong>
                   </div>
                   <div className={styles.quotaTrack} aria-hidden="true">
                     <span className={styles.quotaFill} style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className={styles.quotaSub}>
+                    <span>
+                      {project.unlimited
+                        ? copy.unlimited
+                        : `${copy.usedOf} ${format.format(project.used)} / ${copy.myCap} ${format.format(effectiveLimit)}`}
+                    </span>
+                    <span>
+                      {copy.projectTotal} {format.format(project.projectTotal)}
+                    </span>
                   </div>
                 </li>
               );

@@ -7,7 +7,8 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --page-gutter: 32px;
-  --touch: 36px; /* Top-bar control size */
+  /* HIG minimum hit region 44×44 pt — inherit from foundation; do not shrink below 44. */
+  --touch: 44px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -35,6 +36,7 @@
 }
 
 .main {
+  --topbar-space: 72px;
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -121,8 +123,8 @@
   background: transparent;
 }
 
-/* Over the hero video the glass switches to white tints so it reads on dark imagery. */
-.topbarOverlay.topbarGlass {
+/* Over the hero video in dark mode, switch to translucent white tints; light mode keeps the frosted surface + dark ink so controls stay readable over both hero and scrolled light content. */
+:global(:root[data-theme="dark"]) .topbarOverlay.topbarGlass {
   --glass-fill: linear-gradient(
     145deg,
     color-mix(in oklab, white 18%, transparent),
@@ -145,6 +147,7 @@
 
 .topbarGlass .homeLink,
 .topbarGlass .wallet,
+.topbarGlass .dockHelp,
 .topbarGlass .accountDock .dockHelp,
 .topbarGlass .accountDock .dockBell,
 .topbarGlass .accountDock .dockBell:hover,
@@ -156,7 +159,19 @@
   backdrop-filter: blur(10px) saturate(1.3);
   box-shadow: var(--glass-shadow);
   color: var(--glass-ink);
-  corner-shape: round;
+}
+
+.topbarGlass .featureSearch button:first-child {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--glass-ink);
+}
+
+.featureSearch {
+  flex: none;
 }
 
 .topbarGlass .wallet {
@@ -164,6 +179,7 @@
 }
 
 .topbarGlass .homeLink:hover,
+.topbarGlass .dockHelp:hover,
 .topbarGlass .accountDock .dockHelp:hover,
 .topbarGlass .accountDock .dockBell:hover,
 .topbarGlass .accountDock .dockTrigger:hover,
@@ -173,11 +189,103 @@
   color: var(--glass-ink-strong);
 }
 
-/* Avatar sits concentric inside the glass pill (outer radius - inset). */
+/* Avatar sits concentric inside the control (outer radius - inset). */
 .topbarGlass .accountDock .dockTrigger {
-  min-height: 40px;
+  min-height: var(--touch);
+  height: var(--touch);
   padding: 3px 14px 3px 3px;
   gap: 10px;
+}
+
+/* Top actions read as ink on the page: no fill, border, or glass plate. */
+.topbarGlass .topActions .homeLink,
+.topbarGlass .topActions .homeLink:hover,
+.topbarGlass .topActions .dockHelp,
+.topbarGlass .topActions .dockHelp:hover,
+.topbarGlass .topActions .accountDock .dockHelp,
+.topbarGlass .topActions .accountDock .dockHelp:hover,
+.topbarGlass .topActions .accountDock .dockBell,
+.topbarGlass .topActions .accountDock .dockBell:hover,
+.topbarGlass .topActions .accountDock .dockBell:active,
+.topbarGlass .topActions .accountDock .dockTrigger,
+.topbarGlass .topActions .accountDock .dockTrigger:hover,
+.topbarGlass .topActions .accountDock .dockTrigger:active,
+.topbarGlass .topActions .accountDock .dockTrigger[data-state="open"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.topbarGlass .topActions .homeLink,
+.topbarGlass .topActions .dockHelp,
+.topbarGlass .topActions .accountDock .dockHelp,
+.topbarGlass .topActions .accountDock .dockBell,
+.topbarGlass .topActions .accountDock .dockTrigger,
+.topbarGlass .topActions .walletPoints {
+  color: var(--glass-ink);
+}
+
+.topbarGlass .topActions .homeLink:hover,
+.topbarGlass .topActions .dockHelp:hover,
+.topbarGlass .topActions .accountDock .dockHelp:hover,
+.topbarGlass .topActions .accountDock .dockBell:hover,
+.topbarGlass .topActions .accountDock .dockTrigger:hover,
+.topbarGlass .topActions .accountDock .dockTrigger[data-state="open"],
+.topbarGlass .topActions .walletPoints:hover {
+  color: var(--glass-ink-strong);
+}
+
+/* 积分超市 and the wallet keep a glass plate. */
+.topbarGlass .topActions .pointsStoreBtn,
+.topbarGlass .topActions .wallet {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: var(--glass-shadow);
+}
+
+.topbarGlass .topActions .pointsStoreBtn {
+  color: var(--glass-ink);
+}
+
+.topbarGlass .topActions .pointsStoreBtn:hover {
+  border-color: var(--glass-border-hover);
+  background: var(--glass-fill-hover);
+  color: var(--glass-ink-strong);
+}
+
+.topbarGlass .topActions .walletVip {
+  color: oklch(24% 0.05 75);
+  background: linear-gradient(180deg, oklch(88% 0.13 88), oklch(78% 0.14 80));
+  box-shadow:
+    inset 0 1px 0 oklch(96% 0.06 90 / 0.7),
+    0 2px 10px oklch(70% 0.14 80 / 0.35);
+}
+
+.pointsStoreBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--touch);
+  min-height: var(--touch);
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  corner-shape: round;
+}
+
+.pointsStoreBtn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
 }
 
 /* Home topbar: avatar matches the 36px chrome size. */
@@ -214,6 +322,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: var(--touch);
   min-height: var(--touch);
   margin: 0;
   padding: 0 12px;
@@ -285,7 +394,7 @@
   align-items: center;
   min-width: 0;
   padding: 0;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
 }
 
 .mobileBrand img {
@@ -342,7 +451,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  max-width: min(280px, 42vw);
+  max-width: min(760px, 72vw);
 }
 
 .dockUser {
@@ -479,7 +588,7 @@
   min-width: 200px;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-raised, var(--surface));
   box-shadow: 0 12px 32px oklch(0% 0 0 / 0.28);
   transform-origin: var(--radix-popover-content-transform-origin, bottom right);
@@ -530,7 +639,7 @@
   margin: 0;
   padding: 0 12px;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: transparent;
   color: var(--foreground);
   font: inherit;
@@ -648,7 +757,7 @@
   align-items: stretch;
   gap: 0;
   min-height: var(--touch);
-  height: auto;
+  height: var(--touch);
   padding: 2px;
   overflow: visible;
   border-radius: 999px;
@@ -713,22 +822,51 @@
 
 .walletTag {
   position: absolute;
-  top: -9px;
-  right: 2px;
+  top: -13px;
+  right: -8px;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 15px;
-  padding: 0 6px;
-  border: 1px solid oklch(82% 0.12 85 / 0.45);
-  border-radius: 999px;
-  background: oklch(20% 0.02 80 / 0.92);
-  color: oklch(86% 0.12 85);
+  height: auto;
+  padding: 3px 7px 4px;
+  border: 1.5px solid oklch(88% 0.13 88);
+  /* Uneven corners read as a hand-drawn marker stroke. */
+  border-radius: 14px 5px 12px 4px / 5px 13px 4px 11px;
+  background: oklch(18% 0.03 80 / 0.94);
+  color: oklch(92% 0.12 90);
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   line-height: 1;
+  white-space: nowrap;
   pointer-events: none;
+  transform: rotate(-3.5deg);
+  transform-origin: 80% 100%;
+  box-shadow: 1.5px 1.5px 0 oklch(82% 0.12 85 / 0.55);
   corner-shape: round;
+  animation: walletTagScribble 3.4s ease-in-out infinite;
+}
+
+.walletTag::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 8px;
+  bottom: 1px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: oklch(88% 0.13 88 / 0.7);
+  transform: rotate(-1deg);
+}
+
+@keyframes walletTagScribble {
+  0%,
+  100% {
+    transform: rotate(-3.5deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(-1.5px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -736,6 +874,30 @@
   .walletVip {
     transition: none;
   }
+
+  .walletTag {
+    animation: none;
+  }
+}
+
+/* Blur hangs from the top of the main pane, level with the nav bar. */
+.edgeBlur {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Content is also z-index 1 and paints later, so the blur has to sit above it and under the nav. */
+.main > .edgeBlur {
+  z-index: 2;
+}
+
+.topbar {
+  z-index: 3;
 }
 
 .content {
@@ -746,24 +908,37 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   /* Lets sticky bars (e.g. academy course tabs) size their frosted backdrop to this pane. */
   container-type: inline-size;
   padding:
-    16px
+    calc(var(--topbar-space) + 16px)
     max(var(--content-pad), var(--safe-right))
     0
     max(var(--content-pad), var(--safe-left));
 }
 
-.content > .page {
+.contentScroll {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.contentViewport {
+  display: flex;
+  flex-direction: column;
+}
+
+.contentViewport > .page {
   flex: 0 0 auto;
   align-content: start;
   padding-bottom: 32px;
 }
 
 /* Footer docks to the bottom edge: short pages push it down, long pages end with it. */
-.content > footer {
+.contentViewport > footer {
   flex: none;
   width: auto;
   margin-top: auto;
@@ -771,6 +946,11 @@
 }
 
 .topbarHome + .content {
+  padding-top: var(--topbar-space);
+}
+
+/* Home scrolls under the overlay nav; the page itself keeps the offset. */
+.topbarHome + .content.contentHome {
   padding-top: 0;
 }
 
@@ -781,15 +961,16 @@
   overflow-x: clip;
 }
 
-.contentAcademy > footer,
-.contentContest > footer,
-.contentHome > footer {
+.contentAcademy footer,
+.contentContest footer,
+.contentHome footer {
   margin-inline: 0;
 }
 
 
 .contentHome {
   container-type: inline-size;
+  /* Scrollport covers the overlay nav so the page background shows through it. */
   padding: 0;
   /* Feed expands toward pane edges; keep the x-axis from growing a scrollbar. */
   overflow-x: clip;
@@ -823,6 +1004,7 @@
 }
 
 .page {
+  position: relative;
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
@@ -832,6 +1014,17 @@
 
 .page > * {
   min-width: 0;
+}
+
+.pageBody {
+  display: grid;
+  gap: inherit;
+  min-width: 0;
+}
+
+.page[data-loading] > .pageBody {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Membership page uses a wider column than the shared 1200px shell. */
@@ -857,7 +1050,7 @@
 }
 
 /* The stage paints the whole pane; no shell gutter under it. */
-.content > .pageContest {
+.contentViewport > .pageContest {
   padding-bottom: 0;
 }
 
@@ -867,13 +1060,28 @@
   gap: 0;
 }
 
+.contentCanvas {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pageCanvas {
+  max-width: none;
+  margin-inline: 0;
+  gap: 0;
+}
+
+.contentViewport > .pageCanvas {
+  padding-bottom: 0;
+}
+
 /* Personal center: full-bleed banner across the content pane. */
 .contentPersonal {
   padding-inline: 0;
   padding-top: 0;
 }
 
-.contentPersonal > footer {
+.contentPersonal footer {
   margin-inline: 0;
 }
 

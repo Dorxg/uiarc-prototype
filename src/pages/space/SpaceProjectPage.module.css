@@ -2,7 +2,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -17,7 +17,7 @@
 }
 
 .page > * {
-  animation: rise 900ms 80ms ease both;
+  animation: rise 560ms 40ms var(--ease-enter, cubic-bezier(.16,1,.3,1)) both;
 }
 
 .page > *:nth-child(2) {
@@ -55,7 +55,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-muted);
   color: var(--text-secondary);
 }
@@ -85,7 +85,7 @@
   height: 20px;
   margin-left: 10px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   background: var(--accent);
   color: var(--accent-foreground, oklch(98% 0 0));
   font-family: var(--font-sans, inherit);
@@ -215,8 +215,6 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
   background: rgba(32, 32, 34, 0.82);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   color: var(--text-primary, #fff);
   font-size: var(--text-sm, 13px);
@@ -398,7 +396,7 @@
   min-width: 0;
   padding: 8px 8px 10px;
   border: 1px solid transparent;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: transparent;
   color: inherit;
   transition:
@@ -432,7 +430,7 @@
   aspect-ratio: 3 / 4;
   padding: 14px 16px 12px;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background:
     radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, var(--file-accent) 10%, transparent), transparent 62%),
     color-mix(in oklab, var(--surface-muted) 42%, transparent);
@@ -542,7 +540,7 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background:
     linear-gradient(180deg, color-mix(in oklab, white 14%, transparent), transparent),
     var(--file-tint);
@@ -585,7 +583,7 @@
   place-items: center;
   width: 42%;
   aspect-ratio: 9 / 14;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background:
     linear-gradient(180deg, color-mix(in oklab, var(--file-accent) 22%, transparent), transparent 70%),
     color-mix(in oklab, var(--foreground) 8%, transparent);
@@ -635,7 +633,7 @@
   align-self: flex-start;
   margin: 0 0 14px 14px;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   background: color-mix(in oklab, var(--file-accent) 18%, transparent);
   color: color-mix(in oklab, var(--foreground) 82%, var(--file-accent));
   font-size: 10px;
@@ -662,8 +660,6 @@
   font-weight: 550;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   corner-shape: round;
 }
 
@@ -811,7 +807,7 @@
   overflow: auto;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-raised, var(--surface));
   box-shadow: var(--shadow-floating, 0 12px 28px oklch(0% 0 0 / 0.28));
 }
@@ -910,7 +906,7 @@
   gap: 10px 12px;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--surface-muted) 70%, var(--surface));
 }
 
@@ -959,7 +955,7 @@
   width: 18px;
   height: 18px;
   border: 1.5px solid color-mix(in oklab, white 55%, transparent);
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   background: color-mix(in oklab, black 35%, transparent);
   box-shadow: 0 2px 8px color-mix(in oklab, black 25%, transparent);
 }
@@ -988,7 +984,7 @@
   min-height: 52px;
   padding: 10px 14px;
   border: 1.5px dashed color-mix(in oklab, var(--accent) 45%, var(--border));
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: color-mix(in oklab, var(--accent) 8%, transparent);
   color: var(--text-secondary);
   font-size: var(--text-sm);
@@ -1009,7 +1005,7 @@
   gap: 10px;
   padding: 8px 8px 12px;
   border-color: var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface);
 }
 
@@ -1024,7 +1020,7 @@
   aspect-ratio: 16 / 9;
   padding: 0;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background:
     radial-gradient(90% 120% at 15% 0%, color-mix(in oklab, var(--file-accent) 34%, transparent), transparent 62%),
     radial-gradient(80% 100% at 100% 100%, color-mix(in oklab, var(--file-accent) 22%, transparent), transparent 62%),

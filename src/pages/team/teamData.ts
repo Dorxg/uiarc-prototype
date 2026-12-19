@@ -33,7 +33,23 @@ export type Project = {
   manager: string;
   createdAt: string;
   enabled: boolean;
+  /** Academy asset id used as the project cover. */
+  cover?: string;
 };
+
+const ACADEMY_ASSET = `${import.meta.env.BASE_URL}assets/academy/`;
+
+export function projectCoverSrc(project: Project) {
+  const id = project.cover ?? projectCoverId(project.name);
+  return `${ACADEMY_ASSET}${id}.jpg`;
+}
+
+export function projectCoverId(name: string) {
+  if (name.includes("漫")) return "activity-6";
+  if (name.includes("宣传") || name.includes("视频") || name.includes("片")) return "activity-1";
+  if (name.includes("短剧") || name.includes("剧")) return "activity-2";
+  return "activity-0";
+}
 
 export type Application = {
   id: string;
@@ -169,6 +185,7 @@ export const PROJECTS: Project[] = [
     manager: "创意工作室",
     createdAt: "2026-03-01",
     enabled: true,
+    cover: "activity-2",
   },
   {
     id: "SIM-PROJECT-B",
@@ -179,6 +196,7 @@ export const PROJECTS: Project[] = [
     manager: "创意工作室",
     createdAt: "2026-03-12",
     enabled: true,
+    cover: "activity-1",
   },
   {
     id: "SIM-PROJECT-C",
@@ -191,6 +209,7 @@ export const PROJECTS: Project[] = [
     manager: "林晓舟",
     createdAt: "2026-03-20",
     enabled: true,
+    cover: "activity-6",
   },
 ];
 
@@ -257,9 +276,9 @@ export function creditLineText(
   tr: (zh: string, ...args: Array<string | number>) => string,
 ) {
   if (project.creditTotal === undefined || project.creditRemaining === undefined) {
-    return tr("团队共享积分池｜团队剩余 {0}", fmt(TEAM.remainingPoints));
+    return tr("团队积分池｜团队剩余 {0}", fmt(TEAM.remainingPoints));
   }
-  return tr("独立额度 · 项目总额度 {0}｜项目剩余 {1}", fmt(project.creditTotal), fmt(project.creditRemaining));
+  return tr("项目总额度 {0}｜项目剩余 {1}", fmt(project.creditTotal), fmt(project.creditRemaining));
 }
 
 export function monthUsed(member: Member) {

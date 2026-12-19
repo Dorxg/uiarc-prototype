@@ -285,7 +285,7 @@ export function NotificationCenter({ notifications: initial, label = "Notificati
     {variant === "drawer" && typeof document !== "undefined" ? createPortal(
       <AnimatePresence>
         {isOpen && <motion.div key="scrim" className={styles.drawerScrim} onPointerDown={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduce ? instant : { duration: motionTokens.duration.fast }} />}
-        {isOpen && <motion.aside key="drawer" ref={drawerRef} tabIndex={-1} role="dialog" aria-label={label} className={styles.drawer} initial={reduce ? { opacity: 0 } : { x: -36, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={reduce ? fadeOut : { x: -36, opacity: 0, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.smooth}>
+        {isOpen && <motion.aside key="drawer" ref={drawerRef} tabIndex={-1} role="dialog" aria-label={label} className={styles.drawer} initial={reduce ? { opacity: 0 } : { x: 36, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={reduce ? fadeOut : { x: 36, opacity: 0, transition: exitFast }} transition={reduce ? instant : motionTokens.spring.smooth}>
           {panelBody}
         </motion.aside>}
       </AnimatePresence>,

@@ -10,7 +10,7 @@ import { Button } from "@/components/arc/button/button";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { RELATED, academyImg, courseHref, pointsCostOf, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
+import { RELATED, academyImg, courseHref, mentorPhoto, pointsCostOf, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
 import { COPY, gateCopy, type Copy, type GateAction, type Lang } from "./academyCopy";
 import {
   applyDemoScenario,
@@ -257,7 +257,11 @@ export function AcademyCoursePage() {
         <div className={styles.main}>
           <header className={styles.hero}>
             <div className={styles.cover}>
-              <img src={academyImg(course.cover)} alt="" />
+              {course.preview ? (
+                <video src={course.preview} poster={academyImg(course.cover)} muted loop playsInline autoPlay preload="metadata" />
+              ) : (
+                <img src={academyImg(course.cover)} alt="" />
+              )}
               {gate ? (
                 <div className={styles.memberGate} role="group" aria-label={gate.title}>
                   <span className={styles.memberGateIcon} aria-hidden="true">
@@ -337,7 +341,11 @@ export function AcademyCoursePage() {
               <div className={styles.authorRow}>
                 {mentor ? (
                   <div className={styles.mentorRow}>
-                    <Avatar name={mentor.name} src={mentor.avatar ? academyImg(mentor.avatar) : undefined} size="md" />
+                    {mentorPhoto(mentor.name) ? (
+                      <img className={styles.mentorFace} src={mentorPhoto(mentor.name)} alt="" />
+                    ) : (
+                      <Avatar name={mentor.name} src={mentor.avatar ? academyImg(mentor.avatar) : undefined} size="md" />
+                    )}
                     <span className={styles.mentorText}>
                       <span className={styles.mentorName}>{mentor.name}</span>
                       {mentor.role ? <span className={styles.mentorRole}>{mentor.role}</span> : null}
@@ -378,11 +386,17 @@ export function AcademyCoursePage() {
                       </Popover.Content>
                     </Popover.Portal>
                   </Popover.Root>
-                  <Button size="md" variant="secondary" aria-pressed={saved} onClick={() => setSaved((value) => !value)}>
+                  <Button
+                    size="md"
+                    variant="secondary"
+                    className={styles.heroAction}
+                    aria-pressed={saved}
+                    onClick={() => setSaved((value) => !value)}
+                  >
                     <UseAnimIcon name="documents-book-bookmark" size={16} hoverPlay={false} aria-hidden="true" />
                     {saved ? copy.saved : copy.save}
                   </Button>
-                  <Button size="md" variant="secondary" onClick={shareCourse}>
+                  <Button size="md" variant="secondary" className={styles.heroAction} onClick={shareCourse}>
                     <UseAnimIcon name="tools-share" size={16} hoverPlay={false} aria-hidden="true" />
                     {copy.share}
                   </Button>
@@ -402,7 +416,11 @@ export function AcademyCoursePage() {
             {mentor ? (
               <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideMentor}>
                 <div className={styles.sideMentor}>
-                  <Avatar name={mentor.name} src={mentor.avatar ? academyImg(mentor.avatar) : undefined} size="lg" />
+                  {mentorPhoto(mentor.name) ? (
+                    <img className={styles.mentorFace} data-size="lg" src={mentorPhoto(mentor.name)} alt="" />
+                  ) : (
+                    <Avatar name={mentor.name} src={mentor.avatar ? academyImg(mentor.avatar) : undefined} size="lg" />
+                  )}
                   <div>
                     <p className={styles.mentorName}>{mentor.name}</p>
                     {mentor.role ? <p className={styles.mentorRole}>{mentor.role.split(" · ")[0]}</p> : null}
@@ -450,7 +468,7 @@ export function AcademyCoursePage() {
           <h2 id="academy-related" className={styles.relatedTitle}>
             {copy.related}
           </h2>
-          <Button variant="ghost" size="sm" onClick={goAcademy}>
+          <Button variant="secondary" size="sm" className={styles.relatedMore} onClick={goAcademy}>
             {copy.more}
             <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay={false} aria-hidden="true" />
           </Button>
@@ -462,10 +480,18 @@ export function AcademyCoursePage() {
                 <span className={styles.relatedCover}>
                   <img src={academyImg(item.cover)} alt="" loading="lazy" />
                 </span>
-                <span className={styles.relatedName}>{item.title}</span>
-                <span className={styles.relatedMeta}>
-                  <Avatar name={item.mentor} src={academyImg(item.avatar)} size="sm" />
-                  {item.mentor}
+                <span className={styles.relatedBody}>
+                  <span className={styles.relatedName}>{item.title}</span>
+                  <span className={styles.relatedMeta}>
+                    <span className={styles.relatedAvatar}>
+                      {mentorPhoto(item.mentor) ? (
+                        <img className={styles.mentorFace} data-size="sm" src={mentorPhoto(item.mentor)} alt="" />
+                      ) : (
+                        <Avatar name={item.mentor} src={academyImg(item.avatar)} size="sm" />
+                      )}
+                    </span>
+                    <span className={styles.relatedMentor}>{item.mentor}</span>
+                  </span>
                 </span>
               </Link>
             </li>
@@ -610,14 +636,17 @@ function CourseOffer({
               aria-checked={selected}
               className={styles.offerPlan}
               data-on={selected || undefined}
+              data-featured={plan.recommended || undefined}
               onClick={() => setPlanId(plan.id)}
             >
               {plan.recommended ? <span className={styles.offerBadge}>{copy.offerRecommended}</span> : null}
-              <span className={styles.offerPlanMain}>
-                <span className={styles.offerPlanName}>{copy.offerPlanPlus(name, plan.points)}</span>
-                <span className={styles.offerPlanLead}>{copy.offerPlanLead(name, plan.points)}</span>
+              <span className={styles.offerPlanBody}>
+                <span className={styles.offerPlanMain}>
+                  <span className={styles.offerPlanName}>{copy.offerPlanPlus(name, plan.points)}</span>
+                  <span className={styles.offerPlanLead}>{copy.offerPlanLead(name, plan.points)}</span>
+                </span>
+                <span className={styles.offerPrice}>{plan.price}</span>
               </span>
-              <span className={styles.offerPrice}>{plan.price}</span>
             </button>
           );
         })}

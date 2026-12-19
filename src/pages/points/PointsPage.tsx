@@ -69,6 +69,19 @@ export function PointsPage({ initialTab, onNavigateClose }: { initialTab?: Tab; 
 
   return (
     <div className={styles.page}>
+      {!isDrawer ? (
+        <div className={styles.pageTop}>
+          <h1 className={styles.pageTitle}>{lang === "zh" ? "积分超市" : "Points Store"}</h1>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            aria-label={lang === "zh" ? "关闭" : "Close"}
+            onClick={() => navigate(-1)}
+          >
+            <UseAnimIcon name="indicators-x" size={16} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
       <header className={styles.head}>
         <div className={styles.balanceCard}>
           <span className={styles.balanceIcon} aria-hidden="true">

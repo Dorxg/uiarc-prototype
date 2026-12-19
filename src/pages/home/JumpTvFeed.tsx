@@ -997,20 +997,74 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
     setDetailIndex(index);
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = feedRef.current;
     const duoQuery =
       "(hover: none) and (pointer: coarse) and (min-width: 940px) and (max-width: 970px) and (max-height: 720px)";
     const duo = typeof window !== "undefined" ? window.matchMedia(duoQuery) : null;
 
+    const pane = node?.closest("main") ?? null;
+
+    const syncEdge = () => {
+      if (!node) return;
+      const paneRect = pane?.getBoundingClientRect();
+      if (!paneRect) return;
+      const rect = node.getBoundingClientRect();
+      /* Use the tighter side so a mid-animation measure cannot push the bar past the pane. */
+      const edge = Math.max(0, Math.min(rect.left - paneRect.left, paneRect.right - rect.right));
+      node.style.setProperty("--feed-edge", `${edge}px`);
+    };
+
     const clearBleed = () => {
       node?.style.setProperty("--feed-grow", "0px");
       node?.style.setProperty("--feed-shift", "0px");
+      node?.style.setProperty("--feed-expand", "0");
+      syncEdge();
     };
 
-    if (!node || reduce || duo?.matches) {
+    let trackFrame = 0;
+    let stableFrames = 0;
+    let lastBox = "";
+    const syncLayout = () => {
+      if (!node || reduce || duo?.matches || isOrder) clearBleed();
+      else sync();
+    };
+    const trackBox = () => {
+      trackFrame = 0;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const paneRect = pane?.getBoundingClientRect();
+      const box = `${rect.left.toFixed(1)}:${rect.width.toFixed(1)}:${paneRect?.left.toFixed(1) ?? ""}:${paneRect?.width.toFixed(1) ?? ""}`;
+      if (box !== lastBox) {
+        lastBox = box;
+        stableFrames = 0;
+        syncLayout();
+      } else {
+        stableFrames += 1;
+      }
+      if (stableFrames < 12) trackFrame = requestAnimationFrame(trackBox);
+    };
+    const startTrack = () => {
+      stableFrames = 0;
+      if (!trackFrame) trackFrame = requestAnimationFrame(trackBox);
+    };
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            startTrack();
+          });
+    if (node) resizeObserver?.observe(node);
+    if (pane) resizeObserver?.observe(pane);
+
+    /* 接单广场 stays flush with the page column — no scroll expand. */
+    if (!node || reduce || duo?.matches || isOrder) {
       clearBleed();
-      return;
+      startTrack();
+      return () => {
+        if (trackFrame) cancelAnimationFrame(trackFrame);
+        resizeObserver?.disconnect();
+      };
     }
 
     const scrollRoot = (() => {
@@ -1028,7 +1082,7 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
     let frame = 0;
     const sync = () => {
       frame = 0;
-      if (duo?.matches) {
+      if (duo?.matches || isOrder) {
         clearBleed();
         return;
       }
@@ -1060,6 +1114,8 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
 
       node.style.setProperty("--feed-grow", `${room * 2 * progress}px`);
       node.style.setProperty("--feed-shift", `${-room * progress}px`);
+      node.style.setProperty("--feed-expand", `${progress}`);
+      syncEdge();
     };
 
     const onScroll = () => {
@@ -1068,28 +1124,32 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
     };
 
     const onDuoChange = () => {
-      if (duo?.matches) clearBleed();
+      if (duo?.matches || isOrder) clearBleed();
       else sync();
+      startTrack();
     };
 
     sync();
+    startTrack();
     scrollRoot?.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     duo?.addEventListener("change", onDuoChange);
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      if (trackFrame) cancelAnimationFrame(trackFrame);
+      resizeObserver?.disconnect();
       scrollRoot?.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       duo?.removeEventListener("change", onDuoChange);
     };
-  }, [reduce]);
+  }, [reduce, isOrder]);
 
   return (
     <section ref={feedRef} className={styles.feed} aria-label={activeTitle}>
       <div className={styles.feedBar}>
         {isOrder ? (
           <>
-            <h2 className={styles.feedTitle}>{activeTitle}</h2>
+            <h1 className={styles.feedTitle}>{activeTitle}</h1>
             <div className={styles.orderTools}>
               <div className={styles.orderFilters}>
                 <OrderFilterDropdown

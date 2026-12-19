@@ -1,6 +1,14 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
+import { Button } from "@/components/arc/button/button";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { allProjectFiles, useExtraFiles } from "@/pages/space/spaceFileStore";
+import { FILE_KIND_ICON } from "@/pages/space/spaceData";
+import { findSeedTeamProject } from "@/pages/space/teamSpace";
+import { useWorkspace } from "@/pages/space/useWorkspace";
 import {
   fmt,
   MEMBERS,
@@ -19,6 +27,7 @@ type Props = {
   seatsUsed?: number;
   seatsTotal?: number;
   canManage?: boolean;
+  query: string;
 };
 
 export function TeamMembers({
@@ -26,12 +35,18 @@ export function TeamMembers({
   seatsUsed: seatsUsedProp,
   seatsTotal = TEAM.seatsTotal,
   canManage = true,
+  query: memberQuery,
 }: Props) {
   const tr = useTr();
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+  const workspace = useWorkspace();
+  const extraFiles = useExtraFiles();
   const ops = useTeamOps();
   const seatsUsed = seatsUsedProp ?? ops.seatsUsed;
-  const [memberQuery, setMemberQuery] = useState("");
   const [projectFilter, setProjectFilter] = useState("");
+  const [filesProjectId, setFilesProjectId] = useState<string | null>(null);
+  const [filesProjectName, setFilesProjectName] = useState("");
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [roleMap, setRoleMap] = useState<Record<string, TeamRole>>(() =>
     Object.fromEntries(members.map((member) => [member.id, member.role])),
@@ -77,6 +92,19 @@ export function TeamMembers({
       });
   }, [memberQuery, members, projectFilter, removed, roleMap, tr]);
 
+  const filesProject =
+    (filesProjectId &&
+      (workspace.projects.find((project) => project.id === filesProjectId) ??
+        workspace.projects.find((project) => project.name.zh === filesProjectName) ??
+        findSeedTeamProject(filesProjectId))) ||
+    null;
+  const projectFiles = filesProject ? allProjectFiles(filesProject, extraFiles) : [];
+
+  function openProjectFiles(projectId: string, projectName: string) {
+    setFilesProjectId(projectId);
+    setFilesProjectName(projectName);
+  }
+
   function handleRemove(memberId: string, blocked: boolean) {
     if (blocked) return;
     if (confirmRemoveId !== memberId) {
@@ -98,14 +126,6 @@ export function TeamMembers({
     <section className={styles.listPanel} aria-label={tr("团队成员")}>
       <div className={styles.toolBar}>
         <div className={styles.filters}>
-          <input
-            className={styles.search}
-            type="search"
-            placeholder={tr("搜索成员姓名")}
-            value={memberQuery}
-            onChange={(event) => setMemberQuery(event.target.value)}
-            aria-label={tr("搜索成员姓名")}
-          />
           <select
             className={styles.select}
             aria-label={tr("按项目筛选")}
@@ -174,7 +194,8 @@ export function TeamMembers({
                     <button
                       type="button"
                       className={styles.chipBtn}
-                      title={tr("去项目里管理角色和额度")}
+                      title={tr("查看项目文件")}
+                      onClick={() => openProjectFiles(member.projects[0].id, member.projects[0].name)}
                     >
                       {tr(member.projects[0].name)}
                       <i>· {tr(member.projects[0].role)}</i>
@@ -189,7 +210,8 @@ export function TeamMembers({
                       <button
                         type="button"
                         className={styles.chipBtn}
-                        title={tr("去项目里管理角色和额度")}
+                        title={tr("查看项目文件")}
+                        onClick={() => openProjectFiles(member.projects[0].id, member.projects[0].name)}
                       >
                         {tr(member.projects[0].name)}
                         <i>· {tr(member.projects[0].role)}</i>
@@ -204,13 +226,18 @@ export function TeamMembers({
                       >
                         <span className={styles.projectTooltipHead}>{tr("参与 {0} 个项目", member.projects.length)}</span>
                         {member.projects.map((project) => (
-                          <span key={`${member.id}-tip-${project.id}`} className={styles.projectTooltipRow}>
+                          <button
+                            key={`${member.id}-tip-${project.id}`}
+                            type="button"
+                            className={styles.projectTooltipRow}
+                            onClick={() => openProjectFiles(project.id, project.name)}
+                          >
                             <span>
                               {tr(project.name)}
                               <i> · {tr(project.role)}</i>
                             </span>
                             <i>{tr("本月 {0}", fmt(project.monthlyUsed))}</i>
-                          </span>
+                          </button>
                         ))}
                       </span>
                     </span>
@@ -262,6 +289,51 @@ export function TeamMembers({
           </div>
         ))}
       </div>
+
+      {filesProjectId ? (
+        <div
+          className={styles.dialogBackdrop}
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setFilesProjectId(null);
+          }}
+        >
+          <div className={`${styles.dialog} ${styles.filesDialog}`} role="dialog" aria-modal="true" aria-labelledby="team-project-files-title">
+            <h2 id="team-project-files-title" className={styles.dialogTitle}>
+              {tr(filesProjectName)}
+            </h2>
+            <p className={styles.dialogLead}>{tr("项目文件")}</p>
+            {projectFiles.length === 0 ? (
+              <p className={styles.dialogLead}>{tr("这个项目还没有文件")}</p>
+            ) : (
+              <ul className={styles.fileList}>
+                {projectFiles.map((file) => (
+                  <li key={file.id}>
+                    <button
+                      type="button"
+                      className={styles.fileRow}
+                      onClick={() => navigate(`/space/${filesProject?.id ?? filesProjectId}/files/${file.id}`)}
+                    >
+                      <UseAnimIcon name={FILE_KIND_ICON[file.kind]} size={16} aria-hidden="true" />
+                      <span>{locale.startsWith("zh") ? file.name.zh : file.name.en}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className={styles.dialogActions}>
+              <Button type="button" variant="secondary" size="md" onClick={() => setFilesProjectId(null)}>
+                {tr("关闭")}
+              </Button>
+              {filesProject ? (
+                <Button type="button" variant="primary" size="md" onClick={() => navigate(`/space/${filesProject.id}`)}>
+                  {tr("打开项目")}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

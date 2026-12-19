@@ -720,7 +720,7 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-muted);
 }
 
@@ -1115,7 +1115,7 @@
   gap: 4px;
   width: fit-content;
   padding: 4px;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-muted);
 }
 
@@ -1162,7 +1162,7 @@
 
 .boardScrollFlush {
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--background);
 }
 
@@ -1228,7 +1228,7 @@
 .boardFile em {
   flex: none;
   padding: 2px 6px;
-  border-radius: 8px;
+  border-radius: max(8px, calc(var(--radius-control) - 6px));
   background: var(--surface-muted);
   color: var(--text-secondary);
   font-style: normal;
@@ -1424,44 +1424,6 @@
   gap: 10px;
 }
 
-.statusTabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 24px;
-  background: var(--surface-muted);
-}
-
-.statusTab,
-.statusTabActive {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10.5px;
-  background: transparent;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-sm);
-  line-height: 32px;
-  cursor: pointer;
-}
-
-.statusTab em,
-.statusTabActive em {
-  margin-left: 6px;
-  font-style: normal;
-  font-size: var(--text-xs);
-  opacity: 0.7;
-  font-variant-numeric: tabular-nums;
-}
-
-.statusTabActive {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--foreground);
-  font-weight: 500;
-}
-
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -1640,6 +1602,53 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.projectTooltip > .projectTooltipRow:hover {
+  color: var(--accent);
+}
+
+.filesDialog {
+  width: min(480px, 100%);
+}
+
+.fileList {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(420px, 56vh);
+  overflow: auto;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10.5px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileRow:hover {
+  background: var(--surface-muted);
 }
 
 .projectTooltipRow > i {
@@ -1665,7 +1674,7 @@
   font-size: var(--text-xs);
   line-height: 18px;
   white-space: nowrap;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .projectTooltip > span {
@@ -1771,11 +1780,41 @@
 
 .projectCard {
   display: grid;
-  gap: 14px;
-  padding: 16px 18px;
+  gap: 12px;
+  padding: 8px 8px 16px;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-surface);
   background: var(--surface);
+}
+
+.projectCover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: max(8px, calc(var(--radius-surface) - 8px));
+  background: var(--surface-muted);
+}
+
+.projectCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.projectCoverBadge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+}
+
+.projectCard .projectTop,
+.projectCard .projectFields,
+.projectCard .projectActions {
+  padding-inline: 16px;
 }
 
 .projectTop {
@@ -1825,12 +1864,57 @@
   min-width: 0;
 }
 
+.projectNameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .projectName {
   margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .projectMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
+  min-width: 0;
+}
+
+.projectMeta span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projectQuotaRing {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  transform: rotate(-90deg);
+}
+
+.projectQuotaTrack,
+.projectQuotaFill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.projectQuotaTrack {
+  stroke: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+.projectQuotaFill {
+  stroke: var(--accent);
+  stroke-linecap: round;
 }
 
 .projectFields {
@@ -1871,7 +1955,28 @@
 }
 
 .projectList[data-view="grid"] .projectCard {
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.projectList[data-view="list"] .projectCard {
+  grid-template-columns: 168px minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
+  align-items: stretch;
+  padding: 8px;
+  gap: 12px 16px;
+}
+
+.projectList[data-view="list"] .projectCover {
+  grid-row: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 112px;
+  border-radius: max(8px, calc(var(--radius-surface) - 8px));
+}
+
+.projectList[data-view="list"] .projectCard .projectTop,
+.projectList[data-view="list"] .projectCard .projectFields,
+.projectList[data-view="list"] .projectCard .projectActions {
+  padding-inline: 0;
 }
 
 .projectList[data-view="grid"] .projectTop {
@@ -2295,7 +2400,7 @@
   min-width: 160px;
   padding: 6px;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-surface);
   background: var(--surface-raised, var(--surface));
   box-shadow: var(--shadow-floating);
 }
@@ -2344,8 +2449,10 @@
 
 /* ---- Ops dialogs: quota settings and project creation ---- */
 .quotaDialog {
-  width: min(560px, 100%);
+  width: min(720px, 100%);
   max-height: calc(100vh - 40px);
+  padding: 28px;
+  gap: 20px;
   overflow-y: auto;
 }
 
@@ -2359,10 +2466,10 @@
 
 .quotaRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 132px 112px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 168px 148px;
+  gap: 12px;
   align-items: center;
-  padding: 12px;
+  padding: 16px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
   background: var(--surface-muted);
@@ -2390,8 +2497,8 @@
 .quotaInput {
   box-sizing: border-box;
   width: 100%;
-  height: 36px;
-  padding: 0 10px;
+  height: 40px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--surface);

@@ -1,14 +1,16 @@
 form.composer {
   --composer-min-rows: 3;
   --composer-max-rows: 5;
-  margin: 14px;
-  width: calc(100% - 28px);
-  padding: 12px 16px 14px 12px;
+  margin: 0;
+  width: 100%;
+  padding: 14px 18px 14px 14px;
   gap: 10px;
   /* Same overall height as the other create panels so switching tabs never jumps. */
-  min-height: 184px;
+  min-height: 248px;
   align-content: space-between;
-}
+  box-sizing: border-box;
+      background: transparent;
+  }
 
 .body {
   display: grid;
@@ -23,9 +25,8 @@ form.composer {
   display: flex;
   gap: 8px;
   padding: 8px;
-  border-radius: 18px;
+  border-radius: var(--radius-panel);
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  corner-shape: round;
 }
 
 .slot {
@@ -36,12 +37,11 @@ form.composer {
   width: 86px;
   padding: 8px 10px 14px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--foreground) 7%, transparent);
   color: var(--text-secondary);
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease;
-  corner-shape: round;
 }
 
 .slot > svg {
@@ -134,5 +134,15 @@ form.composer {
 @media (max-width: 720px) {
   .body {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

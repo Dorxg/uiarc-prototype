@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Avatar } from "@/components/arc/avatar/avatar";
+import BoringAvatar from "boring-avatars";
+import { Avatar, AVATAR_COLORS } from "@/components/arc/avatar/avatar";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
@@ -17,6 +18,7 @@ import {
   HERO_POSTER,
   HERO_LAUREL,
   HERO_VIDEO,
+  mentorPhoto,
   MENTORS,
   RECENT_WATCHES,
   RECRUIT_QR,
@@ -34,10 +36,20 @@ import styles from "./AcademyPage.module.css";
 const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite"];
 const BADGE_TONE: Record<FeaturedTone, BadgeTone> = { hot: "info", ticket: "neutral", new: "info" };
 
-function topicLines(topic: string): string[] {
-  const parts = topic.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
-  if (parts.length >= 2) return [parts[0], parts.slice(1).join("，")];
-  return [topic];
+function AcademyAvatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
+  const photo = mentorPhoto(name);
+  if (photo) return <img className={styles.mentorFace} data-size={size} src={photo} alt="" />;
+  return <Avatar name={name} size={size} />;
+}
+
+function VerifiedMark() {
+  return (
+    <span className={styles.verifiedMark} aria-hidden="true">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2.5 6.2 5 8.5 9.5 3.8" />
+      </svg>
+    </span>
+  );
 }
 
 /** 学院首页：Contest 式 bleed（hero 全宽）+ 1200 栏（热门/导师/目录）. */
@@ -108,35 +120,57 @@ export function AcademyPage() {
     })();
 
     let frame = 0;
-    const sync = () => {
+    let lastTs = 0;
+    let room = 0;
+    let viewTop = 0;
+    let viewH = 1;
+    let lastGrow = "";
+    let lastShift = "";
+    const FRAME_MS = 1000 / 60;
+
+    const measure = () => {
+      const rootRect = scrollRoot?.getBoundingClientRect();
+      viewTop = rootRect?.top ?? 0;
+      viewH = (rootRect?.height ?? window.innerHeight) || 1;
+      const page = node.closest("[data-academy-column]") as HTMLElement | null;
+      const pageRect = page?.getBoundingClientRect();
+      const padL = page ? parseFloat(getComputedStyle(page).paddingLeft) || 0 : 0;
+      const contentLeft = (pageRect?.left ?? node.getBoundingClientRect().left) + padL;
+      const paneLeft = rootRect?.left ?? 0;
+      room = Math.max(0, contentLeft - paneLeft - 28);
+    };
+
+    const writeBleed = (grow: string, shift: string) => {
+      if (grow === lastGrow && shift === lastShift) return;
+      lastGrow = grow;
+      lastShift = shift;
+      for (const el of [node, heroRowRef.current]) {
+        el?.style.setProperty("--bleed-grow", grow);
+        el?.style.setProperty("--bleed-shift", shift);
+      }
+    };
+
+    const sync = (ts = 0) => {
       frame = 0;
       if (duo?.matches) {
         clearBleed();
+        lastGrow = "0px";
+        lastShift = "0px";
         return;
       }
+      /* Cap the bleed updates at 60fps so ProMotion/120Hz screens stay even. */
+      if (ts && lastTs && ts - lastTs < FRAME_MS - 0.4) {
+        frame = requestAnimationFrame(sync);
+        return;
+      }
+      lastTs = ts || lastTs;
       const rect = node.getBoundingClientRect();
-      const rootRect = scrollRoot?.getBoundingClientRect();
-      const viewTop = rootRect?.top ?? 0;
-      const viewH = (rootRect?.height ?? window.innerHeight) || 1;
       /* Stay flush with the page column by default. Only expand after the
          column has scrolled past mid-viewport, finishing near the sticky top. */
       const start = viewTop + viewH * 0.48;
       const end = viewTop + Math.min(96, viewH * 0.1);
       const progress = Math.min(1, Math.max(0, (start - rect.top) / Math.max(1, start - end)));
-
-      /* Bleed toward the main pane edges (not window), leaving a slim gutter. */
-      const page = node.closest("[data-academy-column]") as HTMLElement | null;
-      const pageRect = page?.getBoundingClientRect();
-      const padL = page ? parseFloat(getComputedStyle(page).paddingLeft) || 0 : 0;
-      const contentLeft = (pageRect?.left ?? rect.left) + padL;
-      const paneLeft = rootRect?.left ?? 0;
-      const gutter = 28;
-      const room = Math.max(0, contentLeft - paneLeft - gutter);
-
-      for (const el of [node, heroRowRef.current]) {
-        el?.style.setProperty("--bleed-grow", `${room * 2 * progress}px`);
-        el?.style.setProperty("--bleed-shift", `${-room * progress}px`);
-      }
+      writeBleed(`${room * 2 * progress}px`, `${-room * progress}px`);
     };
 
     const onScroll = () => {
@@ -144,19 +178,28 @@ export function AcademyPage() {
       frame = requestAnimationFrame(sync);
     };
 
-    const onDuoChange = () => {
-      if (duo?.matches) clearBleed();
-      else sync();
+    const onResize = () => {
+      measure();
+      onScroll();
     };
 
+    const onDuoChange = () => {
+      if (duo?.matches) clearBleed();
+      else {
+        measure();
+        sync();
+      }
+    };
+
+    measure();
     sync();
     scrollRoot?.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     duo?.addEventListener("change", onDuoChange);
     return () => {
       if (frame) cancelAnimationFrame(frame);
       scrollRoot?.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       duo?.removeEventListener("change", onDuoChange);
       clearBleed();
     };
@@ -207,18 +250,18 @@ export function AcademyPage() {
           <div className={styles.heroOverlay}>
             <div className={styles.heroRow} ref={heroRowRef}>
               <div className={styles.heroIntro}>
+                <p className={styles.heroKickerLabel}>{copy.heroLabel}</p>
                 <div className={styles.heroKicker} aria-hidden="true">
                   <Laurel className={`${styles.laurel} ${styles.laurelFlip}`} />
                   <span className={styles.kickerText}>{copy.heroKicker}</span>
                   <Laurel className={styles.laurel} />
                 </div>
-                <p className={styles.heroKickerLabel}>{copy.heroLabel}</p>
                 <h1 id="academy-title" className={styles.heroTitle}>
                   {lang === "zh" ? (
                     <>
                       让每一份灵感，
                       <br className={styles.titleBreak} />
-                      都成为被看见的爆款。
+                      都成为被看见的爆款
                     </>
                   ) : (
                     copy.heroTitle
@@ -260,13 +303,13 @@ export function AcademyPage() {
               <li key={course.title} className={styles.hotCard}>
                 <Link to={href} className={styles.hotCover} tabIndex={-1} aria-hidden="true">
                   <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                  <span className={styles.hotSold}>{copy.hotSold(course.sold)}</span>
                 </Link>
                 <div className={styles.hotBody}>
                   <div className={styles.hotTitleRow}>
                     <Link to={href} className={styles.hotCardTitle}>
                       {course.title}
                     </Link>
-                    <span className={styles.hotSold}>{copy.hotSold(course.sold)}</span>
                   </div>
                   <p className={styles.hotPerk}>
                     {lang === "zh"
@@ -502,7 +545,10 @@ export function AcademyPage() {
                         </ul>
                         <div className={styles.featuredFoot}>
                           <div className={styles.featuredMeta}>
-                            <Avatar name={course.author} size="sm" />
+                            <span className={styles.verifiedAvatar}>
+                              <AcademyAvatar name={course.author} size="sm" />
+                              <VerifiedMark />
+                            </span>
                             <span className={styles.featuredMetaText}>
                               <span className={styles.featuredAuthorName}>{course.author}</span>
                               <span className={styles.learners}>
@@ -530,9 +576,26 @@ export function AcademyPage() {
               <ul className={styles.classGrid}>
                 {catalogItems.map((course) => (
                   <li key={`${course.category}-${course.level}-${course.title}`}>
-                    <Link to={catalogCourseHref(course)} className={styles.classCard}>
+                    <Link
+                      to={catalogCourseHref(course)}
+                      className={styles.classCard}
+                      onMouseEnter={(event) => {
+                        const video = event.currentTarget.querySelector("video");
+                        if (video && !reducedMotion) video.play().catch(() => {});
+                      }}
+                      onMouseLeave={(event) => {
+                        const video = event.currentTarget.querySelector("video");
+                        if (!video) return;
+                        video.pause();
+                        video.currentTime = 0;
+                      }}
+                    >
                       <span className={styles.classCover}>
-                        <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                        {course.preview ? (
+                          <video src={course.preview} poster={academyImg(course.cover)} muted loop playsInline preload="metadata" />
+                        ) : (
+                          <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                        )}
                         {course.tag === "new" ? (
                           <span className={`${styles.courseTag} ${styles.tagNew}`}>{copy.tagNew}</span>
                         ) : null}
@@ -540,10 +603,15 @@ export function AcademyPage() {
                           <span className={`${styles.courseTag} ${styles.tagVip}`}>{copy.tagVip}</span>
                         ) : null}
                       </span>
-                      <span className={styles.classTitle}>{course.title}</span>
                       <span className={styles.classMeta}>
-                        <Avatar name={course.mentor} src={academyImg(course.avatar)} size="sm" />
-                        <span className={styles.classMentor}>{course.mentor}</span>
+                        <span className={styles.verifiedAvatar}>
+                          <AcademyAvatar name={course.mentor} size="md" />
+                          <VerifiedMark />
+                        </span>
+                        <span className={styles.classCopy}>
+                          <span className={styles.classTitle}>{course.title}</span>
+                          <span className={styles.classMentor}>{course.mentor}</span>
+                        </span>
                       </span>
                     </Link>
                   </li>
@@ -629,7 +697,12 @@ function MentorCarousel({ title, sub }: { title: string; sub: string }) {
       if (!card) return;
       const gap = Number.parseFloat(getComputedStyle(track).gap) || 20;
       const cardWidth = card.offsetWidth + gap;
-      const visible = Math.max(1, Math.floor((viewport.clientWidth + gap) / cardWidth));
+      // clientWidth includes glow padding; size pages against the content box (cqw).
+      const padX =
+        Number.parseFloat(getComputedStyle(viewport).paddingLeft) +
+        Number.parseFloat(getComputedStyle(viewport).paddingRight);
+      const contentWidth = Math.max(0, viewport.clientWidth - padX);
+      const visible = Math.max(1, Math.floor((contentWidth + gap) / cardWidth));
       const count = Math.max(1, Math.ceil(MENTORS.length / visible));
       setPageCount(count);
       setPage((current) => Math.min(current, count - 1));
@@ -658,7 +731,11 @@ function MentorCarousel({ title, sub }: { title: string; sub: string }) {
     if (!card) return;
     const gap = Number.parseFloat(getComputedStyle(track).gap) || 20;
     const cardWidth = card.offsetWidth + gap;
-    const visible = Math.max(1, Math.floor((viewport.clientWidth + gap) / cardWidth));
+    const padX =
+      Number.parseFloat(getComputedStyle(viewport).paddingLeft) +
+      Number.parseFloat(getComputedStyle(viewport).paddingRight);
+    const contentWidth = Math.max(0, viewport.clientWidth - padX);
+    const visible = Math.max(1, Math.floor((contentWidth + gap) / cardWidth));
     const offset = page * visible * cardWidth;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     track.style.transition = reduce ? "none" : "transform 0.45s var(--ease-standard, ease)";
@@ -705,33 +782,36 @@ function MentorCarousel({ title, sub }: { title: string; sub: string }) {
       <div ref={viewportRef} className={styles.mentorCardViewport}>
         <div ref={trackRef} className={styles.mentorCardTrack}>
           {MENTORS.map((mentor) => {
-            const lines = topicLines(mentor.topic);
             return (
               <article key={mentor.name} className={styles.mentorCard}>
                 <div className={styles.mentorPhoto}>
-                  <img src={academyImg(mentor.avatar)} alt="" loading="lazy" />
+                  {mentorPhoto(mentor.name) ? (
+                    <img src={mentorPhoto(mentor.name)} alt="" loading="lazy" />
+                  ) : /^https?:\/\//.test(mentor.avatar) ? (
+                    <BoringAvatar
+                      name={mentor.name}
+                      variant="marble"
+                      colors={AVATAR_COLORS}
+                      square
+                      size={400}
+                    />
+                  ) : (
+                    <img src={academyImg(mentor.avatar)} alt="" loading="lazy" />
+                  )}
                 </div>
                 <div className={styles.mentorTag}>
-                  <strong>{mentor.name}</strong>
                   <small>{mentor.tagLine}</small>
                 </div>
                 <div className={styles.mentorCardBody}>
-                  <h3 className={styles.mentorTopic}>
-                    {lines.map((line) => (
-                      <span key={line}>
-                        {line}
-                        <br />
-                      </span>
-                    ))}
-                  </h3>
-                  <p className={styles.mentorQuote}>“ {mentor.quote} ”</p>
                   <div className={styles.mentorFooter}>
-                    <Avatar name={mentor.name} src={academyImg(mentor.avatar)} size="sm" />
+                    <AcademyAvatar name={mentor.name} size="md" />
                     <div className={styles.mentorWho}>
                       <b>{mentor.name}</b>
-                      <span>· {mentor.role}</span>
+                      <span>{mentor.role}</span>
                     </div>
                   </div>
+                  <h3 className={styles.mentorTopic}>{mentor.topic}</h3>
+                  <p className={styles.mentorQuote}>“ {mentor.quote} ”</p>
                 </div>
               </article>
             );
