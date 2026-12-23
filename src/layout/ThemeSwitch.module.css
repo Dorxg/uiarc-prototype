@@ -1,0 +1,71 @@
+.track {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex: none;
+  width: 68px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.options {
+  position: relative;
+  isolation: isolate;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 100%;
+}
+
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.option[aria-checked="true"] {
+  color: var(--background);
+}
+
+[data-glass-traveling] .option[aria-checked="true"] {
+  color: var(--text-secondary);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background-color: var(--foreground);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.55),
+    inset 0 -3px 5px rgb(127 127 140 / 0.35),
+    0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+[data-glass-moving] .thumb {
+  opacity: 0;
+}
+
+.icon {
+  position: relative;
+  z-index: 20;
+  display: grid;
+}

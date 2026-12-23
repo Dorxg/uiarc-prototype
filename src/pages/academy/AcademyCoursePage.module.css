@@ -66,17 +66,14 @@
 }
 
 .topRow {
-  position: sticky;
-  top: 0;
-  z-index: 12;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
   width: 100%;
   min-width: 0;
-  margin-bottom: calc(var(--space-10) * -1 + var(--space-6));
-  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-6);
 }
 
 .topBar {
@@ -97,19 +94,6 @@
 .topRow > nav {
   width: 100%;
   min-width: 0;
-}
-
-/* Frosted backdrop while stuck: bleed across the content pane and 16px up over the scroll pad. */
-.topRow::before {
-  position: absolute;
-  top: -16px;
-  bottom: 0;
-  left: calc(50% - 50cqw - var(--content-pad, 24px));
-  z-index: -1;
-  width: calc(100cqw + 2 * var(--content-pad, 24px));
-  background: color-mix(in oklab, var(--background) 72%, transparent);
-  content: "";
-  pointer-events: none;
 }
 
 /* Stacked hero: cover above, info below. It shares the left column with the tabs. */
@@ -211,6 +195,77 @@
   border: 1px solid oklch(100% 0 0 / 0.14);
   color: oklch(98% 0 0);
   corner-shape: round;
+}
+
+.previewBar {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 8px 10px 8px 14px;
+  border: 1px solid oklch(1 0 0 / 0.14);
+  border-radius: 999px;
+  background: oklch(0.14 0 0 / 0.82);
+  backdrop-filter: blur(12px);
+  color: oklch(0.98 0 0);
+  font-size: var(--text-xs);
+  corner-shape: round;
+}
+
+.previewDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbe86b;
+  box-shadow: 0 0 8px #cbe86b;
+  corner-shape: round;
+}
+
+.previewText {
+  flex: none;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.previewTrack {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.16);
+}
+
+.previewFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #cbe86b;
+  transition: width 1s linear;
+}
+
+.previewUnlock {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: oklch(0.98 0 0);
+  color: oklch(0.14 0 0);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  corner-shape: round;
+}
+
+.previewUnlock:hover {
+  opacity: 0.9;
 }
 
 .memberGateTitle {
@@ -420,6 +475,10 @@
 
 /* Hero secondary actions: solid chrome, not washed clear-glass on dark media. */
 .heroAction {
+  width: 40px;
+  min-width: 40px;
+  padding: 0 !important;
+  corner-shape: round;
   border: 1px solid var(--border) !important;
   background: color-mix(in oklab, var(--foreground) 8%, var(--card, var(--surface))) !important;
   color: var(--foreground) !important;
@@ -633,6 +692,15 @@
   gap: var(--space-3);
 }
 
+.sideMentor > div {
+  min-width: 0;
+}
+
+.sideFollow {
+  flex: none;
+  margin-left: auto;
+}
+
 .sideBio {
   margin: var(--space-3) 0 0;
   font-size: var(--text-xs);
@@ -695,8 +763,12 @@
 /* Featured plan is two layers: lime shell with the recommend strip, then the plan body. */
 .offerPlan[data-featured],
 .offerPlan[data-featured][data-on] {
-  padding: 3px;
-  border-color: var(--offer-accent);
+  --offer-shell-radius: 18px;
+  --offer-shell-pad: 3px;
+  padding: var(--offer-shell-pad);
+  border: 0;
+  border-radius: var(--offer-shell-radius);
+  corner-shape: round;
   background: var(--offer-accent);
   box-shadow: none;
 }
@@ -726,7 +798,8 @@
 }
 
 .offerPlan[data-featured] .offerPlanBody {
-  border-radius: calc(var(--radius-panel) - 4px);
+  border-radius: calc(var(--offer-shell-radius) - var(--offer-shell-pad));
+  corner-shape: round;
   background: var(--card, var(--surface));
 }
 
@@ -911,24 +984,6 @@
   .relatedCard:hover img {
     transform: scale(1.03);
   }
-}
-
-/* ---------- Toast ---------- */
-
-.tip {
-  position: fixed;
-  bottom: var(--space-6);
-  left: 50%;
-  z-index: 20;
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-floating);
-  font-size: var(--text-sm);
-  color: var(--foreground);
-  transform: translateX(-50%);
 }
 
 /* Points redeem second confirm */

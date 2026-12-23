@@ -97,10 +97,6 @@ export default defineConfig(({ command }) => ({
     port: 5173,
     strictPort: true,
     allowedHosts: true,
-    // Keep HMR websocket on the same port when opened via LAN IP.
-    hmr: {
-      clientPort: 5173,
-    },
     // Project lives on Google Drive — native fs events are flaky; polling keeps reload stable.
     watch: {
       usePolling: true,

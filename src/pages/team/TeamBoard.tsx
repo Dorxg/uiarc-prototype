@@ -1,8 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Button } from "@/components/arc/button/button";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import styles from "./TeamPage.module.css";
+import { Select } from "@/components/arc/select/select";
 import { useTr, type Tr } from "./teamI18n";
 
 type BoardView = "overview" | "projects" | "members";
@@ -366,8 +368,6 @@ export function TeamBoard() {
   const [fileStage, setFileStage] = useState("");
   const [dayPick, setDayPick] = useState(5);
   const [dayOpen, setDayOpen] = useState(true);
-  const [exportTip, setExportTip] = useState("");
-  const [actionTip, setActionTip] = useState("");
 
   const projectRows = useMemo(() => {
     const used = BASE_PROJECTS.map((item) => ({
@@ -556,13 +556,11 @@ export function TeamBoard() {
     a.download = `team-board-${range}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    setExportTip(tr("已下载看板 CSV"));
-    window.setTimeout(() => setExportTip(""), 2400);
+    toast.success(tr("已下载看板 CSV"));
   }
 
   function handleConsume(name: string) {
-    setActionTip(tr("已打开「{0}」消耗明细（原型交互）", tr(name)));
-    window.setTimeout(() => setActionTip(""), 2400);
+    toast(tr("已打开「{0}」消耗明细（原型交互）", tr(name)));
   }
 
   const overviewKpis = focusProject
@@ -649,25 +647,21 @@ export function TeamBoard() {
             <small>{tr("项目范围")}</small>
             <b>{focusProject ? tr(focusProject.name) : tr("全部项目")}</b>
           </span>
-          <select
+          <Select
             aria-label={tr("项目范围")}
             className={styles.select}
             value={boardProject}
-            onChange={(event) => {
-              setBoardProject(event.target.value);
+            onValueChange={(next) => {
+              setBoardProject(next);
               setFileQuery("");
               setFileKind("");
               setFileStage("");
-              setActionTip("");
             }}
-          >
-            <option value="">{tr("全部项目")}</option>
-            {projectRows.map((item) => (
-              <option key={item.id} value={item.id}>
-                {tr(item.name)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: tr("全部项目") },
+              ...projectRows.map((item) => ({ value: item.id, label: tr(item.name) })),
+            ]}
+          />
         </label>
 
         <div className={styles.boardToolbarCore}>
@@ -693,12 +687,6 @@ export function TeamBoard() {
           </Button>
         </div>
       </header>
-
-      {(exportTip || actionTip) && (
-        <p className={styles.boardNote} role="status">
-          {exportTip || actionTip}
-        </p>
-      )}
 
       <div className={styles.boardKpis}>{activeKpis}</div>
 
@@ -865,18 +853,13 @@ export function TeamBoard() {
                     onChange={(event) => setFileQuery(event.target.value)}
                     aria-label={tr("搜索文件")}
                   />
-                  <select
+                  <Select
                     className={styles.select}
                     aria-label={tr("完成进度")}
                     value={fileStage}
-                    onChange={(event) => setFileStage(event.target.value)}
-                  >
-                    {FILE_STAGE_FILTERS.map(([value, label]) => (
-                      <option key={value || "all-stage"} value={value}>
-                        {tr(label)}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(next) => setFileStage(next)}
+                    options={FILE_STAGE_FILTERS.map(([value, label]) => ({ value, label: tr(label) }))}
+                  />
                 </div>
               </div>
             ) : (
@@ -1017,31 +1000,21 @@ export function TeamBoard() {
                   onChange={(event) => setKeyword(event.target.value)}
                   aria-label={tr("搜索成员")}
                 />
-                <select
+                <Select
                   className={styles.select}
                   aria-label={tr("角色")}
                   value={role}
-                  onChange={(event) => setRole(event.target.value)}
-                >
-                  {ROLES.map((item) => (
-                    <option key={item || "all"} value={item}>
-                      {item ? tr(item) : tr("全部角色")}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(next) => setRole(next)}
+                  options={ROLES.map((item) => ({ value: item, label: item ? tr(item) : tr("全部角色") }))}
+                />
                 {memberStat === "consume" ? (
-                  <select
+                  <Select
                     className={styles.select}
                     aria-label={tr("今日产出")}
                     value={outputFilter}
-                    onChange={(event) => setOutputFilter(event.target.value)}
-                  >
-                    {OUTPUT_FILTERS.map(([value, label]) => (
-                      <option key={value || "all-out"} value={value}>
-                        {tr(label)}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(next) => setOutputFilter(next)}
+                    options={OUTPUT_FILTERS.map(([value, label]) => ({ value, label: tr(label) }))}
+                  />
                 ) : null}
               </div>
             </div>

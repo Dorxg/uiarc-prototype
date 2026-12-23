@@ -181,3 +181,7 @@
     animation: none;
   }
 }
+
+:global(:root[data-theme="light"]) .chipExtra {
+  color: oklch(52% 0.19 295);
+}

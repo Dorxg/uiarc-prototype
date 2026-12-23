@@ -31,16 +31,23 @@ export type Project = {
   creditRemaining?: number;
   memberCount: number;
   manager: string;
+  /** When a project has multiple managers, all of them are listed here. */
+  managers?: string[];
   createdAt: string;
   enabled: boolean;
-  /** Academy asset id used as the project cover. */
+  /** Academy asset id, or a data URL for an uploaded cover. */
   cover?: string;
 };
+
+export function projectManagers(project: Project): string[] {
+  return project.managers?.length ? project.managers : [project.manager];
+}
 
 const ACADEMY_ASSET = `${import.meta.env.BASE_URL}assets/academy/`;
 
 export function projectCoverSrc(project: Project) {
   const id = project.cover ?? projectCoverId(project.name);
+  if (id.startsWith("data:")) return id;
   return `${ACADEMY_ASSET}${id}.jpg`;
 }
 
@@ -183,6 +190,7 @@ export const PROJECTS: Project[] = [
     creditLine: "独立额度 · 项目总额度 6,000｜项目剩余 3,600",
     memberCount: 4,
     manager: "创意工作室",
+    managers: ["创意工作室", "林晓舟"],
     createdAt: "2026-03-01",
     enabled: true,
     cover: "activity-2",
@@ -194,6 +202,7 @@ export const PROJECTS: Project[] = [
     creditLine: "团队共享积分池｜团队剩余 912,483",
     memberCount: 6,
     manager: "创意工作室",
+    managers: ["创意工作室", "林晓舟", "周予安"],
     createdAt: "2026-03-12",
     enabled: true,
     cover: "activity-1",

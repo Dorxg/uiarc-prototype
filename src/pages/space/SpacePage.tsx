@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { useNavigate } from "react-router-dom";
 import {
   Menu,
@@ -53,6 +54,8 @@ const PROJECT_ICON = "documents-folder";
 const NEW_KINDS: SpaceKind[] = ["film", "canvas", "short", "redraw", "script"];
 
 const VIEW_KEY = "uiarc-space-view";
+
+const PERSONAL_PROJECT_LIMIT = 5;
 
 const ZH = {
   title: "项目资源",
@@ -111,6 +114,7 @@ const ZH = {
   creditRemain: (n: string) => `剩余额度 ${n}`,
   menu: {
     open: "打开",
+    invite: "邀请成员",
     details: "详情",
     rename: "重命名",
     cover: "修改封面",
@@ -144,6 +148,8 @@ const ZH = {
     purged: (name: string) => `已彻底删除「${name}」`,
     emptied: "回收站已清空",
     idCopied: "项目 ID 已复制",
+    inviteCopied: (name: string) => `已复制「${name}」的邀请链接，发给对方即可加入`,
+    inviteFail: "复制失败，请重试",
   },
   details: {
     title: "详情",
@@ -230,6 +236,7 @@ const EN: typeof ZH = {
   creditRemain: (n) => `${n} credits left`,
   menu: {
     open: "Open",
+    invite: "Invite members",
     details: "Details",
     rename: "Rename",
     cover: "Change cover",
@@ -263,6 +270,8 @@ const EN: typeof ZH = {
     purged: (name) => `Permanently deleted “${name}”`,
     emptied: "Trash emptied",
     idCopied: "Project ID copied",
+    inviteCopied: (name) => `Invite link for “${name}” copied. Share it to add people.`,
+    inviteFail: "Couldn't copy the link. Try again.",
   },
   details: {
     title: "Details",
@@ -303,7 +312,7 @@ function readView(): ViewMode {
 }
 
 
-type MenuAction = "details" | "rename" | "cover" | "color" | "duplicate" | "trash" | "restore" | "purge" | "transfer";
+type MenuAction = "invite" | "details" | "rename" | "cover" | "color" | "duplicate" | "trash" | "restore" | "purge" | "transfer";
 
 /** Stable 32-char hex id for the details sheet (prototype display). */
 function projectPublicId(id: string): string {
@@ -367,11 +376,7 @@ function ProjectMenu({ project, name, copy, trashed, targets, lang, onOpenChange
         }}
       >
         <MenuTrigger className={styles.iconBtn} aria-label={copy.menu.more(name)}>
-          <span className={styles.moreDots} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <UseAnimIcon name="indicators-more" size={16} hoverPlay={false} aria-hidden="true" />
         </MenuTrigger>
         <MenuContent className={styles.menuPopover} side="bottom" align="end" sideOffset={6} data-project={project.id}>
           {trashed ? (
@@ -382,6 +387,8 @@ function ProjectMenu({ project, name, copy, trashed, targets, lang, onOpenChange
             </>
           ) : (
             <>
+              {item("invite", copy.menu.invite, "identity-user-plus")}
+              <MenuSeparator className={styles.menuSep} />
               {item("rename", copy.menu.rename, "documents-file-pen-line")}
               {item("cover", copy.menu.cover, "playback-image")}
               <MenuSub>
@@ -435,7 +442,7 @@ function ProjectMenu({ project, name, copy, trashed, targets, lang, onOpenChange
               <MenuSub>
                 <MenuSubTrigger className={styles.menuItem}>
                   <MenuItemIcon className={styles.menuIcon}>
-                    <UseAnimIcon name="identity-user-plus" size={16} />
+                    <UseAnimIcon name="identity-users" size={16} />
                   </MenuItemIcon>
                   {copy.menu.transfer}
                   <span className={styles.menuChevron} aria-hidden="true">
@@ -488,15 +495,15 @@ export function SpacePage() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [detailsProject, setDetailsProject] = useState<SpaceProject | null>(null);
+  const [limitOpen, setLimitOpen] = useState(false);
   const extra = useExtraFiles();
-  const [tip, setTip] = useState("");
-  const [tipUndo, setTipUndo] = useState<(() => void) | null>(null);
   const [pendingTransfer, setPendingTransfer] = useState<{ project: SpaceProject; to: TransferTarget } | null>(null);
-  const tipTimer = useRef<number | undefined>(undefined);
+  const undoToast = useRef(0);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const coverTargetRef = useRef<SpaceProject | null>(null);
 
-  useEffect(() => () => window.clearTimeout(tipTimer.current), []);
+  // An undo only makes sense on the page that offered it.
+  useEffect(() => () => toast.dismiss(undoToast.current), []);
 
   // Backfill credit fields for projects persisted before this metadata existed.
   useEffect(() => {
@@ -596,19 +603,6 @@ export function SpacePage() {
     .filter((team) => team.id !== activeTeam?.id)
     .map((team) => ({ id: team.id, label: teamLabel(team) }));
 
-  function showTip(message: string, undo?: () => void) {
-    setTip(message);
-    setTipUndo(undo ? () => undo : null);
-    window.clearTimeout(tipTimer.current);
-    tipTimer.current = window.setTimeout(
-      () => {
-        setTip("");
-        setTipUndo(null);
-      },
-      undo ? 6000 : 2400,
-    );
-  }
-
   /** Hand a whole project over to another team: it leaves this space and lands in the team's list. */
   function commitTransfer(project: SpaceProject, to: TransferTarget) {
     const name = nameOf(project);
@@ -625,10 +619,17 @@ export function SpacePage() {
     updateSpace(fromId, (list) => list.filter((p) => p.id !== project.id));
     updateSpace(target.id, (list) => [moved, ...list]);
     setPendingTransfer(null);
-    showTip(copy.tip.transferred(name, to.label), () => {
-      updateSpace(target.id, (list) => list.filter((p) => p.id !== project.id));
-      updateSpace(fromId, (list) => [project, ...list]);
-      showTip(copy.tip.transferUndone(name));
+    undoToast.current = toast.success(copy.tip.transferred(name, to.label), {
+      actions: [
+        {
+          label: copy.tip.undo,
+          onClick: () => {
+            updateSpace(target.id, (list) => list.filter((p) => p.id !== project.id));
+            updateSpace(fromId, (list) => [project, ...list]);
+            toast.success(copy.tip.transferUndone(name));
+          },
+        },
+      ],
     });
   }
 
@@ -660,6 +661,10 @@ export function SpacePage() {
   }
 
   function createProject(projectKind: SpaceKind = "film") {
+    if (!activeTeam && projects.length >= PERSONAL_PROJECT_LIMIT) {
+      setLimitOpen(true);
+      return;
+    }
     const project: SpaceProject = {
       id: `sp-new-${Date.now()}`,
       name: { zh: ZH.untitled, en: EN.untitled },
@@ -678,7 +683,7 @@ export function SpacePage() {
     mutate((list) => [project, ...list]);
     setTab("mine");
     setQuery("");
-    showTip(copy.created(project.name[lang]));
+    toast.success(copy.created(project.name[lang]));
   }
 
   function runAction(project: SpaceProject, action: MenuAction | "open", payload?: string) {
@@ -686,6 +691,20 @@ export function SpacePage() {
     setMenuId(null);
     if (action === "open") {
       navigate(`/space/${project.id}`, { state: { project } });
+      return;
+    }
+    if (action === "invite") {
+      if (activeTeam?.seed) {
+        navigate("/team", { state: { tab: "members", inviteProjectId: project.id } });
+        return;
+      }
+      // No member console outside the seed team, so share a link instead.
+      const link = `${window.location.origin}/space/${project.id}?invite=1`;
+      const copied = navigator.clipboard?.writeText(link) ?? Promise.reject(new Error("no clipboard"));
+      void copied.then(
+        () => toast.success(copy.tip.inviteCopied(name)),
+        () => toast.error(copy.tip.inviteFail),
+      );
       return;
     }
     if (action === "details") {
@@ -706,6 +725,10 @@ export function SpacePage() {
       return;
     }
     if (action === "duplicate") {
+      if (!activeTeam && projects.length >= PERSONAL_PROJECT_LIMIT) {
+        setLimitOpen(true);
+        return;
+      }
       const clone: SpaceProject = {
         ...project,
         id: `sp-copy-${Date.now()}`,
@@ -721,7 +744,7 @@ export function SpacePage() {
         collaborators: [],
       };
       mutate((list) => [clone, ...list]);
-      showTip(copy.tip.duplicated(name));
+      toast.success(copy.tip.duplicated(name));
     }
     if (action === "transfer") {
       const to = transferTargets.find((team) => team.id === payload);
@@ -730,7 +753,7 @@ export function SpacePage() {
     }
     if (action === "trash") {
       mutate((list) => list.map((p) => (p.id === project.id ? { ...p, trashedDays: 0 } : p)));
-      showTip(copy.tip.trashed(name));
+      toast.success(copy.tip.trashed(name));
     }
     if (action === "restore") {
       mutate((list) =>
@@ -740,11 +763,11 @@ export function SpacePage() {
           return { ...rest, editedMin: 0 };
         }),
       );
-      showTip(copy.tip.restored(name));
+      toast.success(copy.tip.restored(name));
     }
     if (action === "purge") {
       mutate((list) => list.filter((p) => p.id !== project.id));
-      showTip(copy.tip.purged(name));
+      toast.success(copy.tip.purged(name));
     }
   }
 
@@ -753,18 +776,18 @@ export function SpacePage() {
     const current = nameOf(project);
     if (renamingId !== project.id) return;
     if (!next) {
-      showTip(copy.tip.renameEmpty);
+      toast.error(copy.tip.renameEmpty);
       setRenameValue(current);
       return;
     }
     if (next.length > 40) {
-      showTip(copy.tip.renameTooLong);
+      toast.error(copy.tip.renameTooLong);
       return;
     }
     setRenamingId(null);
     if (next === current) return;
     mutate((list) => list.map((p) => (p.id === project.id ? { ...p, name: { zh: next, en: next } } : p)));
-    showTip(copy.tip.renamed(current, next));
+    toast.success(copy.tip.renamed(current, next));
   }
 
   function renderName(project: SpaceProject, name: string) {
@@ -797,7 +820,7 @@ export function SpacePage() {
 
   function emptyTrash() {
     mutate((list) => list.filter((p) => p.trashedDays === undefined));
-    showTip(copy.tip.emptied);
+    toast.success(copy.tip.emptied);
   }
 
   function clearFilters() {
@@ -863,20 +886,20 @@ export function SpacePage() {
     coverTargetRef.current = null;
     if (!target || !blob) return;
     if (!blob.type.startsWith("image/")) {
-      showTip(copy.tip.coverFail);
+      toast.error(copy.tip.coverFail);
       return;
     }
     const reader = new FileReader();
     reader.onload = () => {
       const result = typeof reader.result === "string" ? reader.result : "";
       if (!result) {
-        showTip(copy.tip.coverFail);
+        toast.error(copy.tip.coverFail);
         return;
       }
       mutate((list) =>
         list.map((p) => (p.id === target.id ? { ...p, cover: result, editedMin: 0 } : p)),
       );
-      showTip(copy.tip.covered(nameOf(target)));
+      toast.success(copy.tip.covered(nameOf(target)));
     };
     reader.readAsDataURL(blob);
   }
@@ -1038,25 +1061,6 @@ export function SpacePage() {
           </label>
         )}
       </header>
-
-      {tip ? (
-        <p className={styles.note} role="status">
-          {tip}
-          {tipUndo ? (
-            <button
-              type="button"
-              className={styles.noteUndo}
-              onClick={() => {
-                const undo = tipUndo;
-                setTipUndo(null);
-                undo();
-              }}
-            >
-              {copy.tip.undo}
-            </button>
-          ) : null}
-        </p>
-      ) : null}
 
       {tab === "assets" || tab === "official" ? (
         <AssetLibrary
@@ -1371,9 +1375,125 @@ export function SpacePage() {
           }
           copy={copy}
           onClose={() => setDetailsProject(null)}
-          onCopied={() => showTip(copy.tip.idCopied)}
+          onCopied={() => toast.success(copy.tip.idCopied)}
         />
       ) : null}
+      {limitOpen ? (
+        <ProjectLimitDialog
+          lang={lang}
+          count={projects.length}
+          limit={PERSONAL_PROJECT_LIMIT}
+          onClose={() => setLimitOpen(false)}
+          onUpgrade={() => {
+            setLimitOpen(false);
+            navigate("/vip");
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function ProjectLimitDialog({
+  lang,
+  count,
+  limit,
+  onClose,
+  onUpgrade,
+}: {
+  lang: "zh" | "en";
+  count: number;
+  limit: number;
+  onClose: () => void;
+  onUpgrade: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const pct = Math.min(100, Math.round((count / limit) * 100));
+  const zh = lang === "zh";
+
+  return (
+    <div
+      className={styles.detailsBackdrop}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={`${styles.detailsDialog} ${styles.limitDialog}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-limit-title"
+      >
+        <header className={styles.detailsHead}>
+          <h2 id="project-limit-title" className={styles.detailsTitle}>
+            {zh ? "已达项目创建上限" : "Project limit reached"}
+          </h2>
+          <button
+            type="button"
+            className={styles.detailsClose}
+            aria-label={zh ? "关闭" : "Close"}
+            onClick={onClose}
+          >
+            <UseAnimIcon name="indicators-circle-x" size={16} hoverPlay={false} aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className={styles.limitBody}>
+          <p className={styles.limitDesc}>
+            {zh
+              ? `你当前为「免费版」，最多可创建 ${limit} 个项目。彻底删除项目或升级会员后可继续新建。`
+              : `Your Free plan allows up to ${limit} projects. Permanently delete a project or upgrade to create more.`}
+          </p>
+
+          <div className={styles.limitCard}>
+            <div className={styles.limitCardTop}>
+              <span className={styles.limitIcon} aria-hidden="true">
+                <UseAnimIcon name="documents-folder" size={18} hoverPlay={false} />
+              </span>
+              <span className={styles.limitLabel}>
+                {zh ? "项目数量（含回收站）" : "Projects (incl. recycle bin)"}
+              </span>
+              <span className={styles.limitRatio}>
+                <b>{count}</b>/{limit}
+              </span>
+            </div>
+            <div className={styles.limitTrack} aria-hidden="true">
+              <i className={styles.limitFill} style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+
+          <p className={styles.limitTip}>
+            <UseAnimIcon name="indicators-info" size={15} hoverPlay={false} aria-hidden="true" />
+            <span>
+              {zh ? (
+                <>
+                  升级至 <b>个人标准版</b>，最多可创建 <b>10</b> 个项目
+                </>
+              ) : (
+                <>
+                  Upgrade to <b>Personal Standard</b> for up to <b>10</b> projects
+                </>
+              )}
+            </span>
+          </p>
+        </div>
+
+        <footer className={styles.limitFoot}>
+          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
+            {zh ? "稍后再说" : "Later"}
+          </Button>
+          <Button type="button" variant="primary" size="sm" onClick={onUpgrade}>
+            {zh ? "升级会员" : "Upgrade"}
+          </Button>
+        </footer>
+      </div>
     </div>
   );
 }

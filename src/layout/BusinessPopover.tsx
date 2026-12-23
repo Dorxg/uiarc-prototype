@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/arc/button/button";
 import { useLocale } from "@/i18n/LocaleProvider";
 import styles from "./BusinessPopover.module.css";
 
@@ -46,12 +47,15 @@ function CaptionLines({ lines }: { lines: readonly string[] }) {
  */
 export function BusinessPopover({
   triggerClassName,
+  button = false,
   placement = "bottom",
   children,
 }: {
   triggerClassName?: string;
-  /** "left" opens the card beside the trigger, for use inside a dropdown menu. */
-  placement?: "bottom" | "left";
+  /** Draws the trigger as a large secondary app button instead of a bare one. */
+  button?: boolean;
+  /** "top" opens the card above the trigger. "left" opens the card beside the trigger, for use inside a dropdown menu. */
+  placement?: "bottom" | "top" | "left";
   children: ReactNode;
 }) {
   const { locale } = useLocale();
@@ -75,6 +79,15 @@ export function BusinessPopover({
     };
   }, [open]);
 
+  // A click only ever opens: hover or focus has already opened the card by then, so a toggle would close it again.
+  const triggerProps = {
+    type: "button",
+    "aria-haspopup": "dialog",
+    "aria-expanded": open,
+    onClick: () => setOpen(true),
+  } as const;
+  const placementClass = { bottom: "", top: ` ${styles.popoverTop}`, left: ` ${styles.popoverLeft}` }[placement];
+
   return (
     <span
       ref={wrapRef}
@@ -90,18 +103,18 @@ export function BusinessPopover({
         if (!wrapRef.current?.contains(event.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        className={triggerClassName}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {children}
-      </button>
+      {button ? (
+        <Button variant="secondary" size="lg" className={triggerClassName} {...triggerProps}>
+          {children}
+        </Button>
+      ) : (
+        <button className={triggerClassName} {...triggerProps}>
+          {children}
+        </button>
+      )}
       {open ? (
         <span
-          className={placement === "left" ? `${styles.popover} ${styles.popoverLeft}` : styles.popover}
+          className={`${styles.popover}${placementClass}`}
           role="dialog"
           aria-label={copy.title}
         >

@@ -5,7 +5,7 @@ import { useLocale } from "@/i18n/LocaleProvider";
 import styles from "./PromoStrip.module.css";
 
 /** Outer slot: 8px margin + 40px bar + 8px margin. */
-export const PROMO_STRIP_HEIGHT = 56;
+export const PROMO_STRIP_HEIGHT = 40;
 
 function msUntilEndOfDay(now = Date.now()) {
   const end = new Date();

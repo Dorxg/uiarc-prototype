@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useRef, useState, type CSSProperties } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/arc/button/button";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
@@ -27,7 +28,6 @@ function ContestRulesDefault() {
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
-  const [tip, setTip] = useState("");
   const [tab, setTab] = useState<Tab>("overview");
   const rulesRef = useRef<HTMLDivElement>(null);
 
@@ -43,11 +43,6 @@ function ContestRulesDefault() {
     () => (rules ? rules.sections.find((section) => section.overview && section.podium) : undefined),
     [rules],
   );
-
-  function showTip(message: string) {
-    setTip(message);
-    window.setTimeout(() => setTip(""), 2400);
-  }
 
   function openRules() {
     setTab("rules");
@@ -79,8 +74,8 @@ function ContestRulesDefault() {
         : copy.rulesStatusEnded;
 
   return (
-    <div className={styles.page}>
-      <section className={styles.hero} style={{ "--h": contest.hue } as CSSProperties} aria-label={name}>
+    <div className={styles.page} style={{ "--h": contest.hue } as CSSProperties}>
+      <section className={styles.hero} aria-label={name}>
         {poster ? (
           <img className={styles.heroPoster} src={poster} alt="" />
         ) : (
@@ -108,7 +103,7 @@ function ContestRulesDefault() {
           <div className={styles.actions}>
             <Button
               className={styles.ctaPrimary}
-              onClick={() => showTip(contest.status === "upcoming" ? copy.tipNotStarted(name) : copy.tip(name))}
+              onClick={() => contest.status === "upcoming" ? toast(copy.tipNotStarted(name)) : toast.success(copy.tip(name))}
             >
               {rules.cta[lang]}
             </Button>
@@ -191,8 +186,8 @@ function ContestRulesDefault() {
             </div>
 
             <div className={styles.rulesStack}>
-              {overviewSections.map((section) => (
-                <RulesBlock key={section.title.zh} section={section} lang={lang} />
+              {overviewSections.map((section, index) => (
+                <RulesBlock key={section.title.zh} section={section} lang={lang} index={index} />
               ))}
             </div>
 
@@ -201,7 +196,7 @@ function ContestRulesDefault() {
             <div className={styles.panelActions}>
               <Button
                 className={styles.ctaPrimary}
-                onClick={() => showTip(contest.status === "upcoming" ? copy.tipNotStarted(name) : copy.tip(name))}
+                onClick={() => contest.status === "upcoming" ? toast(copy.tipNotStarted(name)) : toast.success(copy.tip(name))}
               >
                 {rules.cta[lang]}
               </Button>
@@ -209,9 +204,25 @@ function ContestRulesDefault() {
           </div>
         ) : (
           <div className={styles.panel} role="tabpanel">
+            {rules.sections.length > 3 ? (
+              <nav className={styles.rulesNav} aria-label={copy.rulesTitle}>
+                {rules.sections.map((section, index) => (
+                  <a key={section.title.zh} href={`#rule-section-${index}`} className={styles.rulesNavPill}>
+                    <span className={styles.rulesNavNum}>{String(index + 1).padStart(2, "0")}</span>
+                    <span>{section.title[lang].replace(/^[一二三四五六七八九十]+、\s*|\d+\.\s*/, "")}</span>
+                  </a>
+                ))}
+              </nav>
+            ) : null}
             <div className={styles.rulesStack}>
-              {rules.sections.map((section) => (
-                <RulesBlock key={section.title.zh} section={section} lang={lang} />
+              {rules.sections.map((section, index) => (
+                <RulesBlock
+                  key={section.title.zh}
+                  id={`rule-section-${index}`}
+                  section={section}
+                  lang={lang}
+                  index={index}
+                />
               ))}
             </div>
             {rules.pending ? <p className={styles.pending}>{rules.pending[lang]}</p> : null}
@@ -219,19 +230,31 @@ function ContestRulesDefault() {
         )}
       </div>
 
-      {tip ? (
-        <div className={styles.tip} role="status">
-          {tip}
-        </div>
-      ) : null}
     </div>
   );
 }
 
-function RulesBlock({ section, lang }: { section: RulesSection; lang: Lang }) {
+function RulesBlock({
+  section,
+  lang,
+  index,
+  id,
+}: {
+  section: RulesSection;
+  lang: Lang;
+  index: number;
+  id?: string;
+}) {
+  const itemCount = section.items?.length ?? 0;
+  const allLead = itemCount >= 4 && section.items?.every((item) => Boolean(item.lead));
+  const cleanTitle = section.title[lang].replace(/^[一二三四五六七八九十]+、\s*|\d+\.\s*/, "");
+
   return (
-    <section className={styles.block}>
-      <h3 className={styles.blockTitle}>{section.title[lang]}</h3>
+    <section id={id} className={styles.block}>
+      <div className={styles.blockHead}>
+        <span className={styles.blockIndex}>{String(index + 1).padStart(2, "0")}</span>
+        <h3 className={styles.blockTitle}>{cleanTitle}</h3>
+      </div>
       {section.lead ? <p className={styles.blockLead}>{section.lead[lang]}</p> : null}
 
       {section.table ? (
@@ -239,8 +262,8 @@ function RulesBlock({ section, lang }: { section: RulesSection; lang: Lang }) {
           <table className={styles.table}>
             <thead>
               <tr>
-                {section.table.head.map((cell, index) => (
-                  <th key={index} scope="col">
+                {section.table.head.map((cell, cellIdx) => (
+                  <th key={cellIdx} scope="col">
                     {cell[lang]}
                   </th>
                 ))}
@@ -259,13 +282,25 @@ function RulesBlock({ section, lang }: { section: RulesSection; lang: Lang }) {
         </div>
       ) : null}
       {section.items?.length ? (
-        <ul className={section.layout === "cards" ? styles.cardGrid : styles.list}>
-          {section.items.map((item, index) => (
+        <ul
+          className={
+            section.layout === "cards"
+              ? styles.cardGrid
+              : allLead
+                ? styles.leadGrid
+                : styles.list
+          }
+          data-cols={section.layout === "cards" && itemCount === 4 ? "2" : undefined}
+        >
+          {section.items.map((item, itemIdx) => (
             <li
-              key={index}
+              key={itemIdx}
               className={section.layout === "cards" ? styles.card : undefined}
               data-lead={item.lead ? "" : undefined}
             >
+              {section.layout === "cards" ? (
+                <span className={styles.cardNum}>{String(itemIdx + 1).padStart(2, "0")}</span>
+              ) : null}
               {item.lead ? <strong className={styles.itemLead}>{item.lead[lang]}</strong> : null}
               {item.href ? (
                 <a href={item.href} target="_blank" rel="noreferrer">

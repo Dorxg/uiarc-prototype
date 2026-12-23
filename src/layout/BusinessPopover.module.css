@@ -15,6 +15,30 @@
   animation: fade 160ms ease both;
 }
 
+.popoverTop {
+  top: auto;
+  bottom: 100%;
+  padding-top: 0;
+  padding-bottom: 10px;
+}
+
+/* Narrow screens: align with the start of the trigger's row instead of the trigger, so the card stays on screen. */
+@media (max-width: 720px) {
+  .wrap:has(> .popoverTop) {
+    position: static;
+  }
+
+  .popoverTop {
+    left: 0;
+    transform: none;
+    animation: none;
+  }
+
+  .popoverTop .card {
+    width: min(320px, calc(100vw - 32px));
+  }
+}
+
 .popoverLeft {
   top: -8px;
   right: 100%;

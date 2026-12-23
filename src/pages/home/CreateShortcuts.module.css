@@ -1,0 +1,136 @@
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 160ms ease-out,
+    visibility 0s linear 360ms;
+}
+
+.reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 260ms ease-out 100ms,
+    visibility 0s;
+}
+
+.clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 20px 8px 6px;
+}
+
+.item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.item:hover,
+.item[aria-pressed="true"] {
+  color: var(--foreground);
+}
+
+.item:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+.tileWrap {
+  position: relative;
+  border-radius: 16px;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.item:active .tileWrap {
+  transform: scale(0.96);
+}
+
+.item[aria-pressed="true"] .tileWrap {
+  box-shadow: 0 0 0 1.5px var(--foreground);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--foreground);
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  left: calc(100% - 16px);
+  z-index: 2;
+  padding: 0 6px;
+  border-radius: 999px;
+  corner-shape: round;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.badge[data-tone="HOT"] {
+  background: oklch(58% 0.22 5);
+}
+
+.badge[data-tone="NEW"] {
+  background: oklch(55% 0.2 258);
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84px;
+    justify-content: start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .label {
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal[data-open="true"],
+  .tileWrap {
+    transition: none;
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { toast, type ToastAction } from "@/components/arc/toast/toast";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Button } from "@/components/arc/button/button";
@@ -18,15 +19,12 @@ import {
   addProjectFile,
   allProjectFiles,
   deleteProjectFile,
-  handOverProjectFiles,
   moveProjectFiles,
   renameProjectFile,
   setProjectFileCover,
   useExtraFiles,
 } from "./spaceFileStore";
 import { MoveFileDialog } from "./MoveFileDialog";
-import { HandOverDialog } from "./HandOverDialog";
-import { transferTargetsOf } from "./spaceMembers";
 import styles from "./SpaceProjectPage.module.css";
 import { findStoredProject } from "./spaceProjectStore";
 import { findSeedTeamProject } from "./teamSpace";
@@ -59,10 +57,7 @@ const COPY = {
       rename: "重命名",
       cover: "改封面",
       move: "移动文件",
-      handOver: "移交文件",
       handedTo: (who: string) => `负责人 ${who}`,
-      handedOne: (name: string, who: string) => `已将「${name}」移交给 ${who}`,
-      handedMany: (n: number, who: string) => `已将 ${n} 个文件移交给 ${who}`,
       delete: "删除",
       renameLabel: "文件名称",
       renameEmpty: "文件名称不能为空",
@@ -81,7 +76,6 @@ const COPY = {
       selectAll: "全选",
       clear: "清空",
       moveSelected: "移动",
-      handOverSelected: "移交",
       dropHere: "放到这里",
       deleted: (name: string) => `已删除「${name}」`,
     },
@@ -115,10 +109,7 @@ const COPY = {
       rename: "Rename",
       cover: "Change cover",
       move: "Move file",
-      handOver: "Hand over file",
       handedTo: (who: string) => `Owner ${who}`,
-      handedOne: (name: string, who: string) => `Handed “${name}” over to ${who}`,
-      handedMany: (n: number, who: string) => `Handed ${n} files over to ${who}`,
       delete: "Delete",
       renameLabel: "File name",
       renameEmpty: "File name can't be empty",
@@ -137,7 +128,6 @@ const COPY = {
       selectAll: "Select all",
       clear: "Clear",
       moveSelected: "Move",
-      handOverSelected: "Hand over",
       dropHere: "Drop here",
       deleted: (name: string) => `Deleted “${name}”`,
     },
@@ -153,9 +143,6 @@ export function SpaceProjectPage() {
   const navigate = useNavigate();
   const { projectId } = useParams();
   const location = useLocation();
-  const [tip, setTip] = useState("");
-  const [undo, setUndo] = useState<null | (() => void)>(null);
-  const [goTo, setGoTo] = useState<SpaceProject | null>(null);
   const [fileTab, setFileTab] = useState<FileKind | "all">("all");
   const extra = useExtraFiles();
 
@@ -166,25 +153,23 @@ export function SpaceProjectPage() {
     findStoredProject(projectId ?? "") ??
     findSeedTeamProject(projectId ?? "");
 
-  const tipTimer = useRef<number | undefined>(undefined);
+  const undoToast = useRef(0);
 
-  useEffect(() => {
-    if (tipTimer.current) window.clearTimeout(tipTimer.current);
-    setTip("");
-    setUndo(null);
-    setGoTo(null);
-  }, [projectId]);
+  // An undo only makes sense on the page that offered it.
+  useEffect(() => () => toast.dismiss(undoToast.current), [projectId]);
 
-  function showTip(message: string, actions?: { undo?: () => void; goTo?: SpaceProject }) {
-    setTip(message);
-    setUndo(() => actions?.undo ?? null);
-    setGoTo(actions?.goTo ?? null);
-    if (tipTimer.current) window.clearTimeout(tipTimer.current);
-    tipTimer.current = window.setTimeout(() => {
-      setTip("");
-      setUndo(null);
-      setGoTo(null);
-    }, 8000);
+  function showTip(message: string, extras?: { undo?: () => void; goTo?: SpaceProject }) {
+    const actions: ToastAction[] = [];
+    const { undo, goTo } = extras ?? {};
+    if (undo) actions.push({ label: copy.files.undo, onClick: undo });
+    if (goTo) {
+      actions.push({
+        label: copy.files.goThere,
+        onClick: () => navigate(`/space/${goTo.id}`, { state: { project: goTo } }),
+      });
+    }
+    const id = toast.success(message, { actions });
+    if (actions.length > 0) undoToast.current = id;
   }
 
   const back = (
@@ -266,34 +251,6 @@ export function SpaceProjectPage() {
         copy={copy}
       />
 
-      {tip ? (
-        <p className={styles.note} role="status">
-          <span>{tip}</span>
-          {undo ? (
-            <button
-              type="button"
-              className={styles.noteAction}
-              onClick={() => {
-                undo();
-                setTip("");
-                setUndo(null);
-                setGoTo(null);
-              }}
-            >
-              {copy.files.undo}
-            </button>
-          ) : null}
-          {goTo ? (
-            <button
-              type="button"
-              className={styles.noteAction}
-              onClick={() => navigate(`/space/${goTo.id}`, { state: { project: goTo } })}
-            >
-              {copy.files.goThere}
-            </button>
-          ) : null}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -334,7 +291,6 @@ function FilesSection({
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [moveIds, setMoveIds] = useState<string[] | null>(null);
-  const [handIds, setHandIds] = useState<string[] | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropOver, setDropOver] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -378,12 +334,12 @@ function FilesSection({
     const next = renameValue.trim();
     const current = file.name[lang];
     if (!next) {
-      onTip(copy.files.renameEmpty);
+      toast.error(copy.files.renameEmpty);
       setRenamingId(null);
       return;
     }
     if (next.length > 40) {
-      onTip(copy.files.renameTooLong);
+      toast.error(copy.files.renameTooLong);
       return;
     }
     if (next !== current) {
@@ -406,7 +362,7 @@ function FilesSection({
     coverTargetRef.current = null;
     if (!fileId || !blob) return;
     if (!blob.type.startsWith("image/")) {
-      onTip(copy.files.coverFail);
+      toast.error(copy.files.coverFail);
       return;
     }
     const named = files.find((item) => item.id === fileId);
@@ -414,7 +370,7 @@ function FilesSection({
     reader.onload = () => {
       const result = typeof reader.result === "string" ? reader.result : "";
       if (!result) {
-        onTip(copy.files.coverFail);
+        toast.error(copy.files.coverFail);
         return;
       }
       setProjectFileCover(project, fileId, result);
@@ -436,28 +392,6 @@ function FilesSection({
     if (ids.length === 0) return;
     setFileMenuId(null);
     setMoveIds(ids);
-  }
-
-  function openHandOver(ids: string[]) {
-    if (ids.length === 0) return;
-    setFileMenuId(null);
-    setHandIds(ids);
-  }
-
-  function commitHandOver(member: string) {
-    if (!handIds || handIds.length === 0) return;
-    const ids = handIds;
-    const names = files.filter((file) => ids.includes(file.id)).map((file) => file.name[lang]);
-    setHandIds(null);
-    setSelecting(false);
-    setSelected([]);
-    const result = handOverProjectFiles(project, ids, member);
-    if (result) {
-      onTip(
-        names.length === 1 ? copy.files.handedOne(names[0], member) : copy.files.handedMany(names.length, member),
-        { undo: result.undo },
-      );
-    }
   }
 
   function commitMove(target: SpaceProject) {
@@ -554,37 +488,37 @@ function FilesSection({
 
       {selecting ? (
         <div className={styles.selectBar} role="toolbar" aria-label={copy.files.select}>
-          <span className={styles.selectCount}>{copy.files.selected(selectedVisible.length)}</span>
-          <button
-            type="button"
-            className={styles.selectLink}
-            onClick={() => setSelected(visible.map((file) => file.id))}
-          >
-            {copy.files.selectAll}
-          </button>
-          <button type="button" className={styles.selectLink} onClick={() => setSelected([])}>
-            {copy.files.clear}
-          </button>
-          <Button
-            type="button"
-            variant="primary"
-            size="sm"
-            disabled={selectedVisible.length === 0}
-            onClick={() => openMove(selectedVisible)}
-          >
-            <UseAnimIcon name="documents-folder" size={14} aria-hidden="true" />
-            {copy.files.moveSelected}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={selectedVisible.length === 0}
-            onClick={() => openHandOver(selectedVisible)}
-          >
-            <UseAnimIcon name="indicators-circle-user" size={14} aria-hidden="true" />
-            {copy.files.handOverSelected}
-          </Button>
+          <div className={styles.selectMeta}>
+            <span className={styles.selectCount} aria-live="polite">
+              {copy.files.selected(selectedVisible.length)}
+            </span>
+            {selectedVisible.length > 0 ? (
+              <button type="button" className={styles.selectLink} onClick={() => setSelected([])}>
+                {copy.files.clear}
+              </button>
+            ) : null}
+          </div>
+          <div className={styles.selectActions}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={selectedVisible.length === visible.length}
+              onClick={() => setSelected(visible.map((file) => file.id))}
+            >
+              {copy.files.selectAll}
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={selectedVisible.length === 0}
+              onClick={() => openMove(selectedVisible)}
+            >
+              <UseAnimIcon name="documents-folder" size={14} aria-hidden="true" />
+              {copy.files.moveSelected}
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -634,7 +568,11 @@ function FilesSection({
                         onChange={() => toggleSelect(file.id)}
                         aria-label={name}
                       />
-                      <span aria-hidden="true" />
+                      <span aria-hidden="true">
+                        <svg viewBox="0 0 12 12" fill="none">
+                          <path d="M2.5 6.3 5 8.7l4.5-5" />
+                        </svg>
+                      </span>
                     </label>
                   ) : null}
                   <button
@@ -751,11 +689,6 @@ function FilesSection({
                                 label={copy.files.move}
                                 onClick={() => openMove([file.id])}
                               />
-                              <MenuItem
-                                icon="indicators-circle-user"
-                                label={copy.files.handOver}
-                                onClick={() => openHandOver([file.id])}
-                              />
                             </div>
                             <div className={styles.menuSep} role="separator" />
                             <div className={styles.menuGroup}>
@@ -809,19 +742,6 @@ function FilesSection({
         <UseAnimIcon name="documents-folder" size={16} aria-hidden="true" />
         <span>{copy.files.dropHere}</span>
       </div>
-
-      <HandOverDialog
-        open={handIds != null}
-        subject={
-          handIds && handIds.length === 1
-            ? `「${files.find((file) => file.id === handIds[0])?.name[lang] ?? ""}」`
-            : copy.files.count(handIds?.length ?? 0)
-        }
-        members={transferTargetsOf(project)}
-        lang={lang}
-        onClose={() => setHandIds(null)}
-        onPick={commitHandOver}
-      />
 
       <MoveFileDialog
         open={moveIds != null}

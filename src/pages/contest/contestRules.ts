@@ -568,37 +568,345 @@ export const CONTEST_RULES: Record<string, ContestRules> = {
   },
 
   "contest-stardom": {
-    period: t("规则与海报沿用官网展示页", "Rules and posters follow the existing site page"),
-    tagline: t("20 万+ 现金", "¥200K+ Cash"),
-    taglineSub: t("350 万+ 积分算力等你来拿", "3.5M+ compute points up for grabs"),
-    prizeHero: t("3,500,000", "3,500,000"),
-    prizeHeroLabel: t("积分算力 · 另有 20 万+ 现金", "Compute points · plus ¥200K+ cash"),
+    period: t("活动时间：2026.10.16 – 2026.12.15", "Runs 2026.10.16 – 2026.12.15"),
+    tagline: t("「一跃成名」", "“Overnight Stardom”"),
+    taglineSub: t("跳跃视界 AI 剧情大赛 · 20 万+ 现金 · 350 万+ 积分算力", "Vistap AI Drama Contest · ¥200K+ cash · 3.5M+ points"),
+    taglineNote: t("用跳跃视界，把想法变成作品，让世界看见你的故事", "Turn ideas into films with Vistap and let the world see your story"),
+    prizeHero: t("3,500,000+", "3,500,000+"),
+    prizeHeroLabel: t("积分算力 · 另有 20 万+ 现金奖池", "Compute points · plus ¥200K+ cash pool"),
     intro: [
       t(
-        "一跃成名 · 跳跃视界 AI 创作大赛。20 万+ 现金 | 350 万+ 积分算力，等你来拿。",
-        "Overnight Stardom · Vistap AI Creation Contest. ¥200,000+ cash and 3.5M+ compute points up for grabs.",
+        "跳跃视界作为一个懂内容的 AI 创作工具——懂剧情、懂节奏、懂画面，帮你把脑子里的好想法变成看得见的作品。好工具配好舞台，这一次，我们想让你的作品被百万观众看见。",
+        "Vistap is an AI creation platform built for storytelling—pacing, framing, and narrative. Great tools deserve a great stage, and this time we want millions of viewers to see your work.",
+      ),
+      t(
+        "无论你是已经有粉丝基础的剧情号，还是刚接触 AI 创作的新手，只要你有故事、有创意，这里就是你的舞台。主奖与播放量普惠激励并行，同一部作品可同时获得主奖、7 天奖与 72 小时爆款奖。",
+        "Whether you already run a drama channel or are brand new to AI filmmaking, if you have a story to tell, this is your stage. Main awards and view-based incentives run in parallel and stack on the same entry.",
       ),
     ],
+    essentials: [
+      { label: t("投稿时间", "Submissions"), value: t("2026.10.16 00:00 – 12.15 24:00", "Oct 16 – Dec 15, 2026") },
+      { label: t("作品要求", "Format"), value: t("时长 ≥ 30s，题材与投稿数量不限", "≥ 30s, any genre, unlimited entries") },
+      { label: t("必带话题", "Hashtags"), value: t("#一跃成名 #跳跃视界AI剧情大赛 #跳跃视界", "#一跃成名 #跳跃视界AI剧情大赛 #跳跃视界") },
+      { label: t("总奖池", "Total pool"), value: t("20 万+ 现金 + 350 万+ 积分算力", "¥200K+ cash + 3.5M+ points") },
+    ],
     timeline: [
-      { label: t("创作投稿", "Submissions"), date: t("10.16 起", "From 10.16"), active: true },
-      { label: t("投稿结束", "Closes"), date: t("12.16", "12.16") },
-      { label: t("奖项揭晓", "Winners"), date: t("赛期结束后 10 个工作日", "10 business days after close") },
+      { label: t("创作投稿", "Submissions"), date: t("10.16 – 12.15", "10.16 – 12.15"), active: true },
+      { label: t("评审阶段", "Judging"), date: t("12.16 – 12.20", "12.16 – 12.20") },
+      { label: t("获奖公示", "Winners"), date: t("赛期结束后 10 个工作日", "10 business days after close") },
     ],
     sections: [
       {
-        title: t("活动奖励", "Rewards"),
-        overview: true,
+        title: t("一、赛程日历", "1. Schedule"),
+        lead: t(
+          "各阶段时间以官方最终公告为准；作品须在 2026 年 10 月 16 日 00:00 — 12 月 15 日 24:00 内发布，必挂大赛话题并完成站内投稿方可计入参赛数据。",
+          "Official announcements prevail. Works must be published between Oct 16 and Dec 15, 2026 with the required hashtags and submitted on Vistap to qualify.",
+        ),
+        table: {
+          head: [t("阶段", "Stage"), t("时间", "Date")],
+          rows: [
+            [t("开赛官宣", "Kickoff"), t("2026 年 10 月 16 日", "Oct 16, 2026")],
+            [t("创作投稿", "Submissions"), t("10 月 16 日 00:00 — 12 月 15 日 24:00", "Oct 16 00:00 – Dec 15 24:00")],
+            [t("数据截止", "Data cutoff"), t("12 月 15 日 24:00", "Dec 15 24:00")],
+            [t("评审阶段", "Judging"), t("12 月 16 日 — 12 月 20 日", "Dec 16 – Dec 20")],
+            [t("获奖公示", "Winners announced"), t("赛期结束后 10 个工作日", "10 business days after close")],
+            [t("奖励发放", "Prize payout"), t("公示结束后 20 个工作日", "20 business days after announcement")],
+          ],
+        },
+      },
+      {
+        title: t("二、参赛资格与创作要求", "2. Eligibility & Creation Requirements"),
+        layout: "cards",
         items: [
-          { text: t("20 万+ 现金", "¥200,000+ cash") },
-          { text: t("350 万+ 积分算力", "3.5M+ compute points") },
+          {
+            lead: t("账号须知", "Account"),
+            text: t(
+              "参赛手机号需与「跳跃视界」注册手机号一致；未绑定或绑定不一致的手机号，作品不计入参赛数据。",
+              "Your contest phone number must match your Vistap account phone number, otherwise entries will not count.",
+            ),
+          },
+          {
+            lead: t("作品时长与题材", "Length & Genre"),
+            text: t(
+              "时长 ≥ 30 秒，题材与投稿数量不限：AI 短剧、剧情短片、解说剧、动画、图生视频、单人口播剧情等均可，主奖取数据最优作品评审。",
+              "≥ 30s with no limit on genre or number of entries: AI dramas, shorts, narration, animation, and more. Main awards evaluate your best-performing entry.",
+            ),
+          },
+          {
+            lead: t("发布与话题规范", "Publishing & Tags"),
+            text: t(
+              "发布至抖音个人账号并带 #一跃成名 #跳跃视界AI剧情大赛 #跳跃视界，添加「AI 自主声明」，不得添加其他平台相关标签，并及时在站内【赛事】专区完成投稿。",
+              "Publish to your personal Douyin account with the three official hashtags and AI disclosure, avoid competing platform tags, and submit the Douyin link on Vistap.",
+            ),
+          },
+          {
+            lead: t("制作与合规", "Creation & Compliance"),
+            text: t(
+              "完整作品须使用「跳跃视界」制作且后台可追溯；须为本人原创，赛期不可设为私密或删除，严禁搬运盗用。",
+              "Full works must be created on Vistap with traceable workflow records. Must be original and kept public during the contest.",
+            ),
+          },
+          {
+            lead: t("投稿激励", "Early Submission Bonus"),
+            text: t(
+              "前 100 名投稿合规作品奖励 1,000 积分，加码赠送价值 699 元训练营直播课程及专属训练营群（每账号限享 1 次）。",
+              "First 100 compliant entries earn 1,000 points plus a ¥699 live bootcamp course and exclusive group access (once per account).",
+            ),
+          },
+          {
+            lead: t("邀请有礼", "Referral Bonus"),
+            text: t(
+              "邀请好友参赛并完成一次合规投稿，每成功 1 位，你与好友各得 200 积分，多邀多得（活动结束后统一发放）。",
+              "Invite a friend to submit a compliant entry and both of you earn 200 points per successful referral.",
+            ),
+          },
+        ],
+      },
+      {
+        title: t("三、投稿渠道与证明材料", "3. Submission & Proof"),
+        items: [
+          {
+            lead: t("站内投稿入口", "Where to submit"),
+            text: t(
+              "通过跳跃视界站内（www.tiaoyue.com）进入【赛事】专区 →【立即投稿】（1 条作品只需投稿 1 次，抖音链接须为抖音作品链接）。",
+              "Submit via Vistap (www.tiaoyue.com) → Contests → Submit Now (submit each Douyin video link once).",
+            ),
+          },
+          {
+            lead: t("邀约人填写与数据更新", "Referrer & updates"),
+            text: t(
+              "参赛邀约人填写抖音昵称即可，无邀约人可留空；在【历史投稿】→【编辑】中可随时更新【播放量】与【作品播放量截图】。",
+              "Optionally enter your referrer's Douyin handle. Update views and analytics screenshots anytime under Past Submissions → Edit.",
+            ),
+          },
+          {
+            lead: t("作品创作证明（二选一）", "Creation proof (choose one)"),
+            text: t(
+              "【画布】创作：打开作品对应画布 → 右上角「发布与分享」→ 复制「分享链接」填入作品画布链接；【一键流】创作：在投稿页上传创作页面完整操作截图。",
+              "Canvas: share link from Publish & Share. One-click workflow: upload full workspace screenshots on the submission form.",
+            ),
+          },
+          {
+            lead: t("播放量截图路径", "Analytics screenshot path"),
+            text: t(
+              "手机端：抖音 App → [我] → 参赛作品 → 右下角 [...] → 左滑 [数据分析]；电脑端：抖音个人主页 → 参赛作品 → 右下角 [...] → [数据分析]。",
+              "Mobile: Douyin → Me → Video → [...] → Analytics. Desktop: Profile → Video → [...] → Analytics.",
+            ),
+          },
+        ],
+      },
+      {
+        title: t("四、评委阵容及评分规则", "4. Judges & Scoring"),
+        overview: true,
+        layout: "cards",
+        lead: t(
+          "本届评委团由剧情赛道头部 AIGC 创作者组成，采用「播放量 + 评委专业评分 + 剧情差异化」三维综合评审。",
+          "Judged by leading AIGC drama creators across three weighted dimensions.",
+        ),
+        items: [
+          {
+            lead: t("播放量 · 60%", "Views · 60%"),
+            text: t("以赛末累计自然播放全量数据为核心依据，兼顾传播爆发力。", "Based on verified cumulative organic views at contest close."),
+          },
+          {
+            lead: t("评审专业分 · 25%", "Craft & AI · 25%"),
+            text: t("考察剧情结构、节奏掌控、视听完成度与 AI 技术运用深度。", "Evaluates story structure, pacing, visual polish, and AI craft."),
+          },
+          {
+            lead: t("剧情差异化 · 15%", "Originality · 15%"),
+            text: t("鼓励新鲜视角、独特世界观与高辨识度的叙事表达。", "Rewards fresh angles, distinctive world-building, and voice."),
+          },
+          {
+            lead: t("首席评审团", "Chief Jury"),
+            text: t("2XLabs · 编导李让 · 编导厉岑 · 旧梦留声机 · 雾恩 · 泫九", "2XLabs · Li Rang · Li Cen · Jiumeng · Wu'en · Xuanjiu"),
+          },
+        ],
+      },
+      {
+        title: t("五、奖池与荣誉设置", "5. Prizes & Honors"),
+        overview: true,
+        podium: {
+          places: [
+            {
+              tone: "silver",
+              label: t("银奖", "Silver"),
+              amount: t("¥20,000", "¥20,000"),
+              caption: t("现金 + 50 次商单推荐", "cash + 50 brand referrals"),
+              note: t("2 名", "2 winners"),
+            },
+            {
+              tone: "gold",
+              label: t("金奖", "Gold"),
+              amount: t("¥30,000", "¥30,000"),
+              caption: t("现金 + 100 次商单推荐", "cash + 100 brand referrals"),
+              note: t("1 名", "1 winner"),
+            },
+            {
+              tone: "bronze",
+              label: t("铜奖", "Bronze"),
+              amount: t("¥10,000", "¥10,000"),
+              caption: t("现金 + 20 次商单推荐", "cash + 20 brand referrals"),
+              note: t("3 名", "3 winners"),
+            },
+          ],
+          extras: [
+            {
+              label: t("最佳剧本奖", "Best Script"),
+              amount: t("¥5,000", "¥5,000"),
+              caption: t("现金 · 1 名", "cash · 1 winner"),
+            },
+            {
+              label: t("最具潜力新人奖", "Rising Star"),
+              amount: t("¥5,000", "¥5,000"),
+              caption: t("现金 · 1 名（粉丝 < 10 万）", "cash · 1 winner (< 100K followers)"),
+            },
+            {
+              label: t("优秀作品奖", "Excellence Awards"),
+              amount: t("20,000 / 5,000", "20K / 5K"),
+              caption: t("积分 · 一档 9 名 / 二档 20 名", "points · 9 Tier-1 / 20 Tier-2"),
+            },
+          ],
+          perksLabel: t("成长权益包", "Growth Perks"),
+          perks: [
+            { icon: "tools-star", text: t("月度编导与商业化分享（参赛即享）", "Monthly creator & monetization workshops") },
+            { icon: "schedule-clock", text: t("1v1 账号定位诊断 & 签约绿色通道（获奖可享）", "1-on-1 account diagnosis & MCN fast track") },
+          ],
+        },
+        table: {
+          head: [t("荣誉奖项", "Award"), t("名额", "Qty"), t("奖励内容", "Reward")],
+          rows: [
+            [t("金奖", "Gold Award"), t("1 人", "1"), t("现金 ¥30,000 + 100 次商单推荐", "¥30,000 cash + 100 brand referrals")],
+            [t("银奖", "Silver Award"), t("2 人", "2"), t("现金 ¥20,000 + 50 次商单推荐", "¥20,000 cash + 50 brand referrals")],
+            [t("铜奖", "Bronze Award"), t("3 人", "3"), t("现金 ¥10,000 + 20 次商单推荐", "¥10,000 cash + 20 brand referrals")],
+            [t("最佳剧本奖", "Best Script"), t("1 人", "1"), t("现金 ¥5,000", "¥5,000 cash")],
+            [t("最具潜力新人奖", "Rising Star"), t("1 人", "1"), t("现金 ¥5,000（面向粉丝量 10 万以下创作者）", "¥5,000 cash (< 100K followers)")],
+            [t("优秀作品奖（一档 · ≥100 万播放）", "Excellence Tier 1 (≥1M views)"), t("9 人", "9"), t("20,000 积分", "20,000 points")],
+            [t("优秀作品奖（二档 · 50–100 万播放）", "Excellence Tier 2 (500K–1M)"), t("20 人", "20"), t("5,000 积分", "5,000 points")],
+          ],
+        },
+        items: [
+          {
+            text: t(
+              "现金奖励可按常规比例 1.5 倍兑换为平台积分（常规 1 元 = 10 积分）；现金为税前金额，依法代扣代缴 20% 偶然所得个税；核验通过后 20 个工作日内发放。",
+              "Cash prizes can be converted to points at 1.5x standard rate. Cash is pre-tax (20% withheld per law) and paid within 20 business days after verification.",
+            ),
+          },
+          {
+            text: t(
+              "核验期间须提交作品工作流，未提交不予发奖；赛事奖励积分及商单推荐资格有效期均为 1 年。",
+              "Workflow submission is required during verification. Reward points and brand referral eligibility are valid for 1 year.",
+            ),
+          },
+        ],
+      },
+      {
+        title: t("播放量普惠激励（7 天 & 72 小时爆款奖）", "View-Based Incentives (7-Day & 72-Hour)"),
+        lead: t(
+          "11 月 15 日 00:00 — 12 月 15 日 23:59 发布的作品均可参与，须在发布后第 7 个自然日 23:59 前完成数据申报。同一部作品可同时获主奖、7 天奖、72 小时奖，三笔互不冲抵。",
+          "Open to works published Nov 15 – Dec 15, 2026. Submit analytics within 7 calendar days of posting. Stacks with main awards.",
+        ),
+        table: {
+          head: [t("类型", "Tier"), t("抖音播放量", "Douyin Views"), t("奖励（现金/积分二选一）", "Reward"), t("名额", "Qty"), t("会员权益", "Membership")],
+          rows: [
+            [t("7 天作品激励", "7-Day"), t("1,000 — 5,000", "1K – 5K"), t("300 积分", "300 pts"), t("20 名", "20"), t("—", "—")],
+            [t("7 天作品激励", "7-Day"), t("5,000 — 2 万", "5K – 20K"), t("450 积分", "450 pts"), t("20 名", "20"), t("—", "—")],
+            [t("7 天作品激励", "7-Day"), t("2 万 — 5 万", "20K – 50K"), t("1,200 积分", "1,200 pts"), t("20 名", "20"), t("—", "—")],
+            [t("7 天作品激励", "7-Day"), t("5 万 — 10 万", "50K – 100K"), t("3,000 积分", "3,000 pts"), t("20 名", "20"), t("体验版会员 1 个月", "Trial 1 mo")],
+            [t("7 天作品激励", "7-Day"), t("10 万 — 50 万", "100K – 500K"), t("现金 ¥500 或 7,500 积分", "¥500 or 7,500 pts"), t("20 名", "20"), t("标准版会员 1 个月", "Standard 1 mo")],
+            [t("7 天作品激励", "7-Day"), t("50 万 — 150 万", "500K – 1.5M"), t("现金 ¥2,000 或 30,000 积分", "¥2,000 or 30,000 pts"), t("2 名", "2"), t("进阶版会员 1 个月", "Plus 1 mo")],
+            [t("7 天作品激励", "7-Day"), t("150 万 — 300 万", "1.5M – 3M"), t("现金 ¥8,000 或 120,000 积分", "¥8,000 or 120K pts"), t("2 名", "2"), t("高级版会员 1 个月", "Advanced 1 mo")],
+            [t("7 天作品激励", "7-Day"), t("300 万以上", "3M+"), t("现金 ¥10,000 或 150,000 积分", "¥10,000 or 150K pts"), t("2 名", "2"), t("专业版会员 1 个月", "Pro 1 mo")],
+            [t("72 小时爆款", "72-Hour"), t("500 万以上", "5M+"), t("现金 ¥15,000 或 225,000 积分", "¥15,000 or 225K pts"), t("2 名", "2"), t("专业版会员 1 个月", "Pro 1 mo")],
+            [t("72 小时爆款", "72-Hour"), t("1,000 万以上", "10M+"), t("现金 ¥20,000 或 300,000 积分", "¥20,000 or 300K pts"), t("2 名", "2"), t("专业版会员 2 个月", "Pro 2 mos")],
+            [t("72 小时爆款", "72-Hour"), t("3,000 万以上", "30M+"), t("现金 ¥30,000 或 450,000 积分", "¥30,000 or 450K pts"), t("2 名", "2"), t("专业版会员 3 个月", "Pro 3 mos")],
+          ],
+        },
+        items: [
+          {
+            text: t("参与播放量激励需登记信息（飞书多维表格）", "Register for view-based incentives (Feishu form)"),
+            href: "https://maiyamedia.feishu.cn/share/base/shrcnavUA5ILv7qejZg59IFrioN",
+          },
+          {
+            text: t(
+              "同档位按首次达标时间排序，现金名额用尽后后续达标者获等值积分；积分审核通过后 3 个工作日内发放，现金于 2027 年 1 月统一结算。",
+              "Ranked by time of reaching threshold; once cash slots fill, subsequent winners receive equal-value points. Points issue in 3 business days; cash settles in Jan 2027.",
+            ),
+          },
+        ],
+      },
+      {
+        title: t("成长权益包", "Growth Perks"),
+        overview: true,
+        table: {
+          head: [t("权益", "Perk"), t("内容", "Details")],
+          rows: [
+            [t("月度分享（参赛即享）", "Monthly Workshops (All entrants)"), t("① 头部剧情账号编导内容方法论 ② 商业化专场（接单 / 报价 / 客户需求） ③ 脚本 + 剪辑实操指导", "Top drama direction, monetization & pricing, plus hands-on script and editing clinics")],
+            [t("账号定位诊断（获奖可享）", "Account Diagnosis (Winners)"), t("1v1 诊断（内容方向 + 变现路径）", "1-on-1 review of content positioning and monetization")],
+            [t("签约绿色通道（获奖可享）", "MCN Fast Track (Winners)"), t("优质参赛者直通母公司旗下 MCN 签约评估", "Direct evaluation for parent-company MCN signing")],
+          ],
+        },
+      },
+      {
+        title: t("六、公平护航与作品核验", "6. Fair Play & Verification"),
+        items: [
+          {
+            lead: t("作品数据核验", "Data verification"),
+            text: t("上传截图仅作初筛，最终以主办方合规后台核验数据为准；差异超过 10% 将启动复核。", "Screenshots are for screening only; verified backend data is final. Discrepancies over 10% trigger review."),
+          },
+          {
+            lead: t("获奖作品逐条复核", "Item-by-item review"),
+            text: t("评审期对获奖作品逐条复核发布时间、发布要求、创作工作流、异常播放曲线与评委打分。", "Winning entries undergo full checks on publish date, compliance, workflow, view curves, and jury scores."),
+          },
+          {
+            lead: t("创作工作流核验", "Workflow proof"),
+            text: t("获奖者须提供跳跃视界后台生成记录或工作流截图，确认作品由本人使用平台完成创作。", "Winners must provide Vistap generation logs or workflow screenshots confirming platform creation."),
+          },
+          {
+            lead: t("异常排查与结果锁定", "Anomaly checks & finality"),
+            text: t("单日异常暴涨或刷量等违规行为将取消评奖资格；获奖名单公布后 3 日内接受复核申请，逾期视为无异议。", "Manipulated traffic leads to disqualification. Appeals are accepted within 3 days of announcement."),
+          },
+        ],
+      },
+      {
+        title: t("七、作品授权约定", "7. Licensing & Rights"),
+        items: [
+          { text: t("获奖者授予「创作工作流展示 + 宣发授权」，用于在官网赛事专区呈现完整创作过程与标杆案例。", "Winners grant workflow showcase and promotional display rights on the official contest hub.") },
+          { text: t("创作者对作品本身仍享有完整版权，授权宣发不影响创作者对作品的正常使用。", "Creators retain full copyright to their works.") },
+        ],
+      },
+      {
+        title: t("八、常见问题", "8. FAQ"),
+        layout: "cards",
+        items: [
+          {
+            lead: t("赛事收费或有粉丝门槛吗？", "Any fees or follower minimums?"),
+            text: t("不收取任何报名费，不设粉丝门槛。最具潜力新人奖面向 10 万粉以下新人，其余奖项无限制。", "Free to enter with no follower minimum (Rising Star is for creators under 100K followers)."),
+          },
+          {
+            lead: t("可以用其他工具混剪参赛吗？", "Can I mix in other tools?"),
+            text: t("不可以。完整作品须使用「跳跃视界」创作，获奖者须提供平台后台生成记录或工作流截图核验。", "No. Entries must be created on Vistap with verifiable generation logs or workflow screenshots."),
+          },
+          {
+            lead: t("多条投稿如何计算？", "How do multiple entries work?"),
+            text: t("同一账号投稿不限数量，主奖取数据最优作品评审；优秀作品奖按单条最高达标档位发放，不重复获奖。", "Unlimited entries per account; main awards evaluate your best entry, and excellence awards grant the highest tier achieved."),
+          },
+          {
+            lead: t("奖励什么时候发放？", "When are prizes paid?"),
+            text: t("主奖现金与积分在获奖名单公示核验通过后 20 个工作日发放；7 天播放量积分审核后 3 个工作日内发放。", "Main prizes issue within 20 business days after verification; 7-day view points issue within 3 business days."),
+          },
+        ],
+      },
+      {
+        title: t("九、特别说明", "9. Special Notes"),
+        items: [
+          { lead: t("内容责任", "Content liability"), text: t("作品原创性、素材来源及合规性由创作者本人负责。", "Creators are solely responsible for originality and legal compliance.") },
+          { lead: t("个人信息保护", "Privacy"), text: t("提交的个人信息（含手机号）仅用于赛事身份核验与奖励发放。", "Submitted personal data is used strictly for identity verification and prize payout.") },
+          { lead: t("违规处理", "Violations"), text: t("刷量、搬运、盗用他人作品将取消参赛与获奖资格，并追回已发放奖励。", "Traffic manipulation or plagiarism results in disqualification and prize clawback.") },
+          { lead: t("未成年参赛", "Minors"), text: t("未成年人须在监护人陪同下阅读规则并获得明示同意后方可参与。", "Minors must obtain explicit guardian consent before participating.") },
         ],
       },
     ],
     cta: t("立即参赛", "Join now"),
-    pending: t(
-      "完整规则与海报沿用官网「一跃成名」展示页，文档中暂未收录，待补充。",
-      "The full rules and posters follow the existing “Overnight Stardom” page on the site and are not in the doc yet; to be added.",
-    ),
   },
 
   "contest-happywan": {

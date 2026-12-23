@@ -35,6 +35,7 @@ export function Chip({
   empty,
   display,
   align = "start",
+  chevron = true,
 }: {
   label: string;
   value: string;
@@ -45,6 +46,7 @@ export function Chip({
   empty?: boolean;
   display?: string;
   align?: "start" | "end";
+  chevron?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -96,9 +98,11 @@ export function Chip({
           {icon ? <span className={styles.chipIcon}>{icon}</span> : null}
           <span className={styles.chipValue}>{display ?? selected?.label}</span>
           {extra ? <span className={styles.chipExtra}>{extra}</span> : null}
-          <span className={styles.chipChevron} aria-hidden="true">
-            <Icon name="arrows-chevron-down" size={12} />
-          </span>
+          {chevron ? (
+            <span className={styles.chipChevron} aria-hidden="true">
+              <Icon name="arrows-chevron-down" size={12} />
+            </span>
+          ) : null}
         </button>
       </Popover.Trigger>
       <Popover.Portal>

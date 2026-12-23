@@ -122,11 +122,7 @@ export function ProjectFolderCard({
           <div className={styles.menuRoot}>
             <Menu>
               <MenuTrigger className={styles.iconBtn} aria-label={copy.more(name)}>
-                <span className={styles.moreDots} aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
+                <UseAnimIcon name="indicators-more" size={16} hoverPlay={false} aria-hidden="true" />
               </MenuTrigger>
               <MenuContent className={styles.menuPopover} side="bottom" align="end" sideOffset={6}>
                 <MenuItem value="open" className={styles.menuItem} onSelect={() => navigate(href)}>

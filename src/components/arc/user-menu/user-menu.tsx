@@ -84,7 +84,16 @@ export interface UserMenuTenant {
   role?: string;
 }
 /** `children` turns the row into a second-level dropdown (a flyout beside the panel, or an inline list in the mobile sheet). */
-export interface UserMenuItem { label: string; icon?: ReactNode; keys?: string[]; group?: string; onSelect?: () => void; children?: UserMenuItem[] }
+export interface UserMenuItem {
+  label: string;
+  icon?: ReactNode;
+  keys?: string[];
+  group?: string;
+  onSelect?: () => void;
+  children?: UserMenuItem[];
+  /** Second level only: text to read, such as an address, instead of a row to press. */
+  note?: boolean;
+}
 export interface UserMenuPoints {
   title: string;
   icon?: ReactNode;
@@ -616,6 +625,18 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
   const LOW_POINTS_RATIO = 0.2;
   const paid = membership?.paid !== false;
 
+  const renderChildren = (children: UserMenuItem[]) => children.map((child, index) => (
+    <Fragment key={child.label}>
+      {index > 0 && child.group !== children[index - 1].group && <div className={styles.separator} role="separator" />}
+      {child.note ? <p className={styles.subNote}>{child.label}</p> : (
+        <button type="button" role="menuitem" tabIndex={-1} className={styles.item} data-label={child.label} onClick={() => { close(true); child.onSelect?.(); }}>
+          {child.icon && <span className={styles.icon} aria-hidden="true">{child.icon}</span>}
+          <span className={styles.itemLabel}>{child.label}</span>
+        </button>
+      )}
+    </Fragment>
+  ));
+
   const content = <>
     {canSwitchTenant && (
       <motion.div className={styles.tenantRow} variants={row}>
@@ -737,12 +758,7 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
               </motion.button>
               {subOpen && sheet && (
                 <div className={styles.subInline} role="menu" aria-label={item.label}>
-                  {item.children.map((child) => (
-                    <button key={child.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} onClick={() => { close(true); child.onSelect?.(); }}>
-                      <span className={styles.icon} aria-hidden="true">{child.icon}</span>
-                      <span className={styles.itemLabel}>{child.label}</span>
-                    </button>
-                  ))}
+                  {renderChildren(item.children)}
                 </div>
               )}
             </Fragment>
@@ -779,13 +795,7 @@ export function UserMenu({ user, status: statusProp, defaultStatus = "available"
       const parent = items.find((item) => item.label === sub?.label);
       if (!parent?.children?.length || !sub) return null;
       return <div ref={subRef} className={styles.subMenu} role="menu" aria-label={parent.label} style={{ bottom: sub.bottom }} onKeyDown={onSubKeyDown}>
-        {parent.children.map((child) => (
-          <button key={child.label} type="button" role="menuitem" tabIndex={-1} className={styles.item} data-label={child.label}
-            onClick={() => { close(true); child.onSelect?.(); }}>
-            <span className={styles.icon} aria-hidden="true">{child.icon}</span>
-            <span className={styles.itemLabel}>{child.label}</span>
-          </button>
-        ))}
+        {renderChildren(parent.children)}
       </div>;
     })()}
   </>;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Composer,
   ComposerActionGroup,
@@ -7,6 +7,10 @@ import {
   ComposerSubmit,
 } from "@/components/composer/composer";
 import { Switch } from "@/components/liquid-glass/controls/Switch";
+import {
+  hasAgreedMediaUpload,
+  MediaUploadAgreementDialog,
+} from "@/components/MediaUploadAgreementDialog";
 import { Chip, PaletteIcon } from "./ComposerChip";
 import styles from "./MarketingComposer.module.css";
 
@@ -116,19 +120,56 @@ export function MarketingComposer({ lang, onSubmit }: { lang: Lang; onSubmit: ()
   const copy = COPY[lang];
   const options = OPTIONS[lang];
   const [prompt, setPrompt] = useState("");
+  const [agreeOpen, setAgreeOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const requestUpload = () => {
+    if (hasAgreedMediaUpload()) {
+      fileInputRef.current?.click();
+    } else {
+      setAgreeOpen(true);
+    }
+  };
   const [draft, setDraft] = useState({ skill: "", idea: "", style: "", model: "", pref: "", mode: "agent", canvas: true });
   const patch = (next: Partial<typeof draft>) => setDraft((current) => ({ ...current, ...next }));
   const list = (items: string[]) => [{ value: "", label: copy.any }, ...items.map((item) => ({ value: item, label: item }))];
 
   return (
     <Composer className={styles.composer} value={prompt} onValueChange={setPrompt} onSubmit={() => onSubmit()}>
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/*,video/*"
+        style={{ display: "none" }}
+      />
+      <MediaUploadAgreementDialog
+        open={agreeOpen}
+        onClose={() => setAgreeOpen(false)}
+        onAgree={() => {
+          setAgreeOpen(false);
+          fileInputRef.current?.click();
+        }}
+      />
       <div className={styles.body}>
         <div className={styles.slots}>
-          <button type="button" className={styles.slot} aria-label={copy.addProduct} title={copy.addProduct}>
+          <button
+            type="button"
+            className={styles.slot}
+            aria-label={copy.addProduct}
+            title={copy.addProduct}
+            onClick={requestUpload}
+          >
             <span className={styles.slotLabel}>{copy.product}</span>
             <Plus />
           </button>
-          <button type="button" className={styles.slot} aria-label={copy.addRole} title={copy.addRole}>
+          <button
+            type="button"
+            className={styles.slot}
+            aria-label={copy.addRole}
+            title={copy.addRole}
+            onClick={requestUpload}
+          >
             <span className={styles.slotLabel}>{copy.role}</span>
             <Plus />
           </button>
@@ -138,7 +179,13 @@ export function MarketingComposer({ lang, onSubmit }: { lang: Lang; onSubmit: ()
 
       <ComposerActions>
         <ComposerActionGroup>
-          <button type="button" className={styles.plus} aria-label={copy.upload} title={copy.upload}>
+          <button
+            type="button"
+            className={styles.plus}
+            aria-label={copy.upload}
+            title={copy.upload}
+            onClick={requestUpload}
+          >
             <Plus />
           </button>
           <button

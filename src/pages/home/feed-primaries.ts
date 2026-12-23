@@ -28,7 +28,7 @@ const FILM_SCRIPT_FILTERS = FEED_FILTERS_BY_KIND.script.slice(1);
 export const ACADEMY_FILTERS = ["全部", "大师精选课", "大师公开课", "大师进阶课"] as const;
 export const CONTEST_FILTERS = ["全部", "进行中", "即将开始", "已结束"] as const;
 
-/** Order: 接单广场 → 跳跃学院 → 赛事活动 → 创作工坊 → 其余现有项. */
+/** Order: 接单广场 → 跳跃学院 → 官方赛事 → 创作工坊 → 其余现有项. */
 export const FEED_PRIMARIES: FeedPrimary[] = [
   {
     id: "order-plaza",
@@ -46,7 +46,7 @@ export const FEED_PRIMARIES: FeedPrimary[] = [
   },
   {
     id: "contest",
-    title: "赛事活动",
+    title: "官方赛事",
     createKind: "canvas",
     filters: CONTEST_FILTERS,
     filterByChip: true,

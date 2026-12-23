@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -23,6 +24,7 @@ import {
   type CanvasTemplate,
   type UserCanvasItem,
 } from "./canvasData";
+import { Button, ButtonLink } from "@/components/arc/button/button";
 import styles from "./CanvasHubPage.module.css";
 
 type CanvasTab = "all" | "mine" | "joined" | "trash";
@@ -162,12 +164,6 @@ export function CanvasHubPage() {
   const [category, setCategory] = useState<TemplateCategory>("all");
   const [canvases, setCanvases] = useState<UserCanvasItem[]>(INITIAL_USER_CANVASES);
   const [trashedIds, setTrashedIds] = useState<Set<string>>(() => new Set());
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const showNotice = (msg: string) => {
-    setNotice(msg);
-    window.setTimeout(() => setNotice((prev) => (prev === msg ? null : prev)), 2600);
-  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -216,12 +212,12 @@ export function CanvasHubPage() {
       updatedAt: { zh: "刚刚", en: "Just now" },
     };
     setCanvases((prev) => [copyItem, ...prev]);
-    showNotice(copy.statusCopied(item.name[lang]));
+    toast.success(copy.statusCopied(item.name[lang]));
   };
 
   const handleTrash = (item: UserCanvasItem) => {
     setTrashedIds((prev) => new Set(prev).add(item.id));
-    showNotice(copy.statusTrashed(item.name[lang]));
+    toast(copy.statusTrashed(item.name[lang]));
   };
 
   const handleRestore = (item: UserCanvasItem) => {
@@ -230,7 +226,7 @@ export function CanvasHubPage() {
       next.delete(item.id);
       return next;
     });
-    showNotice(copy.statusRestored(item.name[lang]));
+    toast.success(copy.statusRestored(item.name[lang]));
   };
 
   const handleDeleteForever = (item: UserCanvasItem) => {
@@ -255,10 +251,10 @@ export function CanvasHubPage() {
           <h1 className={styles.title}>{copy.title}</h1>
           <p className={styles.subtitle}>{copy.subtitle}</p>
         </div>
-        <Link to="/canvas/new" className={styles.newBtn}>
+        <ButtonLink to="/canvas/new" variant="primary">
           <Plus size={16} aria-hidden="true" />
           {copy.newCanvas}
-        </Link>
+        </ButtonLink>
       </header>
 
       <div className={styles.promptBlock}>
@@ -270,10 +266,10 @@ export function CanvasHubPage() {
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={copy.promptPlaceholder}
           />
-          <button type="submit" className={styles.promptBtn}>
+          <Button type="submit" variant="secondary">
             {copy.promptBtn}
             <ArrowRight size={14} aria-hidden="true" />
-          </button>
+          </Button>
         </form>
         <div className={styles.promptChips}>
           {QUICK_PROMPTS[lang].map((chip) => (
@@ -325,11 +321,6 @@ export function CanvasHubPage() {
           <h2 id="my-canvases-heading" className={styles.sectionTitle}>
             {copy.recentTitle}
           </h2>
-          {notice ? (
-            <span className={styles.notice} role="status">
-              {notice}
-            </span>
-          ) : null}
         </div>
 
         <div className={styles.toolbar}>

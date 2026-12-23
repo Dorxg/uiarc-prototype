@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
@@ -11,6 +12,7 @@ import {
   fmt,
   membersOfProject,
   pct,
+  projectManagers,
   TEAM,
   usageOfProject,
   type ProjectMember,
@@ -20,6 +22,8 @@ import { MemberNote } from "./MemberNote";
 import { useTeamOps } from "./teamOpsStore";
 import styles from "./TeamProjectPage.module.css";
 import pageStyles from "./TeamPage.module.css";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Select } from "@/components/arc/select/select";
 import { useTr } from "./teamI18n";
 
 type TabValue = "members" | "usage";
@@ -36,7 +40,6 @@ export function TeamProjectPage() {
   const { projectId = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const tab: TabValue = params.get("tab") === "usage" ? "usage" : "members";
-  const [tip, setTip] = useState("");
   const [roleMap, setRoleMap] = useState<Record<string, ProjectRole>>({});
   const [usageMember, setUsageMember] = useState("");
   const [addOpen, setAddOpen] = useState(false);
@@ -52,11 +55,6 @@ export function TeamProjectPage() {
     [members],
   );
   const usage = useMemo(() => usageOfProject(projectId), [projectId]);
-
-  function showTip(message: string) {
-    setTip(message);
-    window.setTimeout(() => setTip(""), 2400);
-  }
 
   function selectTab(next: TabValue) {
     setParams(next === "members" ? {} : { tab: next }, { replace: true });
@@ -112,7 +110,7 @@ export function TeamProjectPage() {
           </div>
           <h1 className={styles.title}>{tr(project.name)}</h1>
           <p className={styles.sub}>
-            {tr("{0} 管理 · 创建于 {1}", tr(project.manager), project.createdAt)}
+            {tr("{0} 管理 · 创建于 {1}", projectManagers(project).map((name) => tr(name)).join("、"), project.createdAt)}
           </p>
         </div>
         <div className={styles.actions}>
@@ -176,7 +174,7 @@ export function TeamProjectPage() {
         </article>
 
         <article className={styles.stat}>
-          <p className={styles.statLabel}>{tr("项目成员")}</p>
+          <p className={styles.statLabel}>{tr("参与成员")}</p>
           <p className={styles.statValue}>
             {members.length}
             <em> {tr("人|count")}</em>
@@ -196,15 +194,9 @@ export function TeamProjectPage() {
             {fmt(members.length ? Math.round(monthTotal / members.length) : 0)}
             <em> {tr("积分")}</em>
           </p>
-          <p className={styles.statHint}>{tr("按项目成员平均")}</p>
+          <p className={styles.statHint}>{tr("按参与成员平均")}</p>
         </article>
       </section>
-
-      {tip ? (
-        <p className={styles.note} role="status">
-          {tip}
-        </p>
-      ) : null}
 
       {addOpen ? (
         <div
@@ -231,20 +223,15 @@ export function TeamProjectPage() {
                         <span>{tr(member.name)}</span>
                       </span>
                       <span className={styles.muted}>{tr(member.role)}</span>
-                      <select
-                        className={styles.select}
+                      <Select
+                        className={`${pageStyles.select} ${pageStyles.roleSelect}`}
                         aria-label={tr("{0} 的项目角色", tr(member.name))}
                         value={role}
-                        onChange={(event) =>
-                          setPickRole((map) => ({ ...map, [member.id]: event.target.value as ProjectRole }))
+                        onValueChange={(next) =>
+                          setPickRole((map) => ({ ...map, [member.id]: next }))
                         }
-                      >
-                        {ROLES.map((item) => (
-                          <option key={item} value={item}>
-                            {tr(item)}
-                          </option>
-                        ))}
-                      </select>
+                        options={ROLES.map((item) => ({ value: item, label: tr(item) }))}
+                      />
                       <Button
                         type="button"
                         variant="primary"
@@ -262,7 +249,7 @@ export function TeamProjectPage() {
                               monthlyUsed: 0,
                             },
                           ]);
-                          showTip(tr("已把 {0} 加入「{1}」（{2}）", tr(member.name), tr(project.name), tr(role)));
+                          toast.success(tr("已把 {0} 加入「{1}」（{2}）", tr(member.name), tr(project.name), tr(role)));
                         }}
                       >
                         {tr("加入项目")}
@@ -282,31 +269,47 @@ export function TeamProjectPage() {
       ) : null}
 
       <section className={styles.panel}>
-        <div className={styles.tabs} role="tablist" aria-label={tr("项目内容")}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "members"}
-            className={styles.tab}
-            onClick={() => selectTab("members")}
-          >
-            {tr("成员|tab")}
-            <span className={styles.tabCount}>{members.length}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "usage"}
-            className={styles.tab}
-            onClick={() => selectTab("usage")}
-          >
-            {tr("消耗明细")}
-            <span className={styles.tabCount}>{usage.length}</span>
-          </button>
+        <div className={styles.toolbar}>
+          <SegmentedControl
+            label={tr("项目内容")}
+            value={tab}
+            onValueChange={(next) => selectTab(next as TabValue)}
+            options={[
+              {
+                value: "members",
+                label: tr("成员|tab"),
+                icon: <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />,
+                accessory: <span className={pageStyles.tabBadge}>{members.length}</span>,
+              },
+              {
+                value: "usage",
+                label: tr("消耗明细"),
+                icon: <UseAnimIcon name="metrics-activity" size={14} hoverPlay={false} aria-hidden="true" />,
+                accessory: <span className={pageStyles.tabBadge}>{usage.length}</span>,
+              },
+            ]}
+          />
+          {tab === "usage" ? (
+            <div className={styles.toolbarEnd}>
+              <p className={styles.usageSum}>
+                {tr("共")} <b>{usageRows.length}</b> {tr("条 · 合计")} <b>{fmt(usageSum)}</b> {tr("积分")}
+              </p>
+              <Select
+                className={pageStyles.select}
+                aria-label={tr("按成员筛选")}
+                value={usageMember}
+                onValueChange={(next) => setUsageMember(next)}
+                options={[
+                  { value: "", label: tr("全部成员") },
+                  ...members.map((member) => ({ value: member.id, label: tr(member.name) })),
+                ]}
+              />
+            </div>
+          ) : null}
         </div>
 
         {tab === "members" ? (
-          <div className={styles.table} role="table" aria-label={tr("项目成员")}>
+          <div className={styles.table} role="table" aria-label={tr("参与成员")}>
             <div className={`${styles.grid} ${styles.head} ${styles.membersGrid}`} role="row">
               <span>{tr("成员")}</span>
               <span>{tr("项目角色")}</span>
@@ -334,22 +337,16 @@ export function TeamProjectPage() {
                         {tr("管理员")}
                       </Badge>
                     ) : (
-                      <select
-                        className={styles.select}
+                      <Select
+                        className={`${pageStyles.select} ${pageStyles.roleSelect}`}
                         aria-label={tr("{0} 的项目角色", tr(member.name))}
                         value={role}
-                        onChange={(event) => {
-                          const next = event.target.value as ProjectRole;
+                        onValueChange={(next) => {
                           setRoleMap((map) => ({ ...map, [member.id]: next }));
-                          showTip(tr("已将 {0} 设为「{1}」（原型）", tr(member.name), tr(next)));
+                          toast.success(tr("已将 {0} 设为「{1}」（原型）", tr(member.name), tr(next)));
                         }}
-                      >
-                        {ROLES.filter((item) => item !== "管理员").map((item) => (
-                          <option key={item} value={item}>
-                            {tr(item)}
-                          </option>
-                        ))}
-                      </select>
+                        options={ROLES.filter((item) => item !== "管理员").map((item) => ({ value: item, label: tr(item) }))}
+                      />
                     )}
                   </span>
                   <span className={styles.muted}>{tr(member.teamRole)}</span>
@@ -366,24 +363,6 @@ export function TeamProjectPage() {
           </div>
         ) : (
           <>
-            <div className={styles.usageBar}>
-              <select
-                className={styles.select}
-                aria-label={tr("按成员筛选")}
-                value={usageMember}
-                onChange={(event) => setUsageMember(event.target.value)}
-              >
-                <option value="">{tr("全部成员")}</option>
-                {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {tr(member.name)}
-                  </option>
-                ))}
-              </select>
-              <p className={styles.usageSum}>
-                {tr("共")} <b>{usageRows.length}</b> {tr("条 · 合计")} <b>{fmt(usageSum)}</b> {tr("积分")}
-              </p>
-            </div>
             {usageRows.length === 0 ? (
               <p className={styles.empty}>{tr("这个成员本月没有消耗记录")}</p>
             ) : (

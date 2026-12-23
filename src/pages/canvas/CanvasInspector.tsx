@@ -1,5 +1,7 @@
 import { Play, Trash2, X } from "lucide-react";
 import { NODE_KIND_META, type CanvasNode } from "./canvasData";
+import { Button } from "@/components/arc/button/button";
+import { Select } from "@/components/arc/select/select";
 import styles from "./CanvasPage.module.css";
 
 interface CanvasInspectorProps {
@@ -49,17 +51,12 @@ export function CanvasInspector({
 
       <label className={styles.field}>
         <span className={styles.fieldLabel}>{copy.fieldModel}</span>
-        <select
+        <Select
           className={styles.select}
           value={node.model}
-          onChange={(e) => onChange({ model: e.target.value })}
-        >
-          {NODE_KIND_META[node.kind].models.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
+          onValueChange={(next) => onChange({ model: next })}
+          options={NODE_KIND_META[node.kind].models.map((m) => ({ value: m, label: m }))}
+        />
       </label>
 
       {node.ratio ? (
@@ -91,10 +88,10 @@ export function CanvasInspector({
       </label>
 
       <div className={styles.inspectorActions}>
-        <button type="button" className={styles.runAllBtn} onClick={onRun}>
+        <Button type="button" variant="primary" size="sm" onClick={onRun}>
           <Play size={13} fill="currentColor" aria-hidden="true" />
           {node.status === "running" ? copy.running : copy.runNode}
-        </button>
+        </Button>
         <button
           type="button"
           className={styles.dangerBtn}

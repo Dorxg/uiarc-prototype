@@ -23,3 +23,7 @@ npm run dev
 ```bash
 npx shadcn@latest add @uiarc/<id> --yes
 ```
+
+## 第三方组件
+
+- 主题选择器 `src/components/ui/theme-selector.tsx` 来自 [Rare UI](https://rareui.com)，© 2026 Swami Malode，许可条款见文件头。

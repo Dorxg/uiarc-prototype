@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Composer,
   ComposerActionGroup,
@@ -6,34 +6,43 @@ import {
   ComposerInput,
   ComposerSubmit,
 } from "@/components/composer/composer";
-import { Switch } from "@/components/liquid-glass/controls/Switch";
+import {
+  hasAgreedMediaUpload,
+  MediaUploadAgreementDialog,
+} from "@/components/MediaUploadAgreementDialog";
+import { WorkspaceSwitcher } from "@/layout/WorkspaceSwitcher";
 import { useWorkspace } from "@/pages/space/useWorkspace";
-import { Chip, PaletteIcon } from "./ComposerChip";
+import { Chip } from "./ComposerChip";
 import styles from "./VideoComposer.module.css";
 
 type Lang = "zh" | "en";
 
-export type VideoDraft = {
+/** The part of the draft the shortcuts under the panel can set too. Empty = default. */
+export type VideoPick = { skill: string; model: string };
+
+export type VideoDraft = VideoPick & {
   prompt: string;
   projectId: string;
-  skill: string;
   style: string;
   mode: string;
-  model: string;
   pref: string;
-  canvas: boolean;
 };
 
-const SKILLS = {
-  zh: ["爆款复刻", "声漫剧场", "图片成片", "热门 Skill"],
-  en: ["Viral remake", "Audio-comic", "Images to video", "Trending skill"],
-};
+const SKILLS = [
+  { id: "master", zh: "创意大师", en: "Idea master" },
+  { id: "remake", zh: "爆款复刻", en: "Viral remake" },
+  { id: "image", zh: "图片生成", en: "Image generation" },
+  { id: "video", zh: "视频生成", en: "Video generation" },
+  { id: "audio-comic", zh: "声漫剧场", en: "Audio-comic" },
+  { id: "images-to-video", zh: "图片成片", en: "Images to video" },
+];
 const STYLES = {
   zh: ["写实电影", "国风水墨", "日系动漫", "3D 国漫", "赛博朋克", "美式漫画"],
   en: ["Cinematic realism", "Ink painting", "Anime", "3D animation", "Cyberpunk", "Comic"],
 };
 
-const MODELS = ["Seedance 2.0", "Veo 3.1", "Kling 2.5 Turbo", "Wan 2.5"];
+const DEFAULT_MODEL = "DeepSeek";
+const MODELS = ["Happy Wan", "Seedance 2.6 Flash", "Seed Audio 1.5", "Seedance 2.0", "Veo 3.1", "Kling 2.5 Turbo", "Wan 2.5"];
 const PREFS = {
   zh: ["画质优先", "速度优先", "成本优先"],
   en: ["Quality first", "Speed first", "Cost first"],
@@ -41,40 +50,32 @@ const PREFS = {
 
 const COPY = {
   zh: {
-    placeholder: "创作前可以让助手先联网搜下最新热点，选题不落伍",
+    placeholder: "告诉我你想做什么，我会帮你梳理思路，一步步完成创作。",
     manual: "产品手册",
     upload: "上传素材",
     mention: "引用资产",
-    auto: "智能匹配模型",
+    model: "模型",
     pref: "创作偏好",
-    canvas: "画布",
-    canvasTip: "开启后，在无限画布里生成并串联所有节点",
     skill: "技能",
     style: "风格",
-    project: "选择项目",
     mode: "创作模式",
     modes: { agent: "Agent 模式", quick: "快速模式" },
     any: "不限",
     send: "开始创作",
-    untitledProject: "未命名项目",
   },
   en: {
-    placeholder: "Let the assistant search the latest trends first, so your topic never falls behind",
+    placeholder: "Tell me what you want to make. I'll help you plan it and finish it step by step.",
     manual: "User guide",
     upload: "Upload assets",
     mention: "Reference assets",
-    auto: "Auto-match model",
+    model: "Model",
     pref: "Preferences",
-    canvas: "Canvas",
-    canvasTip: "Generate and link every node on the infinite canvas",
     skill: "Skill",
     style: "Style",
-    project: "Project",
     mode: "Mode",
     modes: { agent: "Agent mode", quick: "Quick mode" },
     any: "Any",
     send: "Start creating",
-    untitledProject: "Untitled project",
   },
 };
 
@@ -85,15 +86,6 @@ function BotIcon() {
       <path d="M8 5V2.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
       <circle cx="5.9" cy="8.7" r=".9" fill="currentColor" />
       <circle cx="10.1" cy="8.7" r=".9" fill="currentColor" />
-    </svg>
-  );
-}
-
-function LayersIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="m8 2 5.5 3L8 8 2.5 5 8 2Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="m2.5 8 5.5 3 5.5-3M2.5 11l5.5 3 5.5-3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -116,21 +108,33 @@ function SkillIcon() {
  * The 短视频 create panel: a chat-style prompt box (skill / style up front, project and mode on the
  * right) that matches the production "one line in, short video out" flow.
  */
-export function VideoComposer({ lang, onSubmit }: { lang: Lang; onSubmit: (draft: VideoDraft) => void }) {
+export function VideoComposer({
+  lang,
+  pick,
+  onPick,
+  onSubmit,
+}: {
+  lang: Lang;
+  pick: VideoPick;
+  onPick: (next: Partial<VideoPick>) => void;
+  onSubmit: (draft: VideoDraft) => void;
+}) {
   const copy = COPY[lang];
   const workspace = useWorkspace();
   const projects = workspace.projects;
   const projectId = workspace.activeProject?.id ?? projects[0]?.id ?? "";
-  const [draft, setDraft] = useState<Omit<VideoDraft, "prompt">>({
-    projectId: "",
-    skill: "",
-    style: "",
-    mode: "agent",
-    model: "",
-    pref: "",
-    canvas: false,
-  });
+  const [draft, setDraft] = useState({ style: "", mode: "agent", pref: "" });
   const [prompt, setPrompt] = useState("");
+  const [agreeOpen, setAgreeOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const requestUpload = () => {
+    if (hasAgreedMediaUpload()) {
+      fileInputRef.current?.click();
+    } else {
+      setAgreeOpen(true);
+    }
+  };
   const patch = (next: Partial<typeof draft>) => setDraft((current) => ({ ...current, ...next }));
 
   return (
@@ -138,7 +142,7 @@ export function VideoComposer({ lang, onSubmit }: { lang: Lang; onSubmit: (draft
       className={styles.composer}
       value={prompt}
       onValueChange={setPrompt}
-      onSubmit={(text) => onSubmit({ ...draft, projectId, prompt: text.trim() })}
+      onSubmit={(text) => onSubmit({ ...draft, ...pick, projectId, prompt: text.trim() })}
     >
       <div className={styles.field}>
         <ComposerInput aria-label={copy.placeholder} />
@@ -152,9 +156,30 @@ export function VideoComposer({ lang, onSubmit }: { lang: Lang; onSubmit: (draft
         )}
       </div>
 
-      <ComposerActions>
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="image/*,video/*"
+        style={{ display: "none" }}
+      />
+      <MediaUploadAgreementDialog
+        open={agreeOpen}
+        onClose={() => setAgreeOpen(false)}
+        onAgree={() => {
+          setAgreeOpen(false);
+          fileInputRef.current?.click();
+        }}
+      />
+      <ComposerActions className={styles.tools}>
         <ComposerActionGroup>
-          <button type="button" className={styles.plus} aria-label={copy.upload} title={copy.upload}>
+          <button
+            type="button"
+            className={styles.plus}
+            aria-label={copy.upload}
+            title={copy.upload}
+            onClick={requestUpload}
+          >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
@@ -186,37 +211,32 @@ export function VideoComposer({ lang, onSubmit }: { lang: Lang; onSubmit: (draft
         <ComposerActionGroup>
           <Chip
             label={copy.skill}
-            value={draft.skill}
-            empty={!draft.skill}
-            display={draft.skill || copy.skill}
+            value={pick.skill}
+            display={SKILLS.find((item) => item.id === pick.skill)?.[lang] ?? copy.skill}
             icon={<SkillIcon />}
-            onChange={(skill) => patch({ skill })}
-            options={[{ value: "", label: copy.any }, ...SKILLS[lang].map((item) => ({ value: item, label: item }))]}
+            onChange={(skill) => onPick({ skill })}
+            options={[{ value: "", label: copy.any }, ...SKILLS.map((item) => ({ value: item.id, label: item[lang] }))]}
           />
           <Chip
             label={copy.style}
             value={draft.style}
-            empty={!draft.style}
             display={draft.style || copy.style}
-            icon={<PaletteIcon />}
             onChange={(style) => patch({ style })}
             options={[{ value: "", label: copy.any }, ...STYLES[lang].map((item) => ({ value: item, label: item }))]}
           />
-          <span className={styles.modelPill}>
+          <span className={styles.pair}>
             <Chip
-              label={copy.auto}
-              value={draft.model}
-              empty={!draft.model}
-              display={draft.model || copy.auto}
-              icon={<LayersIcon />}
-              onChange={(model) => patch({ model })}
-              options={[{ value: "", label: copy.auto }, ...MODELS.map((item) => ({ value: item, label: item }))]}
+              label={copy.model}
+              value={pick.model}
+              display={pick.model || DEFAULT_MODEL}
+              chevron={false}
+              onChange={(model) => onPick({ model })}
+              options={[{ value: "", label: DEFAULT_MODEL }, ...MODELS.map((item) => ({ value: item, label: item }))]}
             />
-            <span className={styles.pillDivider} aria-hidden="true" />
+            <span className={styles.pairDivider} aria-hidden="true" />
             <Chip
               label={copy.pref}
               value={draft.pref}
-              empty={!draft.pref}
               display={draft.pref || copy.pref}
               onChange={(pref) => patch({ pref })}
               options={[{ value: "", label: copy.any }, ...PREFS[lang].map((item) => ({ value: item, label: item }))]}
@@ -225,14 +245,7 @@ export function VideoComposer({ lang, onSubmit }: { lang: Lang; onSubmit: (draft
         </ComposerActionGroup>
 
         <ComposerActionGroup align="end">
-          <span className={styles.toggle} title={copy.canvasTip}>
-            <Switch
-              size="sm"
-              label={copy.canvas}
-              checked={draft.canvas}
-              onChange={(canvas) => patch({ canvas })}
-            />
-          </span>
+          <WorkspaceSwitcher mode="project" compact />
           <ComposerSubmit aria-label={copy.send} title={copy.send} className={styles.send}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import FloatingNavbar from "@/ApexUI-Kit/FloatingNavbar/FloatingNavbar";
 import { Avatar } from "@/components/arc/avatar/avatar";
@@ -51,6 +51,7 @@ import {
   type FeedPrimaryId,
   FEED_GROUPS,
 } from "./feed-primaries";
+import { Button, ButtonLink } from "@/components/arc/button/button";
 import styles from "./HomePage.module.css";
 
 /** 创作者 switch and the creators strip are hidden for now; flip to true to bring both back. */
@@ -272,6 +273,7 @@ function FeedViewer({
   onClose: () => void;
   onToggleLike: (title: string) => void;
 }) {
+  const navigate = useNavigate();
   const shellRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef(new Map<number, HTMLVideoElement>());
@@ -451,6 +453,7 @@ function FeedViewer({
       : undefined;
 
   return createPortal(
+    <div className={styles.viewerBackdrop} onClick={onClose}>
     <div
       ref={shellRef}
       className={styles.viewer}
@@ -458,19 +461,22 @@ function FeedViewer({
       aria-modal="true"
       aria-labelledby="feed-detail-title"
       style={dismissStyle}
+      onClick={(event) => event.stopPropagation()}
       onPointerDown={onDismissPointerDown}
       onPointerMove={onDismissPointerMove}
       onPointerUp={onDismissPointerEnd}
       onPointerCancel={onDismissPointerEnd}
     >
-      <button
+      <Button
         type="button"
+        variant="secondary"
+        size="md"
         className={styles.viewerClose}
         aria-label={h.detailBack}
         onClick={onClose}
       >
         <Icon name="arrows-chevron-left" size={20} aria-hidden="true" />
-      </button>
+      </Button>
       <div
         ref={trackRef}
         className={styles.viewerTrack}
@@ -530,51 +536,58 @@ function FeedViewer({
                     {item.title}
                   </h2>
                   <p className={styles.viewerHint}>{h.detailRemakeHint}</p>
-                  <div className={styles.viewerActions}>
-                    <Link className={styles.viewerPrimary} to={item.href} onClick={onClose}>
-                      {actionLabel}
-                    </Link>
-                  </div>
                 </div>
-                <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailShare}`}>
-                  <li>
-                    <button
-                      type="button"
-                      className={styles.viewerLike}
-                      aria-pressed={likedOn}
-                      aria-label={`${likedOn ? h.unlike : h.like} · ${item.title}`}
-                      onClick={() => onToggleLike(item.title)}
-                    >
-                      <span className={styles.viewerStatIcon} aria-hidden="true">
+                <div className={styles.viewerRight}>
+                  <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailShare}`}>
+                    <li>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="lg"
+                        className={styles.viewerGlassBtn}
+                        aria-pressed={likedOn}
+                        aria-label={`${likedOn ? h.unlike : h.like} · ${item.title}`}
+                        onClick={() => onToggleLike(item.title)}
+                      >
                         <span
                           key={bump}
                           className={styles.viewerLikeHeart}
                           data-bump={bump > 0 || undefined}
+                          aria-hidden="true"
                         >
-                          <Icon name="tools-heart" size={22} />
+                          <Icon name="tools-heart" size={18} />
                         </span>
-                      </span>
-                      <span className={styles.viewerStatCopy}>
-                        <b>{playsFormat.format(likeCount)}</b>
-                        <span>{h.detailLikes}</span>
-                      </span>
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      className={styles.viewerLike}
-                      aria-label={`${h.detailShare} · ${item.title}`}
-                    >
-                      <span className={styles.viewerStatIcon} aria-hidden="true">
-                        <Icon name="tools-share" size={22} />
-                      </span>
-                      <span className={styles.viewerStatCopy}>
-                        <span>{h.detailShare}</span>
-                      </span>
-                    </button>
-                  </li>
-                </ul>
+                        <span className={styles.viewerLikeCount}>
+                          {playsFormat.format(likeCount)}
+                        </span>
+                      </Button>
+                    </li>
+                    <li>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="lg"
+                        className={styles.viewerGlassIconBtn}
+                        aria-label={`${h.detailShare} · ${item.title}`}
+                        title={h.detailShare}
+                      >
+                        <Icon name="tools-share" size={18} aria-hidden="true" />
+                      </Button>
+                    </li>
+                  </ul>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="lg"
+                    className={styles.viewerPrimary}
+                    onClick={() => {
+                      onClose();
+                      navigate(item.href);
+                    }}
+                  >
+                    {actionLabel}
+                  </Button>
+                </div>
               </div>
             </article>
           );
@@ -594,6 +607,7 @@ function FeedViewer({
           <span>{h.swipeHint}</span>
         </div>
       ) : null}
+    </div>
     </div>,
     document.body,
   );
@@ -615,9 +629,9 @@ function OrderCard({ item, index }: { item: OrderItem; index: number }) {
           {item.genres.join(" · ")} · {item.region} · {item.episodes} 集
         </p>
         {open ? (
-          <Link className={styles.orderCta} to="/script" aria-label={`接单 · ${item.title}`}>
+          <ButtonLink variant="primary" size="sm" className={styles.orderCta} to="/script" aria-label={`接单 · ${item.title}`}>
             接单
-          </Link>
+          </ButtonLink>
         ) : (
           <span className={styles.orderCtaDisabled} aria-disabled="true">
             暂不接单

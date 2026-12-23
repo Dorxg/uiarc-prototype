@@ -6,7 +6,7 @@ form.composer {
   padding: 14px 18px 14px 14px;
   gap: 10px;
   /* Same overall height as the other create panels so switching tabs never jumps. */
-  min-height: 248px;
+  min-height: 210px;
   align-content: space-between;
   box-sizing: border-box;
       background: transparent;

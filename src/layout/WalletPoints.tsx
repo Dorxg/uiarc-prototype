@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { PointsPage } from "@/pages/points/PointsPage";
 import appStyles from "./AppShell.module.css";
+import { CreditLedgerDialog } from "./CreditLedgerDialog";
+import { Button } from "@/components/arc/button/button";
 import styles from "./WalletPoints.module.css";
 
 export type CreditRecord = {
@@ -43,41 +46,21 @@ const COPY = {
     remaining: "剩余积分",
     panelTitle: "积分消耗详情",
     modelCredits: "专属模型积分",
-    recent: "最近消耗记录",
-    projectQuotas: "我的项目额度",
-    credits: "积分",
+    projectQuotas: "项目可用额度",
     more: "查看全部记录",
-    less: "收起",
     topUp: "更多套餐",
     buy: "充值",
     buyAria: "购买积分",
-    canUse: "还能用",
-    unlimited: "不限额",
-    usedOf: "已用",
-    myCap: "我的上限",
-    projectTotal: "项目共",
-    sharedTeam: "团队共享",
-    dedicated: "独立额度",
   },
   en: {
     remaining: "Credits left",
     panelTitle: "Credit usage",
     modelCredits: "Model credits",
-    recent: "Recent activity",
-    projectQuotas: "My project quotas",
-    credits: "credits",
+    projectQuotas: "Available per project",
     more: "View all activity",
-    less: "Show less",
     topUp: "More plans",
     buy: "Buy",
     buyAria: "Buy credits",
-    canUse: "Available",
-    unlimited: "Unlimited",
-    usedOf: "Used",
-    myCap: "My cap",
-    projectTotal: "Project",
-    sharedTeam: "Team shared",
-    dedicated: "Dedicated",
   },
 };
 
@@ -117,8 +100,6 @@ export const WALLET_MODEL_CREDITS = WALLET_MODEL_CREDIT_BUCKETS.reduce((sum, buc
   return sum + (Number.isFinite(n) ? n : 0);
 }, 0).toLocaleString("en-US");
 
-const PREVIEW = 5;
-
 /* Prototype packs for the quick top-up buttons. */
 export const CREDIT_PACKS = [
   { id: "p1", credits: 1000, price: { zh: "¥10", en: "$1.5" } },
@@ -138,11 +119,12 @@ export function WalletPoints({
   ariaLabel: string;
 }) {
   const { locale } = useLocale();
+  const navigate = useNavigate();
   const lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [drawerTab, setDrawerTab] = useState<null | "buy" | "usage">(null);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<null | "buy">(null);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -163,15 +145,19 @@ export function WalletPoints({
   const close = () => {
     window.clearTimeout(timer.current);
     setOpen(false);
-    setExpanded(false);
   };
-  const openDrawer = (tab: "buy" | "usage") => {
+  const openDrawer = (tab: "buy") => {
     close();
     setDrawerTab(tab);
   };
+  const openLedger = () => {
+    close();
+    setLedgerOpen(true);
+  };
+  const closeLedger = useCallback(() => setLedgerOpen(false), []);
 
-  const rows = expanded ? CREDIT_RECORDS : CREDIT_RECORDS.slice(0, PREVIEW);
   const format = new Intl.NumberFormat(locale);
+  const balance = Number(points.replace(/,/g, ""));
   const chipAria = ariaLabel || `${copy.remaining} ${points}`;
 
   return (
@@ -181,7 +167,6 @@ export function WalletPoints({
       onOpenChange={(next) => {
         window.clearTimeout(timer.current);
         setOpen(next);
-        if (!next) setExpanded(false);
       }}
     >
       <Popover.Anchor asChild>
@@ -195,10 +180,10 @@ export function WalletPoints({
           onFocus={show}
           onClick={() => {
             window.clearTimeout(timer.current);
-            setOpen(true);
+            openLedger();
           }}
         >
-          <UseAnimIcon name="money-coins" size={16} aria-hidden="true" />
+          <UseAnimIcon name="money-credits" size={16} aria-hidden="true" />
           <span className={appStyles.walletPointsValue}>{points}</span>
         </button>
       </Popover.Anchor>
@@ -221,15 +206,16 @@ export function WalletPoints({
               <strong className={styles.balanceValue}>{points}</strong>
             </div>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <button
+              <Button
                 type="button"
-                className={styles.buy}
+                variant="primary"
+                size="sm"
                 aria-label={copy.buyAria}
                 onClick={() => openDrawer("buy")}
               >
                 <UseAnimIcon name="indicators-plus" size={14} aria-hidden="true" />
                 <span>{copy.buy}</span>
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={close}
@@ -265,70 +251,25 @@ export function WalletPoints({
             </div>
           ) : null}
 
-          <h3 className={styles.heading}>{copy.projectQuotas}</h3>
-          <p className={styles.quotaHint}>
-            {lang === "zh"
-              ? "额度是项目给你的消费上限；积分才是账户里能花的余额。"
-              : "Quota is your project spend cap; credits are the balance you can spend."}
-          </p>
-          <ul className={styles.quotas} data-scrollable={PROJECT_QUOTAS.length > 2 || undefined}>
-            {PROJECT_QUOTAS.map((project) => {
-              const effectiveLimit = Math.min(project.limit, project.projectTotal);
-              const personalLeft = Math.min(Math.max(0, effectiveLimit - project.used), project.projectRemaining);
-              const pct = project.unlimited
-                ? Math.min(100, Math.round(((project.projectTotal - project.projectRemaining) / project.projectTotal) * 100))
-                : Math.min(100, Math.round((project.used / effectiveLimit) * 100));
-              const poolLabel = project.poolType === "dedicated" ? copy.dedicated : copy.sharedTeam;
-              return (
-                <li key={project.id} className={styles.quotaRow}>
-                  <div className={styles.quotaHead}>
-                    <span className={styles.quotaTitleWrap}>
-                      <span className={styles.quotaName}>{project.name[lang]}</span>
-                      <span className={styles.quotaType}>{poolLabel}</span>
-                    </span>
-                  </div>
-                  <div className={styles.quotaHero}>
-                    <span className={styles.quotaHeroLabel}>{copy.canUse}</span>
-                    <strong className={styles.quotaHeroValue}>
-                      {project.unlimited ? copy.unlimited : format.format(personalLeft)}
-                    </strong>
-                  </div>
-                  <div className={styles.quotaTrack} aria-hidden="true">
-                    <span className={styles.quotaFill} style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className={styles.quotaSub}>
-                    <span>
-                      {project.unlimited
-                        ? copy.unlimited
-                        : `${copy.usedOf} ${format.format(project.used)} / ${copy.myCap} ${format.format(effectiveLimit)}`}
-                    </span>
-                    <span>
-                      {copy.projectTotal} {format.format(project.projectTotal)}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          <h3 className={styles.heading}>{copy.recent}</h3>
-          <ul className={styles.list} data-expanded={expanded || undefined}>
-            {rows.map((row) => (
-              <li key={row.id} className={styles.row}>
-                <span className={styles.rowText}>
-                  <span className={styles.rowTitle}>{row.title[lang]}</span>
-                  <span className={styles.rowWhen}>{row.when[lang]}</span>
-                </span>
-                <span className={styles.rowDelta} data-sign={row.delta > 0 ? "plus" : "minus"}>
-                  {row.delta > 0 ? "+" : "−"}
-                  {format.format(Math.abs(row.delta))}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.modelBlock}>
+            <h3 className={styles.heading}>{copy.projectQuotas}</h3>
+            <ul className={styles.modelList} data-scrollable={PROJECT_QUOTAS.length > 5 || undefined}>
+              {PROJECT_QUOTAS.map((project) => {
+                const effectiveLimit = Math.min(project.limit, project.projectTotal);
+                const personalLeft = Math.min(Math.max(0, effectiveLimit - project.used), project.projectRemaining);
+                const canSpend = Math.min(balance, project.unlimited ? project.projectRemaining : personalLeft);
+                return (
+                  <li key={project.id} className={styles.modelRow}>
+                    <span className={styles.modelName}>{project.name[lang]}</span>
+                    <strong className={styles.modelAmount}>{format.format(canSpend)}</strong>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
           <div className={styles.foot}>
-            <button type="button" className={styles.more} onClick={() => openDrawer("usage")}>
+            <button type="button" className={styles.more} onClick={openLedger}>
               {copy.more}
             </button>
             <button type="button" className={styles.topUp} onClick={() => openDrawer("buy")}>
@@ -338,6 +279,12 @@ export function WalletPoints({
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+    <CreditLedgerDialog
+      open={ledgerOpen}
+      points={points}
+      onClose={closeLedger}
+      onOpenVip={() => navigate("/vip")}
+    />
     {drawerTab && typeof document !== "undefined"
       ? createPortal(
           <div className={styles.drawerBackdrop} onClick={() => setDrawerTab(null)}>

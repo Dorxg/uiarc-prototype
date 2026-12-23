@@ -11,9 +11,9 @@
   --vip-surface-muted: #fafafa;
   --vip-text: #1b1b1b;
   --vip-text-strong: #111111;
-  --vip-muted: #737373;
-  --vip-rate: #3f3f3f;
-  --vip-icon: #555555;
+  --vip-muted: #767676;
+  --vip-rate: #333333;
+  --vip-icon: #6e6e6e;
   --vip-border: #e8e8e8;
   --vip-border-soft: #efefef;
   --vip-track: #ebebeb;
@@ -22,11 +22,14 @@
   --vip-cta-fg: #ffffff;
   --vip-cta-hover: #000000;
   --vip-yellow: #fbff00;
+  --vip-accent-featured: #d6f25c;
+  --vip-accent-elite: #111111;
+  --vip-accent-elite-fg: #fbff00;
   --vip-banner-a: #ce5501;
   --vip-banner-b: #c40200;
   --vip-banner-c: #d4643c;
   --vip-radius-banner: clamp(20px, 2.5cqw, 28px);
-  --vip-radius-card: clamp(20px, 6cqw, 28px);
+  --vip-radius-card: 24px;
   --vip-radius-control: var(--radius-control);
 
   /* FAQ light */
@@ -58,9 +61,9 @@
   --vip-surface-muted: oklch(26% 0 0);
   --vip-text: oklch(96% 0 0);
   --vip-text-strong: #ffffff;
-  --vip-muted: oklch(68% 0 0);
-  --vip-rate: oklch(82% 0 0);
-  --vip-icon: oklch(72% 0 0);
+  --vip-muted: oklch(62% 0 0);
+  --vip-rate: oklch(86% 0 0);
+  --vip-icon: oklch(68% 0 0);
   --vip-border: oklch(32% 0 0);
   --vip-border-soft: oklch(28% 0 0);
   --vip-track: oklch(27% 0 0);
@@ -69,6 +72,9 @@
   --vip-cta-fg: #111111;
   --vip-cta-hover: #f0f0f0;
   --vip-yellow: #fbff00;
+  --vip-accent-featured: #c8f531;
+  --vip-accent-elite: #ffffff;
+  --vip-accent-elite-fg: #111111;
 
   --faq-bg: oklch(15.5% 0.005 70);
   --faq-text: #f3f2f0;
@@ -96,11 +102,24 @@
   gap: 22px;
 }
 
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--vip-text-strong);
+}
+
 .pageClose {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 5;
+  flex: none;
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -127,6 +146,7 @@
 
 .banner {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -135,24 +155,41 @@
   height: 160px;
   min-height: 160px;
   max-height: 160px;
-  padding: 16px 24px;
+  padding: 20px 28px;
   border-radius: var(--vip-radius-banner);
+  corner-shape: squircle;
   overflow: hidden;
   color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.12);
   background:
-    radial-gradient(120% 160% at 12% 0%, rgba(255, 220, 120, 0.55), transparent 42%),
-    radial-gradient(90% 120% at 88% 20%, rgba(255, 160, 80, 0.35), transparent 45%),
-    linear-gradient(105deg, var(--vip-banner-a) 0%, var(--vip-banner-c) 42%, var(--vip-banner-b) 78%, #9a1a08 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    radial-gradient(62% 140% at 8% 0%, rgb(200 245 49 / 0.34), transparent 62%),
+    radial-gradient(52% 130% at 84% 100%, rgb(251 255 0 / 0.2), transparent 64%),
+    radial-gradient(45% 110% at 58% -10%, rgb(56 189 248 / 0.22), transparent 66%),
+    linear-gradient(120deg, #16181c 0%, #0d0f12 56%, #14171d 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 20px 44px -24px rgb(0 0 0 / 0.65);
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 85%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 85%, transparent 100%);
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .banner::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
-  opacity: 0.22;
-  mix-blend-mode: overlay;
+  z-index: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.06) 50%, transparent 65%);
   pointer-events: none;
 }
 
@@ -219,22 +256,20 @@
   height: 44px;
   margin-left: -10px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(160deg, rgba(36, 40, 48, 0.92), rgba(18, 20, 24, 0.96));
   color: #fff;
   box-shadow:
-    0 6px 16px rgba(80, 10, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 6px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
   corner-shape: round;
 }
 
-.mark svg {
+.markLogo {
   display: block;
-}
-
-/* Brand marks may ship dark fills — force white on tinted badges. */
-.markA svg,
-.markO svg,
-.markG svg {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
   filter: brightness(0) invert(1);
 }
 
@@ -242,24 +277,16 @@
   margin-left: 0;
 }
 
-.markA {
-  background: linear-gradient(160deg, #2a2a2a, #111);
-}
-
-.markO {
-  background: linear-gradient(160deg, #19c497, #0d8f6c);
-}
-
-.markG {
-  background: linear-gradient(160deg, #5b9bff, #3367d6);
-}
-
-.markJ {
-  background: linear-gradient(135deg, #ffb347, #ff6a3d 55%, #e8452f);
-}
-
-.headingRow {
-  padding-top: 6px;
+/* Title and switches stay in reach while the plans scroll under them. */
+.planHead {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  gap: 16px;
+  padding-block: 10px 12px;
+  margin-block: -10px -12px;
+  background: var(--background);
 }
 
 .chooseTitle {
@@ -286,36 +313,6 @@
   gap: 8px;
 }
 
-.topupBtn,
-.invoiceBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--vip-border);
-  border-radius: 999px;
-  background: var(--vip-surface);
-  color: var(--vip-text);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 550;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  corner-shape: round;
-}
-
-.topupBtn:hover,
-.invoiceBtn:hover {
-  background: var(--vip-surface-muted);
-}
-
-.topupBtn:focus-visible,
-.invoiceBtn:focus-visible,
-.tab:focus-visible,
-.cta:focus-visible,
-.creditsSelect select:focus-visible,
 .creditsInput input:focus-visible {
   outline: 2px solid var(--vip-text-strong);
   outline-offset: 2px;
@@ -327,82 +324,8 @@
   flex-shrink: 0;
 }
 
-.tabs {
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--vip-track);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--vip-text) 4%, transparent);
-  corner-shape: round;
-}
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--vip-muted);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 550;
-  cursor: pointer;
-  white-space: nowrap;
-  corner-shape: round;
-}
-
-.tabActive {
-  background: var(--vip-surface);
-  color: var(--vip-text-strong);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 0 0 1px color-mix(in oklab, var(--vip-text) 6%, transparent);
-}
-
-.billingCycles {
+.planSwitch {
   justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--vip-track);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--vip-text) 4%, transparent);
-  corner-shape: round;
-}
-
-.billingCycle {
-  min-width: 36px;
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--vip-muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 550;
-  cursor: pointer;
-  corner-shape: round;
-}
-
-.billingCycleActive {
-  background: var(--vip-surface);
-  color: var(--vip-text-strong);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 0 0 1px color-mix(in oklab, var(--vip-text) 6%, transparent);
-}
-
-.billingCycle:focus-visible {
-  outline: 2px solid var(--vip-text-strong);
-  outline-offset: 2px;
 }
 
 .grid {
@@ -417,18 +340,54 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.grid[data-count="5"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Liquid Glass: the background and border below are the fallback until the glass draws. */
 .card {
+  --glass-tint: #ffffff;
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-width: 0;
   border-radius: var(--vip-radius-card);
-  corner-shape: squircle;
+  corner-shape: round;
   container-type: inline-size;
   background: var(--vip-surface);
   border: 1px solid var(--vip-border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   overflow: hidden;
+}
+
+:global(:root[data-theme="dark"]) .card {
+  --glass-tint: #303030;
+}
+
+/* Lit hairline: bright where the light falls on the top left, fading round the edge. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  corner-shape: round;
+  background: linear-gradient(
+    155deg,
+    color-mix(in oklab, var(--vip-text) 42%, transparent),
+    color-mix(in oklab, var(--vip-text) 9%, transparent) 26%,
+    color-mix(in oklab, var(--vip-text) 6%, transparent) 72%,
+    color-mix(in oklab, var(--vip-text) 24%, transparent)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.cardAccent::before {
+  content: none;
 }
 
 /* Each plan sits in a column so a card can stack under it (Creator). */
@@ -444,30 +403,64 @@
   z-index: 1;
 }
 
-.cardPopular {
-  /* Bright yellow outline; the yellow card background shows through the body's rounded top corners */
-  border-color: var(--vip-yellow);
-  background: var(--vip-yellow);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+.cardAccent {
+  --card-accent: var(--vip-yellow);
+  --card-accent-fg: #1b1b1b;
 }
 
-.cardPopular .cardBody {
-  background: var(--vip-surface);
-  border-radius: calc(var(--vip-radius-card) - 1px);
+.cardAccent[data-tone="featured"] {
+  --card-accent: var(--vip-accent-featured);
+}
+
+.cardAccent[data-tone="elite"] {
+  --card-accent: var(--vip-accent-elite);
+  --card-accent-fg: var(--vip-accent-elite-fg);
+}
+
+/* Drawn above the glass, which clears the card's own border. */
+.cardAccent::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  border: 1.5px solid var(--card-accent);
+  border-radius: inherit;
+  corner-shape: round;
+  pointer-events: none;
+}
+
+.cardAccent .cardBody {
+  background: radial-gradient(72% 44% at 100% 0%, color-mix(in oklab, var(--card-accent) 18%, transparent), transparent 72%);
 }
 
 /* Runway-style band: full width along the top of the card, clipped by the card's rounded corners. */
 .popularRibbon {
+  --notch: calc(var(--vip-radius-card) - 1px);
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 100%;
   height: 30px;
-  border-radius: 0;
-  background: var(--vip-yellow);
-  color: #1b1b1b;
-  font-size: 12.5px;
+  background: var(--card-accent);
+  color: var(--card-accent-fg);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.01em;
+}
+
+/* Fills the two corners between the band and the rounded top of the body, leaving the glass itself clear. */
+.popularRibbon::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--notch);
+  background:
+    radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - 0.5px), var(--card-accent) var(--notch)) left / var(--notch) 100% no-repeat,
+    radial-gradient(circle at 0 100%, transparent calc(var(--notch) - 0.5px), var(--card-accent) var(--notch)) right / var(--notch) 100% no-repeat;
+  pointer-events: none;
 }
 
 /* Same height as the ribbon, so every card's body starts at the same line. */
@@ -478,18 +471,17 @@
 
 .cardBody {
   display: grid;
-  grid-template-rows: auto auto auto auto auto 1fr;
-  gap: 12px;
+  align-content: start;
+  gap: 14px;
   padding: 20px 22px 26px;
   flex: 1;
   min-height: 0;
 }
 
-
 .cardHead {
   display: grid;
   gap: 6px;
-  min-height: 96px;
+  min-height: 82px;
   align-content: start;
 }
 
@@ -518,7 +510,7 @@
 
 .original {
   color: var(--vip-muted);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: line-through;
   font-variant-numeric: tabular-nums;
@@ -533,16 +525,14 @@
 .billing {
   margin: 0;
   color: var(--vip-muted);
-  font-size: 12.5px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .creditsSlot {
   min-height: 42px;
 }
 
-.creditsBox,
-.creditsSelect select,
 .creditsInput input {
   box-sizing: border-box;
   width: 100%;
@@ -553,33 +543,62 @@
   background: var(--vip-surface-muted);
   color: var(--vip-text);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 550;
 }
 
-.creditsBox {
+.hero {
+  padding: 14px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--vip-text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vip-border);
+}
+
+.heroTop {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--vip-muted);
+  font-size: 12px;
 }
 
-.creditsSelect {
-  display: block;
-  width: 100%;
+.heroBonus {
+  padding: 2px 8px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--vip-accent-featured);
+  color: #1b1b1b;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.creditsSelect select {
-  appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--vip-muted) 50%),
-    linear-gradient(135deg, var(--vip-muted) 50%, transparent 50%);
-  background-position:
-    calc(100% - 16px) calc(50% - 2px),
-    calc(100% - 11px) calc(50% - 2px);
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  padding-right: 28px;
-  cursor: pointer;
+.heroTotal {
+  margin: 8px 0 0;
+  color: var(--vip-text-strong);
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
+
+.heroTotal small {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.heroSplit {
+  margin: 6px 0 0;
+  color: var(--vip-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+
 
 .creditsInput input::placeholder {
   color: var(--vip-muted);
@@ -587,38 +606,37 @@
 }
 
 .cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
-  height: 42px;
-  border: 0;
-  border-radius: 999px;
   background: var(--vip-cta-bg);
   color: var(--vip-cta-fg);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background 140ms ease, transform 140ms ease, color 140ms ease;
-  corner-shape: round;
 }
 
-.cta:hover {
-  background: var(--vip-cta-hover);
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  margin: 4px 0 0;
 }
 
-.cta:active {
-  transform: scale(0.985);
-}
-
-.save,
-.saveGhost {
-  margin: 0;
-  min-height: 1.15em;
-  text-align: center;
+.stats dt {
   color: var(--vip-muted);
-  font-size: 12.5px;
+  font-size: 12px;
+}
+
+.stats dd {
+  margin: 2px 0 0;
+  color: var(--vip-text-strong);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stats small {
+  margin-left: 3px;
+  color: var(--vip-muted);
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -661,6 +679,94 @@
   white-space: nowrap;
 }
 
+.models {
+  display: grid;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--vip-border-soft);
+}
+
+.modelsTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vip-muted);
+}
+
+.modelList {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 9px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modelList[data-compact] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 10px 12px;
+}
+
+.modelList[data-compact] li {
+  position: relative;
+}
+
+.moreToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--vip-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moreToggle svg {
+  transition: transform 160ms ease;
+}
+
+.moreToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.moreToggle:focus-visible {
+  outline: 2px solid var(--vip-text-strong);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.modelList li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--vip-rate);
+  white-space: nowrap;
+}
+
+.modelList img {
+  flex: none;
+  object-fit: contain;
+  filter: brightness(0);
+  opacity: 0.72;
+}
+
+:global(:root[data-theme="dark"]) .modelList img {
+  filter: brightness(0) invert(1);
+}
+
 .features {
   margin: 2px 0 0;
   padding: 12px 0 0;
@@ -684,9 +790,9 @@
 .checkIcon {
   width: 14px;
   height: 14px;
-  margin-top: 1px;
+  margin-top: 2px;
   flex-shrink: 0;
-  color: var(--vip-text-strong);
+  color: var(--vip-icon);
 }
 
 .srOnly {
@@ -703,7 +809,8 @@
 
 @media (max-width: 1100px) {
   .grid,
-  .grid[data-count="3"] {
+  .grid[data-count="3"],
+  .grid[data-count="5"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -720,20 +827,7 @@
     justify-content: space-between;
   }
 
-  .tabs {
-    display: flex;
-    justify-self: stretch;
-    width: 100%;
-    max-width: none;
-    overflow-x: auto;
-  }
-
-  .tab {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .billingCycles {
+  .planSwitch {
     justify-self: center;
   }
 }
@@ -867,6 +961,11 @@
     gap: 36px;
   }
 
+  /* The switches wrap to several rows here and would cover most of a phone screen. */
+  .planHead {
+    position: static;
+  }
+
   .faqInner {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -897,13 +996,9 @@
     font-size: 12px;
   }
 
-  .pageClose {
-    top: 4px;
-    right: 4px;
-  }
-
   .grid,
-  .grid[data-count="3"] {
+  .grid[data-count="3"],
+  .grid[data-count="5"] {
     grid-template-columns: 1fr;
   }
 
@@ -918,8 +1013,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .billingCycle,
-  .cta,
   .faqChevron {
     transition: none;
   }

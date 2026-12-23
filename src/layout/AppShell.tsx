@@ -1,3 +1,9 @@
+import { PERSONAL, SEED_TEAM_ID, setActiveIdentity, useTeamIdentity } from "@/pages/team/teamStore";
+import { ChristmasAtmosphere, ChristmasToggle, useChristmasTheme } from "./ChristmasTheme";
+import { ThemeSwitch } from "./ThemeSwitch";
+import { GlassLayer, type GlassOptics } from "@/components/liquid-glass/glass-layer";
+import { AccountCenterModal, type AccountCenterTab } from "./AccountCenterModal";
+import "@/styles/christmas.css";
 import {
   useCallback,
   useEffect,
@@ -35,17 +41,18 @@ import { PageIcon } from "./icons";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { BusinessPopover } from "./BusinessPopover";
 import { McpCliPopover } from "./McpCliPopover";
-import { FeatureSearch } from "./FeatureSearch";
 import { ScrollArea } from "@/components/arc/scroll-area/scroll-area";
 import { ModelNews } from "./ModelNews";
 import { WALLET_BALANCE, WalletPoints } from "./WalletPoints";
 import { LoginDialog } from "./LoginDialog";
 import { ContactDialog } from "./ContactDialog";
 import { CONTEST_ARTICLES } from "@/pages/contest/contestArticles";
-import { AccountOverlays, type AccountOverlay } from "./account/AccountOverlays";
+import { AccountOverlays, isAccountPanelOverlay, type AccountOverlay } from "./account/AccountOverlays";
 import { PromoStrip, PROMO_STRIP_HEIGHT } from "./PromoStrip";
 import { SiteFooter } from "./SiteFooter";
+import { PoliceBadge, legalGroups } from "./siteLegal";
 import { TrialOfferDialog } from "./TrialOfferDialog";
+import { Button } from "@/components/arc/button/button";
 import styles from "./AppShell.module.css";
 
 const GROUP_KEYS = ["", "create", "mine", "learn"] as const;
@@ -112,6 +119,7 @@ function writeSignedIn(next: boolean) {
 const PAGE_LABEL_KEY: Record<PageId, keyof MessageTree["nav"]> = {
   home: "home",
   film: "film",
+  marketing: "marketing",
   short: "short",
   redraw: "redraw",
   canvas: "canvas",
@@ -210,7 +218,7 @@ function readDocumentTheme(): "dark" | "light" {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-function buildSections(activeId: string, t: MessageTree, showScript: boolean, showTeam: boolean): SidebarNavSection[] {
+function buildSections(activeId: string, t: MessageTree, showScript: boolean): SidebarNavSection[] {
   const groupTitle: Record<(typeof GROUP_KEYS)[number], string | undefined> = {
     "": undefined,
     // 首页 is merged into this group: its row (创作) acts as the group header.
@@ -243,8 +251,7 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
       // 视频生成 (/short) is no longer a sidebar entry (the 创作 tab on the home page covers it), and the
       // 素材库 merged into 项目资源, so neither row is listed; both routes stay reachable.
       if (page.id === "short" || page.id === "asset") return false;
-      // 团队协作 only shows while acting as a team.
-      if (page.id === "team" && !showTeam) return false;
+      // 团队协作与项目资源并列常显（线上仅团队身份可见；原型始终放出便于走查）。
       return true;
     });
     if (!rows.length) continue;
@@ -252,7 +259,7 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean, sh
       id: page.id,
       label: t.nav[PAGE_LABEL_KEY[page.id]],
       badge: navTag[page.id],
-      badgeTone: navTag[page.id] ? "warning" : undefined,
+      badgeTone: page.id === "contest" ? "live" : navTag[page.id] ? "info" : undefined,
       badgePulse: page.id === "contest",
       href: page.path,
       end: page.path === "/",
@@ -321,6 +328,7 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, locale } = useLocale();
+  const { christmas, toggleChristmas } = useChristmasTheme();
   const [collapsed, setCollapsed] = useSidebarCollapsed();
   const phoneNav = usePhoneNav();
   const duoLandscape = useDuoLandscape();
@@ -336,11 +344,15 @@ export function AppShell() {
   /** After guest taps「先登录再领取」, reopen the contact dialog once login succeeds. */
   const [reopenContactAfterLogin, setReopenContactAfterLogin] = useState(false);
   const [accountOverlay, setAccountOverlay] = useState<AccountOverlay>(null);
+  const [accountCenterTab, setAccountCenterTab] = useState<AccountCenterTab | null>(null);
+  const [accountPanelHost, setAccountPanelHost] = useState<HTMLElement | null>(null);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const [notifyUnread, setNotifyUnread] = useState(0);
   const [displayName, setDisplayName] = useState(t.account.name);
   const [avatarSrc, setAvatarSrc] = useState<string | undefined>(undefined);
-  const [activeTenantId, setActiveTenantId] = useState<string | undefined>(undefined);
+  const { teams: joinedTeams, active: activeIdentity } = useTeamIdentity();
+  /** Which demo team or tenant is active. They all share the seed team's data in teamStore. */
+  const [demoTenantId, setDemoTenantId] = useState(TEAM_TENANTS[0].id);
   const [signedIn, setSignedIn] = useState(() =>
     typeof window === "undefined" ? false : readSignedIn(),
   );
@@ -352,11 +364,6 @@ export function AppShell() {
   const [shellTheme, setShellTheme] = useState<"dark" | "light">(() =>
     typeof document === "undefined" ? "dark" : readDocumentTheme(),
   );
-  const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
-    if (typeof document === "undefined") return "dark";
-    const saved = document.documentElement.dataset.themePreference;
-    return saved === "light" || saved === "dark" || saved === "system" ? saved : "dark";
-  });
 
   // Where the last press landed: the theme reveal grows out of it (the account menu has no toggle button of its own).
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
@@ -372,7 +379,6 @@ export function AppShell() {
     const apply = () => {
       document.documentElement.dataset.themePreference = theme;
       applyTheme(theme);
-      setThemePreference(theme);
       setShellTheme(readDocumentTheme());
     };
     const dark =
@@ -396,8 +402,8 @@ export function AppShell() {
   const showScript = true;
   const activeId = resolveActiveId(location.pathname, location.hash, showScript);
   const sections = useMemo(
-    () => buildSections(activeId, t, showScript, TEAM_TENANTS.some((team) => team.id === activeTenantId)),
-    [activeId, t, showScript, activeTenantId],
+    () => buildSections(activeId, t, showScript),
+    [activeId, t, showScript],
   );
   // 最近项目: the five most recently edited projects of the active space, each opening into its files.
   const workspace = useWorkspace();
@@ -476,10 +482,16 @@ export function AppShell() {
   useEffect(() => {
     const onOverlay = (event: Event) => {
       const detail = (event as CustomEvent<AccountOverlay>).detail;
-      if (detail) setAccountOverlay(detail);
+      if (isAccountPanelOverlay(detail)) setAccountCenterTab(detail);
+      else if (detail) setAccountOverlay(detail);
     };
+    const onLogin = () => setLoginOpen(true);
     window.addEventListener("vistap:account-overlay", onOverlay);
-    return () => window.removeEventListener("vistap:account-overlay", onOverlay);
+    window.addEventListener("vistap:login", onLogin);
+    return () => {
+      window.removeEventListener("vistap:account-overlay", onOverlay);
+      window.removeEventListener("vistap:login", onLogin);
+    };
   }, []);
 
   // Each tenant has its own UUID: the personal account uses the user id, teams use their own.
@@ -487,10 +499,29 @@ export function AppShell() {
     () => [
       { id: t.account.userId, name: displayName, kind: "personal" },
       ...TEAM_TENANTS,
+      ...joinedTeams
+        .filter((team) => !team.seed)
+        .map((team): UserMenuTenant => ({ id: team.id, name: team.name, kind: "team", role: "管理员" })),
       ...TENANT_SPACES,
     ],
-    [displayName, t.account.userId],
+    [displayName, t.account.userId, joinedTeams],
   );
+  const activeTenantId =
+    activeIdentity === PERSONAL
+      ? t.account.userId
+      : activeIdentity === SEED_TEAM_ID
+        ? demoTenantId
+        : activeIdentity;
+  const switchTenant = (tenant: UserMenuTenant) => {
+    if (tenant.kind === "personal") {
+      setActiveIdentity(PERSONAL);
+    } else if (joinedTeams.some((team) => team.id === tenant.id)) {
+      setActiveIdentity(tenant.id);
+    } else {
+      setDemoTenantId(tenant.id);
+      setActiveIdentity(SEED_TEAM_ID);
+    }
+  };
 
   // Membership follows the active identity: the personal account is free, team identities are paid.
   const activeKind = tenants.find((tenant) => tenant.id === activeTenantId)?.kind ?? "personal";
@@ -526,25 +557,25 @@ export function AppShell() {
         label: t.account.settings,
         group: "account",
         icon: <UseAnimIcon name="tools-settings" size={15} aria-hidden="true" />,
-        onSelect: () => setAccountOverlay("settings"),
+        onSelect: () => setAccountCenterTab("settings"),
       },
       {
         label: t.account.orders,
         group: "account",
         icon: <UseAnimIcon name="documents-file-text" size={15} aria-hidden="true" />,
-        onSelect: () => setAccountOverlay("orders"),
+        onSelect: () => setAccountCenterTab("orders"),
       },
       {
         label: t.account.watermark,
         group: "preferences",
         icon: <UseAnimIcon name="tools-sparkles" size={15} aria-hidden="true" />,
-        onSelect: () => setAccountOverlay("watermark"),
+        onSelect: () => setAccountCenterTab("watermark"),
       },
       {
         label: t.account.invite,
         group: "preferences",
         icon: <UseAnimIcon name="money-gift" size={15} aria-hidden="true" />,
-        onSelect: () => setAccountOverlay("invite"),
+        onSelect: () => setAccountCenterTab("invite"),
       },
       {
         label: t.top.helpCenter,
@@ -577,16 +608,36 @@ export function AppShell() {
         label: t.account.feedback,
         group: "support",
         icon: <UseAnimIcon name="messaging-message-square" size={15} aria-hidden="true" />,
-        onSelect: () => setAccountOverlay("feedback"),
+        onSelect: () => setAccountCenterTab("feedback"),
       },
       {
         label: t.account.support,
         group: "support",
         icon: <UseAnimIcon name="messaging-message-circle" size={15} aria-hidden="true" />,
-        onSelect: () => setAccountOverlay("support"),
+        onSelect: () => setAccountCenterTab("support"),
+      },
+      {
+        label: t.footer.about,
+        group: "support",
+        icon: <UseAnimIcon name="identity-shield-check" size={15} aria-hidden="true" />,
+        children: legalGroups(t.home, locale === "zh-CN").flatMap((entries, index) =>
+          entries.map((entry) =>
+            typeof entry === "string"
+              ? { label: entry, group: `legal-${index}`, note: true }
+              : {
+                  label: entry.label,
+                  group: `legal-${index}`,
+                  icon: entry.badge === "police" ? <PoliceBadge /> : undefined,
+                  onSelect: () => {
+                    if (entry.href.startsWith("http")) window.open(entry.href, "_blank", "noopener,noreferrer");
+                    else window.location.hash = entry.href;
+                  },
+                },
+          ),
+        ),
       },
     ].filter((item) => narrowNav || item.group !== "notify"),
-    [navigate, narrowNav, notifyUnread, t],
+    [locale, navigate, narrowNav, notifyUnread, t],
   );
 
   const helpItems = useMemo(
@@ -637,8 +688,7 @@ export function AppShell() {
             showId={false}
             showChevron={false}
             labels={t.userMenu}
-            theme={themePreference}
-            onThemeChange={(next) => commitTheme(next)}
+            showTheme={false}
             membership={{
               paid: memberPaid,
               plan: memberPaid ? t.account.plan : t.account.planFree,
@@ -648,7 +698,7 @@ export function AppShell() {
               onUpgrade: () => setTrialOfferOpen(true),
               points: {
                 title: t.account.pointsTitle,
-                icon: <UseAnimIcon name="money-coins" size={13} aria-hidden="true" />,
+                icon: <UseAnimIcon name="money-credits" size={13} aria-hidden="true" />,
                 total: MEMBER_POINTS_TOTAL,
                 used: MEMBER_POINTS_USED,
               },
@@ -660,7 +710,7 @@ export function AppShell() {
             onEditName={() => setAccountOverlay("rename")}
             tenants={tenants}
             activeTenantId={activeTenantId}
-            onTenantChange={(tenant) => setActiveTenantId(tenant.id)}
+            onTenantChange={switchTenant}
             dismissOnOutsidePress={false}
             onCreateTeam={() => setAccountOverlay("createTeam")}
             onSignOut={() => commitSignedIn(false)}
@@ -700,8 +750,7 @@ export function AppShell() {
               showChevron={false}
               className={styles.dockTrigger}
               labels={t.userMenu}
-              theme={themePreference}
-              onThemeChange={(next) => commitTheme(next)}
+              showTheme={false}
               membership={{
                 paid: memberPaid,
                 plan: memberPaid ? t.account.plan : t.account.planFree,
@@ -711,7 +760,7 @@ export function AppShell() {
                 onUpgrade: () => setTrialOfferOpen(true),
                 points: {
                   title: t.account.pointsTitle,
-                  icon: <UseAnimIcon name="money-coins" size={13} aria-hidden="true" />,
+                  icon: <UseAnimIcon name="money-credits" size={13} aria-hidden="true" />,
                   total: MEMBER_POINTS_TOTAL,
                   used: MEMBER_POINTS_USED,
                 },
@@ -723,7 +772,7 @@ export function AppShell() {
               onEditName={() => setAccountOverlay("rename")}
               tenants={tenants}
               activeTenantId={activeTenantId}
-              onTenantChange={(tenant) => setActiveTenantId(tenant.id)}
+              onTenantChange={switchTenant}
               dismissOnOutsidePress={false}
               onCreateTeam={() => setAccountOverlay("createTeam")}
               onSignOut={() => commitSignedIn(false)}
@@ -747,8 +796,11 @@ export function AppShell() {
   const onAcademyL1 = location.pathname === "/academy";
   const onCoursePage = location.pathname === "/academy/course" || onContestArticle;
   const onPersonalCenter = location.pathname === "/personal-center";
-  const onPointsPage = location.pathname === "/points";
+  const onContestListPage = location.pathname === "/contest/all";
   const onCanvasPage = /^\/canvas\/.+/.test(location.pathname);
+  /* Secondary pages (contest list / rules / article, course detail, personal center, canvas editor) run full-width without the sidebar. */
+  const hideSidebar = onContestListPage || onContestRulesPage || onCoursePage || onPersonalCenter || onCanvasPage;
+  const onPointsPage = location.pathname === "/points";
   const hideFooter = false;
   const pageTitle = onVipPage
     ? t.top.vip
@@ -762,7 +814,24 @@ export function AppShell() {
   const onPrimaryPage = pageForPath(location.pathname) !== undefined;
   const showPromoStrip = onPrimaryPage && !promoDismissed;
   const promoH = showPromoStrip ? `${PROMO_STRIP_HEIGHT}px` : "0px";
+  /* 学院 / 个人中心 open on a dark hero in both themes, so the overlaid top bar keeps its dark palette there.
+     Once the hero scrolls away the bar follows the theme again. */
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    setPastHero(false);
+    const main = mainRef.current;
+    if (!main || !(onPersonalCenter || onAcademyL1)) return undefined;
+    const onScroll = (event: Event) => {
+      const el = event.target as HTMLElement;
+      if (el.scrollHeight - el.clientHeight > 0 && el.clientHeight > main.clientHeight * 0.6) setPastHero(el.scrollTop > 200);
+    };
+    main.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => main.removeEventListener("scroll", onScroll, { capture: true });
+  }, [onPersonalCenter, onAcademyL1]);
   /* Full lockup: sidebar header on wide screens, top-bar logo on narrow screens. */
+  const overDark = (onPersonalCenter || onAcademyL1) && !pastHero;
+  const topbarLockupSrc =
+    overDark && locale.startsWith("zh") ? `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=5` : undefined;
   const brandLockupSrc = locale.startsWith("zh")
     ? shellTheme === "light"
       ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.svg?v=5`
@@ -868,7 +937,7 @@ export function AppShell() {
         />
       ) : null}
 
-      <div className={styles.shellBody}>
+      <div className={`${styles.shellBody}${hideSidebar ? ` ${styles.shellNoSidebar}` : ""}`}>
         {phoneNav && navOpen ? (
           <button
             type="button"
@@ -932,6 +1001,7 @@ export function AppShell() {
           }
         >
           <div className={styles.mainAura} aria-hidden="true" />
+          <ChristmasAtmosphere active={christmas} />
           {/* Edge blur sits at the top of the main pane, over the nav bar. */}
           <div className={styles.edgeBlur}>
             <EdgeBlur edge="top" size={topbarSpace} blur={14} />
@@ -939,7 +1009,9 @@ export function AppShell() {
 
           <header
             ref={topbarRef}
+            data-theme={overDark ? "dark" : undefined}
             className={[
+              overDark ? "dark" : "",
               styles.topbar,
               styles.topbarGlass,
               isHomeChrome ? styles.topbarHome : "",
@@ -962,20 +1034,22 @@ export function AppShell() {
                 <UseAnimIcon name="layouts-panel-left" size={16} aria-hidden="true" />
               </button>
             ) : null}
-            {narrowNav ? (
+            {narrowNav || hideSidebar ? (
               <Link className={styles.mobileBrand} to="/" aria-label={t.brand}>
-                <img src={brandLockupSrc} alt="" height={26} draggable={false} />
+                <img src={topbarLockupSrc ?? brandLockupSrc} alt="" height={26} draggable={false} />
               </Link>
-            ) : null}
-            {!narrowNav ? (
-              <div className={styles.featureSearch}>
-                <FeatureSearch />
-              </div>
             ) : null}
             {isHomeChrome && !narrowNav ? <ModelNews /> : null}
             <span className={styles.topSpacer} aria-hidden="true" />
 
             <div className={styles.topActions}>
+              <ThemeSwitch value={shellTheme} onChange={commitTheme} />
+              <ChristmasToggle
+                active={christmas}
+                onToggle={toggleChristmas}
+                locale={locale}
+                compact={narrowNav}
+              />
               {!narrowNav ? (
                 <>
                   {signedIn && leadHelpItems?.length ? (
@@ -987,18 +1061,26 @@ export function AppShell() {
                     />
                   ) : null}
                   <McpCliPopover />
-                  <button
+                  <Button
                     type="button"
-                    className={styles.pointsStoreBtn}
+                    variant="secondary"
+                    size="sm"
                     onClick={() => navigate("/points")}
                   >
                     {locale.startsWith("zh") ? "积分超市" : "Points Store"}
-                  </button>
+                  </Button>
                 </>
               ) : null}
 
               {signedIn ? (
-                <div className={styles.wallet}>
+                <div className={styles.wallet} data-glass-host="">
+                  <GlassLayer
+                    material="clear"
+                    tint={0.35}
+                    blur={3}
+                    pull={false}
+                    optics={{ saturation: 1.4, light: 0.8, rim: 1, fresnel: 0.9, borderAlpha: 0.3 } satisfies GlassOptics}
+                  />
                   <WalletPoints
                     points={WALLET_POINTS}
                     ariaLabel={t.top.pointsAria.replace("{points}", WALLET_POINTS)}
@@ -1026,14 +1108,15 @@ export function AppShell() {
                   duration={2.4}
                   className={styles.loginBeam}
                 >
-                  <button
+                  <Button
                     type="button"
-                    className={styles.loginBtn}
+                    variant="primary"
+                    size="sm"
                     onClick={() => setLoginOpen(true)}
                   >
                     <UseAnimIcon name="identity-log-in" size={16} aria-hidden="true" />
                     <span>{t.top.login}</span>
-                  </button>
+                  </Button>
                 </BorderBeam>
               ) : null}
 
@@ -1070,7 +1153,7 @@ export function AppShell() {
                     <Outlet />
                   </div>
                 </div>
-                {!hideFooter && <SiteFooter home={isHomeChrome} />}
+                {!hideFooter && <SiteFooter home={isHomeChrome} showLegal={!signedIn} />}
               </DotWaveBackground>
             ) : (
               <>
@@ -1084,7 +1167,7 @@ export function AppShell() {
                     <Outlet />
                   </div>
                 </div>
-                {!hideFooter && <SiteFooter home={isHomeChrome} />}
+                {!hideFooter && <SiteFooter home={isHomeChrome} showLegal={!signedIn} />}
               </>
             )}
             </ScrollArea>
@@ -1105,7 +1188,7 @@ export function AppShell() {
               type="button"
               className={styles.supportFab}
               aria-label={t.top.more}
-              hidden={loginOpen || contactOpen || trialOfferOpen || Boolean(accountOverlay) || navOpen}
+              hidden={loginOpen || contactOpen || trialOfferOpen || Boolean(accountOverlay || accountCenterTab) || navOpen}
             >
               <UseAnimIcon name="messaging-headset" size={22} aria-hidden="true" />
             </button>
@@ -1177,7 +1260,7 @@ export function AppShell() {
           type="button"
           className={styles.supportFab}
           aria-label={t.account.support}
-          hidden={loginOpen || contactOpen || trialOfferOpen || Boolean(accountOverlay) || navOpen}
+          hidden={loginOpen || contactOpen || trialOfferOpen || Boolean(accountOverlay || accountCenterTab) || navOpen}
           onClick={() => setAccountOverlay("support")}
         >
           <UseAnimIcon name="messaging-headset" size={22} aria-hidden="true" />
@@ -1216,7 +1299,22 @@ export function AppShell() {
         }}
       />
 
+      <AccountCenterModal
+        tab={accountCenterTab}
+        onTabChange={setAccountCenterTab}
+        onHostChange={setAccountPanelHost}
+        covered={accountOverlay !== null}
+        user={{
+          name: account.name,
+          avatar: avatarSrc,
+          plan: memberPaid ? t.account.plan : t.account.planFree,
+        }}
+        points={WALLET_POINTS}
+        onSignOut={() => commitSignedIn(false)}
+      />
+
       <AccountOverlays
+        panel={{ tab: accountCenterTab, host: accountPanelHost, onTabChange: setAccountCenterTab }}
         open={accountOverlay}
         onOpenChange={setAccountOverlay}
         onSignOut={() => commitSignedIn(false)}

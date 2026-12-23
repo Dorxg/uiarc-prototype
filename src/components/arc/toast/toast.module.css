@@ -1,0 +1,135 @@
+.viewport {
+  position: fixed;
+  /* Clears the 40px promo banner at the top of the shell. */
+  top: calc(52px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 0;
+  pointer-events: none;
+}
+
+.toast {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 21px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--surface-raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: var(--shadow-floating);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 20px;
+  pointer-events: auto;
+  transform: translate(-50%, var(--toast-y));
+  transition:
+    transform 320ms var(--ease-standard),
+    opacity 200ms ease;
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--toast-y) - 16px)) scale(0.97);
+  }
+}
+
+.toast[data-closing] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(var(--toast-y) - 8px)) scale(0.97);
+  transition-duration: 180ms;
+}
+
+.icon {
+  flex: none;
+}
+
+.toast[data-tone="success"] .icon {
+  color: var(--success);
+}
+
+.toast[data-tone="error"] .icon {
+  color: var(--danger);
+}
+
+.message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -8px 0 4px;
+}
+
+.action,
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.action {
+  padding: 0 11px;
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  color: var(--foreground);
+  font-size: var(--text-xs);
+}
+
+.close {
+  width: 26px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.action:hover,
+.close:hover {
+  background: color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+
+.action:focus-visible,
+.close:focus-visible {
+  outline: 2px solid #3291ff;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast[data-closing] {
+    transform: translate(-50%, var(--toast-y));
+    transition: opacity 160ms ease;
+  }
+
+  @starting-style {
+    .toast {
+      transform: translate(-50%, var(--toast-y));
+    }
+  }
+}

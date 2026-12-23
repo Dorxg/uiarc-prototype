@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { useNavigate } from "react-router-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
@@ -13,12 +13,6 @@ import { useTr } from "./teamI18n";
 export function NewTeamPanel({ team }: { team: TeamEntry }) {
   const tr = useTr();
   const navigate = useNavigate();
-  const [tip, setTip] = useState("");
-
-  function showTip(message: string) {
-    setTip(message);
-    window.setTimeout(() => setTip(""), 2400);
-  }
 
   return (
     <div className={styles.page}>
@@ -39,18 +33,12 @@ export function NewTeamPanel({ team }: { team: TeamEntry }) {
           {team.intro ? <p className={styles.metaText}>{team.intro}</p> : null}
         </div>
         <div className={styles.headerActions}>
-          <Button type="button" variant="secondary" size="md" onClick={() => showTip(tr("邀请链接已生成（原型）"))}>
+          <Button type="button" variant="secondary" size="md" onClick={() => toast.success(tr("邀请链接已生成（原型）"))}>
             <UseAnimIcon name="indicators-plus" size={16} aria-hidden="true" />
             {tr("邀请成员")}
           </Button>
         </div>
       </header>
-
-      {tip ? (
-        <p className={styles.boardNote} role="status">
-          {tip}
-        </p>
-      ) : null}
 
       <EmptyState
         title={tr("团队还没有项目")}

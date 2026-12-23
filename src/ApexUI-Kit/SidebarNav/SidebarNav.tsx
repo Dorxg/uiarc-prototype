@@ -33,8 +33,8 @@ export type SidebarNavItem = {
   label: string;
   icon?: SidebarNavIcon;
   badge?: number | string;
-  /** `accent` follows the sidebar accent colour; `warning` is the amber tag used for promos. */
-  badgeTone?: "accent" | "warning";
+  /** `accent` follows the sidebar accent; `muted` is a quiet tag; `live` is a status chip with a pulse dot. */
+  badgeTone?: "accent" | "warning" | "muted" | "info" | "live";
   /** Gentle breathing animation on the badge (e.g. live contest). */
   badgePulse?: boolean;
   children?: SidebarNavItem[];
@@ -307,19 +307,43 @@ export function SidebarNav({
           {!collapsed && item.badge != null ? (
             <span
               className={cx(
-                item.badgeTone === "warning" ? styles.badgeWarning : styles.badge,
-                item.badgePulse && styles.badgePulse,
+                item.badgeTone === "live"
+                  ? styles.badgeLive
+                  : item.badgeTone === "info"
+                  ? styles.badgeInfo
+                  : item.badgeTone === "muted" || item.badgeTone === "warning"
+                    ? styles.badgeMuted
+                    : styles.badge,
+                item.badgePulse && (item.badgeTone === "live" ? styles.badgeLivePulse : styles.badgePulse),
               )}
-              style={item.badgeTone === "warning" ? undefined : { background: accentColor }}
+              style={
+                item.badgeTone === "live" || item.badgeTone === "info" || item.badgeTone === "muted" || item.badgeTone === "warning"
+                  ? undefined
+                  : { background: accentColor }
+              }
             >
+              {item.badgeTone === "live" ? <span className={styles.badgeLiveDot} aria-hidden="true" /> : null}
               {item.badge}
             </span>
           ) : null}
 
           {collapsed && item.badge != null ? (
             <span
-              className={cx(styles.badgeDot, item.badgePulse && styles.badgeDotPulse)}
-              style={{ background: item.badgeTone === "warning" ? "var(--warning)" : accentColor }}
+              className={cx(
+                styles.badgeDot,
+                item.badgePulse && styles.badgeDotPulse,
+                item.badgeTone === "live" && styles.badgeDotLive,
+              )}
+              style={{
+                background:
+                  item.badgeTone === "live"
+                    ? "var(--sn-badge-live)"
+                    : item.badgeTone === "info"
+                    ? "var(--sn-badge-info)"
+                    : item.badgeTone === "muted" || item.badgeTone === "warning"
+                      ? "var(--text-muted)"
+                      : accentColor,
+              }}
               aria-hidden
             />
           ) : null}

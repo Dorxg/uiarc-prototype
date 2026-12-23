@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
-import { Button } from "@/components/arc/button/button";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { allProjectFiles, useExtraFiles } from "@/pages/space/spaceFileStore";
 import { FILE_KIND_ICON } from "@/pages/space/spaceData";
@@ -19,7 +19,9 @@ import {
 } from "./teamData";
 import { revokeInvite, useTeamOps } from "./teamOpsStore";
 import { MemberNote } from "./MemberNote";
+import { Button } from "@/components/arc/button/button";
 import styles from "./TeamPage.module.css";
+import { Select } from "@/components/arc/select/select";
 import { useTr } from "./teamI18n";
 
 type Props = {
@@ -28,6 +30,8 @@ type Props = {
   seatsTotal?: number;
   canManage?: boolean;
   query: string;
+  /** Where the filter goes: the page's tab row, beside the search. */
+  toolbarSlot: HTMLElement | null;
 };
 
 export function TeamMembers({
@@ -36,6 +40,7 @@ export function TeamMembers({
   seatsTotal = TEAM.seatsTotal,
   canManage = true,
   query: memberQuery,
+  toolbarSlot,
 }: Props) {
   const tr = useTr();
   const navigate = useNavigate();
@@ -124,27 +129,21 @@ export function TeamMembers({
 
   return (
     <section className={styles.listPanel} aria-label={tr("团队成员")}>
-      <div className={styles.toolBar}>
-        <div className={styles.filters}>
-          <select
-            className={styles.select}
-            aria-label={tr("按项目筛选")}
-            value={projectFilter}
-            onChange={(event) => setProjectFilter(event.target.value)}
-          >
-            <option value="">{tr("全部项目")}</option>
-            {projectOptions.map((project) => (
-              <option key={project.id} value={project.id}>
-                {tr(project.name)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <p className={seatsFree <= 2 ? `${styles.seatsHint} ${styles.factWarn}` : styles.seatsHint}>
-          {tr("席位")} <b>{Math.max(0, seatsUsed - removed.length)} / {seatsTotal}</b>
-          <em>{tr("还能再加 {0} 人", seatsFree)}</em>
-        </p>
-      </div>
+      {toolbarSlot
+        ? createPortal(
+            <Select
+              className={styles.select}
+              aria-label={tr("按项目筛选")}
+              value={projectFilter}
+              onValueChange={(next) => setProjectFilter(next)}
+              options={[
+                { value: "", label: tr("全部项目") },
+                ...projectOptions.map((project) => ({ value: project.id, label: tr(project.name) })),
+              ]}
+            />,
+            toolbarSlot,
+          )
+        : null}
 
       <div className={styles.tableCard} role="table" aria-label={tr("团队成员")}>
         <div className={`${styles.tableGrid} ${styles.membersHead}`} role="row">
@@ -176,15 +175,16 @@ export function TeamMembers({
                   {member.role === "团队创建者" || !canManage ? (
                     <span className={styles.roleText}>{tr(member.role)}</span>
                   ) : (
-                    <select
+                    <Select
                       className={`${styles.select} ${styles.roleSelect}`}
                       aria-label={tr("{0} 的团队身份", tr(member.name))}
                       value={member.role === "管理员" ? "管理员" : "成员"}
-                      onChange={(event) => handleRole(member.id, event.target.value as TeamRole)}
-                    >
-                      <option value="管理员">{tr("管理员")}</option>
-                      <option value="成员">{tr("成员")}</option>
-                    </select>
+                      onValueChange={(next) => handleRole(member.id, next)}
+                      options={[
+                        { value: "管理员", label: tr("管理员") },
+                        { value: "成员", label: tr("成员") },
+                      ]}
+                    />
                   )}
                 </span>
                 <span className={styles.projectChips}>
@@ -210,7 +210,6 @@ export function TeamMembers({
                       <button
                         type="button"
                         className={styles.chipBtn}
-                        title={tr("查看项目文件")}
                         onClick={() => openProjectFiles(member.projects[0].id, member.projects[0].name)}
                       >
                         {tr(member.projects[0].name)}
@@ -236,7 +235,6 @@ export function TeamMembers({
                               {tr(project.name)}
                               <i> · {tr(project.role)}</i>
                             </span>
-                            <i>{tr("本月 {0}", fmt(project.monthlyUsed))}</i>
                           </button>
                         ))}
                       </span>
@@ -250,15 +248,16 @@ export function TeamMembers({
                 <span className={styles.num}>{fmt(member.totalUsed)}</span>
                 <span>{member.joinedAt}</span>
                 <span>
-                  <button
+                  <Button
                     type="button"
-                    className={confirming ? `${styles.removeBtn} ${styles.removeConfirm}` : styles.removeBtn}
+                    variant={confirming ? "danger" : "secondary"}
+                    size="sm"
                     disabled={blocked}
                     title={member.removeTip || undefined}
                     onClick={() => handleRemove(member.id, blocked)}
                   >
                     {confirming ? tr("确认移出") : tr("移出团队")}
-                  </button>
+                  </Button>
                 </span>
               </div>
             );
@@ -282,12 +281,18 @@ export function TeamMembers({
             <span className={styles.num}>0</span>
             <span className={styles.muted}>{tr("邀请于 {0}", invite.invitedAt.slice(0, 10))}</span>
             <span>
-              <button type="button" className={styles.removeBtn} onClick={() => revokeInvite(invite.id)}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => revokeInvite(invite.id)}>
                 {tr("撤销邀请")}
-              </button>
+              </Button>
             </span>
           </div>
         ))}
+        <div className={styles.tableFoot} role="row">
+          <span role="cell" className={seatsFree <= 2 ? `${styles.seatsHint} ${styles.factWarn}` : styles.seatsHint}>
+            {tr("席位")} <b>{Math.max(0, seatsUsed - removed.length)} / {seatsTotal}</b>
+            <em>{tr("还能再加 {0} 人", seatsFree)}</em>
+          </span>
+        </div>
       </div>
 
       {filesProjectId ? (

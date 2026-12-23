@@ -1,8 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { toast } from "@/components/arc/toast/toast";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { Button } from "@/components/arc/button/button";
 import styles from "./accountOverlays.module.css";
 
 export type AccountOverlay =
@@ -19,7 +21,21 @@ export type AccountOverlay =
   | "business"
   | null;
 
+/** Overlays that live inside the account center panel instead of their own dialog. */
+export const ACCOUNT_PANEL_OVERLAYS = ["settings", "watermark", "orders", "invite", "feedback", "support"] as const;
+export type AccountPanelOverlay = (typeof ACCOUNT_PANEL_OVERLAYS)[number];
+
+export function isAccountPanelOverlay(value: string | null): value is AccountPanelOverlay {
+  return (ACCOUNT_PANEL_OVERLAYS as readonly string[]).includes(value ?? "");
+}
+
 type Props = {
+  /** The section shown in the account center panel, and the element to render it into. */
+  panel?: {
+    tab: string | null;
+    host: HTMLElement | null;
+    onTabChange: (next: AccountPanelOverlay | null) => void;
+  };
   open: AccountOverlay;
   onOpenChange: (next: AccountOverlay) => void;
   onSignOut?: () => void;
@@ -33,6 +49,7 @@ type Props = {
 
 const ORDER_ROWS = [
   {
+    kind: "membership",
     title: "会员购买-月度体验版",
     id: "01a21c44a91f7d51b363eee49f40bed8",
     amount: "¥0.01",
@@ -46,6 +63,7 @@ const INVITE_LINK = "https://jump.tv/i/demo0123";
 const INVITE_CODE = "TYUE0123";
 
 function OverlayShell({
+  host,
   open,
   onClose,
   title,
@@ -56,6 +74,8 @@ function OverlayShell({
   children,
   headerExtra,
 }: {
+  /** Render only the content, into this element (the account center supplies the frame and title). */
+  host?: HTMLElement | null;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -68,7 +88,7 @@ function OverlayShell({
 }) {
   const titleId = useId();
   useEffect(() => {
-    if (!open) return;
+    if (!open || host) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -79,8 +99,9 @@ function OverlayShell({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [open, onClose, host]);
 
+  if (host) return createPortal(<div className={`${styles.body} ${styles.bodyInline}`}>{children}</div>, host);
   if (!open) return null;
 
   const panelClass =
@@ -126,8 +147,9 @@ function OverlayShell({
 }
 
 export function AccountOverlays({
+  panel,
   open,
-  onOpenChange,
+  onOpenChange: setOpen,
   onSignOut,
   userName,
   userAvatar,
@@ -139,8 +161,40 @@ export function AccountOverlays({
   const { t, locale } = useLocale();
   const zh = locale.startsWith("zh");
   const planLabel = userPlan ?? t.account.plan;
-  const close = () => onOpenChange(null);
-  const [orderTab, setOrderTab] = useState<"orders" | "invoices">("orders");
+  const panelTab = panel?.tab ?? null;
+  // A dialog opened from the panel (rename) sits on top of it, so it closes first.
+  const close = () => (open === null && panelTab ? panel?.onTabChange(null) : setOpen(null));
+  const onOpenChange = (next: AccountOverlay) => {
+    if (panelTab && isAccountPanelOverlay(next)) panel?.onTabChange(next);
+    else setOpen(next);
+  };
+  /* Panel sections have no dialog of their own to dismiss, so they drop Cancel / Got it. */
+  const inPanel = open === null && panelTab !== null;
+  const hostFor = (id: AccountPanelOverlay) => (panelTab === id ? panel?.host : undefined);
+  const [orderTab, setOrderTab] = useState<"orders" | "invoices" | "titles">("orders");
+  const [invoiceTitles, setInvoiceTitles] = useState<
+    Array<{ id: string; kind: "company" | "personal"; name: string; taxId?: string; email?: string; isDefault?: boolean }>
+  >([
+    {
+      id: "t-1",
+      kind: "company",
+      name: "北京跳跃视界智能科技有限公司",
+      taxId: "91110108MA01XXXX8K",
+      email: "finance@jump.tv",
+      isDefault: true,
+    },
+    {
+      id: "t-2",
+      kind: "personal",
+      name: userName,
+      email: "user0123@jump.tv",
+    },
+  ]);
+  const [addingTitle, setAddingTitle] = useState(false);
+  const [titleKind, setTitleKind] = useState<"company" | "personal">("company");
+  const [titleName, setTitleName] = useState("");
+  const [titleTaxId, setTitleTaxId] = useState("");
+  const [titleEmail, setTitleEmail] = useState("");
   const [orderFilter, setOrderFilter] = useState("all");
   const [orderQuery, setOrderQuery] = useState("");
   const [watermarkOn, setWatermarkOn] = useState(false);
@@ -162,6 +216,8 @@ export function AccountOverlays({
       setAvatarDraft(userAvatar);
     }
   }, [open, userName, userAvatar]);
+
+  useEffect(() => setFeedbackDone(false), [panelTab]);
 
   const readAvatarFile = (event: ChangeEvent<HTMLInputElement>, onDone: (dataUrl: string) => void) => {
     const file = event.target.files?.[0];
@@ -194,20 +250,29 @@ export function AccountOverlays({
   const filteredOrders = useMemo(() => {
     const q = orderQuery.trim().toLowerCase();
     return ORDER_ROWS.filter((row) => {
+      if (orderFilter !== "all" && row.kind !== orderFilter) return false;
       if (!q) return true;
       return row.title.toLowerCase().includes(q) || row.id.toLowerCase().includes(q);
     });
-  }, [orderQuery]);
+  }, [orderQuery, orderFilter]);
 
   return (
     <>
       <OverlayShell
+        host={hostFor("settings")}
         open={open === "settings"}
         onClose={close}
         title={zh ? "账户设置" : "Account settings"}
       >
         <div className={styles.profileBlock}>
-          <Avatar name={userName} src={userAvatar} size="xl" />
+          <Avatar name={userName} src={userAvatar} size="lg" />
+          <div className={styles.profileMeta}>
+            <button type="button" className={styles.nameRow} onClick={() => onOpenChange("rename")}>
+              <span>{userName}</span>
+              <UseAnimIcon name="documents-file-pen-line" size={14} aria-hidden="true" />
+            </button>
+            <span className={styles.muted}>{(zh ? "手机号 {phone}" : "Phone {phone}").replace("{phone}", userPhone)}</span>
+          </div>
           <input
             ref={settingsFileRef}
             type="file"
@@ -215,18 +280,14 @@ export function AccountOverlays({
             className={styles.srOnly}
             onChange={(event) => readAvatarFile(event, (url) => onUserAvatarChange?.(url))}
           />
-          <button
+          <Button
             type="button"
-            className={styles.avatarBtn}
+            variant="secondary"
+            size="sm"
             onClick={() => settingsFileRef.current?.click()}
           >
             {zh ? "更换头像" : "Change avatar"}
-          </button>
-          <button type="button" className={styles.nameRow} onClick={() => onOpenChange("rename")}>
-            <span>{userName}</span>
-            <UseAnimIcon name="documents-file-pen-line" size={14} aria-hidden="true" />
-          </button>
-          <span className={styles.muted}>{(zh ? "手机号 {phone}" : "Phone {phone}").replace("{phone}", userPhone)}</span>
+          </Button>
         </div>
 
         <section className={styles.section}>
@@ -237,14 +298,14 @@ export function AccountOverlays({
                 <span className={styles.rowLabel}>{zh ? "手机" : "Phone"}</span>
                 <span className={styles.rowHint}>{(zh ? "手机号 {phone}" : "Phone {phone}").replace("{phone}", userPhone)}</span>
               </div>
-              <button type="button" className={styles.ghostBtn}>{zh ? "换绑" : "Change"}</button>
+              <Button type="button" variant="secondary" size="sm">{zh ? "换绑" : "Change"}</Button>
             </div>
             <div className={styles.row}>
               <div className={styles.rowMain}>
                 <span className={styles.rowLabel}>{zh ? "微信" : "WeChat"}</span>
                 <span className={styles.rowHint}>{zh ? "未绑定微信" : "Not linked"}</span>
               </div>
-              <button type="button" className={styles.ghostBtn}>{zh ? "换绑" : "Link"}</button>
+              <Button type="button" variant="secondary" size="sm">{zh ? "换绑" : "Link"}</Button>
             </div>
           </div>
         </section>
@@ -257,16 +318,17 @@ export function AccountOverlays({
                 <span className={styles.rowLabel}>{zh ? "退出登录" : "Sign out"}</span>
                 <span className={styles.rowHint}>{(zh ? "当前登录账号：{name}" : "Signed in as {name}").replace("{name}", userName)}</span>
               </div>
-              <button
+              <Button
                 type="button"
-                className={styles.ghostBtn}
+                variant="secondary"
+                size="sm"
                 onClick={() => {
                   close();
                   onSignOut?.();
                 }}
               >
                 {t.userMenu.signOut}
-              </button>
+              </Button>
             </div>
           </div>
         </section>
@@ -283,7 +345,7 @@ export function AccountOverlays({
                     : "This permanently deletes your account, membership, and credits."}
                 </span>
               </div>
-              <button type="button" className={styles.dangerBtn}>{zh ? "注销账号" : "Delete"}</button>
+              <Button type="button" variant="danger" size="sm">{zh ? "注销账号" : "Delete"}</Button>
             </div>
           </div>
         </section>
@@ -297,6 +359,7 @@ export function AccountOverlays({
       </OverlayShell>
 
       <OverlayShell
+        host={hostFor("orders")}
         open={open === "orders"}
         onClose={close}
         size="modal"
@@ -304,21 +367,16 @@ export function AccountOverlays({
         title={t.account.orders}
       >
         <div className={styles.billingSummary}>
-          <div className={styles.billingScope}>
-            <span className={styles.summaryAvatar}>{userName.slice(0, 1)}</span>
-            <div className={styles.summaryMeta}>
-              <span className={styles.scopeTag}>{zh ? "个人身份" : "Personal"}</span>
-              <strong>{userName}</strong>
-              <span className={styles.muted}>
-                {zh ? "仅展示个人账号下的订单与发票" : "Personal orders and invoices only"}
-              </span>
-            </div>
-          </div>
-          <div className={styles.billingInvoice}>
+          <div className={styles.billingMain}>
             <span className={styles.muted}>{zh ? "可开票金额" : "Invoiceable"}</span>
-            <span className={styles.amount}>0.01</span>
-            <button type="button" className={styles.primaryBtn}>{zh ? "批量申请开票" : "Batch invoice"}</button>
+            <strong className={styles.amount}>¥0.01</strong>
+            <span className={styles.billingMeta}>
+              {zh ? `${ORDER_ROWS.length} 笔订单可开票` : `${ORDER_ROWS.length} invoiceable order${ORDER_ROWS.length === 1 ? "" : "s"}`}
+              <span aria-hidden="true">·</span>
+              {zh ? `个人账号 ${userName}` : `Personal account ${userName}`}
+            </span>
           </div>
+          <Button type="button" variant="primary">{zh ? "批量申请开票" : "Batch invoice"}</Button>
         </div>
 
         <div className={styles.tabs}>
@@ -327,6 +385,9 @@ export function AccountOverlays({
           </button>
           <button type="button" className={styles.tab} data-active={orderTab === "invoices"} onClick={() => setOrderTab("invoices")}>
             {zh ? "发票管理" : "Invoices"}
+          </button>
+          <button type="button" className={styles.tab} data-active={orderTab === "titles"} onClick={() => setOrderTab("titles")}>
+            {zh ? "抬头管理" : "Invoice titles"}
           </button>
         </div>
 
@@ -358,6 +419,10 @@ export function AccountOverlays({
               </label>
             </div>
 
+            {filteredOrders.length === 0 ? (
+              <p className={styles.empty}>{zh ? "没有符合条件的订单" : "No matching orders"}</p>
+            ) : (
+            <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
                 <tr>
@@ -380,15 +445,175 @@ export function AccountOverlays({
                     <td>{row.createdAt}</td>
                     <td><span className={styles.invoice}>{zh ? row.invoice : "Available"}</span></td>
                     <td>
-                      <button type="button" className={styles.ghostBtn}>{zh ? "申请开票" : "Invoice"}</button>
+                      <Button type="button" variant="secondary" size="sm">{zh ? "申请开票" : "Invoice"}</Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
+            )}
           </>
+        ) : orderTab === "invoices" ? (
+          <p className={styles.empty}>{zh ? "暂无发票记录" : "No invoices yet"}</p>
         ) : (
-          <p className={styles.muted}>{zh ? "暂无发票记录" : "No invoices yet"}</p>
+          <div className={styles.titlesBlock}>
+            <div className={styles.titlesBar}>
+              <span className={styles.muted}>
+                {zh ? "保存常用开票抬头，申请开票时自动带入" : "Save invoice titles for faster billing"}
+              </span>
+              {!addingTitle ? (
+                <Button type="button" variant="primary" size="sm" onClick={() => setAddingTitle(true)}>
+                  {zh ? "新增抬头" : "Add title"}
+                </Button>
+              ) : null}
+            </div>
+
+            {addingTitle ? (
+              <form
+                className={styles.titleForm}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const name = titleName.trim();
+                  const taxId = titleTaxId.trim();
+                  if (!name || (titleKind === "company" && !taxId)) return;
+                  setInvoiceTitles((prev) => [
+                    {
+                      id: `t-${Date.now()}`,
+                      kind: titleKind,
+                      name,
+                      taxId: titleKind === "company" ? taxId : undefined,
+                      email: titleEmail.trim() || undefined,
+                      isDefault: prev.length === 0,
+                    },
+                    ...prev,
+                  ]);
+                  setTitleName("");
+                  setTitleTaxId("");
+                  setTitleEmail("");
+                  setAddingTitle(false);
+                  toast.success(zh ? "已保存发票抬头" : "Invoice title saved");
+                }}
+              >
+                <div className={styles.filters}>
+                  {(["company", "personal"] as const).map((kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      className={styles.chip}
+                      data-active={titleKind === kind}
+                      onClick={() => setTitleKind(kind)}
+                    >
+                      {kind === "company" ? (zh ? "企业单位" : "Company") : zh ? "个人" : "Personal"}
+                    </button>
+                  ))}
+                </div>
+                <div className={styles.titleFields}>
+                  <input
+                    className={styles.titleInput}
+                    value={titleName}
+                    onChange={(event) => setTitleName(event.target.value)}
+                    placeholder={titleKind === "company" ? (zh ? "企业名称（必填）" : "Company name (required)") : zh ? "抬头名称（必填）" : "Full name (required)"}
+                    required
+                  />
+                  {titleKind === "company" ? (
+                    <input
+                      className={styles.titleInput}
+                      value={titleTaxId}
+                      onChange={(event) => setTitleTaxId(event.target.value)}
+                      placeholder={zh ? "纳税人识别号（必填）" : "Tax ID (required)"}
+                      required
+                    />
+                  ) : null}
+                  <input
+                    className={styles.titleInput}
+                    type="email"
+                    value={titleEmail}
+                    onChange={(event) => setTitleEmail(event.target.value)}
+                    placeholder={zh ? "接收电子发票的邮箱（选填）" : "Email for e-invoice (optional)"}
+                  />
+                </div>
+                <div className={styles.titleFormActions}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setAddingTitle(false);
+                      setTitleName("");
+                      setTitleTaxId("");
+                      setTitleEmail("");
+                    }}
+                  >
+                    {zh ? "取消" : "Cancel"}
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    disabled={!titleName.trim() || (titleKind === "company" && !titleTaxId.trim())}
+                  >
+                    {zh ? "保存抬头" : "Save"}
+                  </Button>
+                </div>
+              </form>
+            ) : null}
+
+            {invoiceTitles.length === 0 ? (
+              <p className={styles.empty}>{zh ? "暂无发票抬头" : "No invoice titles yet"}</p>
+            ) : (
+              <div className={styles.card}>
+                {invoiceTitles.map((item) => (
+                  <div key={item.id} className={styles.row}>
+                    <div className={styles.rowMain}>
+                      <span className={styles.titleHeading}>
+                        <strong>{item.name}</strong>
+                        <span className={styles.titleBadge}>
+                          {item.kind === "company" ? (zh ? "企业" : "Company") : zh ? "个人" : "Personal"}
+                        </span>
+                        {item.isDefault ? (
+                          <span className={styles.titleDefault}>{zh ? "默认" : "Default"}</span>
+                        ) : null}
+                      </span>
+                      <span className={styles.muted}>
+                        {[item.taxId ? `${zh ? "税号" : "Tax ID"} ${item.taxId}` : null, item.email]
+                          .filter(Boolean)
+                          .join(" · ") || (zh ? "未填写邮箱" : "No email")}
+                      </span>
+                    </div>
+                    <div className={styles.titleRowActions}>
+                      {!item.isDefault ? (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setInvoiceTitles((prev) =>
+                              prev.map((row) => ({ ...row, isDefault: row.id === item.id })),
+                            );
+                            toast.success(zh ? "已设为默认抬头" : "Default title updated");
+                          }}
+                        >
+                          {zh ? "设为默认" : "Set default"}
+                        </Button>
+                      ) : null}
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        onClick={() => {
+                          setInvoiceTitles((prev) => prev.filter((row) => row.id !== item.id));
+                          toast.success(zh ? "已删除抬头" : "Title deleted");
+                        }}
+                      >
+                        {zh ? "删除" : "Delete"}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         <div className={styles.footNote}>
@@ -400,6 +625,7 @@ export function AccountOverlays({
       </OverlayShell>
 
       <OverlayShell
+        host={hostFor("watermark")}
         open={open === "watermark"}
         onClose={close}
         size="modalSm"
@@ -436,12 +662,23 @@ export function AccountOverlays({
           </button>
         </div>
         <div className={styles.actions}>
-          <button type="button" className={styles.ghostBtn} onClick={close}>{zh ? "取消" : "Cancel"}</button>
-          <button type="button" className={styles.primaryBtn} onClick={close}>{zh ? "保存设置" : "Save"}</button>
+          {inPanel ? null : <Button type="button" variant="secondary" size="sm" onClick={close}>{zh ? "取消" : "Cancel"}</Button>}
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              toast.success(zh ? "水印设置已保存" : "Watermark settings saved");
+              if (!inPanel) close();
+            }}
+          >
+            {zh ? "保存设置" : "Save"}
+          </Button>
         </div>
       </OverlayShell>
 
       <OverlayShell
+        host={hostFor("invite")}
         open={open === "invite"}
         onClose={close}
         size="modalSm"
@@ -460,27 +697,28 @@ export function AccountOverlays({
           <h3 className={styles.sectionTitle}>{zh ? "邀请链接" : "Invite link"}</h3>
           <div className={styles.inviteCode}>
             <span>{INVITE_LINK}</span>
-            <button type="button" className={styles.ghostBtn} onClick={() => void copy(INVITE_LINK, "link")}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => void copy(INVITE_LINK, "link")}>
               {copied === "link" ? (zh ? "已复制" : "Copied") : (zh ? "复制链接" : "Copy")}
-            </button>
+            </Button>
           </div>
         </div>
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>{zh ? "邀请码" : "Invite code"}</h3>
           <div className={styles.inviteCode}>
             <span>{INVITE_CODE}</span>
-            <button type="button" className={styles.ghostBtn} onClick={() => void copy(INVITE_CODE, "code")}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => void copy(INVITE_CODE, "code")}>
               {copied === "code" ? (zh ? "已复制" : "Copied") : (zh ? "复制邀请码" : "Copy")}
-            </button>
+            </Button>
           </div>
         </div>
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>{zh ? "我的邀请" : "My invites"}</h3>
-          <p className={styles.muted}>{zh ? "暂无邀请数据" : "No invites yet"}</p>
+          <p className={styles.empty}>{zh ? "暂无邀请数据" : "No invites yet"}</p>
         </div>
       </OverlayShell>
 
       <OverlayShell
+        host={hostFor("feedback")}
         open={open === "feedback"}
         onClose={() => {
           setFeedbackDone(false);
@@ -493,9 +731,9 @@ export function AccountOverlays({
           <div className={styles.supportBody}>
             <UseAnimIcon name="indicators-check" size={28} aria-hidden="true" />
             <strong>{zh ? "反馈已提交，感谢您的反馈" : "Thanks, feedback submitted"}</strong>
-            <button type="button" className={styles.primaryBtn} onClick={() => { setFeedbackDone(false); close(); }}>
+            <Button type="button" variant="primary" size="sm" onClick={() => { setFeedbackDone(false); setFeedbackText(""); if (!inPanel) close(); }}>
               {zh ? "知道了" : "Got it"}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -539,21 +777,23 @@ export function AccountOverlays({
               />
             </div>
             <div className={styles.actions}>
-              <button type="button" className={styles.ghostBtn} onClick={close}>{zh ? "取消" : "Cancel"}</button>
-              <button
+              {inPanel ? null : <Button type="button" variant="secondary" size="sm" onClick={close}>{zh ? "取消" : "Cancel"}</Button>}
+              <Button
                 type="button"
-                className={styles.primaryBtn}
+                variant="primary"
+                size="sm"
                 onClick={() => setFeedbackDone(true)}
                 disabled={!feedbackText.trim()}
               >
                 {zh ? "提交" : "Submit"}
-              </button>
+              </Button>
             </div>
           </>
         )}
       </OverlayShell>
 
       <OverlayShell
+        host={hostFor("support")}
         open={open === "support"}
         onClose={close}
         size="modalSm"
@@ -567,9 +807,11 @@ export function AccountOverlays({
               ? "工作时间 10:00–22:00，也可从右下角联系客服入口继续对话。"
               : "Available 10:00–22:00. You can also use the floating support entry."}
           </p>
-          <button type="button" className={styles.primaryBtn} onClick={close}>
-            {zh ? "我知道了" : "Got it"}
-          </button>
+          {inPanel ? null : (
+            <Button type="button" variant="primary" size="sm" onClick={close}>
+              {zh ? "我知道了" : "Got it"}
+            </Button>
+          )}
         </div>
       </OverlayShell>
 
@@ -582,9 +824,9 @@ export function AccountOverlays({
         <div className={styles.supportBody}>
           <img className={styles.qrImg} src={`${import.meta.env.BASE_URL}brand/contact-qr.png`} alt={zh ? "官方群二维码" : "Official group QR code"} width={180} height={180} />
           <strong>{zh ? "扫码加入官方交流群" : "Scan to join the official group"}</strong>
-          <button type="button" className={styles.primaryBtn} onClick={close}>
+          <Button type="button" variant="primary" size="sm" onClick={close}>
             {zh ? "我知道了" : "Got it"}
-          </button>
+          </Button>
         </div>
       </OverlayShell>
 
@@ -605,9 +847,9 @@ export function AccountOverlays({
               <figcaption>{zh ? "模型与品牌合作咨询" : "Model & brand partnerships"}</figcaption>
             </figure>
           </div>
-          <button type="button" className={styles.primaryBtn} onClick={close}>
+          <Button type="button" variant="primary" size="sm" onClick={close}>
             {zh ? "我知道了" : "Got it"}
-          </button>
+          </Button>
         </div>
       </OverlayShell>
 
@@ -681,13 +923,14 @@ export function AccountOverlays({
               {zh ? "支持 JPG、PNG、WebP，建议正方形图片" : "JPG, PNG, or WebP. Square image works best."}
             </span>
             <div className={styles.renameAvatarActions}>
-              <button
+              <Button
                 type="button"
-                className={styles.ghostBtn}
+                variant="secondary"
+                size="sm"
                 onClick={() => renameFileRef.current?.click()}
               >
                 {zh ? "更换头像" : "Change avatar"}
-              </button>
+              </Button>
               {avatarDraft ? (
                 <button
                   type="button"
@@ -711,12 +954,13 @@ export function AccountOverlays({
           />
         </div>
         <div className={styles.actions}>
-          <button type="button" className={styles.ghostBtn} onClick={close}>
+          <Button type="button" variant="secondary" size="sm" onClick={close}>
             {zh ? "取消" : "Cancel"}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className={styles.primaryBtn}
+            variant="primary"
+            size="sm"
             disabled={
               !renameValue.trim() ||
               (renameValue.trim() === userName && avatarDraft === userAvatar)
@@ -728,7 +972,7 @@ export function AccountOverlays({
             }}
           >
             {zh ? "确定" : "Confirm"}
-          </button>
+          </Button>
         </div>
       </OverlayShell>
 
@@ -748,9 +992,9 @@ export function AccountOverlays({
                 teamName.trim() || (zh ? "新团队" : "New team"),
               )}
             </p>
-            <button type="button" className={styles.primaryBtn} onClick={close}>
+            <Button type="button" variant="primary" size="sm" onClick={close}>
               {zh ? "知道了" : "Got it"}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -771,17 +1015,18 @@ export function AccountOverlays({
                 : "Invite members after creation. Credits and permissions stay separate."}
             </p>
             <div className={styles.actions}>
-              <button type="button" className={styles.ghostBtn} onClick={() => onOpenChange("identity")}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => onOpenChange("identity")}>
                 {zh ? "返回" : "Back"}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={styles.primaryBtn}
+                variant="primary"
+                size="sm"
                 disabled={!teamName.trim()}
                 onClick={() => setTeamCreated(true)}
               >
                 {zh ? "创建" : "Create"}
-              </button>
+              </Button>
             </div>
           </>
         )}

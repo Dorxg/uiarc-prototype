@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { Link, useNavigate } from "react-router-dom";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { CONTESTS, CONTEST_POSTERS, CONTEST_STATUS_ORDER, contestRulesHref, type Contest, type ContestStatus } from "./contestData";
+import { Button } from "@/components/arc/button/button";
 import styles from "./ContestPage.module.css";
 
 export type Lang = "zh" | "en";
@@ -163,7 +165,6 @@ export function ContestPage() {
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
   const navigate = useNavigate();
-  const [tip, setTip] = useState("");
   const [recentCount, setRecentCount] = useState<RecentCount>("all");
   const [ambientOn, setAmbientOn] = useState(true);
   const [activeLive, setActiveLive] = useState(0);
@@ -199,11 +200,6 @@ export function ContestPage() {
       next.splice(to, 0, moved);
       return next;
     });
-  }
-
-  function showTip(message: string) {
-    setTip(message);
-    window.setTimeout(() => setTip(""), 2400);
   }
 
   return (
@@ -286,17 +282,18 @@ export function ContestPage() {
                         </span>
                       </div>
                       {pos === "center" && (
-                        <button
+                        <Button
                           type="button"
-                          className={styles.recentAction}
+                          variant="secondary"
+                          size="sm"
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            showTip(copy.tip(contest.name[lang]));
+                            toast.success(copy.tip(contest.name[lang]));
                           }}
                         >
                           {copy.join}
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </Link>
@@ -443,13 +440,14 @@ export function ContestPage() {
                                 </span>
                               </div>
                               {/* Plain button, not the glass Button: every glass control repaints its backdrop on each scroll frame. */}
-                              <button
+                              <Button
                                 type="button"
-                                className={styles.recentAction}
+                                variant="secondary"
+                                size="sm"
                                 onClick={() =>
                                   contest.status === "upcoming"
                                     ? navigate(contestRulesHref(contest.id))
-                                    : showTip(
+                                    : toast(
                                         contest.status === "ended"
                                           ? copy.tipView(contest.name[lang])
                                           : copy.tip(contest.name[lang]),
@@ -457,7 +455,7 @@ export function ContestPage() {
                                 }
                               >
                                 {contest.status === "ended" ? copy.view : contest.status === "upcoming" ? copy.rules : copy.join}
-                              </button>
+                              </Button>
                             </div>
                           </article>
                         </li>
@@ -471,11 +469,6 @@ export function ContestPage() {
         </div>
       </section>
 
-      {tip ? (
-        <div className={styles.tip} role="status">
-          {tip}
-        </div>
-      ) : null}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { CREDIT_PACKS, CREDIT_RECORDS, WALLET_BALANCE } from "@/layout/WalletPoints";
+import { Button } from "@/components/arc/button/button";
 import styles from "./PointsPage.module.css";
 
 type Tab = "buy" | "usage";
@@ -85,14 +86,16 @@ export function PointsPage({ initialTab, onNavigateClose }: { initialTab?: Tab; 
       <header className={styles.head}>
         <div className={styles.balanceCard}>
           <span className={styles.balanceIcon} aria-hidden="true">
-            <UseAnimIcon name="money-coins" size={20} />
+            <UseAnimIcon name="money-credits" size={20} />
           </span>
           <div className={styles.balanceText}>
             <span className={styles.balanceLabel}>{copy.balance}</span>
             <strong className={styles.balanceValue}>{WALLET_BALANCE}</strong>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             className={styles.vipLink}
             onClick={() => {
               onNavigateClose?.();
@@ -100,7 +103,7 @@ export function PointsPage({ initialTab, onNavigateClose }: { initialTab?: Tab; 
             }}
           >
             {copy.toVip}
-          </button>
+          </Button>
         </div>
 
         <div className={styles.tabs} role="tablist" aria-label={copy.title}>
@@ -145,9 +148,9 @@ export function PointsPage({ initialTab, onNavigateClose }: { initialTab?: Tab; 
               {copy.selected} {format.format(pack.credits)} {copy.credits} · {copy.total}{" "}
               <strong>{pack.price[lang]}</strong>
             </span>
-            <button type="button" className={styles.buyBtn}>
+            <Button type="button" variant="primary">
               {copy.buy}
-            </button>
+            </Button>
           </div>
         </section>
       ) : (

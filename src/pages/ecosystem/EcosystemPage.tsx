@@ -1,9 +1,8 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import {
   ArrowUpRight,
   Building2,
-  CheckCircle2,
-  ChevronDown,
   FilePlus2,
   Film,
   Globe2,
@@ -29,6 +28,8 @@ import {
   type MarketType,
   type ProjectStatus,
 } from "./ecosystemData";
+import { Button } from "@/components/arc/button/button";
+import { Select } from "@/components/arc/select/select";
 import styles from "./EcosystemPage.module.css";
 
 type BoardTab = "official" | "production" | "script";
@@ -40,6 +41,7 @@ const REPORT_COVER_A =
   "https://cdn.cosmos.so/fea7779a-6b53-488f-9a78-829e209ca804?format=jpeg&w=1000";
 const REPORT_COVER_B =
   "https://cdn.cosmos.so/13a7b675-3afc-4d0a-9b63-0f34941de73e?format=jpeg&w=1000";
+const TITLE_WING = `${import.meta.env.BASE_URL}assets/ecosystem/title-wing.png`;
 
 export function EcosystemPage() {
   const [boardTab, setBoardTab] = useState<BoardTab>("official");
@@ -53,14 +55,28 @@ export function EcosystemPage() {
   const [selectedPillar, setSelectedPillar] = useState<EcosystemPillar | null>(null);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [appliedIds, setAppliedIds] = useState<Set<string>>(() => new Set());
-  const [toast, setToast] = useState<string | null>(null);
   const [formTitle, setFormTitle] = useState("");
   const [formContact, setFormContact] = useState("");
+  const [metricCounts, setMetricCounts] = useState<number[]>(() =>
+    ECOSYSTEM_METRICS.map((m) => Number(m.value.replace(/,/g, "")) || 0),
+  );
+  const [bumpedIdx, setBumpedIdx] = useState<number | null>(null);
 
-  const notify = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2800);
-  };
+  useEffect(() => {
+    let clearTimer: number | undefined;
+    const interval = window.setInterval(() => {
+      const idx = Math.floor(Math.random() * ECOSYSTEM_METRICS.length);
+      const step = idx === 2 ? Math.floor(Math.random() * 2) + 1 : 1;
+      setMetricCounts((prev) => prev.map((v, i) => (i === idx ? v + step : v)));
+      setBumpedIdx(idx);
+      window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => setBumpedIdx(null), 900);
+    }, 3600);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(clearTimer);
+    };
+  }, []);
 
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -96,7 +112,7 @@ export function EcosystemPage() {
   const handleApplyProject = (project: EcosystemProject) => {
     setAppliedIds((prev) => new Set(prev).add(project.id));
     setSelectedProject(null);
-    notify(`已提交「${project.title}」合作意向，官方对接人将在 24 小时内联系`);
+    toast.success(`已提交「${project.title}」合作意向，官方对接人将在 24 小时内联系`);
   };
 
   const handleDialogSubmit = (e: FormEvent) => {
@@ -105,7 +121,7 @@ export function EcosystemPage() {
     setDialogMode(null);
     setFormTitle("");
     setFormContact("");
-    notify(`${label}已提交，可在个人中心查看审核进度`);
+    toast.success(`${label}已提交，可在个人中心查看审核进度`);
   };
 
   const pillarIcon = (id: string) => {
@@ -125,35 +141,53 @@ export function EcosystemPage() {
         <div className={styles.stageInner}>
           <header className={styles.stageCopy}>
             <span className={styles.stageKicker}>麦芽传媒 × 跳跃视界 × NetShort</span>
-            <h1 id="eco-hero-title" className={styles.stageTitle}>
-              全球短剧共创计划
-            </h1>
+            <div className={styles.stageTitleRow}>
+              <img
+                className={`${styles.titleWing} ${styles.titleWingLeft}`}
+                src={TITLE_WING}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+              <h1 id="eco-hero-title" className={styles.stageTitle}>
+                全球短剧共创计划
+              </h1>
+              <img
+                className={`${styles.titleWing} ${styles.titleWingRight}`}
+                src={TITLE_WING}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+              />
+            </div>
             <p className={styles.stageSub}>让你的故事，走向全球银幕</p>
 
             <div className={styles.stageActions}>
-              <button
+              <Button
                 type="button"
-                className={styles.primaryBtn}
+                variant="primary"
+                size="md"
+                className={styles.stageBtn}
                 onClick={() => setDialogMode("publish")}
               >
                 <FilePlus2 size={15} aria-hidden="true" />
                 发布需求
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={styles.secondaryBtn}
+                variant="secondary"
+                size="md"
+                className={styles.stageBtn}
                 onClick={() => setDialogMode("join")}
               >
                 <UserPlus size={15} aria-hidden="true" />
                 申请入驻
-              </button>
+              </Button>
             </div>
           </header>
 
           <div className={styles.reportGrid} aria-label="短剧分账战报">
             <article className={styles.reportCard}>
-              <img className={styles.reportBg} src={REPORT_COVER_A} alt="" aria-hidden="true" />
-              <div className={styles.reportShade} aria-hidden="true" />
               <div className={styles.reportContent}>
                 <div className={styles.reportMeta}>
                   <span className={styles.reportKicker}>短剧分账战报</span>
@@ -167,11 +201,13 @@ export function EcosystemPage() {
                   覆盖北美、东南亚与国内双端发行，算力补贴与分账结算全透明
                 </p>
               </div>
+              <div className={styles.reportCover}>
+                <img className={styles.reportCoverImg} src={REPORT_COVER_A} alt="" aria-hidden="true" />
+                <div className={styles.reportCoverShade} aria-hidden="true" />
+              </div>
             </article>
 
             <article className={styles.reportCard}>
-              <img className={styles.reportBg} src={REPORT_COVER_B} alt="" aria-hidden="true" />
-              <div className={styles.reportShade} aria-hidden="true" />
               <div className={styles.reportContent}>
                 <div className={styles.reportMeta}>
                   <span className={styles.reportKicker}>单剧分账标杆</span>
@@ -185,19 +221,16 @@ export function EcosystemPage() {
                   《The Secret Behind the Family Portrait》海外上线周期分账
                 </p>
               </div>
+              <div className={styles.reportCover}>
+                <img className={styles.reportCoverImg} src={REPORT_COVER_B} alt="" aria-hidden="true" />
+                <div className={styles.reportCoverShade} aria-hidden="true" />
+              </div>
             </article>
           </div>
         </div>
       </section>
 
       <div className={styles.column}>
-        {toast ? (
-          <div className={styles.toast} role="status">
-            <CheckCircle2 size={15} aria-hidden="true" />
-            <span>{toast}</span>
-          </div>
-        ) : null}
-
         <section className={styles.pillars} aria-label="生态合作模块">
           {ECOSYSTEM_PILLARS.map((item) => (
             <button
@@ -222,11 +255,14 @@ export function EcosystemPage() {
             今日数据
           </span>
           <div className={styles.metricsList}>
-            {ECOSYSTEM_METRICS.map((m) => (
+            {ECOSYSTEM_METRICS.map((m, idx) => (
               <div key={m.label} className={styles.metricItem}>
                 <span className={styles.metricName}>{m.label}</span>
-                <strong className={styles.metricVal}>
-                  {m.value}
+                <strong
+                  className={styles.metricVal}
+                  data-bumped={bumpedIdx === idx || undefined}
+                >
+                  {metricCounts[idx].toLocaleString("en-US")}
                   <span className={styles.metricUnit}>{m.unit}</span>
                 </strong>
               </div>
@@ -276,79 +312,64 @@ export function EcosystemPage() {
                   ? "面向已入驻工作室与 OPC 创作者开放公开承制标书与样片竞标，欢迎先申请入驻锁定首批席位。"
                   : "汇聚官方过审分集剧本与海外爆款改编权，支持在线试读与一键立项。"}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 className={styles.secondaryBtn}
                 onClick={() => setDialogMode("join")}
               >
                 提前申请入驻
-              </button>
+              </Button>
             </div>
           ) : (
             <>
               <div className={styles.filterBar}>
                 <label className={styles.filterSelect}>
                   <span className={styles.filterKey}>受众</span>
-                  <select
+                  <Select
                     value={audience}
-                    onChange={(e) => setAudience(e.target.value as AudienceType | "全部")}
-                  >
-                    <option value="全部">全部</option>
-                    {AUDIENCE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={13} className={styles.filterChevron} aria-hidden="true" />
+                    onValueChange={(next) => setAudience(next)}
+                    options={[
+                      { value: "全部", label: "全部" },
+                      ...AUDIENCE_OPTIONS.map((opt) => ({ value: opt, label: opt })),
+                    ]}
+                  />
                 </label>
 
                 <label className={styles.filterSelect}>
                   <span className={styles.filterKey}>市场</span>
-                  <select
+                  <Select
                     value={market}
-                    onChange={(e) => setMarket(e.target.value as MarketType | "全部")}
-                  >
-                    <option value="全部">全部</option>
-                    {MARKET_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={13} className={styles.filterChevron} aria-hidden="true" />
+                    onValueChange={(next) => setMarket(next)}
+                    options={[
+                      { value: "全部", label: "全部" },
+                      ...MARKET_OPTIONS.map((opt) => ({ value: opt, label: opt })),
+                    ]}
+                  />
                 </label>
 
                 <label className={styles.filterSelect}>
                   <span className={styles.filterKey}>状态</span>
-                  <select
+                  <Select
                     value={status}
-                    onChange={(e) => setStatus(e.target.value as ProjectStatus | "全部")}
-                  >
-                    <option value="全部">全部</option>
-                    {STATUS_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={13} className={styles.filterChevron} aria-hidden="true" />
+                    onValueChange={(next) => setStatus(next)}
+                    options={[
+                      { value: "全部", label: "全部" },
+                      ...STATUS_OPTIONS.map((opt) => ({ value: opt, label: opt })),
+                    ]}
+                  />
                 </label>
 
                 <label className={styles.filterSelect}>
                   <span className={styles.filterKey}>合作方式</span>
-                  <select
+                  <Select
                     value={mode}
-                    onChange={(e) => setMode(e.target.value as CoopMode | "全部")}
-                  >
-                    <option value="全部">全部</option>
-                    {MODE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={13} className={styles.filterChevron} aria-hidden="true" />
+                    onValueChange={(next) => setMode(next)}
+                    options={[
+                      { value: "全部", label: "全部" },
+                      ...MODE_OPTIONS.map((opt) => ({ value: opt, label: opt })),
+                    ]}
+                  />
                 </label>
 
                 <span className={styles.resultCount}>共 {filteredProjects.length} 个项目</span>
@@ -364,9 +385,9 @@ export function EcosystemPage() {
                 <div className={styles.comingSoon}>
                   <h3>暂无符合条件的官方合作项目</h3>
                   <p>试试放宽筛选条件，或直接发布你的合作需求。</p>
-                  <button type="button" className={styles.secondaryBtn} onClick={resetFilters}>
+                  <Button type="button" variant="secondary" className={styles.secondaryBtn} onClick={resetFilters}>
                     清除筛选
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <div className={styles.projectGrid}>
@@ -443,15 +464,17 @@ export function EcosystemPage() {
             </p>
             <p className={styles.modalBody}>{selectedProject.summary}</p>
             <div className={styles.modalFoot}>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 className={styles.secondaryBtn}
                 onClick={() => setSelectedProject(null)}
               >
                 取消
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
                 className={styles.primaryBtn}
                 disabled={selectedProject.status === "已签约" || appliedIds.has(selectedProject.id)}
                 onClick={() => handleApplyProject(selectedProject)}
@@ -461,7 +484,7 @@ export function EcosystemPage() {
                   : appliedIds.has(selectedProject.id)
                     ? "已提交合作意向"
                     : "报名参与共创"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -489,8 +512,9 @@ export function EcosystemPage() {
             <h3 className={styles.modalTitle}>{selectedPillar.title}</h3>
             <p className={styles.modalBody}>{selectedPillar.detail}</p>
             <div className={styles.modalFoot}>
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 className={styles.primaryBtn}
                 onClick={() => {
                   setSelectedPillar(null);
@@ -498,7 +522,7 @@ export function EcosystemPage() {
                 }}
               >
                 申请加入生态
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -555,16 +579,17 @@ export function EcosystemPage() {
               </label>
             </div>
             <div className={styles.modalFoot}>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 className={styles.secondaryBtn}
                 onClick={() => setDialogMode(null)}
               >
                 取消
-              </button>
-              <button type="submit" className={styles.primaryBtn}>
+              </Button>
+              <Button type="submit" variant="primary" className={styles.primaryBtn}>
                 提交
-              </button>
+              </Button>
             </div>
           </form>
         </div>

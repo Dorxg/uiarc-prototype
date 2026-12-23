@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { PoliceBadge, legalGroups, type LegalEntry } from "./siteLegal";
 import styles from "./SiteFooter.module.css";
 
 type SiteFooterProps = {
   home?: boolean;
+  /** Signed-in visitors find these under About us in the account menu; without that menu they stay here. */
+  showLegal?: boolean;
 };
-
-type MetaLink = { label: string; href: string };
 
 /** Overseas community channels + email. Brand glyphs are inline so they follow currentColor. */
 function SocialGlyph({ kind }: { kind: "x" | "discord" | "mail" }) {
@@ -36,9 +37,11 @@ function SocialGlyph({ kind }: { kind: "x" | "discord" | "mail" }) {
 function MetaRow({
   items,
   ariaLabel,
+  sep = "/",
 }: {
-  items: readonly (string | MetaLink)[];
+  items: readonly LegalEntry[];
   ariaLabel?: string;
+  sep?: string;
 }) {
   return (
     <nav className={styles.metaRow} aria-label={ariaLabel}>
@@ -46,15 +49,20 @@ function MetaRow({
         const key = typeof item === "string" ? item : `${item.label}-${index}`;
         return (
           <span key={key} className={styles.legalItem}>
-            {index > 0 ? (
+            {index > 0 && sep ? (
               <span className={styles.sep} aria-hidden="true">
-                /
+                {sep}
               </span>
             ) : null}
             {typeof item === "string" ? (
               <span className={styles.metaText}>{item}</span>
             ) : (
-              <a className={styles.legalLink} href={item.href}>
+              <a
+                className={styles.legalLink}
+                href={item.href}
+                {...(item.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+              >
+                {item.badge === "police" ? <PoliceBadge className={styles.policeBadge} /> : null}
                 {item.label}
               </a>
             )}
@@ -66,23 +74,17 @@ function MetaRow({
 }
 
 /** Slim Runway-style bar: brand · legal/company · social. */
-export function SiteFooter({ home = false }: SiteFooterProps) {
-  const { t } = useLocale();
+export function SiteFooter({ home = false, showLegal = false }: SiteFooterProps) {
+  const { t, locale } = useLocale();
+  const domestic = locale === "zh-CN";
   const f = t.home.shellFooter;
   const s = t.home.site;
 
-  const primary: readonly (string | MetaLink)[] = [
-    f.copy,
-    { label: s.terms, href: "#terms" },
-    { label: s.privacy, href: "#privacy" },
-    { label: s.cookieSettings, href: "#cookies" },
-  ];
-
-  const social = [
+  const social = ([
     { label: "X / Twitter", kind: "x" as const, href: "#" },
     { label: "Discord", kind: "discord" as const, href: "#" },
     { label: f.mail, kind: "mail" as const, href: `mailto:${f.supportEmail}` },
-  ] as const;
+  ] as const).filter((item) => !domestic || item.kind === "mail");
 
   return (
     <footer
@@ -101,9 +103,13 @@ export function SiteFooter({ home = false }: SiteFooterProps) {
             <span className={styles.brandName}>{t.brand}</span>
           </Link>
 
-          <div className={styles.meta}>
-            <MetaRow items={primary} ariaLabel={s.legalAria} />
-          </div>
+          {showLegal ? (
+            <div className={styles.meta}>
+              {legalGroups(t.home, domestic).map((items, index) => (
+                <MetaRow key={index} items={items} ariaLabel={index ? "备案信息" : s.legalAria} sep={domestic ? "|" : "/"} />
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className={styles.social}>

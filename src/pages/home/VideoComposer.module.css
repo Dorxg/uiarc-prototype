@@ -6,7 +6,7 @@ form.composer {
   padding: 16px 18px 14px;
   gap: 12px;
   /* Same overall height as the 短剧 / 画布 panels so switching tabs never jumps. */
-  min-height: 248px;
+  min-height: 210px;
   align-content: space-between;
   box-sizing: border-box;
       background: transparent;
@@ -42,22 +42,36 @@ form.composer {
   color: var(--foreground);
 }
 
-/* "智能匹配模型 | 创作偏好": two chips fused into one muted pill. */
-.modelPill {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  corner-shape: round;
-}
-
-.modelPill > button {
+/* Bare controls: icon + text, a fill only on hover. Shared chips and the project switcher keep
+   their pill look elsewhere, so it is taken off here. */
+.tools.tools button[aria-haspopup] {
   border-color: transparent;
   background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.pillDivider {
+.tools.tools button[aria-haspopup]:hover,
+.tools.tools button[aria-haspopup][data-open] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+
+.tools.tools button[aria-haspopup]:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+.pair {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pair > button:first-child {
+  padding-right: 10px;
+}
+
+.pairDivider {
   width: 1px;
   height: 14px;
   background: color-mix(in oklab, var(--foreground) 18%, transparent);
@@ -70,7 +84,7 @@ form.composer {
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--text-secondary);
@@ -97,11 +111,20 @@ form.composer {
   corner-shape: round;
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 6px 0 4px;
+@media (max-width: 720px) {
+  .hint {
+    white-space: normal;
+  }
+
+  /* Let the controls flow as one run instead of one row per group. */
+  .tools.tools {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .tools > [data-align="start"] {
+    display: contents;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

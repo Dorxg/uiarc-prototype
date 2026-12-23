@@ -1,6 +1,7 @@
 export type PageId =
   | "home"
   | "film"
+  | "marketing"
   | "short"
   | "redraw"
   | "canvas"
@@ -40,6 +41,14 @@ export const PRIMARY_PAGES: PrimaryPage[] = [
     group: "创作",
     job: "从剧本一键出片，做短剧或解说剧",
     primaryAction: "新建短剧",
+  },
+  {
+    id: "marketing",
+    path: "/marketing",
+    label: "营销工坊",
+    group: "创作",
+    job: "一键生成商品海报、电商主图与带货短片",
+    primaryAction: "新建营销物料",
   },
   {
     id: "short",

@@ -2,6 +2,7 @@
  * Global app icons — Kubai Icons (https://icons.kubai.design/zh/).
  * Line style so chrome inherits `currentColor`; hover motion stays on.
  */
+import { Ellipsis } from "lucide-react";
 import type { ComponentType, CSSProperties, HTMLAttributes } from "react";
 import type { KubaiIconProps } from "kubai-icons-react";
 import {
@@ -29,7 +30,6 @@ import {
   CircleX,
   Clapperboard,
   CloudDownload,
-  Coins,
   Copy,
   CreditCard,
   Crown,
@@ -40,7 +40,6 @@ import {
   Globe,
   GraduationCap,
   Grid,
-  GripHorizontal,
   Headset,
   Heart,
   Home,
@@ -55,7 +54,6 @@ import {
   MessageSquare,
   Mic,
   Moon,
-  MoreHorizontal,
   Package,
   PanelLeftClose,
   PencilLine,
@@ -68,6 +66,7 @@ import {
   Share2,
   ShieldCheck,
   Sidebar,
+  ShoppingBag,
   Sliders,
   Sparkles,
   Star,
@@ -81,7 +80,9 @@ import {
   Users,
   Video,
   Wallet,
+  Wand,
   X,
+  Zap,
 } from "kubai-icons-react/line";
 import {
   Crown as CrownDuotone,
@@ -94,6 +95,11 @@ import {
 export type IconType = "normal" | "duotone" | "glass";
 
 type Glyph = ComponentType<KubaiIconProps>;
+
+/** Static three dots: the Kubai "more" glyph pulses its dots in a loop, which reads as loading on a plain button. */
+function StaticMore({ size = 24 }: KubaiIconProps) {
+  return <Ellipsis size={size} aria-hidden="true" />;
+}
 
 /** App ids → Kubai line glyphs (tree-shakeable named imports). */
 const ICONS: Record<string, Partial<Record<IconType, Glyph>>> = {
@@ -124,10 +130,9 @@ const ICONS: Record<string, Partial<Record<IconType, Glyph>>> = {
   "indicators-circle-user": { normal: UserRound },
   "indicators-circle-x": { normal: CircleX },
   "indicators-x": { normal: X },
-  "indicators-more": { normal: MoreHorizontal },
+  "indicators-more": { normal: StaticMore },
   "indicators-plus": { normal: Plus },
   "indicators-triangle-alert": { normal: TriangleAlert },
-  "layouts-grip-horizontal": { normal: GripHorizontal },
   "layouts-layers-2": { normal: Layers, duotone: LayersDuotone },
   "layouts-layout-grid": { normal: Grid },
   "layouts-layout-list": { normal: LayoutList },
@@ -140,7 +145,8 @@ const ICONS: Record<string, Partial<Record<IconType, Glyph>>> = {
   "metrics-activity": { normal: Activity },
   "metrics-audio-lines": { normal: AudioLines },
   "metrics-sliders-horizontal": { normal: Sliders },
-  "money-coins": { normal: Coins },
+  "money-credits": { normal: Zap },
+  "tools-wand": { normal: Wand },
   "money-credit-card": { normal: CreditCard },
   "money-dollar-sign": { normal: Banknote },
   "money-gift": { normal: Gift },
@@ -174,6 +180,7 @@ const ICONS: Record<string, Partial<Record<IconType, Glyph>>> = {
   "tools-settings-2": { normal: Settings },
   "tools-sparkles": { normal: Sparkles, duotone: SparklesDuotone },
   "tools-star": { normal: Star },
+  "other-shopping-bag": { normal: ShoppingBag },
   "tools-trophy": { normal: Trophy },
   "tools-share": { normal: Share2 },
 };

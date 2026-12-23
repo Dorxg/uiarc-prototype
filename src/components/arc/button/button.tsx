@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Link, type LinkProps } from "react-router-dom";
 import { GlassButton, type GlassButtonSize } from "@/components/liquid-glass";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -15,9 +16,9 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 /** Every app button is Liquid Glass now. Primary is tinted with the foreground ink; the rest are clear glass. */
 const materialFor: Record<ButtonVariant, { material: "clear" | "tinted"; className: string }> = {
   primary: { material: "tinted", className: "bg-[var(--foreground)] text-[var(--background)] border-transparent" },
-  secondary: { material: "clear", className: "text-[var(--foreground)]" },
-  ghost: { material: "clear", className: "text-[var(--text-secondary)] hover:text-[var(--foreground)]" },
-  danger: { material: "clear", className: "text-[var(--danger)]" },
+  secondary: { material: "clear", className: "[--glass-tint:var(--background)] text-[var(--foreground)]" },
+  ghost: { material: "clear", className: "[--glass-tint:var(--background)] text-[var(--text-secondary)] hover:text-[var(--foreground)]" },
+  danger: { material: "clear", className: "[--glass-tint:var(--background)] text-[var(--danger)]" },
 };
 
 const sizeFor: Record<ButtonSize, GlassButtonSize> = { sm: "sm", md: "md", lg: "lg" };
@@ -50,6 +51,30 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     </Glass>
   );
 });
+
+export interface ButtonLinkProps extends LinkProps {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+}
+
+const linkInk: Record<ButtonVariant, string> = {
+  primary: "var(--background)",
+  secondary: "var(--foreground)",
+  ghost: "var(--text-secondary)",
+  danger: "var(--danger)",
+};
+
+/** A router link that looks and behaves like `Button`. The ink is inline because the global `a` colour beats utility classes. */
+export function ButtonLink({ variant = "primary", size = "md", className, style, children, ...props }: ButtonLinkProps) {
+  const { material, className: tone } = materialFor[variant];
+  return (
+    <Glass asChild material={material} size={sizeFor[size]} pull={false}>
+      <Link {...props} style={{ color: linkInk[variant], textDecoration: "none", ...style }} className={["relative", tone, className].filter(Boolean).join(" ")}>
+        {children}
+      </Link>
+    </Glass>
+  );
+}
 
 Button.displayName = "Button";
 

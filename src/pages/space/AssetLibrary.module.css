@@ -66,8 +66,7 @@
   color: var(--foreground);
 }
 
-.note,
-.tip {
+.note {
   margin: 0;
   padding: 10px 14px;
   border: 1px solid var(--border);
@@ -76,10 +75,6 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
   line-height: 1.55;
-}
-
-.tip {
-  color: var(--foreground);
 }
 
 .view {
@@ -625,7 +620,7 @@
 .select {
   box-sizing: border-box;
   height: 32px;
-  padding: 0 28px 0 12px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
   corner-shape: round;
@@ -779,18 +774,37 @@
 
 /* 生成记录: date-grouped timeline */
 .timeline {
+  position: relative;
   display: grid;
-  gap: 18px;
+  gap: 22px;
   min-width: 0;
+  padding-left: 22px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 24px;
+  left: 4px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--foreground) 22%, transparent),
+    color-mix(in oklab, var(--foreground) 12%, transparent) 85%,
+    transparent
+  );
 }
 
 .dayGroup {
+  position: relative;
   display: grid;
   gap: 10px;
   min-width: 0;
 }
 
 .dayHeading {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -801,11 +815,15 @@
 }
 
 .dayDot {
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid var(--text-muted);
+  position: absolute;
+  left: -22px;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in oklab, var(--foreground) 55%, transparent);
   border-radius: 999px;
   corner-shape: round;
+  background: var(--background);
 }
 
 .memberLine {

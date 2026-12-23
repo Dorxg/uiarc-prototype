@@ -17,6 +17,7 @@ export type MessageTree = {
   nav: {
     home: string;
     film: string;
+    marketing: string;
     short: string;
     redraw: string;
     canvas: string;
@@ -85,6 +86,7 @@ export type MessageTree = {
   footer: {
     joinGroup: string;
     business: string;
+    about: string;
     social: string;
     socialItems: {
       wechatOfficial: string;
@@ -200,6 +202,7 @@ const zhCN: MessageTree = {
   nav: {
     home: "创作",
     film: "短剧工坊",
+    marketing: "营销工坊",
     short: "视频生成",
     redraw: "转绘",
     canvas: "无限画布",
@@ -208,15 +211,15 @@ const zhCN: MessageTree = {
     space: "项目资源",
     team: "团队协作",
     academy: "跳跃学院",
-    contest: "赛事活动",
+    contest: "官方赛事",
     overseas: "生态合作",
     orders: "接单广场",
     scriptWrite: "写剧本",
   },
   navTag: {
     academy: "名导亲授",
-    contest: "● 进行中",
-    overseas: "短剧 / OPC",
+    contest: "进行中",
+    overseas: "短剧/OPC",
   },
   top: {
     more: "更多",
@@ -273,6 +276,7 @@ const zhCN: MessageTree = {
   footer: {
     joinGroup: "加入官方群",
     business: "商务合作",
+    about: "关于我们",
     social: "社交媒体",
     socialItems: {
       wechatOfficial: "微信公众号",
@@ -393,6 +397,7 @@ const en: MessageTree = {
   nav: {
     home: "Create",
     film: "Short Drama",
+    marketing: "Marketing Studio",
     short: "Video",
     redraw: "Restyle",
     canvas: "Infinite Canvas",
@@ -401,14 +406,14 @@ const en: MessageTree = {
     space: "Project assets",
     team: "Teams",
     academy: "Academy",
-    contest: "Contests",
+    contest: "Official contests",
     overseas: "Go global",
     orders: "Order board",
     scriptWrite: "Write a script",
   },
   navTag: {
     academy: "Mentor-led",
-    contest: "● Live",
+    contest: "Live",
     overseas: "Short drama / OPC",
   },
   top: {
@@ -466,6 +471,7 @@ const en: MessageTree = {
   footer: {
     joinGroup: "Official community",
     business: "Business",
+    about: "About us",
     social: "Social media",
     socialItems: {
       wechatOfficial: "WeChat official account",

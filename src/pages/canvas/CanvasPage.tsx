@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -8,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -33,6 +33,7 @@ import {
   type CanvasNode,
   type CanvasNodeKind,
 } from "./canvasData";
+import { Button } from "@/components/arc/button/button";
 import styles from "./CanvasPage.module.css";
 
 const COPY = {
@@ -167,25 +168,11 @@ export function CanvasPage() {
   const [viewport, setViewport] = useState({ x: 64, y: 108, scale: 0.9 });
   const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
   const [agentPrompt, setAgentPrompt] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
   const [isPanning, setIsPanning] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const panRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const dragNodeRef = useRef<{ id: string; startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2200);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    };
-  }, []);
 
   const selectedNode = useMemo(() => nodes.find((n) => n.id === selectedId) ?? null, [nodes, selectedId]);
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
@@ -290,7 +277,7 @@ export function CanvasPage() {
     };
     setNodes((prev) => [...prev, next]);
     setSelectedId(id);
-    showToast(copy.nodeAdded(next.title));
+    toast.success(copy.nodeAdded(next.title));
   };
 
   const updateSelected = (patch: Partial<CanvasNode>) => {
@@ -311,7 +298,7 @@ export function CanvasPage() {
     setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, status: "running" } : n)));
     window.setTimeout(() => {
       setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, status: "done" } : n)));
-      showToast(copy.runDone(target.title));
+      toast.success(copy.runDone(target.title));
     }, 900);
   };
 
@@ -322,7 +309,7 @@ export function CanvasPage() {
         setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, status: "running" } : n)));
         window.setTimeout(() => {
           setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, status: "done" } : n)));
-          if (idx === ids.length - 1) showToast(copy.flowDone);
+          if (idx === ids.length - 1) toast.success(copy.flowDone);
         }, 650);
       }, idx * 260);
     });
@@ -334,7 +321,7 @@ export function CanvasPage() {
       setConnectingFrom(null);
     } else {
       setConnectingFrom(nodeId);
-      showToast(copy.connectHint);
+      toast(copy.connectHint);
     }
   };
 
@@ -344,7 +331,7 @@ export function CanvasPage() {
     const exists = edges.some((ed) => ed.from === connectingFrom && ed.to === nodeId);
     if (!exists) {
       setEdges((prev) => [...prev, { id: `e-${Date.now().toString(36)}`, from: connectingFrom, to: nodeId }]);
-      showToast(copy.edgeCreated);
+      toast.success(copy.edgeCreated);
     }
     setConnectingFrom(null);
   };
@@ -389,7 +376,7 @@ export function CanvasPage() {
     setAgentPrompt("");
     window.setTimeout(() => {
       setNodes((prev) => prev.map((n) => (n.id === videoNode.id ? { ...n, status: "done" } : n)));
-      showToast(copy.runDone(videoNode.title));
+      toast.success(copy.runDone(videoNode.title));
     }, 1000);
   };
 
@@ -423,18 +410,12 @@ export function CanvasPage() {
             <Maximize2 size={14} aria-hidden="true" />
             {copy.fitView}
           </button>
-          <button type="button" className={styles.runAllBtn} onClick={runAll}>
+          <Button type="button" variant="primary" size="sm" onClick={runAll}>
             <Play size={13} fill="currentColor" aria-hidden="true" />
             {copy.runAll}
-          </button>
+          </Button>
         </div>
       </header>
-
-      {toast ? (
-        <div className={styles.toast} role="status">
-          {toast}
-        </div>
-      ) : null}
 
       <aside className={styles.leftDock} aria-label={lang === "zh" ? "画布工具" : "Canvas tools"}>
         <button
@@ -518,7 +499,7 @@ export function CanvasPage() {
                   data-active={active}
                   onClick={() => {
                     setEdges((prev) => prev.filter((item) => item.id !== edge.id));
-                    showToast(copy.edgeDeleted);
+                    toast(copy.edgeDeleted);
                   }}
                 >
                   <path className={styles.edgeHit} d={d} />
@@ -638,16 +619,16 @@ export function CanvasPage() {
         </div>
 
         <form className={styles.promptForm} onSubmit={handleAgentSubmit}>
-          <Sparkles size={15} color="#cbe86b" aria-hidden="true" />
+          <Sparkles size={15} color="var(--lime-ink)" aria-hidden="true" />
           <input
             className={styles.promptInput}
             value={agentPrompt}
             onChange={(e) => setAgentPrompt(e.target.value)}
             placeholder={copy.promptPlaceholder}
           />
-          <button type="submit" className={styles.runAllBtn}>
+          <Button type="submit" variant="primary" size="sm">
             {copy.promptSubmit}
-          </button>
+          </Button>
         </form>
 
         <div style={{ width: 120 }} aria-hidden="true" />

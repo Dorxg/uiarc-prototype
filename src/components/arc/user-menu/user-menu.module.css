@@ -1001,12 +1001,21 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 232px;
+  width: max-content;
+  min-width: 232px;
+  max-width: 272px;
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface-raised);
   box-shadow: var(--shadow-floating);
+}
+.subNote {
+  margin: 0;
+  padding: 4px 10px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 18px;
 }
 .subMenu .item:hover,
 .subMenu .item:focus-visible,

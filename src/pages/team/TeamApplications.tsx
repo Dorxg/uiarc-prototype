@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
-import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { Select } from "@/components/arc/select/select";
 import {
   applicationTone,
   APPLICATIONS_SEED,
@@ -22,10 +23,19 @@ const STATUS_FILTERS: { value: "" | ApplicationStatus; label: string }[] = [
   { value: "已拒绝", label: "已拒绝" },
 ];
 
+const ROLE_HINT_OPTIONS = [
+  "项目成员·编辑",
+  "项目成员·查看",
+  "项目管理员",
+] as const;
+
 type Props = {
   applications: Application[];
   onChange: (next: Application[]) => void;
   query: string;
+  /** Where the filter goes: the page's tab row, beside the search. */
+  toolbarSlot: HTMLElement | null;
+  onInvite: () => void;
   managedProjectCount?: number;
 };
 
@@ -33,12 +43,12 @@ export function TeamApplications({
   applications,
   onChange,
   query,
+  toolbarSlot,
+  onInvite,
   managedProjectCount = PROJECTS.length,
 }: Props) {
   const tr = useTr();
   const [status, setStatus] = useState<"all" | ApplicationStatus>("待审核");
-
-  const pendingCount = applications.filter((item) => item.status === "待审核").length;
 
   const rows = useMemo(() => {
     const keyword = query.trim();
@@ -60,43 +70,29 @@ export function TeamApplications({
     onChange(applications.map((row) => (row.id === id ? { ...row, status: next } : row)));
   }
 
+  function handleRoleChange(id: string, roleHint: string) {
+    onChange(applications.map((row) => (row.id === id ? { ...row, roleHint } : row)));
+  }
+
   return (
     <section className={styles.listPanel} aria-label={tr("加入申请")}>
-      <div className={styles.toolBar}>
-        <div className={styles.filters}>
-          <SegmentedControl
-            className={styles.gooeyTabs}
-            label={tr("申请状态")}
-            value={status}
-            onValueChange={(value) => setStatus(value as "all" | ApplicationStatus)}
-            options={STATUS_FILTERS.map((item) => {
-              const count =
-                item.value === ""
-                  ? applications.length
-                  : applications.filter((row) => row.status === item.value).length;
-              return {
+      {toolbarSlot
+        ? createPortal(
+            <Select
+              className={styles.select}
+              aria-label={tr("申请状态")}
+              value={status}
+              onValueChange={(value) => setStatus(value as "all" | ApplicationStatus)}
+              options={STATUS_FILTERS.map((item) => ({
                 value: item.value || "all",
-                label: tr(item.label),
-                accessory: (
-                  <span className={styles.tabBadge} aria-label={tr("{0} 条", count)}>
-                    {count}
-                  </span>
-                ),
-              };
-            })}
-          />
-        </div>
-        <div className={styles.toolMetaRow}>
-          <p className={styles.toolMeta}>
-            {tr("仅展示申请加入")} <b>{managedProjectCount}</b> {tr("个所管项目的请求，通过后成员加入对应项目。")}
-          </p>
-          {pendingCount > 0 ? (
-            <Badge tone="warning" size="sm" aria-label={tr("{0} 条待审核", pendingCount)}>
-              {tr("{0} 条待审核", pendingCount)}
-            </Badge>
-          ) : null}
-        </div>
-      </div>
+                label: `${tr(item.value ? item.label : "全部状态")} (${
+                  item.value ? applications.filter((row) => row.status === item.value).length : applications.length
+                })`,
+              }))}
+            />,
+            toolbarSlot,
+          )
+        : null}
 
       {applications.length === 0 ? (
         <EmptyState
@@ -104,7 +100,7 @@ export function TeamApplications({
           description={tr("邀请伙伴，一起创作。分享邀请链接后，成员提交的申请将在此审核。")}
           icon={<UseAnimIcon name="identity-user-plus" size={28} hoverPlay aria-hidden="true" />}
           action={
-            <Button type="button" variant="primary" size="md">
+            <Button type="button" variant="primary" size="md" onClick={onInvite}>
               <UseAnimIcon name="identity-user-plus" size={16} hoverPlay aria-hidden="true" />
               {tr("邀请成员")}
             </Button>
@@ -159,7 +155,19 @@ export function TeamApplications({
                           {tr(item.status)}
                         </Badge>
                       </td>
-                      <td>{tr(item.roleHint)}</td>
+                      <td>
+                        {item.status === "待审核" ? (
+                          <Select
+                            className={`${styles.select} ${styles.roleSelect}`}
+                            aria-label={tr("调整 {0} 权限", tr(item.name))}
+                            value={item.roleHint}
+                            onValueChange={(next) => handleRoleChange(item.id, next)}
+                            options={ROLE_HINT_OPTIONS.map((role) => ({ value: role, label: tr(role) }))}
+                          />
+                        ) : (
+                          tr(item.roleHint)
+                        )}
+                      </td>
                       <td className={styles.isRight}>
                         {item.status === "待审核" ? (
                           <span className={styles.appInlineActions}>
@@ -188,6 +196,15 @@ export function TeamApplications({
                   ))
                 )}
               </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={7}>
+                    <span className={styles.toolMeta}>
+                      {tr("仅展示申请加入")} <b>{managedProjectCount}</b> {tr("个所管项目的请求，通过后成员加入对应项目。")}
+                    </span>
+                  </td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>

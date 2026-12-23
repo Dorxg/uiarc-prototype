@@ -7,6 +7,7 @@ const SIZE = 18;
 const ICONS: Record<PageId, string> = {
   home: "tools-sparkles", // sparkles（创作入口）
   film: "playback-film", // film
+  marketing: "other-shopping-bag", // shopping-bag
   short: "playback-video", // video
   redraw: "schedule-sync", // sync
   canvas: "layouts-layout-grid", // grid

@@ -110,6 +110,27 @@
     );
 }
 
+/* Light: keep a soft top/mid shade for white copy, then ease into the page
+   background the same way dark mode does — no hard black cut at the bottom. */
+/* The copy is white, so it stays on the dark shade; the fade into the page only covers the strip below it. */
+:global(:root[data-theme="light"]) .heroOverlay {
+  padding-bottom: 104px;
+  background:
+    linear-gradient(
+      to top,
+      var(--background) 0,
+      color-mix(in oklab, var(--background) 82%, transparent) 22px,
+      color-mix(in oklab, var(--background) 40%, transparent) 54px,
+      transparent 96px
+    ),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.46), transparent 28%),
+    linear-gradient(to bottom, transparent 30%, rgb(0 0 0 / 0.62) 72%);
+}
+
+:global(:root[data-theme="light"]) .heroKicker {
+  color: oklch(83% 0.12 78);
+}
+
 .heroOverlay::before {
   content: "";
   position: absolute;
@@ -256,29 +277,6 @@
 .recruit {
   position: relative;
   flex: none;
-}
-
-/* Dark-overlay secondary CTA — lightweight native button (avoids SVG glass filter over playing video). */
-.recruitCta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 160ms var(--ease-standard), border-color 160ms var(--ease-standard);
-  corner-shape: round;
-}
-
-.recruitCta:hover {
-  border-color: rgba(255, 255, 255, 0.36);
-  background: rgba(255, 255, 255, 0.14);
 }
 
 /* ---------- Recruit QR modal ---------- */
@@ -563,32 +561,6 @@
   font-size: var(--text-base);
   font-weight: 700;
   color: var(--warning);
-}
-
-.hotCta {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--foreground);
-  color: var(--background);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 150ms var(--ease-standard), transform 150ms var(--ease-standard);
-  corner-shape: round;
-}
-
-.hotCta:hover {
-  opacity: 0.9;
-}
-
-.hotCta:active {
-  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1442,25 +1414,8 @@
 }
 
 .featuredEnroll {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-raised);
-  color: var(--foreground);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
   opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard), background 150ms var(--ease-standard);
-  corner-shape: round;
-}
-
-.featuredEnroll:hover {
-  background: var(--surface-active);
+  transition: opacity 150ms var(--ease-standard);
 }
 
 .featuredItem:hover .featuredEnroll,
@@ -1475,6 +1430,39 @@
 }
 
 /* ---------- Catalog class grid ---------- */
+
+.classGroups {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.classGroupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.classGroupTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: var(--tracking-body);
+  color: var(--foreground);
+}
+
+.classGroupCount,
+.classGroupSub {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.classGroupSub {
+  margin-left: auto;
+}
 
 .classGrid {
   display: grid;
@@ -1681,7 +1669,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .coverBadge,
-  .featuredEnroll,
   .courseTab {
     animation: none;
     transition: none;

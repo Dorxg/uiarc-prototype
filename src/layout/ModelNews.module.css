@@ -90,3 +90,7 @@
 @media (max-width: 1100px) {
   .news { display: none; }
 }
+
+:global(:root[data-theme="light"]) .tag {
+  color: oklch(48% 0.16 var(--hue));
+}

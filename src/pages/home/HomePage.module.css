@@ -1,7 +1,7 @@
 .home {
   display: grid;
   gap: 20px;
-  padding-top: calc(var(--topbar-space, 66px) + 16px);
+  padding-top: calc(var(--topbar-space, 66px) + 44px);
   min-width: 0;
 }
 
@@ -17,7 +17,7 @@
   color: var(--text-secondary);
   font-family: var(--font-display);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.35;
   text-align: center;
@@ -26,14 +26,56 @@
 
 .createRow {
   --hue: 295;
+  /* Registered below, so a kind switch fades straight between colours instead of around the hue wheel. */
+  --kind-1: oklch(66% 0.17 var(--hue));
+  --kind-2: oklch(68% 0.14 calc(var(--hue) + 45));
+  --kind-3: oklch(62% 0.15 calc(var(--hue) - 35));
+  --kind-em-1: oklch(90% 0.12 var(--hue));
+  --kind-em-2: oklch(78% 0.18 calc(var(--hue) + 45));
+  transition:
+    --kind-1 420ms ease,
+    --kind-2 420ms ease,
+    --kind-3 420ms ease,
+    --kind-em-1 420ms ease,
+    --kind-em-2 420ms ease;
   /* Panel stays airy; active tab uses a denser glass so selection reads clearly. */
-  --folder: color-mix(in oklab, var(--surface-muted) 32%, transparent);
+  --folder: color-mix(in oklab, var(--surface-muted) 26%, transparent);
   --folder-tab: color-mix(in oklab, var(--surface-muted) 72%, transparent);
   --folder-solid: color-mix(in oklch, var(--surface-muted) 88%, white);
   --edge: oklch(100% 0 0 / 0.12);
   display: grid;
   gap: 16px;
   align-items: stretch;
+}
+
+@property --kind-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --kind-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --kind-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --kind-em-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --kind-em-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
 }
 
 .createRow[data-kind="script"] { --hue: 75; }
@@ -43,6 +85,7 @@
 .create {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   /* Narrower than the feed below so the create block reads as one focused column. */
   width: min(100%, 880px);
   justify-self: center;
@@ -50,16 +93,52 @@
   overflow: visible;
 }
 
-.slogan {
+/* Coloured light behind the create panel. A real element, not ::before or a filter:
+   the glass samples the page's DOM and sees neither. */
+.aura {
+  position: absolute;
+  inset: -24px -64px -72px;
+  z-index: 0;
+  pointer-events: none;
+  /* Every ellipse ends inside the box, so no edge is ever cut. */
+  background:
+    radial-gradient(30% 46% at 31% 46%, color-mix(in oklab, var(--kind-1) 50%, transparent), color-mix(in oklab, var(--kind-1) 26%, transparent) 38%, color-mix(in oklab, var(--kind-1) 7%, transparent) 72%, color-mix(in oklab, var(--kind-1) 0%, transparent) 100%),
+    radial-gradient(28% 44% at 71% 55%, color-mix(in oklab, var(--kind-2) 40%, transparent), color-mix(in oklab, var(--kind-2) 21%, transparent) 38%, color-mix(in oklab, var(--kind-2) 6%, transparent) 72%, color-mix(in oklab, var(--kind-2) 0%, transparent) 100%),
+    radial-gradient(34% 36% at 51% 63%, color-mix(in oklab, var(--kind-3) 30%, transparent), color-mix(in oklab, var(--kind-3) 16%, transparent) 38%, color-mix(in oklab, var(--kind-3) 4%, transparent) 72%, color-mix(in oklab, var(--kind-3) 0%, transparent) 100%);
+}
+
+:global([data-theme="light"]) .aura {
+  opacity: 0.75;
+}
+
+@media (max-width: 1100px) {
+  .aura {
+    inset-inline: 0;
+  }
+}
+
+.sloganBar {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
   margin: 0 0 14px;
-  color: var(--text-primary, #fff);
-  font-size: clamp(20px, 2.2vw, 28px);
+  text-align: center;
+}
+
+.sloganText,
+.sloganEm {
+  font-size: clamp(20px, 2.3vw, 29px);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.01em;
-  text-align: center;
+}
+
+.sloganText {
+  color: var(--foreground);
 }
 
 /* The module's key phrase: brighter gradient + soft glow so it reads first. */
@@ -68,31 +147,26 @@
   word-spacing: 0.3em;
   background: linear-gradient(
     100deg,
-    oklch(90% 0.12 var(--hue)),
-    oklch(78% 0.18 calc(var(--hue) + 45))
+    var(--kind-em-1),
+    var(--kind-em-2)
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 16px oklch(78% 0.16 var(--hue) / 0.4));
-}
-
-.createHead {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 16px;
-  min-height: 44px;
-  margin-bottom: 0;
+  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--kind-em-2) 40%, transparent));
 }
 
 .tabs {
   position: relative;
-  display: flex;
-  gap: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
+  padding: 0;
+  isolation: isolate;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 
 .tab {
@@ -101,95 +175,74 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 168px;
-  height: 44px;
-  padding: 0 32px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 14px;
   overflow: visible;
-  border: 0;
-  border-radius: 24px 24px 0 0;
+  /* Every tab reserves the same 1px border so outlining only the unselected ones never shifts the row. */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  corner-shape: round;
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 200ms ease;
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
 }
 
-.tab:hover {
+.tab:not([aria-selected="true"]) {
+  border-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
   color: var(--text-secondary);
+}
+
+.tab:not([aria-selected="true"]):hover {
+  border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--focus-outline, var(--accent));
+  outline-offset: 2px;
 }
 
 .tab[aria-selected="true"] {
   z-index: 2;
   color: var(--foreground);
-  font-weight: 500;
 }
 
-/* 耳带在页签盒底 13px、面板顶线之上外扩；不切入 .panel */
-.tabPill {
+/* Every tab keeps its icon and weight, so selecting one never changes the row's width. Tint the selected icon with the kind accent so the active tab carries a colour cue too. */
+.tab[aria-selected="true"] .tabContent svg {
+  color: oklch(72% 0.15 var(--hue));
+}
+
+/* Resting highlight for GlassLens: its background colour is the lens colour and
+   its pill corners are the lens corners. While the real glass lens travels,
+   GlassLens hides this and paints the selected label as unselected. */
+.tabHighlight {
   position: absolute;
-  top: 0;
-  right: -13px;
-  bottom: 0;
-  left: -13px;
-  overflow: visible !important;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  pointer-events: none;
+  inset: -1px;
+  border-radius: 999px;
+  corner-shape: round;
+  background-color: color-mix(in oklab, oklch(72% 0.15 var(--hue)) 24%, var(--card));
+  background-image: linear-gradient(180deg, oklch(100% 0 0 / 0.1), transparent 55%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, oklch(78% 0.14 var(--hue)) 48%, transparent),
+    inset 0 1px 0 oklch(100% 0 0 / 0.16),
+    0 4px 14px -4px oklch(72% 0.15 var(--hue) / 0.4);
 }
 
-/* 文件夹凹凸页签：与 panel 同色衔接，顶部聚光灯高光 */
-.tabFill {
-  position: absolute;
-  top: 0;
-  right: 13px;
-  bottom: 0;
-  left: 13px;
-  border-radius: 24px 24px 0 0;
-  background:
-    linear-gradient(
-      90deg,
-      transparent 16%,
-      color-mix(in oklab, var(--primary, #cbe86b) 88%, #ffffff) 50%,
-      transparent 84%
-    ) top / 100% 2px no-repeat,
-    radial-gradient(
-      72% 95% at 50% 0%,
-      color-mix(in oklab, var(--primary, #cbe86b) 24%, transparent) 0%,
-      color-mix(in oklab, var(--primary, #cbe86b) 8%, transparent) 48%,
-      transparent 100%
-    ),
-    var(--folder);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent);
+.tabs[data-glass-moving] .tabHighlight {
+  opacity: 0;
 }
 
-.tabEars {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 13px;
-  background:
-    radial-gradient(circle at 0 0, var(--background) 11.75px, var(--folder) 12.25px) left top / 13px 13px no-repeat,
-    radial-gradient(circle at 100% 0, var(--background) 11.75px, var(--folder) 12.25px) right top / 13px 13px no-repeat,
-    linear-gradient(var(--folder), var(--folder)) 13px 0 / calc(100% - 26px) 100% no-repeat;
-}
-
-.createRow[data-kind="script"] .tabPill {
-  left: 0;
-}
-
-.createRow[data-kind="script"] .tabFill {
-  left: 0;
-}
-
-.createRow[data-kind="script"] .tabEars {
-  background:
-    radial-gradient(circle at 100% 0, var(--background) 11.75px, var(--folder) 12.25px) right top / 13px 13px no-repeat,
-    linear-gradient(var(--folder), var(--folder)) 0 0 / calc(100% - 13px) 100% no-repeat;
+.tabs[data-glass-traveling] .tab[aria-selected="true"] {
+  color: var(--text-muted);
 }
 
 .tabContent {
@@ -198,9 +251,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   line-height: 1;
   white-space: nowrap;
+}
+
+.tabIcon {
+  display: inline-flex;
 }
 
 .tabContent :global(svg),
@@ -210,26 +267,22 @@
 }
 
 @media (max-width: 720px) {
-  .createHead {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  /* Keep 影视 / 短视频 / 画布 / 剧本 on one line; shrink padding instead of wrapping. */
-  .tabs {
-    width: 100%;
-  }
-
   .tab {
-    flex: 1 1 0;
-    justify-content: center;
-    min-width: 0;
-    padding: 0 6px;
-    font-size: 14px;
+    flex: none;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
   }
 
   .tabContent {
     gap: 4px;
+  }
+}
+
+/* Longer labels don't fit a phone with icons; drop them on every tab so the widths stay fixed. */
+@media (max-width: 480px) {
+  :global(html:not([lang^="zh"])) .tab .tabIcon {
+    display: none;
   }
 }
 
@@ -247,29 +300,33 @@
   min-height: 220px;
   overflow: hidden;
   border-radius: var(--radius-surface);
-  border-top-left-radius: var(--radius-surface);
-  border-top-right-radius: var(--radius-surface);
-  border: 1px solid var(--border);
+  corner-shape: round;
   outline: none;
   padding: 12px;
   box-sizing: border-box;
-  background: var(--folder);
-  box-shadow: var(--shadow-raised);
   color: inherit;
 }
 
-/* Composer kinds: one continuous surface under the folder tab (no nested second card). */
+/* Composer kinds: the glass itself is the only surface, so nothing here paints a fill. */
 .createRow[data-kind="film"] .panel,
 .createRow[data-kind="video"] .panel,
 .createRow[data-kind="marketing"] .panel,
 .createRow[data-kind="canvas"] .panel {
-  min-height: 260px;
+  min-height: 212px;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-surface);
-  background: var(--card, var(--surface));
-  box-shadow: var(--shadow-resting);
+  border-radius: 28px;
+}
+
+.createRow .panel form {
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.createRow[data-kind="canvas"] .panel form {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
 }
 
 .createRow[data-kind="film"] .panel::before,
@@ -277,37 +334,6 @@
 .createRow[data-kind="marketing"] .panel::before,
 .createRow[data-kind="canvas"] .panel::before {
   content: none;
-}
-
-.createRow[data-kind="film"] .tabFill,
-.createRow[data-kind="video"] .tabFill,
-.createRow[data-kind="marketing"] .tabFill,
-.createRow[data-kind="canvas"] .tabFill {
-  background:
-    linear-gradient(
-      90deg,
-      transparent 16%,
-      color-mix(in oklab, var(--primary, #cbe86b) 90%, #ffffff) 50%,
-      transparent 84%
-    ) top / 100% 2px no-repeat,
-    radial-gradient(
-      72% 95% at 50% 0%,
-      color-mix(in oklab, var(--primary, #cbe86b) 26%, transparent) 0%,
-      color-mix(in oklab, var(--primary, #cbe86b) 8%, transparent) 48%,
-      transparent 100%
-    ),
-    var(--card, var(--surface));
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent);
-}
-
-.createRow[data-kind="film"] .tabEars,
-.createRow[data-kind="video"] .tabEars,
-.createRow[data-kind="marketing"] .tabEars,
-.createRow[data-kind="canvas"] .tabEars {
-  background:
-    radial-gradient(circle at 0 0, var(--background) 11.75px, var(--card, var(--surface)) 12.25px) left top / 13px 13px no-repeat,
-    radial-gradient(circle at 100% 0, var(--background) 11.75px, var(--card, var(--surface)) 12.25px) right top / 13px 13px no-repeat,
-    linear-gradient(var(--card, var(--surface)), var(--card, var(--surface))) 13px 0 / calc(100% - 26px) 100% no-repeat;
 }
 
 @media (min-width: 901px) {
@@ -467,7 +493,7 @@
   align-items: stretch;
   min-width: 0;
   /* Tall enough for 短剧 FilmComposer; shorter kinds stretch into the same box. */
-  min-height: 260px;
+  min-height: 212px;
 }
 
 .filmPane {
@@ -742,8 +768,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .panel,
-  .tabFill {
+  .panel {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: var(--folder-solid);
@@ -2063,35 +2088,54 @@
   }
 }
 
-/* ---- Feed full-screen vertical viewer ---- */
-.viewer {
+/* ---- Feed vertical viewer (fullscreen on mobile, near-fullscreen modal on PC) ---- */
+.viewerBackdrop {
   position: fixed;
   inset: 0;
   z-index: 200;
+  display: grid;
+  place-items: center;
+  background: oklch(0% 0 0 / 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.viewer {
+  position: relative;
   width: 100%;
   height: 100dvh;
   background: #000;
   color: oklch(98% 0 0);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .viewerBackdrop {
+    padding: 24px;
+  }
+
+  .viewer {
+    width: min(1440px, calc(100vw - 48px));
+    height: min(920px, calc(100dvh - 48px));
+    border: 1px solid oklch(100% 0 0 / 0.14);
+    border-radius: 20px;
+    corner-shape: squircle;
+    box-shadow: 0 28px 80px oklch(0% 0 0 / 0.65);
+  }
 }
 
 .viewerClose {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
+  position: absolute !important;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
   z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 40px;
+  min-width: 40px;
   height: 40px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: oklch(0% 0 0 / 0.45);
-  color: oklch(98% 0 0);
-  cursor: pointer;
+  padding: 0 !important;
+  border-radius: 999px !important;
   corner-shape: round;
+  color: oklch(98% 0 0) !important;
 }
 
 .viewerClose:hover {
@@ -2120,8 +2164,8 @@
 .viewerSlide {
   position: relative;
   box-sizing: border-box;
-  height: 100dvh;
-  min-height: 100dvh;
+  height: 100%;
+  min-height: 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow: hidden;
@@ -2180,9 +2224,17 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  max-width: min(520px, 100%);
+  max-width: min(560px, 100%);
+  pointer-events: auto;
+}
+
+.viewerRight {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
   pointer-events: auto;
 }
 
@@ -2224,14 +2276,41 @@
   flex: 0 0 auto;
   flex-direction: row;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 0;
   list-style: none;
-  border-radius: 999px;
-  background: oklch(0% 0 0 / 0.34);
   pointer-events: auto;
+}
+
+.viewerGlassBtn {
+  height: 44px;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
   corner-shape: round;
+  color: oklch(98% 0 0) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.viewerGlassIconBtn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  corner-shape: round;
+  color: oklch(98% 0 0) !important;
+}
+
+.viewerLikeCount {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.viewerGlassBtn[aria-pressed="true"] .viewerLikeHeart :global(svg),
+.viewerGlassBtn[aria-pressed="true"] .viewerLikeHeart :global(svg *) {
+  color: oklch(68% 0.23 22);
 }
 
 .viewerStats li {
@@ -2345,19 +2424,12 @@
 }
 
 .viewerPrimary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: oklch(98% 0 0);
-  color: oklch(12% 0 0);
-  font-size: 15px;
+  height: 44px;
+  padding: 0 22px !important;
+  border-radius: 999px !important;
+  corner-shape: round;
+  font-size: 14px;
   font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
 }
 
 .viewerPrimary:hover {
@@ -2442,10 +2514,10 @@
 
 @media (min-width: 900px) {
   .viewerDock {
-    left: max(24px, calc(50% - 420px));
-    right: max(24px, calc(50% - 420px));
-    padding-left: 0;
-    padding-right: 0;
+    left: 0;
+    right: 0;
+    padding-left: 28px;
+    padding-right: 28px;
   }
 }
 
@@ -2455,8 +2527,8 @@
     align-items: stretch;
   }
 
-  .viewerStats {
-    align-self: flex-end;
+  .viewerRight {
+    justify-content: space-between;
   }
 }
 
@@ -2763,7 +2835,10 @@
   white-space: nowrap;
 }
 
-.orderCta,
+.orderCta {
+  margin-top: 6px;
+}
+
 .orderCtaDisabled {
   display: inline-flex;
   align-items: center;
@@ -2775,16 +2850,6 @@
   font-weight: 600;
   text-decoration: none;
   corner-shape: round;
-}
-
-.orderCta {
-  background: #fff;
-  color: #111;
-}
-
-.orderCta:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--accent) 60%, transparent);
-  outline-offset: 2px;
 }
 
 .orderCtaDisabled {
@@ -2800,7 +2865,7 @@
   text-align: center;
 }
 
-/* 学院大师课程 / 赛事活动：进 feed 的专用板。 */
+/* 学院大师课程 / 官方赛事：进 feed 的专用板。 */
 .boardGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3205,13 +3270,9 @@
     gap: 8px;
   }
 
-  .createHead {
-    min-height: 36px;
-  }
-
   .tab {
-    height: 36px;
-    padding: 0 14px;
+    height: 32px;
+    padding: 0 12px;
   }
 
   /* Duo is ≥901px wide; keep panel stacked so height stays usable. */
@@ -3325,7 +3386,6 @@
     display: none;
   }
 }
-
 
 /* 最近项目 / 最近上新 cards: generated gradient cover (hue per card) instead of art. */
 .actCover {

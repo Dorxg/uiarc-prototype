@@ -1,4 +1,5 @@
 import { useMemo, useState, type CSSProperties } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
@@ -16,7 +17,6 @@ export function ContestListPage() {
   const copy = COPY[lang];
   const navigate = useNavigate();
   const [tab, setTab] = useState<ContestStatus | "all">("live");
-  const [tip, setTip] = useState("");
   const counts = useMemo(() => {
     const out: Record<ContestStatus | "all", number> = { all: CONTESTS.length, live: 0, upcoming: 0, ended: 0 };
     for (const c of CONTESTS) out[c.status] += 1;
@@ -27,11 +27,6 @@ export function ContestListPage() {
   const visible = tab === "all" || !showTabs ? CONTESTS : CONTESTS.filter((c) => c.status === tab);
   const [featured, ...rest] = visible;
   const prize = (n: number) => n.toLocaleString(lang === "zh" ? "zh-CN" : "en-US");
-
-  function showTip(message: string) {
-    setTip(message);
-    window.setTimeout(() => setTip(""), 2400);
-  }
 
   return (
     <div className={styles.listPage}>
@@ -80,9 +75,9 @@ export function ContestListPage() {
               copy={copy}
               lang={lang}
               prize={prize}
-              onEnter={() => showTip(copy.tip(featured.name[lang]))}
+              onEnter={() => toast.success(copy.tip(featured.name[lang]))}
               onRules={() => navigate(contestRulesHref(featured.id))}
-              onView={() => showTip(copy.tipView(featured.name[lang]))}
+              onView={() => toast(copy.tipView(featured.name[lang]))}
             />
             {rest.length ? (
               <div className={styles.sideList} aria-label={copy.others}>
@@ -94,9 +89,9 @@ export function ContestListPage() {
                       copy={copy}
                       lang={lang}
                       prize={prize}
-                      onEnter={() => showTip(copy.tip(contest.name[lang]))}
+                      onEnter={() => toast.success(copy.tip(contest.name[lang]))}
                       onRules={() => navigate(contestRulesHref(contest.id))}
-                      onView={() => showTip(copy.tipView(contest.name[lang]))}
+                      onView={() => toast(copy.tipView(contest.name[lang]))}
                     />
                   ) : (
                     <SideCard
@@ -105,9 +100,9 @@ export function ContestListPage() {
                       copy={copy}
                       lang={lang}
                       prize={prize}
-                      onEnter={() => showTip(copy.tip(contest.name[lang]))}
+                      onEnter={() => toast.success(copy.tip(contest.name[lang]))}
                       onRules={() => navigate(contestRulesHref(contest.id))}
-                      onView={() => showTip(copy.tipView(contest.name[lang]))}
+                      onView={() => toast(copy.tipView(contest.name[lang]))}
                     />
                   ),
                 )}
@@ -117,11 +112,6 @@ export function ContestListPage() {
         )}
       </section>
 
-      {tip ? (
-        <div className={styles.tip} role="status">
-          {tip}
-        </div>
-      ) : null}
     </div>
   );
 }

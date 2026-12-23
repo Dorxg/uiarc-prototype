@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import * as Popover from "@radix-ui/react-popover";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -24,7 +25,6 @@ import {
   unlockRemaining,
   type DemoScenario,
 } from "./academyUnlock";
-import { useTip } from "./useTip";
 import styles from "./AcademyCoursePage.module.css";
 
 const CREATE_TYPES = [
@@ -81,6 +81,7 @@ function courseAccessOf(course: CourseDetail): CourseAccess | undefined {
 
 // 学院二级页：课程详情（章节目录 / 课程介绍 / 侧栏讲师）。课程由卡片上的 ?c= 参数决定。
 export function AcademyCoursePage() {
+  const [followedMentors, setFollowedMentors] = useState<string[]>([]);
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
@@ -92,13 +93,16 @@ export function AcademyCoursePage() {
   const [unlockTick, setUnlockTick] = useState(0);
   const [pointsConfirmOpen, setPointsConfirmOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [previewing, setPreviewing] = useState(true);
+  const [previewLeft, setPreviewLeft] = useState(10);
+  const [previewEnded, setPreviewEnded] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [burst, setBurst] = useState<number | null>(null);
   const endBurst = useCallback(() => setBurst(null), []);
   const celebrate = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setBurst(Date.now());
   };
-  const [tipNode, showTip] = useTip(styles.tip);
   const pageRef = useRef<HTMLDivElement>(null);
   const pointsConfirmTitleId = useId();
 
@@ -112,7 +116,32 @@ export function AcademyCoursePage() {
   useEffect(() => {
     setUnlocked(isCourseUnlocked(course.key));
     setPointsConfirmOpen(false);
+    setPreviewing(true);
+    setPreviewLeft(10);
+    setPreviewEnded(false);
   }, [course.key]);
+
+  useEffect(() => {
+    if (unlocked || !previewing) return;
+    if (previewLeft <= 0) {
+      setPreviewing(false);
+      setPreviewEnded(true);
+      videoRef.current?.pause();
+      return;
+    }
+    const timer = window.setTimeout(() => setPreviewLeft((n) => Math.max(0, n - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [unlocked, previewing, previewLeft]);
+
+  const startPreview = () => {
+    setPreviewEnded(false);
+    setPreviewLeft(10);
+    setPreviewing(true);
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      void videoRef.current.play().catch(() => {});
+    }
+  };
 
   const goAcademy = () => navigate("/academy");
 
@@ -124,7 +153,7 @@ export function AcademyCoursePage() {
         return;
       }
       await navigator.clipboard.writeText(url);
-      showTip(copy.shareCopied);
+      toast.success(copy.shareCopied);
     } catch {
       /* 用户取消分享或剪贴板不可用，保持静默 */
     }
@@ -161,7 +190,7 @@ export function AcademyCoursePage() {
     setUnlocked(true);
     setUnlockTick((n) => n + 1);
     setPointsConfirmOpen(false);
-    showTip(copy.tipUnlockPointsCost(pointsCost));
+    toast.success(copy.tipUnlockPointsCost(pointsCost));
     celebrate();
   };
 
@@ -177,13 +206,13 @@ export function AcademyCoursePage() {
     if (!access || access.kind !== "course") return;
     const ok = spendFreeUnlock(course.key, access.minPlan);
     if (!ok) {
-      showTip(copy.tipUnlockExhausted);
+      toast.error(copy.tipUnlockExhausted);
       setUnlockTick((n) => n + 1);
       return;
     }
     setUnlocked(true);
     setUnlockTick((n) => n + 1);
-    showTip(copy.tipUnlockCourse);
+    toast.success(copy.tipUnlockCourse);
     celebrate();
   };
 
@@ -258,18 +287,44 @@ export function AcademyCoursePage() {
           <header className={styles.hero}>
             <div className={styles.cover}>
               {course.preview ? (
-                <video src={course.preview} poster={academyImg(course.cover)} muted loop playsInline autoPlay preload="metadata" />
+                <video
+                  ref={videoRef}
+                  src={course.preview}
+                  poster={academyImg(course.cover)}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay
+                  preload="metadata"
+                />
               ) : (
                 <img src={academyImg(course.cover)} alt="" />
               )}
-              {gate ? (
+              {gate && !previewing ? (
                 <div className={styles.memberGate} role="group" aria-label={gate.title}>
                   <span className={styles.memberGateIcon} aria-hidden="true">
                     <UseAnimIcon name="identity-lock" size={22} hoverPlay={false} />
                   </span>
-                  <p className={styles.memberGateTitle}>{gate.title}</p>
+                  <p className={styles.memberGateTitle}>
+                    {previewEnded ? (lang === "zh" ? "10 秒试看已结束" : "10s preview ended") : gate.title}
+                  </p>
                   <p className={styles.memberGateLead}>{gate.lead}</p>
-                  <div className={styles.memberGateActions} data-count={gate.buttons.length}>
+                  <div className={styles.memberGateActions} data-count={gate.buttons.length + 1}>
+                    <Button
+                      size="md"
+                      variant="secondary"
+                      className={styles.memberGateSecondary}
+                      onClick={startPreview}
+                    >
+                      <UseAnimIcon name="playback-play" size={14} hoverPlay={false} aria-hidden="true" />
+                      {previewEnded
+                        ? lang === "zh"
+                          ? "重新试看 10s"
+                          : "Replay 10s"
+                        : lang === "zh"
+                          ? "试看 10s"
+                          : "Preview 10s"}
+                    </Button>
                     {gate.buttons.map((button) => (
                       <Button
                         key={button.action}
@@ -283,8 +338,28 @@ export function AcademyCoursePage() {
                     ))}
                   </div>
                 </div>
+              ) : gate && previewing ? (
+                <div className={styles.previewBar} role="status" aria-live="polite">
+                  <span className={styles.previewDot} aria-hidden="true" />
+                  <span className={styles.previewText}>
+                    {lang === "zh" ? `免费试看中 · 剩余 ${previewLeft}s` : `Free preview · ${previewLeft}s left`}
+                  </span>
+                  <span className={styles.previewTrack} aria-hidden="true">
+                    <span className={styles.previewFill} style={{ width: `${((10 - previewLeft) / 10) * 100}%` }} />
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.previewUnlock}
+                    onClick={() => {
+                      setPreviewing(false);
+                      runGateAction(gate.buttons[0].action);
+                    }}
+                  >
+                    {gate.buttons[0].label}
+                  </button>
+                </div>
               ) : (
-                <button type="button" className={styles.play} aria-label={copy.play} onClick={() => showTip(copy.tipPlay)}>
+                <button type="button" className={styles.play} aria-label={copy.play} onClick={() => toast(copy.tipPlay)}>
                   <span className={styles.playDisc}>
                     <UseAnimIcon name="playback-play" size={22} hoverPlay={false} aria-hidden="true" />
                   </span>
@@ -372,7 +447,7 @@ export function AcademyCoursePage() {
                             className={styles.createItem}
                             onClick={() => {
                               setCreateOpen(false);
-                              showTip(
+                              toast(
                                 lang === "zh"
                                   ? `已选择「${item.zh}」，即将进入创作（原型演示）`
                                   : `Selected ${item.en}, opening editor (prototype)`,
@@ -390,15 +465,22 @@ export function AcademyCoursePage() {
                     size="md"
                     variant="secondary"
                     className={styles.heroAction}
+                    aria-label={saved ? copy.saved : copy.save}
+                    title={saved ? copy.saved : copy.save}
                     aria-pressed={saved}
                     onClick={() => setSaved((value) => !value)}
                   >
                     <UseAnimIcon name="documents-book-bookmark" size={16} hoverPlay={false} aria-hidden="true" />
-                    {saved ? copy.saved : copy.save}
                   </Button>
-                  <Button size="md" variant="secondary" className={styles.heroAction} onClick={shareCourse}>
+                  <Button
+                    size="md"
+                    variant="secondary"
+                    className={styles.heroAction}
+                    aria-label={copy.share}
+                    title={copy.share}
+                    onClick={shareCourse}
+                  >
                     <UseAnimIcon name="tools-share" size={16} hoverPlay={false} aria-hidden="true" />
-                    {copy.share}
                   </Button>
                 </div>
               </div>
@@ -425,6 +507,21 @@ export function AcademyCoursePage() {
                     <p className={styles.mentorName}>{mentor.name}</p>
                     {mentor.role ? <p className={styles.mentorRole}>{mentor.role.split(" · ")[0]}</p> : null}
                   </div>
+                  <Button
+                    type="button"
+                    variant={followedMentors.includes(mentor.name) ? "secondary" : "primary"}
+                    size="sm"
+                    className={styles.sideFollow}
+                    aria-pressed={followedMentors.includes(mentor.name)}
+                    aria-label={`${copy.follow} ${mentor.name}`}
+                    onClick={() =>
+                      setFollowedMentors((names) =>
+                        names.includes(mentor.name) ? names.filter((name) => name !== mentor.name) : [...names, mentor.name],
+                      )
+                    }
+                  >
+                    {followedMentors.includes(mentor.name) ? copy.following : copy.follow}
+                  </Button>
                 </div>
                 {mentor.bio ? <p className={styles.sideBio}>{mentor.bio}</p> : null}
               </section>
@@ -499,7 +596,6 @@ export function AcademyCoursePage() {
         </ul>
       </section>
 
-      {tipNode}
       {burst !== null ? <RedeemConfetti key={burst} onDone={endBurst} /> : null}
 
       {pointsConfirmOpen

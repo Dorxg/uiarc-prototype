@@ -31,6 +31,7 @@ import {
   type FeaturedTone,
 } from "./academyData";
 import { COPY, type Lang } from "./academyCopy";
+import { Button } from "@/components/arc/button/button";
 import styles from "./AcademyPage.module.css";
 
 const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite"];
@@ -226,6 +227,11 @@ export function AcademyPage() {
     return list.filter((_, index) => (formatFilter === "video" ? index % 2 === 0 : index % 2 === 1));
   }, [category, level, formatFilter]);
 
+  const catalogGroups = [
+    { id: "required" as const, courses: catalogItems.filter((course) => course.required) },
+    { id: "elective" as const, courses: catalogItems.filter((course) => !course.required) },
+  ].filter((group) => group.courses.length > 0);
+
   const showLevels = category !== "elite";
   // 精英班对齐分享稿产品卡（前三门）；第四门「萌宠」仍保留在数据里但不占目录首屏。
   const eliteCourses = FEATURED.slice(0, 3);
@@ -271,9 +277,9 @@ export function AcademyPage() {
               </div>
 
               <div className={styles.recruit}>
-                <button
+                <Button
                   type="button"
-                  className={styles.recruitCta}
+                  variant="secondary"
                   aria-expanded={qrOpen}
                   aria-controls="academy-recruit-qr"
                   aria-haspopup="dialog"
@@ -281,7 +287,7 @@ export function AcademyPage() {
                 >
                   <UseAnimIcon name="identity-users" size={16} hoverPlay={false} aria-hidden="true" />
                   {copy.recruit}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -321,14 +327,15 @@ export function AcademyPage() {
                       <span>{copy.hotPriceMember}</span>
                       <s>{course.priceWas}</s>
                     </p>
-                    <button
+                    <Button
                       type="button"
-                      className={styles.hotCta}
+                      variant="primary"
+                      size="sm"
                       onClick={() => navigate("/vip")}
                     >
                       <UseAnimIcon name="tools-sparkles" size={14} hoverPlay={false} aria-hidden="true" />
                       {copy.hotCta}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </li>
@@ -557,13 +564,14 @@ export function AcademyPage() {
                               </span>
                             </span>
                           </div>
-                          <button
+                          <Button
                             type="button"
+                            variant="secondary"
                             className={styles.featuredEnroll}
                             onClick={() => navigate(href)}
                           >
                             {copy.goLearn}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </li>
@@ -573,50 +581,63 @@ export function AcademyPage() {
             ) : catalogItems.length === 0 ? (
               <p className={styles.empty}>{copy.catalogEmpty}</p>
             ) : (
-              <ul className={styles.classGrid}>
-                {catalogItems.map((course) => (
-                  <li key={`${course.category}-${course.level}-${course.title}`}>
-                    <Link
-                      to={catalogCourseHref(course)}
-                      className={styles.classCard}
-                      onMouseEnter={(event) => {
-                        const video = event.currentTarget.querySelector("video");
-                        if (video && !reducedMotion) video.play().catch(() => {});
-                      }}
-                      onMouseLeave={(event) => {
-                        const video = event.currentTarget.querySelector("video");
-                        if (!video) return;
-                        video.pause();
-                        video.currentTime = 0;
-                      }}
-                    >
-                      <span className={styles.classCover}>
-                        {course.preview ? (
-                          <video src={course.preview} poster={academyImg(course.cover)} muted loop playsInline preload="metadata" />
-                        ) : (
-                          <img src={academyImg(course.cover)} alt="" loading="lazy" />
-                        )}
-                        {course.tag === "new" ? (
-                          <span className={`${styles.courseTag} ${styles.tagNew}`}>{copy.tagNew}</span>
-                        ) : null}
-                        {course.tag === "vip" ? (
-                          <span className={`${styles.courseTag} ${styles.tagVip}`}>{copy.tagVip}</span>
-                        ) : null}
-                      </span>
-                      <span className={styles.classMeta}>
-                        <span className={styles.verifiedAvatar}>
-                          <AcademyAvatar name={course.mentor} size="md" />
-                          <VerifiedMark />
-                        </span>
-                        <span className={styles.classCopy}>
-                          <span className={styles.classTitle}>{course.title}</span>
-                          <span className={styles.classMentor}>{course.mentor}</span>
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
+              <div className={styles.classGroups}>
+                {catalogGroups.map((group) => (
+                  <section key={group.id} aria-labelledby={`academy-${group.id}`}>
+                    <header className={styles.classGroupHead}>
+                      <h3 id={`academy-${group.id}`} className={styles.classGroupTitle}>
+                        {copy[group.id].title}
+                      </h3>
+                      <span className={styles.classGroupCount}>{copy.courseCount(group.courses.length)}</span>
+                      <p className={styles.classGroupSub}>{copy[group.id].sub}</p>
+                    </header>
+                    <ul className={styles.classGrid}>
+                      {group.courses.map((course) => (
+                        <li key={`${course.category}-${course.level}-${course.title}`}>
+                          <Link
+                            to={catalogCourseHref(course)}
+                            className={styles.classCard}
+                            onMouseEnter={(event) => {
+                              const video = event.currentTarget.querySelector("video");
+                              if (video && !reducedMotion) video.play().catch(() => {});
+                            }}
+                            onMouseLeave={(event) => {
+                              const video = event.currentTarget.querySelector("video");
+                              if (!video) return;
+                              video.pause();
+                              video.currentTime = 0;
+                            }}
+                          >
+                            <span className={styles.classCover}>
+                              {course.preview ? (
+                                <video src={course.preview} poster={academyImg(course.cover)} muted loop playsInline preload="metadata" />
+                              ) : (
+                                <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                              )}
+                              {course.tag === "new" ? (
+                                <span className={`${styles.courseTag} ${styles.tagNew}`}>{copy.tagNew}</span>
+                              ) : null}
+                              {course.tag === "vip" ? (
+                                <span className={`${styles.courseTag} ${styles.tagVip}`}>{copy.tagVip}</span>
+                              ) : null}
+                            </span>
+                            <span className={styles.classMeta}>
+                              <span className={styles.verifiedAvatar}>
+                                <AcademyAvatar name={course.mentor} size="md" />
+                                <VerifiedMark />
+                              </span>
+                              <span className={styles.classCopy}>
+                                <span className={styles.classTitle}>{course.title}</span>
+                                <span className={styles.classMentor}>{course.mentor}</span>
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
                 ))}
-              </ul>
+              </div>
             )}
           </motion.div>
         </AnimatePresence>

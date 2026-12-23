@@ -4,7 +4,7 @@ import type { SpaceProject } from "./spaceData";
 const FALLBACK_MEMBERS = ["林晓舟", "周衡", "陈可"];
 
 /** People a project (or one of its files) can be handed over to. Prototype data. */
-export function transferTargetsOf(project: SpaceProject): string[] {
+function transferTargetsOf(project: SpaceProject): string[] {
   const names = [...project.collaborators, ...FALLBACK_MEMBERS];
   return [...new Set(names)];
 }

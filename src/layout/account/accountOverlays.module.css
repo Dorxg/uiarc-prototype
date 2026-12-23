@@ -122,7 +122,7 @@
 
 .identityCard[data-active="true"] {
   border-color: var(--accent);
-  background: color(srgb 0.199608 0.167451 0.248235);
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
   cursor: default;
 }
 
@@ -206,8 +206,8 @@
   width: fit-content;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--accent) 18%, transparent);
-  color: #c4a0ff;
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
@@ -258,12 +258,42 @@
   align-content: start;
 }
 
+.body button:focus-visible,
+.body input:focus-visible,
+.body textarea:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.search input:focus-visible {
+  outline: none;
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 2px var(--foreground);
+}
+
+/* Inside the account center: the panel already scrolls and pads. */
+.bodyInline {
+  flex: none;
+  width: 100%;
+  padding: 0;
+  gap: 24px;
+  overflow: visible;
+}
+
 .profileBlock {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profileMeta {
   display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 12px 0 4px;
-  text-align: center;
+  flex: 1;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
 }
 
 .avatar {
@@ -279,17 +309,6 @@
   outline: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
   outline-offset: -1px;
   corner-shape: round;
-}
-
-.avatarBtn {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
 }
 
 .renameAvatarRow {
@@ -366,6 +385,7 @@
 }
 
 .muted {
+  margin: 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
@@ -377,17 +397,16 @@
 
 .sectionTitle {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .card {
   display: grid;
-  gap: 1px;
-  overflow: hidden;
-  border-radius: var(--radius-surface);
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    overflow: hidden;
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
 .row {
@@ -395,8 +414,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 14px;
-  background: var(--surface-raised);
+  padding: 14px 16px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border-subtle);
 }
 
 .rowMain {
@@ -414,38 +436,6 @@
   color: var(--text-muted);
   font-size: var(--text-xs);
   line-height: 1.4;
-}
-
-.ghostBtn,
-.primaryBtn,
-.dangerBtn {
-  flex: none;
-  margin: 0;
-  padding: 7px 12px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  cursor: pointer;
-  corner-shape: round;
-}
-
-.ghostBtn {
-  border: 0.5px solid var(--border);
-  background: transparent;
-  color: var(--foreground);
-}
-
-.primaryBtn {
-  border: 0;
-  background: var(--accent);
-  color: #fff;
-}
-
-.dangerBtn {
-  border: 0.5px solid color-mix(in oklab, var(--danger) 40%, transparent);
-  background: transparent;
-  color: var(--danger);
 }
 
 .footNote {
@@ -471,73 +461,33 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  padding: 16px 18px;
+  padding: 18px 20px;
   border-radius: var(--radius-panel);
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
-.billingScope {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.scopeTag {
-  display: inline-flex;
-  width: fit-content;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--foreground) 8%, transparent);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-  corner-shape: round;
-}
-
-.billingInvoice {
+.billingMain {
   display: grid;
-  justify-items: end;
-  gap: 4px;
-}
-
-.billingInvoice .primaryBtn {
-  margin-top: 4px;
-}
-
-.summaryUser {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.summaryAvatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: var(--surface-muted);
-  font-weight: 600;
-  corner-shape: round;
-}
-
-.summaryMeta {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.summaryAmount {
-  display: grid;
-  justify-items: end;
   gap: 2px;
+  min-width: 0;
+}
+
+.billingMain .amount {
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.billingMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
 }
 
 .amount {
-  color: #c4a0ff;
+  color: var(--foreground);
   font-size: 22px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -593,13 +543,14 @@
 }
 
 .search {
+  corner-shape: round;
   margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 220px;
   padding: 8px 12px;
-  border-radius: var(--radius-surface);
+  border-radius: 999px;
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
   color: var(--text-muted);
 }
@@ -624,8 +575,118 @@
 .table td {
   padding: 12px 10px;
   text-align: left;
-  border-bottom: 0.5px solid var(--border);
+  border-bottom: 1px solid var(--border);
   vertical-align: middle;
+}
+
+.table tbody td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.titlesBlock {
+  display: grid;
+  gap: 12px;
+}
+
+.titlesBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.titleForm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
+.titleFields {
+  display: grid;
+  gap: 8px;
+}
+
+.titleInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.titleInput:focus {
+  border-color: color-mix(in oklab, var(--foreground) 36%, transparent);
+}
+
+.titleInput::placeholder {
+  color: var(--text-muted);
+}
+
+.titleFormActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.titleHeading {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.titleBadge,
+.titleDefault {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  corner-shape: round;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.titleBadge {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--text-secondary);
+}
+
+.titleDefault {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.titleRowActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
 }
 
 .table th {
@@ -649,8 +710,8 @@
   display: inline-flex;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--accent) 16%, transparent);
-  color: #c4a0ff;
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: 600;
   corner-shape: round;
@@ -658,12 +719,12 @@
 
 .switchRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px;
-  border-radius: var(--radius-surface);
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
 .switch {
@@ -679,7 +740,7 @@
 }
 
 .switch[data-on="true"] {
-  background: var(--accent);
+  background: var(--control-on);
 }
 
 .switchKnob {
@@ -689,12 +750,13 @@
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--control-thumb);
   transition: transform 160ms ease;
   corner-shape: round;
 }
 
 .switch[data-on="true"] .switchKnob {
+  background: var(--control-thumb-on);
   transform: translateX(18px);
 }
 
@@ -715,8 +777,8 @@
   box-sizing: border-box;
   padding: 10px 12px;
   border: 0.5px solid var(--border);
-  border-radius: var(--radius-surface);
-  background: var(--surface);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
   color: var(--foreground);
   font: inherit;
   font-size: var(--text-sm);
@@ -738,7 +800,7 @@
   margin: 0;
   padding: 10px 8px;
   border: 0.5px solid var(--border);
-  border-radius: var(--radius-surface);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -761,9 +823,9 @@
 .inviteCard {
   display: grid;
   gap: 12px;
-  padding: 16px;
-  border-radius: var(--radius-surface);
-  background: linear-gradient(252deg, color-mix(in oklab, #a94eff 18%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
+  padding: 20px;
+  border-radius: var(--radius-control);
+  background: radial-gradient(90% 180% at 100% 0, color-mix(in oklab, var(--foreground) 13%, transparent), color-mix(in oklab, var(--foreground) 5%, transparent));
 }
 
 .inviteCode {
@@ -771,9 +833,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-surface);
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  padding: 10px 10px 10px 16px;
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: var(--text-sm);
 }
@@ -789,7 +851,7 @@
 .qr {
   width: 180px;
   height: 180px;
-  border-radius: var(--radius-surface);
+  border-radius: var(--radius-control);
   display: grid;
   place-items: center;
   background:
@@ -862,10 +924,6 @@
 
   .billingSummary {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .billingInvoice {
-    justify-items: start;
   }
 }
 

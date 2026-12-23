@@ -1,0 +1,13 @@
+/* Festive Christmas theme tokens — activated via <html data-festive="christmas">.
+   Accents only: page and card surfaces stay neutral, or they clash with the neutral sidebar. */
+
+:root[data-festive="christmas"] {
+  --xmas-gold: #e6c373;
+  --xmas-crimson: #b8323e;
+  --xmas-pine: #1e5c45;
+}
+
+:root[data-festive="christmas"] ::selection {
+  background: rgba(184, 50, 62, 0.28);
+  color: inherit;
+}

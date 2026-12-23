@@ -10,7 +10,7 @@ import {
   type UIEvent,
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import LiquidGlass from "@/ApexUI-Kit/LiquidGlass/LiquidGlass";
 import { Icon } from "@/components/Icon";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
@@ -26,7 +26,9 @@ import {
   type CreateKind,
 } from "./home-data";
 import { CanvasPanel } from "./CanvasPanel";
-import { VideoComposer } from "./VideoComposer";
+import { VideoComposer, type VideoPick } from "./VideoComposer";
+import { CreateShortcuts } from "./CreateShortcuts";
+import { KindGlassPanel, KindLens } from "./KindGlass";
 import { MarketingComposer } from "./MarketingComposer";
 import { FilmComposer } from "./FilmComposer";
 import { DesktopCreateHint } from "./DesktopCreateHint";
@@ -45,44 +47,17 @@ function subscribeMobileCreate(listener: () => void) {
 }
 
 const KIND_ICONS: Record<CreateKind, ReactNode> = {
-  script: <Icon name="documents-file-pen-line" size={18} aria-hidden="true" />,
-  film: <Icon name="playback-film" size={18} aria-hidden="true" />,
-  canvas: <Icon name="layouts-layout-grid" size={18} aria-hidden="true" />,
-  video: <Icon name="playback-video" size={18} aria-hidden="true" />,
+  script: <Icon name="documents-file-pen-line" size={16} aria-hidden="true" />,
+  film: <Icon name="playback-film" size={16} aria-hidden="true" />,
+  canvas: <Icon name="layouts-layout-grid" size={16} aria-hidden="true" />,
+  video: <Icon name="playback-video" size={16} aria-hidden="true" />,
   marketing: (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d="M4.2 6.5h11.6l-.8 9.2a1.4 1.4 0 0 1-1.4 1.3H6.4a1.4 1.4 0 0 1-1.4-1.3l-.8-9.2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       <path d="M7 8.5V6a3 3 0 0 1 6 0v2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   ),
 };
-
-const sloganMotion = {
-  initial: { opacity: 0, y: 12, filter: "blur(8px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  exit: { opacity: 0, y: -10, filter: "blur(6px)" },
-};
-const sloganTransition = { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const };
-
-/** Splits the headline so the module's key phrase can be lit up and animate in a beat later. */
-function renderSlogan(headline: string, highlight: string | undefined, reduce: boolean) {
-  const at = highlight ? headline.indexOf(highlight) : -1;
-  if (!highlight || at < 0) return headline;
-  return (
-    <>
-      {headline.slice(0, at)}
-      <motion.span
-        className={styles.sloganEm}
-        initial={reduce ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: reduce ? 0 : 0.14, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {highlight}
-      </motion.span>
-      {headline.slice(at + highlight.length)}
-    </>
-  );
-}
 
 const fadeSwap = {
   initial: { opacity: 0, y: 4 },
@@ -186,6 +161,8 @@ export function HomePage() {
   const h = t.home;
   const isZh = locale.startsWith("zh");
   const [kind, setKind] = useState<CreateKind>(DEFAULT_CREATE_KIND);
+  const [videoPick, setVideoPick] = useState<VideoPick>({ skill: "", model: "" });
+  const onVideoPick = (next: Partial<VideoPick>) => setVideoPick((current) => ({ ...current, ...next }));
   const [desktopHintOpen, setDesktopHintOpen] = useState(false);
   const navigate = useNavigate();
   const lang = isZh ? "zh" : "en";
@@ -282,9 +259,6 @@ export function HomePage() {
   const swap = reduce
     ? { duration: motionTokens.duration.instant }
     : { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard };
-  const pillSpring = reduce
-    ? { duration: motionTokens.duration.instant }
-    : motionTokens.spring.morph;
 
   return (
     <motion.div
@@ -297,58 +271,47 @@ export function HomePage() {
       <section className={styles.core} aria-labelledby="home-headline">
         <div className={styles.createRow} data-kind={kind}>
           <div className={styles.create}>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={`${kind}-${lang}`}
-                className={styles.slogan}
-                initial={reduce ? false : sloganMotion.initial}
-                animate={sloganMotion.animate}
-                exit={reduce ? undefined : sloganMotion.exit}
-                transition={sloganTransition}
-              >
-                {renderSlogan(current.headline, current.highlight, reduce ?? false)}
-              </motion.p>
-            </AnimatePresence>
-            <div className={styles.createHead}>
-              <LayoutGroup id="home-create-tabs">
-                <div className={styles.tabs} role="tablist" aria-label={h.createKindsAria}>
-                  {kinds.map((item) => {
-                    const selected = kind === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="tab"
-                        className={styles.tab}
-                        aria-selected={selected}
-                        onClick={() => setKind(item.id)}
-                      >
-                        {selected ? (
-                          <motion.span
-                            className={styles.tabPill}
-                            layoutId="home-create-pill"
-                            transition={pillSpring}
-                            aria-hidden="true"
-                          >
-                            <span className={styles.tabFill} />
-                            <span className={styles.tabEars} />
-                          </motion.span>
-                        ) : null}
-                        <span className={styles.tabContent}>
-                          {selected ? KIND_ICONS[item.id] : null}
-                          {item.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </LayoutGroup>
+            <div className={styles.aura} aria-hidden="true" />
+            <div className={styles.sloganBar}>
+              <span className={styles.sloganText}>
+                {lang.startsWith("zh") ? "全域闭环" : "End-to-end"}
+              </span>
+              <div className={styles.tabs} role="tablist" aria-label={h.createKindsAria} data-glass-host="">
+                <KindLens value={kind} />
+                {kinds.map((item) => {
+                  const selected = kind === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      className={styles.tab}
+                      aria-selected={selected}
+                      onClick={() => setKind(item.id)}
+                    >
+                      {selected ? (
+                        <span aria-hidden="true" data-glass-highlight="" className={styles.tabHighlight} />
+                      ) : null}
+                      <span className={styles.tabContent}>
+                        <span className={styles.tabIcon}>{KIND_ICONS[item.id]}</span>
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className={styles.sloganEm}>
+                {lang.startsWith("zh") ? "化繁为简" : "made simple"}
+              </span>
             </div>
 
-            <div
-              className={styles.panel}
+            <KindGlassPanel
+              kind={kind}
+              className={`rounded-[28px] ${styles.panel}`}
               role="tabpanel"
               aria-label={current.title}
+              blur={14}
+              tint={0.3}
             >
               {kind === "film" || kind === "video" || kind === "canvas" || kind === "marketing" ? (
                 <div className={styles.filmSplit} role="group" aria-label={current.title}>
@@ -359,7 +322,7 @@ export function HomePage() {
                     <FilmComposer lang={lang} onSubmit={onComposerSubmit} />
                   </div>
                   <div className={styles.filmPane} data-active={kind === "video"} inert={kind !== "video"}>
-                    <VideoComposer lang={lang} onSubmit={onComposerSubmit} />
+                    <VideoComposer lang={lang} pick={videoPick} onPick={onVideoPick} onSubmit={onComposerSubmit} />
                   </div>
                   <div className={styles.filmPane} data-active={kind === "marketing"} inert={kind !== "marketing"}>
                     <MarketingComposer lang={lang} onSubmit={onComposerSubmit} />
@@ -386,8 +349,8 @@ export function HomePage() {
                   </span>
                 </Link>
               )}
-            </div>
-
+            </KindGlassPanel>
+            <CreateShortcuts lang={lang} open={kind === "video"} pick={videoPick} onPick={onVideoPick} />
           </div>
         </div>
       </section>

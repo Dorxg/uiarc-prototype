@@ -35,6 +35,22 @@
   min-height: 0;
 }
 
+/* Secondary pages: no sidebar, and no toggle that would open one. */
+.shellBody.shellNoSidebar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shellBody.shellNoSidebar .sidebar,
+.shellBody.shellNoSidebar .navToggle,
+.shellBody.shellNoSidebar .navScrim {
+  display: none;
+}
+
+.shellBody.shellNoSidebar .mobileBrand {
+  display: inline-flex;
+  margin-right: 12px;
+}
+
 .main {
   --topbar-space: 72px;
   position: relative;
@@ -124,7 +140,8 @@
 }
 
 /* Over the hero video in dark mode, switch to translucent white tints; light mode keeps the frosted surface + dark ink so controls stay readable over both hero and scrolled light content. */
-:global(:root[data-theme="dark"]) .topbarOverlay.topbarGlass {
+:global(:root[data-theme="dark"]) .topbarOverlay.topbarGlass,
+.topbarOverlay.topbarGlass[data-theme="dark"] {
   --glass-fill: linear-gradient(
     145deg,
     color-mix(in oklab, white 18%, transparent),
@@ -238,23 +255,12 @@
 }
 
 /* 积分超市 and the wallet keep a glass plate. */
-.topbarGlass .topActions .pointsStoreBtn,
 .topbarGlass .topActions .wallet {
-  border: 1px solid var(--glass-border);
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: blur(10px) saturate(1.3);
-  backdrop-filter: blur(10px) saturate(1.3);
-  box-shadow: var(--glass-shadow);
-}
-
-.topbarGlass .topActions .pointsStoreBtn {
-  color: var(--glass-ink);
-}
-
-.topbarGlass .topActions .pointsStoreBtn:hover {
-  border-color: var(--glass-border-hover);
-  background: var(--glass-fill-hover);
-  color: var(--glass-ink-strong);
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }
 
 .topbarGlass .topActions .walletVip {
@@ -263,29 +269,6 @@
   box-shadow:
     inset 0 1px 0 oklch(96% 0.06 90 / 0.7),
     0 2px 10px oklch(70% 0.14 80 / 0.35);
-}
-
-.pointsStoreBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--touch);
-  min-height: var(--touch);
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--surface) 78%, transparent);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  corner-shape: round;
-}
-
-.pointsStoreBtn:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-muted);
 }
 
 /* Home topbar: avatar matches the 36px chrome size. */
@@ -508,38 +491,6 @@
   border-radius: 999px;
 }
 
-.loginBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--touch);
-  height: var(--touch);
-  margin: 0;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--foreground);
-  color: var(--background);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: var(--tracking-body);
-  cursor: pointer;
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease;
-  corner-shape: round;
-}
-
-.loginBtn:hover {
-  opacity: 0.92;
-}
-
-.loginBtn:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
-  outline-offset: 2px;
-}
-
 /* Narrow topbar: secondary actions collapse into「更多」. */
 .moreBtn {
   box-sizing: border-box;
@@ -712,18 +663,6 @@
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .loginBtn {
-    transition: none;
-  }
-}
-
-/* Narrow screens keep the login label visible (the button scrolls with the top bar). */
-.loginBtn {
-  flex: none;
-  white-space: nowrap;
-}
-
 .vipClose {
   box-sizing: border-box;
   display: grid;
@@ -753,27 +692,34 @@
 
 .wallet {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: stretch;
   gap: 0;
-  min-height: var(--touch);
-  height: var(--touch);
+  min-height: 34px;
+  height: 34px;
   padding: 2px;
   overflow: visible;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--surface-muted);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
   corner-shape: round;
+}
+
+.wallet > :not([aria-hidden="true"]):not(.walletTag) {
+  position: relative;
+  z-index: 2;
 }
 
 .walletPoints,
 .walletVip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 12px 0 10px;
+  gap: 5px;
+  padding: 0 10px 0 9px;
   border-radius: 999px;
   color: var(--foreground);
-  font-size: var(--text-sm);
+  font-size: 12.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
@@ -824,7 +770,7 @@
   position: absolute;
   top: -13px;
   right: -8px;
-  z-index: 1;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   height: auto;
@@ -937,6 +883,12 @@
   padding-bottom: 32px;
 }
 
+/* A page that marks its root with data-fill-pane takes exactly the height left above the footer. */
+.contentViewport > .page:has([data-fill-pane]) {
+  flex: 1 0 auto;
+  align-content: stretch;
+}
+
 /* Footer docks to the bottom edge: short pages push it down, long pages end with it. */
 .contentViewport > footer {
   flex: none;
@@ -966,7 +918,6 @@
 .contentHome footer {
   margin-inline: 0;
 }
-
 
 .contentHome {
   container-type: inline-size;
@@ -1091,7 +1042,6 @@
   gap: 0;
   width: 100%;
 }
-
 
 /* Phone chrome (≤860) OR iPhone Duo inner landscape only (~951×585–620, touch).
    Do not widen the phone breakpoint — tablets / desktop stay on rail + full top bar. */

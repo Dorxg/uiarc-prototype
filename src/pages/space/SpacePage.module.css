@@ -137,27 +137,6 @@
   corner-shape: round;
 }
 
-.note {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  line-height: 18px;
-}
-
-.noteUndo {
-  margin: 0 0 0 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-}
-
-.noteUndo:hover {
-  text-decoration: underline;
-}
-
 .panel {
   display: grid;
   gap: 24px;
@@ -1316,23 +1295,6 @@
   display: inline-flex;
 }
 
-.moreDots {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  width: 16px;
-  height: 16px;
-}
-
-.moreDots i {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  corner-shape: round;
-}
-
 .menuHint,
 .menuEmpty {
   margin: 0;
@@ -1861,4 +1823,108 @@
   padding-left: 12px;
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+.limitDialog {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.limitBody {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+}
+
+.limitDesc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.limitCard {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-muted);
+}
+
+.limitCardTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.limitIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--text-secondary);
+}
+
+.limitLabel {
+  flex: 1;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.limitRatio {
+  color: var(--accent);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.limitRatio b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.limitTrack {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+.limitFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.limitTip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in oklab, oklch(72% 0.16 65) 55%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, oklch(72% 0.16 65) 12%, transparent);
+  color: oklch(80% 0.14 68);
+  font-size: var(--text-sm);
+}
+
+:global(:root[data-theme="light"]) .limitTip {
+  color: oklch(48% 0.14 62);
+}
+
+.limitTip b {
+  font-weight: 600;
+}
+
+.limitFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
 }

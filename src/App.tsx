@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "@/components/arc/toast/toaster";
 import { AppShell } from "@/layout/AppShell";
 import { PRIMARY_PAGES } from "@/lib/pages";
 import { EmbedHome } from "@/pages/home/EmbedHome";
@@ -23,43 +24,46 @@ import { EcosystemPage } from "@/pages/ecosystem/EcosystemPage";
 
 export default function App() {
   return (
-    <Routes>
-      {/* Content-only homepage for the :4173 prototype shell */}
-      <Route path="/embed" element={<EmbedHome />} />
+    <>
+      <Routes>
+        {/* Content-only homepage for the :4173 prototype shell */}
+        <Route path="/embed" element={<EmbedHome />} />
 
-      <Route element={<AppShell />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/team" element={<TeamPage />} />
-        <Route path="/team/projects/:projectId" element={<TeamProjectPage />} />
-        <Route path="/vip" element={<VipPage />} />
-        <Route path="/points" element={<PointsPage />} />
-        <Route path="/space" element={<SpacePage />} />
-        {/* 素材库 merged into 项目资源. */}
-        <Route path="/asset" element={<Navigate to="/space" replace />} />
-        {/* 接单广场 is a tab of the home feed. */}
-        <Route path="/orders" element={<Navigate to="/#feed-order-plaza" replace />} />
-        <Route path="/space/:projectId" element={<SpaceProjectPage />} />
-        <Route path="/space/:projectId/files/:fileId" element={<SpaceFilePage />} />
-        <Route path="/academy" element={<AcademyPage />} />
-        <Route path="/academy/course" element={<AcademyCoursePage />} />
-        <Route path="/contest" element={<ContestPage />} />
-        <Route path="/contest/all" element={<ContestListPage />} />
-        <Route path="/contest/:id/rules" element={<ContestRulesPage />} />
-        <Route path="/personal-center" element={<PersonalCenterPage />} />
-        <Route path="/canvas" element={<CanvasHubPage />} />
-        <Route path="/canvas/:canvasId" element={<CanvasPage />} />
-        <Route path="/overseas" element={<EcosystemPage />} />
-        {PRIMARY_PAGES.filter(
-          (page) => page.id !== "home" && page.id !== "team" && page.id !== "space" && page.id !== "asset" && page.id !== "orders" && page.id !== "contest" && page.id !== "academy" && page.id !== "canvas" && page.id !== "overseas",
-        ).map((page) => (
-          <Route
-            key={page.id}
-            path={page.path}
-            element={<PrimaryPageView page={page} />}
-          />
-        ))}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+        <Route element={<AppShell />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/team/projects/:projectId" element={<TeamProjectPage />} />
+          <Route path="/vip" element={<VipPage />} />
+          <Route path="/points" element={<PointsPage />} />
+          <Route path="/space" element={<SpacePage />} />
+          {/* 素材库 merged into 项目资源. */}
+          <Route path="/asset" element={<Navigate to="/space" replace />} />
+          {/* 接单广场 is a tab of the home feed. */}
+          <Route path="/orders" element={<Navigate to="/#feed-order-plaza" replace />} />
+          <Route path="/space/:projectId" element={<SpaceProjectPage />} />
+          <Route path="/space/:projectId/files/:fileId" element={<SpaceFilePage />} />
+          <Route path="/academy" element={<AcademyPage />} />
+          <Route path="/academy/course" element={<AcademyCoursePage />} />
+          <Route path="/contest" element={<ContestPage />} />
+          <Route path="/contest/all" element={<ContestListPage />} />
+          <Route path="/contest/:id/rules" element={<ContestRulesPage />} />
+          <Route path="/personal-center" element={<PersonalCenterPage />} />
+          <Route path="/canvas" element={<CanvasHubPage />} />
+          <Route path="/canvas/:canvasId" element={<CanvasPage />} />
+          <Route path="/overseas" element={<EcosystemPage />} />
+          {PRIMARY_PAGES.filter(
+            (page) => page.id !== "home" && page.id !== "team" && page.id !== "space" && page.id !== "asset" && page.id !== "orders" && page.id !== "contest" && page.id !== "academy" && page.id !== "canvas" && page.id !== "overseas",
+          ).map((page) => (
+            <Route
+              key={page.id}
+              path={page.path}
+              element={<PrimaryPageView page={page} />}
+            />
+          ))}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+      <Toaster />
+    </>
   );
 }

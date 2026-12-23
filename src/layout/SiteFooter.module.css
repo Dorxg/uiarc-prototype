@@ -104,9 +104,25 @@
 }
 
 .legalLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--text-muted);
   text-decoration: none;
   transition: color 140ms ease;
+}
+
+.policeBadge {
+  flex: none;
+  display: block;
+}
+
+.companyRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
 }
 
 .legalLink:hover {
@@ -155,6 +171,13 @@
 .socialBtn:focus-visible {
   outline: 2px solid var(--border-strong);
   outline-offset: 2px;
+}
+
+/* Keep the icons clear of the floating support button. */
+@media (min-width: 721px) {
+  .social {
+    margin-right: 52px;
+  }
 }
 
 @media (max-width: 720px) {

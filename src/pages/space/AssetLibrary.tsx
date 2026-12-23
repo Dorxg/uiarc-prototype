@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { toast } from "@/components/arc/toast/toast";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Button } from "@/components/arc/button/button";
@@ -38,6 +39,8 @@ import {
   type StyleId,
 } from "./assetLibraryData";
 import styles from "./AssetLibrary.module.css";
+import { Select } from "@/components/arc/select/select";
+import { AssetDetailDialog, type AssetDetailItem } from "./AssetDetailDialog";
 
 type Section = "official" | "favorites" | "project" | "artists";
 type LibraryProject = { id: string; name: L10n; hue: number; items: number };
@@ -382,13 +385,11 @@ function OfficialView({
   lang,
   copy,
   favs,
-  onTip,
   headerSlot,
 }: {
   lang: Lang;
   copy: CopyShape;
   favs: string[];
-  onTip: (message: string) => void;
   headerSlot: HTMLElement | null;
 }) {
   const [style, setStyle] = useState<StyleId>("os-real");
@@ -440,7 +441,7 @@ function OfficialView({
       <SearchBox value={query} onChange={setQuery} placeholder={copy.searchAsset} headerSlot={headerSlot} />
       {headerSlot ? createPortal(
           <div className={styles.searchActions}>
-            <Button type="button" variant="secondary" size="sm" onClick={() => onTip(copy.imageSearchTip)}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => toast(copy.imageSearchTip)}>
               <UseAnimIcon name="playback-image" size={14} hoverPlay={false} aria-hidden="true" />
               {copy.imageSearch}
             </Button>
@@ -451,7 +452,7 @@ function OfficialView({
               aria-pressed={aiOn}
               onClick={() => {
                 setAiOn((on) => !on);
-                if (!aiOn) onTip(copy.aiSearchOn);
+                if (!aiOn) toast(copy.aiSearchOn);
               }}
             >
               <UseAnimIcon name="tools-sparkles" size={14} hoverPlay={false} aria-hidden="true" />
@@ -525,7 +526,7 @@ function OfficialView({
                 onFavorite={() => {
                   const was = favs.includes(asset.id);
                   toggleFav(asset.id);
-                  onTip(was ? copy.favRemoved(asset.name[lang]) : copy.favAdded(asset.name[lang]));
+                  toast.success(was ? copy.favRemoved(asset.name[lang]) : copy.favAdded(asset.name[lang]));
                 }}
               />
             ))}
@@ -549,13 +550,11 @@ function FavoritesView({
   lang,
   copy,
   favs,
-  onTip,
   headerSlot,
 }: {
   lang: Lang;
   copy: CopyShape;
   favs: string[];
-  onTip: (message: string) => void;
   headerSlot: HTMLElement | null;
 }) {
   const [style, setStyle] = useState<StyleId>("os-real");
@@ -599,7 +598,7 @@ function FavoritesView({
               favorite
               onFavorite={() => {
                 toggleFav(asset.id);
-                onTip(copy.favRemoved(asset.name[lang]));
+                toast.success(copy.favRemoved(asset.name[lang]));
               }}
             />
           ))}
@@ -615,12 +614,10 @@ function ProjectView({
   lang,
   copy,
   projects,
-  onTip,
 }: {
   lang: Lang;
   copy: CopyShape;
   projects: LibraryProject[];
-  onTip: (message: string) => void;
 }) {
   const [projectId, setProjectId] = useState<string | null>(projects[0]?.id ?? null);
   const [projectQuery, setProjectQuery] = useState("");
@@ -636,7 +633,36 @@ function ProjectView({
   const [selected, setSelected] = useState<string[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
   const [uploads, setUploads] = useState<Record<string, ProjectAsset[]>>({});
+  const [detailAsset, setDetailAsset] = useState<AssetDetailItem | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const openDetail = (asset: ProjectAsset) => {
+    const isVideo = asset.group === "generated" || asset.cat === "scene";
+    const ext = isVideo ? "MP4" : "PNG";
+    const title = asset.group === "generated" ? VIA_LABEL[asset.via][lang] : asset.name[lang];
+    const safeSlug = asset.id.replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const fileName = asset.group === "generated" ? `${safeSlug}-${asset.minute}.${ext.toLowerCase()}` : `${title}.${ext.toLowerCase()}`;
+    const d = new Date(Date.now() - asset.dayOffset * 86400_000);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const createdAt = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(Math.floor(asset.minute / 60))}:${pad(asset.minute % 60)}:45`;
+    setDetailAsset({
+      id: asset.id,
+      title,
+      fileName,
+      hue: asset.hue,
+      sourceLabel: `${copy.sources[asset.source]} / ${project ? project.name[lang] : ""}`,
+      isPublic: asset.group === "public",
+      isAi: asset.source === "ai" || asset.group === "generated",
+      isVideo,
+      resolution: isVideo ? "1080p" : "2048 × 1152",
+      aspectRatio: asset.group === "generated" ? "9:16" : "16:9",
+      duration: isVideo ? "4s" : undefined,
+      fileSize: isVideo ? "879.0KB" : "1.4MB",
+      format: ext,
+      creator: asset.member[lang],
+      createdAt,
+    });
+  };
 
   const project = projects.find((item) => item.id === projectId) ?? projects[0] ?? null;
 
@@ -704,7 +730,7 @@ function ProjectView({
       minute: new Date().getHours() * 60 + new Date().getMinutes(),
     }));
     setUploads((prev) => ({ ...prev, [project.id]: [...(prev[project.id] ?? []), ...added] }));
-    onTip(copy.uploaded(added.length, project.name[lang]));
+    toast.success(copy.uploaded(added.length, project.name[lang]));
   }
 
   function commitTag() {
@@ -715,7 +741,7 @@ function ProjectView({
     }
     const exists = ALL_CATS.some((value) => CAT_LABEL[value][lang] === next) || customCats.includes(next);
     if (exists) {
-      onTip(copy.tagExists);
+      toast.error(copy.tagExists);
       return;
     }
     setCustomCats((prev) => [...prev, next]);
@@ -808,29 +834,25 @@ function ProjectView({
               {batch ? copy.batchDone : copy.batch}
             </Button>
             {isGenerated ? (
-              <select
+              <Select
                 className={styles.select}
                 aria-label={copy.sortLabel}
                 value={order}
-                onChange={(event) => setOrder(event.target.value as "newest" | "oldest")}
-              >
-                <option value="newest">{copy.sortNewest}</option>
-                <option value="oldest">{copy.sortOldest}</option>
-              </select>
+                onValueChange={(next) => setOrder(next)}
+                options={[
+                  { value: "newest", label: copy.sortNewest },
+                  { value: "oldest", label: copy.sortOldest },
+                ]}
+              />
             ) : null}
             {isPublic ? (
-              <select
+              <Select
                 className={styles.select}
                 aria-label={copy.sourceLabel}
                 value={source}
-                onChange={(event) => setSource(event.target.value as "all" | ProjectAssetSource)}
-              >
-                {(["all", "upload", "ai", "official"] as const).map((value) => (
-                  <option key={value} value={value}>
-                    {copy.sources[value]}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(next) => setSource(next)}
+                options={(["all", "upload", "ai", "official"] as const).map((value) => ({ value, label: copy.sources[value] }))}
+              />
             ) : null}
             {!isGenerated ? (
               <Button type="button" variant="primary" size="sm" onClick={() => fileRef.current?.click()}>
@@ -906,7 +928,7 @@ function ProjectView({
               disabled={selectedVisible.length === 0}
               onClick={() => {
                 setRemoved((prev) => [...prev, ...selectedVisible]);
-                onTip(copy.removed(selectedVisible.length));
+                toast.success(copy.removed(selectedVisible.length));
                 setSelected([]);
                 setBatch(false);
               }}
@@ -935,7 +957,15 @@ function ProjectView({
                   {day.list.map((asset) => {
                     const isSelected = selected.includes(asset.id);
                     return (
-                      <li key={asset.id} className={styles.card} data-selected={isSelected || undefined}>
+                      <li
+                        key={asset.id}
+                        className={styles.card}
+                        data-selected={isSelected || undefined}
+                        onClick={() => {
+                          if (!batch) openDetail(asset);
+                        }}
+                        style={batch ? undefined : { cursor: "pointer" }}
+                      >
                         <div className={styles.cover} style={coverStyle(asset.hue)}>
                           <span className={styles.glyph} aria-hidden="true">
                             <UseAnimIcon
@@ -981,7 +1011,15 @@ function ProjectView({
             {items.map((asset) => {
               const isSelected = selected.includes(asset.id);
               return (
-                <li key={asset.id} className={styles.card} data-selected={isSelected || undefined}>
+                <li
+                  key={asset.id}
+                  className={styles.card}
+                  data-selected={isSelected || undefined}
+                  onClick={() => {
+                    if (!batch) openDetail(asset);
+                  }}
+                  style={batch ? undefined : { cursor: "pointer" }}
+                >
                   <div className={styles.cover} style={coverStyle(asset.hue)}>
                     <span className={styles.glyph} aria-hidden="true">
                       <UseAnimIcon
@@ -1016,6 +1054,7 @@ function ProjectView({
           </ul>
         )}
       </section>
+      <AssetDetailDialog asset={detailAsset} lang={lang} onClose={() => setDetailAsset(null)} />
     </div>
   );
 }
@@ -1041,7 +1080,7 @@ function ArtistCard({ artist, lang, copy, onApply }: { artist: Artist; lang: Lan
   );
 }
 
-function ArtistView({ lang, copy, onTip }: { lang: Lang; copy: CopyShape; onTip: (message: string) => void }) {
+function ArtistView({ lang, copy }: { lang: Lang; copy: CopyShape }) {
   const [age, setAge] = useState<"all" | AgeRange>("all");
   const [scene, setScene] = useState<"all" | ArtistScene>("all");
   const [gender, setGender] = useState<"all" | Gender>("all");
@@ -1092,22 +1131,17 @@ function ArtistView({ lang, copy, onTip }: { lang: Lang; copy: CopyShape; onTip:
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
-          <select
+          <Select
             className={styles.select}
             aria-label={copy.gender}
             value={gender}
-            onChange={(event) => setGender(event.target.value as "all" | Gender)}
-          >
-            {(["all", "male", "female"] as const).map((value) => (
-              <option key={value} value={value}>
-                {copy.genders[value]}
-              </option>
-            ))}
-          </select>
-          <Button type="button" variant="secondary" size="sm" onClick={() => onTip(copy.applyTip)}>
+            onValueChange={(next) => setGender(next)}
+            options={(["all", "male", "female"] as const).map((value) => ({ value, label: copy.genders[value] }))}
+          />
+          <Button type="button" variant="secondary" size="sm" onClick={() => toast.success(copy.applyTip)}>
             {copy.apply}
           </Button>
-          <Button type="button" variant="primary" size="sm" onClick={() => onTip(copy.joinTip)}>
+          <Button type="button" variant="primary" size="sm" onClick={() => toast.success(copy.joinTip)}>
             {copy.join}
           </Button>
         </div>
@@ -1122,7 +1156,7 @@ function ArtistView({ lang, copy, onTip }: { lang: Lang; copy: CopyShape; onTip:
       ) : (
         <ul className={styles.grid} data-artists>
           {items.map((artist) => (
-            <ArtistCard key={artist.id} artist={artist} lang={lang} copy={copy} onApply={() => onTip(copy.applyTip)} />
+            <ArtistCard key={artist.id} artist={artist} lang={lang} copy={copy} onApply={() => toast.success(copy.applyTip)} />
           ))}
         </ul>
       )}
@@ -1160,22 +1194,12 @@ export function AssetLibrary({
     return sections.includes(start) ? start : (sections[0] ?? "project");
   });
   const [noteOpen, setNoteOpen] = useState(false);
-  const [tip, setTip] = useState("");
-  const tipTimer = useRef<number | undefined>(undefined);
   const favs = useFavs();
-
-  useEffect(() => () => window.clearTimeout(tipTimer.current), []);
 
   useEffect(() => {
     const next = initialSection ?? sections[0] ?? "project";
     setSection(sections.includes(next) ? next : (sections[0] ?? "project"));
   }, [initialSection, sections]);
-
-  function showTip(message: string) {
-    setTip(message);
-    window.clearTimeout(tipTimer.current);
-    tipTimer.current = window.setTimeout(() => setTip(""), 2600);
-  }
 
   const showSectionTabs = sections.length > 1;
 
@@ -1214,17 +1238,11 @@ export function AssetLibrary({
       {noteOpen ? (
         <p className={styles.note}>{copy.copyrightBody}</p>
       ) : null}
-      {tip ? (
-        <p className={styles.tip} role="status">
-          {tip}
-        </p>
-      ) : null}
-
       <div role="tabpanel" aria-label={copy.sections[section]}>
-        {section === "official" ? <OfficialView lang={lang} copy={copy} favs={favs} onTip={showTip} headerSlot={headerSlot} /> : null}
-        {section === "favorites" ? <FavoritesView lang={lang} copy={copy} favs={favs} onTip={showTip} headerSlot={headerSlot} /> : null}
-        {section === "project" ? <ProjectView lang={lang} copy={copy} projects={projects} onTip={showTip} /> : null}
-        {section === "artists" ? <ArtistView lang={lang} copy={copy} onTip={showTip} /> : null}
+        {section === "official" ? <OfficialView lang={lang} copy={copy} favs={favs} headerSlot={headerSlot} /> : null}
+        {section === "favorites" ? <FavoritesView lang={lang} copy={copy} favs={favs} headerSlot={headerSlot} /> : null}
+        {section === "project" ? <ProjectView lang={lang} copy={copy} projects={projects} /> : null}
+        {section === "artists" ? <ArtistView lang={lang} copy={copy} /> : null}
       </div>
     </section>
   );

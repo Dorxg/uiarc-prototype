@@ -3,14 +3,40 @@ import { useNavigate } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { Icon } from "@/components/Icon";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { MODEL_MARKS } from "@/layout/modelMarks";
+import { CheckoutDialog } from "./CheckoutDialog";
+import { Button } from "@/components/arc/button/button";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
+import { GlassLayer, type GlassOptics } from "@/components/liquid-glass";
 import styles from "./VipPage.module.css";
 
 type PlanTab = "individual" | "team";
 type BillingCycle = "month" | "quarter" | "year";
 
+/**
+ * The engine's rim light scales with the element's height: crisp on a 40px pill, a wide grey smear on a
+ * 640px card. So the cards keep only the frost and tint, and CSS draws the lit hairline.
+ */
+const CARD_GLASS: GlassOptics = {
+  bendMode: "radial",
+  saturation: 1.4,
+  dispersion: 0,
+  light: 0,
+  cursorLight: false,
+  shadow: 0,
+  dark: { tint: 0.62 },
+};
+
 const BILLING_CYCLES: BillingCycle[] = ["month", "quarter", "year"];
 
 type RateRow = { icon: "bytedance" | "openai" | "nanobanana"; label: string; value: string };
+
+type PlanTone = "popular" | "featured" | "elite";
+
+/** The one number a buyer compares first: credits received, and how much of it is bonus. */
+type CreditHero = { label: string; total: string; percent: number; split: string };
+
+type PlanStat = { label: string; value: string; unit: string };
 
 type PlanCard = {
   id: string;
@@ -20,12 +46,24 @@ type PlanCard = {
   unit?: string;
   billing?: string;
   credits: string;
-  creditsMode: "fixed" | "select" | "input";
+  creditsMode: "fixed" | "input";
   cta: string;
-  save?: string;
+  hero?: CreditHero;
+  stats?: PlanStat[];
   rates?: RateRow[];
   features: string[];
+  /** Secondary benefits, folded behind “全部权益”. */
+  more?: string[];
+  highlights?: string[];
+  subtitle?: string;
+  renew?: string;
+  /** Credits received each month, bonus included. */
+  monthlyCredits?: number;
   popular?: boolean;
+  /** Top runway ribbon — same band as “最受欢迎”. */
+  ribbon?: string;
+  /** Card shell accent; reuses the popular rim pattern with local VIP tokens. */
+  tone?: PlanTone;
   talk?: boolean;
 };
 
@@ -53,6 +91,9 @@ type PersonalSeed = {
   projects: number;
   speed: string;
   popular?: boolean;
+  /** Extra limited-time credit gift shown in the top ribbon. */
+  promoBonus?: number;
+  tone?: PlanTone;
 };
 
 function formatYuan(value: number) {
@@ -65,31 +106,50 @@ function formatPoints(value: number) {
 
 function personalPlan(seed: PersonalSeed): PlanCard {
   const original = seed.original && seed.original !== seed.price ? formatYuan(seed.original) : undefined;
+  const tone: PlanTone | undefined = seed.tone ?? (seed.popular ? "popular" : undefined);
+  const months = seed.unit === "/年" ? 12 : seed.unit === "/季" ? 3 : 1;
+  const perMonth = months > 1 ? `折合 ${formatYuan(Math.round(seed.price / months))}/月` : seed.subtitle;
+  const [images = "", seconds = ""] = seed.capacity.match(/[\d,]+/g) ?? [];
   return {
     id: seed.id,
     name: seed.name,
     price: formatYuan(seed.price),
     original,
     unit: seed.unit,
-    billing: `${seed.subtitle} · ${seed.renew}`,
+    billing: `${perMonth} · ${seed.renew}`,
+    subtitle: seed.subtitle,
+    renew: seed.renew,
+    monthlyCredits: seed.total,
     credits: `每月积分 ${formatPoints(seed.base)} · 每月加赠 +${formatPoints(seed.bonus)}`,
     creditsMode: "fixed",
     cta: `订阅${seed.name}`,
-    save: `已含加赠 ${seed.percent}% 积分`,
+    hero: {
+      label: "每月到手",
+      total: formatPoints(seed.total),
+      percent: seed.percent,
+      split: `基础 ${formatPoints(seed.base)} + 加赠 ${formatPoints(seed.bonus)}`,
+    },
+    stats: [
+      { label: "图片最多约", value: images, unit: "张" },
+      { label: "视频最多约", value: seconds, unit: "秒" },
+      { label: "同时生成", value: String(seed.tasks), unit: "个任务" },
+      { label: "云存储", value: seed.storage.split(" ")[0], unit: seed.storage.split(" ")[1] },
+    ],
     popular: seed.popular,
-    features: [
+    tone,
+    ribbon: seed.promoBonus ? `限时加赠 ${formatPoints(seed.promoBonus)} 积分` : undefined,
+    features: [seed.speed, `可创建 ${seed.projects} 个独立创作项目`, "去水印 · 个体户商用授权"],
+    more: [
       "官方资产限时不限",
       "模型使用限时不限",
-      `每月赠送 ${formatPoints(seed.total)} 积分`,
+      `1积分 ≈ ¥${seed.unitPrice}`,
       "关注公众号每日登录赠送积分",
+    ],
+    highlights: [
       `${seed.storage} 云存储空间`,
       `支持 ${seed.tasks} 个任务同时生成`,
       `可创建 ${seed.projects} 个独立创作项目`,
-      seed.speed,
-      "去水印",
-      "个体户商用授权",
-      `1积分 ≈ ¥${seed.unitPrice}`,
-      seed.capacity,
+      "去水印 · 个体户商用授权",
     ],
   };
 }
@@ -156,6 +216,7 @@ const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
       name: "月度高级版",
       subtitle: "高频交付",
       price: 999,
+      original: 1199,
       unit: "/月",
       renew: "每30天续费",
       base: 9990,
@@ -168,12 +229,15 @@ const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
       tasks: 30,
       projects: 50,
       speed: "旗舰级加速生成通道",
+      promoBonus: 500,
+      tone: "featured" as const,
     },
     {
       id: "month-pro",
       name: "月度专业版",
       subtitle: "专业生产",
       price: 2980,
+      original: 3580,
       unit: "/月",
       renew: "每30天续费",
       base: 29800,
@@ -186,6 +250,8 @@ const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
       tasks: 60,
       projects: 80,
       speed: "旗舰级加速生成通道",
+      promoBonus: 1200,
+      tone: "elite" as const,
     },
   ].map(personalPlan),
   quarter: [
@@ -246,6 +312,29 @@ const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
       tasks: 30,
       projects: 50,
       speed: "旗舰级加速生成通道",
+      promoBonus: 900,
+      tone: "featured" as const,
+    },
+    {
+      id: "quarter-pro",
+      name: "季度专业版",
+      subtitle: "专业生产",
+      price: 7800,
+      original: 8940,
+      unit: "/季",
+      renew: "每90天续费",
+      base: 22990,
+      bonus: 3448,
+      total: 26438,
+      percent: 15,
+      unitPrice: "0.0817",
+      capacity: "最多生成约 26,438 张图片 · 5,287秒视频",
+      storage: "900 GB",
+      tasks: 60,
+      projects: 80,
+      speed: "极速级加速生成通道",
+      promoBonus: 1800,
+      tone: "elite" as const,
     },
   ].map(personalPlan),
   year: [
@@ -291,6 +380,7 @@ const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
       name: "年度高级版",
       subtitle: "高频交付",
       price: 11988,
+      original: 14388,
       unit: "/年",
       renew: "每365天续费",
       base: 9990,
@@ -303,6 +393,29 @@ const INDIVIDUAL: Record<BillingCycle, PlanCard[]> = {
       tasks: 30,
       projects: 50,
       speed: "旗舰级加速生成通道",
+      promoBonus: 1798,
+      tone: "featured" as const,
+    },
+    {
+      id: "year-pro",
+      name: "年度专业版",
+      subtitle: "专业生产",
+      price: 27588,
+      original: 35760,
+      unit: "/年",
+      renew: "每365天续费",
+      base: 22990,
+      bonus: 8123,
+      total: 31113,
+      percent: 35,
+      unitPrice: "0.0739",
+      capacity: "最多生成约 31,113 张图片 · 6,222秒视频",
+      storage: "900 GB",
+      tasks: 60,
+      projects: 80,
+      speed: "极速级加速生成通道",
+      promoBonus: 4598,
+      tone: "elite" as const,
     },
   ].map(personalPlan),
 };
@@ -317,11 +430,10 @@ const TEAM: PlanCard[] = [
     credits: "一次性到手 252,911 积分（含加赠 +53,111）",
     creditsMode: "fixed",
     cta: "联系管理员",
-    save: "团队福利 · 加赠 27%",
+    hero: { label: "一次性到手", total: "252,911", percent: 27, split: "基础 199,800 + 加赠 53,111" },
     features: [
       "官方资产限时无限",
       "模型使用限时无限",
-      "一次性赠送 252,911 积分",
       "关注公众号每日登录赠送积分",
       "3 TB 云存储空间",
       "团队共享资产库 · 支持跨项目复用",
@@ -336,12 +448,11 @@ const TEAM: PlanCard[] = [
     credits: "一次性到手 789,211 积分（含加赠 +189,411）",
     creditsMode: "fixed",
     cta: "联系管理员",
-    save: "团队福利 · 加赠 32%",
+    hero: { label: "一次性到手", total: "789,211", percent: 32, split: "基础 599,800 + 加赠 189,411" },
     popular: true,
     features: [
       "官方资产限时无限",
       "模型使用限时无限",
-      "一次性赠送 789,211 积分",
       "关注公众号每日登录赠送积分",
       "10 TB 云存储空间",
       "团队共享资产库 · 支持跨项目复用",
@@ -356,11 +467,10 @@ const TEAM: PlanCard[] = [
     credits: "一次性到手 1,369,589 积分（含加赠 +369,789）",
     creditsMode: "fixed",
     cta: "联系管理员",
-    save: "团队福利 · 加赠 37%",
+    hero: { label: "一次性到手", total: "1,369,589", percent: 37, split: "基础 999,800 + 加赠 369,789" },
     features: [
       "官方资产限时无限",
       "模型使用限时无限",
-      "一次性赠送 1,369,589 积分",
       "关注公众号每日登录赠送积分",
       "50 TB 云存储空间",
       "团队共享资产库 · 支持跨项目复用",
@@ -396,10 +506,11 @@ function plansFor(tab: PlanTab, cycle: BillingCycle): PlanCard[] {
 
 const PAGE_COPY = {
   zh: {
+    pageTitle: "会员方案",
     bannerAria: "推出跳跃视界会员",
     bannerEyebrow: "推出跳跃视界会员",
-    bannerLine1: "短剧成片低至 $0.039/秒",
-    bannerLine2: "短视频低至 $0.004/张",
+    bannerLine1: "AI 视频低至 ¥0.28/秒",
+    bannerLine2: "图像生成低至 ¥0.03/张",
     bannerSub1: "模型按官方 API 价计费",
     bannerSub2: "年付最高省 50%",
     chooseTitle: "选择你的方案",
@@ -427,8 +538,14 @@ const PAGE_COPY = {
     tailored: "按你的团队定制",
     customCredits: "自定义每月积分",
     higherTier: "更高档位（预览）",
+    models: "可用模型",
+    credits: "积分",
+    bonus: (n: number) => `加赠 ${n}%`,
+    showAll: "全部权益",
+    showLess: "收起权益",
   },
   en: {
+    pageTitle: "Membership",
     bannerAria: "Introducing Vistap Membership",
     bannerEyebrow: "Introducing Vistap Membership",
     bannerLine1: "Films from $0.039/s",
@@ -460,6 +577,11 @@ const PAGE_COPY = {
     tailored: "Tailored to how you work",
     customCredits: "Custom credits/month",
     higherTier: "Higher tier (preview)",
+    models: "Models included",
+    credits: "credits",
+    bonus: (n: number) => `+${n}% bonus`,
+    showAll: "All benefits",
+    showLess: "Show less",
   },
 } as const;
 
@@ -539,21 +661,19 @@ function CheckIcon() {
   return <Icon name="indicators-check" size={14} className={styles.checkIcon} aria-hidden="true" />;
 }
 
+const BANNER_MODEL_IDS = ["happywan", "magi-2", "seedance", "kling", "vidu"] as const;
+
 function BrandMarks() {
+  const models = BANNER_MODEL_IDS.map((id) => MODEL_MARKS.find((item) => item.id === id)).filter(
+    (item): item is (typeof MODEL_MARKS)[number] => Boolean(item),
+  );
   return (
     <div className={styles.marks} aria-hidden="true">
-      <span className={`${styles.mark} ${styles.markA}`}>
-        <BrandMark name="anthropic" size={18} title="Anthropic" />
-      </span>
-      <span className={`${styles.mark} ${styles.markO}`}>
-        <BrandMark name="openai" size={18} title="OpenAI" />
-      </span>
-      <span className={`${styles.mark} ${styles.markG}`}>
-        <BrandMark name="google" size={18} title="Google" />
-      </span>
-      <span className={`${styles.mark} ${styles.markJ}`} title="跳跃视界">
-        <Icon name="tools-sparkles" size={18} aria-hidden="true" />
-      </span>
+      {models.map((model) => (
+        <span key={model.id} className={styles.mark} title={model.name}>
+          <img className={styles.markLogo} src={model.src} alt="" loading="lazy" />
+        </span>
+      ))}
     </div>
   );
 }
@@ -567,6 +687,9 @@ export function VipPage() {
   const [tab, setTab] = useState<PlanTab>("individual");
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("year");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  /* One switch for every card, so expanded plans stay comparable row by row. */
+  const [showMore, setShowMore] = useState(false);
+  const [checkoutPlan, setCheckoutPlan] = useState<PlanCard | null>(null);
   const plans = useMemo(() => plansFor(tab, billingCycle), [tab, billingCycle]);
 
   const cycleLabel = (cycle: BillingCycle) =>
@@ -589,18 +712,30 @@ export function VipPage() {
     window.dispatchEvent(new CustomEvent("vistap:account-overlay", { detail: "orders" }));
   };
 
+  const subscribe = (plan: PlanCard) => {
+    if (localStorage.getItem("uiarc-signed-in") !== "1") {
+      window.dispatchEvent(new Event("vistap:login"));
+      return;
+    }
+    setCheckoutPlan(plan);
+  };
+
   return (
     <div className={styles.page}>
-    <button
-      type="button"
-      className={styles.pageClose}
-      aria-label={t.top.closeVip}
-      onClick={() => navigate(-1)}
-    >
-      <Icon name="indicators-circle-x" size={16} aria-hidden="true" />
-    </button>
     <div className={styles.root}>
       <div className={styles.inner}>
+        <header className={styles.pageHeader}>
+          <h1 className={styles.pageTitle}>{copy.pageTitle}</h1>
+          <button
+            type="button"
+            className={styles.pageClose}
+            aria-label={t.top.closeVip}
+            onClick={() => navigate(-1)}
+          >
+            <Icon name="indicators-circle-x" size={16} aria-hidden="true" />
+          </button>
+        </header>
+
         <section className={styles.banner} aria-label={copy.bannerAria}>
           <div className={styles.bannerCopy}>
             <p className={styles.bannerEyebrow}>{copy.bannerEyebrow}</p>
@@ -618,71 +753,57 @@ export function VipPage() {
           <BrandMarks />
         </section>
 
-        <div className={styles.headingRow}>
-          <h2 className={styles.chooseTitle}>{copy.chooseTitle}</h2>
-        </div>
+        <div className={styles.planHead}>
+        <h2 className={styles.chooseTitle}>{copy.chooseTitle}</h2>
 
         <div className={styles.controls}>
           <div className={styles.topupRow}>
-            <button type="button" className={styles.topupBtn}>
+            <Button type="button" variant="secondary">
               <Icon name="money-wallet" size={15} className={styles.walletIcon} aria-hidden="true" />
               {copy.topup}
-            </button>
-            <button type="button" className={styles.invoiceBtn} onClick={openOrders}>
+            </Button>
+            <Button type="button" variant="secondary" onClick={openOrders}>
               <Icon name="documents-file-pen-line" size={15} aria-hidden="true" />
               {copy.invoice}
-            </button>
+            </Button>
           </div>
 
-          <div className={styles.tabs} role="tablist" aria-label={copy.chooseTitle}>
-            {TABS.map((item) => {
-              const active = tab === item.value;
-              const label = item.labelKey === "individual" ? copy.tabIndividual : copy.tabTeam;
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`${styles.tab}${active ? ` ${styles.tabActive}` : ""}`}
-                  onClick={() => setTab(item.value)}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            label={copy.cycleAria}
+            value={billingCycle}
+            onValueChange={(value) => setBillingCycle(value as BillingCycle)}
+            options={BILLING_CYCLES.map((cycle) => ({ value: cycle, label: cycleLabel(cycle) }))}
+          />
 
-          <div className={styles.billingCycles} role="radiogroup" aria-label={copy.cycleAria}>
-            {BILLING_CYCLES.map((cycle) => {
-              const active = billingCycle === cycle;
-              return (
-                <button
-                  key={cycle}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  className={`${styles.billingCycle}${active ? ` ${styles.billingCycleActive}` : ""}`}
-                  onClick={() => setBillingCycle(cycle)}
-                >
-                  {cycleLabel(cycle)}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            className={styles.planSwitch}
+            label={copy.chooseTitle}
+            value={tab}
+            onValueChange={(value) => setTab(value as PlanTab)}
+            options={TABS.map((item) => ({
+              value: item.value,
+              label: item.labelKey === "individual" ? copy.tabIndividual : copy.tabTeam,
+            }))}
+          />
+        </div>
+
         </div>
 
         <div className={styles.grid} data-count={plans.length}>
           {plans.map((plan) => (
             <div key={plan.id} className={styles.planCol}>
+            {!(plan.ribbon || plan.popular) ? (
+              <div className={styles.popularSpacer} aria-hidden="true" />
+            ) : null}
             <article
-              className={`${styles.card}${plan.popular ? ` ${styles.cardPopular}` : ""}`}
+              className={`${styles.card}${plan.tone || plan.popular ? ` ${styles.cardAccent}` : ""}`}
+              data-tone={plan.tone ?? (plan.popular ? "popular" : undefined)}
+              data-glass-host=""
             >
-              {plan.popular ? (
-                <div className={styles.popularRibbon}>{copy.popular}</div>
-              ) : (
-                <div className={styles.popularSpacer} aria-hidden="true" />
-              )}
+              <GlassLayer material="clear" tint={0.7} blur={6} swell={false} pull={false} optics={CARD_GLASS} />
+              {plan.ribbon || plan.popular ? (
+                <div className={styles.popularRibbon}>{plan.ribbon ?? copy.popular}</div>
+              ) : null}
 
               <div className={styles.cardBody}>
                 <header className={styles.cardHead}>
@@ -696,17 +817,18 @@ export function VipPage() {
                 </header>
 
                 <div className={styles.creditsSlot}>
-                  {plan.creditsMode === "fixed" ? (
-                    <div className={styles.creditsBox}>{plan.credits}</div>
-                  ) : null}
-                  {plan.creditsMode === "select" ? (
-                    <label className={styles.creditsSelect}>
-                      <span className={styles.srOnly}>{plan.name} credits per month</span>
-                      <select defaultValue={plan.credits}>
-                        <option value={plan.credits}>{plan.credits}</option>
-                        <option value="Higher tier (preview)">Higher tier (preview)</option>
-                      </select>
-                    </label>
+                  {plan.hero ? (
+                    <div className={styles.hero}>
+                      <div className={styles.heroTop}>
+                        <span>{plan.hero.label}</span>
+                        <span className={styles.heroBonus}>{copy.bonus(plan.hero.percent)}</span>
+                      </div>
+                      <p className={styles.heroTotal}>
+                        {plan.hero.total}
+                        <small>{copy.credits}</small>
+                      </p>
+                      <p className={styles.heroSplit}>{plan.hero.split}</p>
+                    </div>
                   ) : null}
                   {plan.creditsMode === "input" ? (
                     <label className={styles.creditsInput}>
@@ -716,10 +838,29 @@ export function VipPage() {
                   ) : null}
                 </div>
 
-                <button type="button" className={styles.cta}>
+                <Button
+                  type="button"
+                  variant="primary"
+                  className={styles.cta}
+                  aria-haspopup={tab === "individual" ? "dialog" : undefined}
+                  onClick={tab === "individual" ? () => subscribe(plan) : undefined}
+                >
                   {plan.cta}
-                </button>
-                {plan.save ? <p className={styles.save}>{plan.save}</p> : <p className={styles.saveGhost} />}
+                </Button>
+
+                {plan.stats ? (
+                  <dl className={styles.stats}>
+                    {plan.stats.map((stat) => (
+                      <div key={stat.label}>
+                        <dt>{stat.label}</dt>
+                        <dd>
+                          {stat.value}
+                          <small>{stat.unit}</small>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
 
                 {plan.rates?.length ? (
                   <ul className={styles.rates}>
@@ -736,13 +877,41 @@ export function VipPage() {
                 ) : null}
 
                 <ul className={styles.features}>
-                  {plan.features.map((feature) => (
+                  {[...plan.features, ...(showMore ? (plan.more ?? []) : [])].map((feature) => (
                     <li key={feature}>
                       <CheckIcon />
                       <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
+
+                {plan.talk ? null : (
+                  <div className={styles.models}>
+                    <h4 className={styles.modelsTitle}>
+                      {copy.models} <span>{MODEL_MARKS.length}</span>
+                    </h4>
+                    <ul className={styles.modelList} data-compact={!showMore || undefined}>
+                      {MODEL_MARKS.map((model) => (
+                        <li key={model.id} title={model.name}>
+                          <img src={model.src} alt="" width={16} height={16} loading="lazy" />
+                          <span className={showMore ? undefined : styles.srOnly}>{model.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {plan.more ? (
+                  <button
+                    type="button"
+                    className={styles.moreToggle}
+                    aria-expanded={showMore}
+                    onClick={() => setShowMore((value) => !value)}
+                  >
+                    {showMore ? copy.showLess : copy.showAll}
+                    <Icon name="arrows-chevron-down" size={14} aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
             </article>
             </div>
@@ -796,6 +965,7 @@ export function VipPage() {
         </div>
       </div>
     </section>
+    <CheckoutDialog plan={checkoutPlan} onClose={() => setCheckoutPlan(null)} />
     </div>
   );
 }

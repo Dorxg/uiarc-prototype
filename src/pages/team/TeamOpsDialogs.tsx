@@ -10,6 +10,7 @@ import {
   type QuotaSetting,
 } from "./teamOpsStore";
 import { useTr } from "./teamI18n";
+import { Select } from "@/components/arc/select/select";
 import styles from "./TeamPage.module.css";
 
 type Draft = { shared: boolean; value: string };
@@ -92,15 +93,16 @@ export function QuotaDialog({ onClose, onSaved }: { onClose: () => void; onSaved
                       : tr("本期暂无消耗")}
                 </span>
               </div>
-              <select
+              <Select
                 className={styles.quotaMode}
                 aria-label={tr("{0} 的积分模式", tr(project.name))}
                 value={draft.shared ? "shared" : "quota"}
-                onChange={(event) => patch(project.id, { shared: event.target.value === "shared" })}
-              >
-                <option value="quota">{tr("独立额度")}</option>
-                <option value="shared">{tr("团队共享积分")}</option>
-              </select>
+                onValueChange={(next) => patch(project.id, { shared: next === "shared" })}
+                options={[
+                  { value: "quota", label: tr("独立额度") },
+                  { value: "shared", label: tr("团队共享积分") },
+                ]}
+              />
               <input
                 className={styles.quotaInput}
                 type="text"
@@ -128,14 +130,15 @@ export function QuotaDialog({ onClose, onSaved }: { onClose: () => void; onSaved
 
       <div className={styles.dialogField}>
         <label htmlFor="team-quota-default">{tr("新项目默认额度")}</label>
-        <select id="team-quota-default" value={defaultQuota} onChange={(event) => setDefaultQuota(event.target.value)}>
-          {DEFAULT_QUOTA_OPTIONS.map((amount) => (
-            <option key={amount} value={String(amount)}>
-              {tr("{0} 积分", fmt(amount))}
-            </option>
-          ))}
-          <option value="shared">{tr("团队共享（不设独立额度）")}</option>
-        </select>
+        <Select
+          id="team-quota-default"
+          value={defaultQuota}
+          onValueChange={(next) => setDefaultQuota(next)}
+          options={[
+            ...DEFAULT_QUOTA_OPTIONS.map((amount) => ({ value: String(amount), label: tr("{0} 积分", fmt(amount)) })),
+            { value: "shared", label: tr("团队共享（不设独立额度）") },
+          ]}
+        />
       </div>
 
       <div className={styles.dialogActions}>
@@ -218,10 +221,15 @@ export function CreateProjectDialog({
       </div>
       <div className={styles.dialogField}>
         <label htmlFor="team-create-mode">{tr("积分模式")}</label>
-        <select id="team-create-mode" value={mode} onChange={(event) => setMode(event.target.value as CreditMode)}>
-          <option value="独立额度">{tr("独立额度")}</option>
-          <option value="团队共享积分">{tr("团队共享积分")}</option>
-        </select>
+        <Select
+          id="team-create-mode"
+          value={mode}
+          onValueChange={(next) => setMode(next)}
+          options={[
+            { value: "独立额度", label: tr("独立额度") },
+            { value: "团队共享积分", label: tr("团队共享积分") },
+          ]}
+        />
       </div>
       {independent ? (
         <div className={styles.dialogField}>

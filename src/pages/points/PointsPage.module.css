@@ -87,19 +87,6 @@
 
 .vipLink {
   margin-left: auto;
-  padding: 0 14px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.vipLink:hover {
-  background: var(--surface-muted);
 }
 
 .tabs {
@@ -206,18 +193,6 @@
 .checkoutText strong {
   color: var(--foreground);
   font-weight: 600;
-}
-
-.buyBtn {
-  height: 38px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--foreground);
-  color: var(--background);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 .list {

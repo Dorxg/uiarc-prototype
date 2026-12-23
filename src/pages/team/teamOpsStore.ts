@@ -9,6 +9,8 @@ import { PROJECTS, TEAM, projectCoverId, type CreditMode, type Project, type Tea
 
 export type QuotaSetting = number | "shared";
 
+type ProjectEdit = Partial<Pick<Project, "name" | "cover">>;
+
 export type Invite = {
   id: string;
   /** Email or phone the invitation was sent to. */
@@ -21,6 +23,8 @@ type OpsState = {
   /** Per project quota overrides for seed projects and created ones. */
   quotas: Record<string, QuotaSetting>;
   created: Project[];
+  /** Renames and cover changes, keyed by project id. */
+  edits: Record<string, ProjectEdit>;
   invites: Invite[];
   defaultQuota: QuotaSetting;
 };
@@ -29,7 +33,7 @@ const KEY = "uiarc-team-ops";
 export const DEFAULT_QUOTA_OPTIONS = [1000, 2000, 5000] as const;
 
 function initial(): OpsState {
-  return { quotas: {}, created: [], invites: [], defaultQuota: 2000 };
+  return { quotas: {}, created: [], edits: {}, invites: [], defaultQuota: 2000 };
 }
 
 function read(): OpsState {
@@ -40,6 +44,7 @@ function read(): OpsState {
       return {
         quotas: parsed.quotas && typeof parsed.quotas === "object" ? parsed.quotas : {},
         created: Array.isArray(parsed.created) ? parsed.created : [],
+        edits: parsed.edits && typeof parsed.edits === "object" ? parsed.edits : {},
         invites: Array.isArray(parsed.invites) ? parsed.invites : [],
         defaultQuota: parsed.defaultQuota === "shared" || typeof parsed.defaultQuota === "number" ? parsed.defaultQuota : 2000,
       };
@@ -121,7 +126,9 @@ export type TeamOps = {
 };
 
 function derive(source: OpsState): TeamOps {
-  const projects = [...PROJECTS, ...source.created].map((project) => withQuota(project, source.quotas[project.id]));
+  const projects = [...PROJECTS, ...source.created].map((project) =>
+    withQuota({ ...project, ...source.edits[project.id] }, source.quotas[project.id]),
+  );
   const seatsUsed = TEAM.seatsUsed + source.invites.length;
   return {
     projects,
@@ -165,6 +172,10 @@ export function createTeamProject(input: { name: string; mode: CreditMode; quota
   };
   commit({ ...state, created: [...state.created, project] });
   return project;
+}
+
+export function updateTeamProject(id: string, edit: ProjectEdit) {
+  commit({ ...state, edits: { ...state.edits, [id]: { ...state.edits[id], ...edit } } });
 }
 
 export type InviteResult = "ok" | "empty" | "invalid" | "duplicate" | "full";

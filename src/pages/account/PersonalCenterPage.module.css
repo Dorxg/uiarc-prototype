@@ -13,7 +13,7 @@
 }
 
 .page {
-  --rail-width: 280px;
+  --rail-width: 340px;
   --avatar-size: 88px;
   display: grid;
   gap: 0;
@@ -60,28 +60,6 @@
   gap: var(--space-2);
 }
 
-.bannerBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--background) 60%, transparent);
-  color: var(--foreground);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 150ms var(--ease-standard);
-  corner-shape: round;
-}
-
-.bannerBtn:hover {
-  background: color-mix(in oklab, var(--background) 80%, transparent);
-}
-
 .bannerArt {
   position: absolute;
   inset: 0;
@@ -112,7 +90,7 @@
   align-items: start;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1680px;
   margin-inline: auto;
   padding-inline: max(var(--content-pad, 24px), var(--space-2));
 }
@@ -227,6 +205,265 @@
   gap: var(--space-2);
 }
 
+.socials {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.achievements {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.achievementCount {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.achievementList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievementBadge {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.achievementBadge:hover {
+  transform: translateY(-3px);
+}
+
+.achievementThumb {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 6px 10px oklch(0.2 0.02 var(--badge-hue, 48) / 0.45));
+}
+
+.achievementImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.achievementLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.avatarCustom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.socialsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.socialsTitle {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.socialAddBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.socialAddBtn:hover {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.socialEmptyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-panel);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.socialEmptyBtn:hover {
+  border-color: color-mix(in oklab, var(--foreground) 28%, var(--border));
+  background: color-mix(in oklab, var(--surface-muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+.socialEmptyText {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.socialList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.socialChip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--surface-muted) 55%, transparent);
+  font-size: var(--text-xs);
+}
+
+.socialChipIcon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.socialChipPlatform {
+  flex: none;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.socialChipValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.socialChipRemove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.socialChipRemove:hover {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.socialForm {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--surface-muted) 45%, transparent);
+}
+
+.socialPlatforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.socialPlatformBtn {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.socialPlatformBtn:hover {
+  color: var(--foreground);
+}
+
+.socialPlatformBtn[data-active] {
+  border-color: color-mix(in oklab, var(--foreground) 32%, transparent);
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.socialInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-xs);
+  outline: none;
+}
+
+.socialInput:focus {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--border));
+}
+
+.socialFormActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .works {
   display: grid;
   gap: var(--space-5);
@@ -234,7 +471,18 @@
   padding-top: var(--space-5);
 }
 
-.tabs,
+.kindRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.quickPublish {
+  flex: none;
+}
+
 .kindTabs {
   justify-self: start;
 }
@@ -256,7 +504,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
 }
 
@@ -340,6 +588,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 1120px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .page {
     --rail-width: 100%;
@@ -357,10 +611,191 @@
   .works {
     padding-top: 0;
   }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cover {
     transition: none;
   }
+}
+
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: oklch(0 0 0 / 0.64);
+  backdrop-filter: blur(8px);
+}
+
+.modalCard {
+  display: grid;
+  gap: var(--space-4);
+  width: min(460px, 100%);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface, var(--background));
+  color: var(--foreground);
+  box-shadow: 0 24px 64px oklch(0 0 0 / 0.5);
+}
+
+.modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.modalClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.modalClose:hover {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.modalAvatarRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.modalAvatarPreview {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: none;
+}
+
+.modalAvatarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.modalTextBtn {
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.modalTextBtn:hover {
+  color: var(--foreground);
+}
+
+.modalField {
+  display: grid;
+  gap: 6px;
+}
+
+.modalLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modalLabel {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.modalCounter {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.modalInput,
+.modalTextarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.modalInput:focus,
+.modalTextarea:focus,
+.modalHandleWrap:focus-within {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--border));
+}
+
+.modalTextarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.modalHandleWrap {
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.modalHandlePrefix {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  user-select: none;
+}
+
+.modalHandleInput {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0 9px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
 }

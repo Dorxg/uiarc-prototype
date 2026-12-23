@@ -209,27 +209,6 @@ export function moveProjectFiles(
   };
 }
 
-export type HandOverResult = { undo: () => void };
-
-/** Hand files over to a member (prototype: tags each file with the new holder). Can be undone. */
-export function handOverProjectFiles(
-  project: SpaceProject,
-  fileIds: string[],
-  to: string,
-): HandOverResult | undefined {
-  const current = allProjectFiles(project, state).filter((file) => fileIds.includes(file.id));
-  if (current.length === 0) return undefined;
-  const previous = current.map((file) => ({ id: file.id, handedTo: file.handedTo, editedMin: file.editedMin }));
-  for (const file of current) patchProjectFile(project, file.id, { handedTo: to, editedMin: 0 });
-  return {
-    undo() {
-      for (const item of previous) {
-        patchProjectFile(project, item.id, { handedTo: item.handedTo, editedMin: item.editedMin });
-      }
-    },
-  };
-}
-
 function patchProjectFile(
   project: SpaceProject,
   fileId: string,

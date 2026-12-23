@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { toast } from "@/components/arc/toast/toast";
 import { Link, useNavigate } from "react-router-dom";
 import { Accordion } from "@/components/arc/accordion/accordion";
 import { Avatar } from "@/components/arc/avatar/avatar";
@@ -7,7 +8,6 @@ import { Breadcrumb } from "@/components/arc/breadcrumb/breadcrumb";
 import { Button } from "@/components/arc/button/button";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { useTip } from "../academy/useTip";
 import academy from "../academy/AcademyCoursePage.module.css";
 import { CONTESTS, CONTEST_POSTERS, contestRulesHref } from "./contestData";
 import type { ContestArticle } from "./contestArticles";
@@ -59,7 +59,6 @@ export function ContestArticlePage({ id, article }: { id: string; article: Conte
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
   const ui = UI[lang];
   const navigate = useNavigate();
-  const [tipNode, showTip] = useTip(academy.tip);
 
   const contest = CONTESTS.find((item) => item.id === id);
   if (!contest) return null;
@@ -80,7 +79,7 @@ export function ContestArticlePage({ id, article }: { id: string; article: Conte
         return;
       }
       await navigator.clipboard.writeText(url);
-      showTip(ui.shareCopied);
+      toast.success(ui.shareCopied);
     } catch {
       /* 用户取消分享或剪贴板不可用，保持静默 */
     }
@@ -248,7 +247,6 @@ export function ContestArticlePage({ id, article }: { id: string; article: Conte
         </section>
       ) : null}
 
-      {tipNode}
     </div>
   );
 }

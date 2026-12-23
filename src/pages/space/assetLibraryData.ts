@@ -279,6 +279,24 @@ export function projectAssets(project: { id: string; items: number }): ProjectAs
       minute: 480 + ((h >>> 9) % 720),
     });
   }
+  const extraGenerated = 14;
+  for (let i = 0; i < extraGenerated; i++) {
+    const h = hashOf(`${project.id}:gen:${i}`);
+    const cat = ALL_CATS[(h >>> 2) % ALL_CATS.length];
+    const label = CAT_LABEL[cat];
+    list.push({
+      id: `${project.id}:gen:${i}`,
+      name: { zh: `${label.zh}生成 ${i + 1}`, en: `${label.en.replace(/s$/, "")} render ${i + 1}` },
+      cat,
+      group: "generated",
+      source: "ai",
+      hue: h % 360,
+      member: MEMBERS[(h >>> 11) % MEMBERS.length],
+      via: VIA_LIST[(h >>> 5) % VIA_LIST.length],
+      dayOffset: i < 4 ? 0 : i < 8 ? 1 : i < 11 ? 2 : i < 13 ? 3 : 4,
+      minute: 520 + ((h >>> 7) % 780),
+    });
+  }
   return list;
 }
 

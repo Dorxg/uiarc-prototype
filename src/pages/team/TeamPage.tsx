@@ -1,9 +1,12 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { toast } from "@/components/arc/toast/toast";
+import { useLocation, useNavigate } from "react-router-dom";
+import { DialogHeader } from "@/components/DialogHeader";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
 import { Button } from "@/components/arc/button/button";
+import { GlassLayer, type GlassOptics } from "@/components/liquid-glass";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { Tabs, TabsContent } from "@/components/arc/tabs/tabs";
 import { TeamApplications } from "./TeamApplications";
@@ -11,26 +14,29 @@ import { TeamBoard } from "./TeamBoard";
 import { TeamMembers } from "./TeamMembers";
 import { TeamProjects } from "./TeamProjects";
 import { NewTeamPanel } from "./NewTeamPanel";
+import { PersonalTeamPitch } from "./PersonalTeamPitch";
 import { useTeamIdentity } from "./teamStore";
 import { CreateProjectDialog, QuotaDialog } from "./TeamOpsDialogs";
-import { inviteMember, useTeamOps } from "./teamOpsStore";
+import { useTeamOps } from "./teamOpsStore";
 import {
   APPLICATIONS_SEED,
   fmt,
-  MEMBERS,
   pct,
+  MEMBERS,
   TEAM,
   type Application,
 } from "./teamData";
 import styles from "./TeamPage.module.css";
+import { Select } from "@/components/arc/select/select";
 import { useTr } from "./teamI18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 const TABS = [
-  { value: "overview", label: "团队概览", icon: "layouts-layout-grid" },
-  { value: "board", label: "运营看板", icon: "metrics-activity" },
-  { value: "projects", label: "团队项目", icon: "documents-folder" },
-  { value: "members", label: "团队成员", icon: "identity-users" },
-  { value: "applications", label: "加入申请", icon: "identity-user-plus" },
+  { value: "overview", label: "概览", key: "团队概览", icon: "layouts-layout-grid" },
+  { value: "board", label: "看板", key: "运营看板", icon: "metrics-activity" },
+  { value: "projects", label: "项目", key: "团队项目", icon: "documents-folder" },
+  { value: "members", label: "成员", key: "团队成员", icon: "identity-users" },
+  { value: "applications", label: "加入申请", key: "加入申请", icon: "identity-user-plus" },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -102,35 +108,50 @@ function AllocDonut({
   );
 }
 
+/** The engine's rim light smears on tall panels, so the dialog keeps the frost and CSS draws the edge. */
+const PANEL_GLASS: GlassOptics = {
+  bendMode: "radial",
+  saturation: 1.4,
+  dispersion: 0,
+  light: 0,
+  cursorLight: false,
+  shadow: 0,
+  dark: { tint: 0.72 },
+};
+
 type DialogKind = null | "invite" | "quota" | "create-project";
 
 export function TeamPage() {
   const { activeTeam } = useTeamIdentity();
+  // Personal identity: sell team benefits — don't open the live team console.
+  if (!activeTeam) return <PersonalTeamPitch />;
   // Teams created in the prototype have no members or projects yet, so they get their own empty view.
-  if (activeTeam && !activeTeam.seed) return <NewTeamPanel team={activeTeam} />;
+  if (!activeTeam.seed) return <NewTeamPanel team={activeTeam} />;
   return <SeedTeamPage />;
 }
 
 function SeedTeamPage() {
   const tr = useTr();
+  const zh = useLocale().locale.startsWith("zh");
   const ops = useTeamOps();
   const location = useLocation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<TabValue>(() => {
     const wanted = (location.state as { tab?: string } | null)?.tab;
     return TABS.some((item) => item.value === wanted) ? (wanted as TabValue) : "overview";
   });
+  const [tabTools, setTabTools] = useState<HTMLDivElement | null>(null);
   const [projectQuery, setProjectQuery] = useState("");
   const [applicationQuery, setApplicationQuery] = useState("");
   const [memberQuery, setMemberQuery] = useState("");
   const [applications, setApplications] = useState<Application[]>(APPLICATIONS_SEED);
   const [dialog, setDialog] = useState<DialogKind>(null);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("成员");
-  const [inviteMethod, setInviteMethod] = useState("email");
-  const [inviteError, setInviteError] = useState("");
+  const [inviteProjectId, setInviteProjectId] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
-  const [actionTip, setActionTip] = useState("");
-  const inviteLink = "https://jump.tv/invite/demo-team-8f3a";
+  /** The link was copied at least once, so the flow moves on to the applicant. */
+  const [linkSent, setLinkSent] = useState(false);
+  const [linkGenerated, setLinkGenerated] = useState(false);
+  const inviteLink = inviteProjectId && linkGenerated ? `https://jump.tv/invite/demo-team-8f3a?project=${inviteProjectId}` : "";
 
   const pendingCount = applications.filter((item) => item.status === "待审核").length;
   const seatsUsed = ops.seatsUsed;
@@ -141,38 +162,38 @@ function SeedTeamPage() {
   const colorOf = (id: string) => allocColor(ops.projects.findIndex((project) => project.id === id));
   const storagePct = pct(TEAM.storageUsedGb, TEAM.storageTotalGb);
 
-  function showTip(message: string) {
-    setActionTip(message);
-    window.setTimeout(() => setActionTip(""), 2400);
+  function openInvite(projectId: string) {
+    setInviteProjectId(ops.projects.some((project) => project.id === projectId) ? projectId : "");
+    setDialog("invite");
   }
+
+  const requestedInvite = (location.state as { inviteProjectId?: string } | null)?.inviteProjectId;
+  useEffect(() => {
+    if (!requestedInvite) return;
+    openInvite(requestedInvite);
+    // Drop the request so a refresh or going back doesn't reopen the dialog.
+    navigate(location.pathname, { replace: true, state: { tab } });
+  }, [requestedInvite]);
 
   function closeDialog() {
     setDialog(null);
-    setInviteError("");
+    setLinkSent(false);
+    setLinkCopied(false);
+    setLinkGenerated(false);
+    setInviteProjectId("");
   }
 
   function copyInviteLink() {
+    if (!inviteLink) return;
     void navigator.clipboard?.writeText(inviteLink).then(
       () => {
         setLinkCopied(true);
+        setLinkSent(true);
         window.setTimeout(() => setLinkCopied(false), 1800);
-        showTip(tr("邀请链接已复制"));
+        toast.success(tr("邀请链接已复制"));
       },
-      () => showTip(tr("复制失败，请手动选择链接")),
+      () => toast.error(tr("复制失败，请手动选择链接")),
     );
-  }
-
-  function submitInvite() {
-    const result = inviteMember(inviteEmail, inviteRole === "管理员" ? "管理员" : "成员");
-    if (result === "empty") return setInviteError(tr("请填写邮箱或手机号"));
-    if (result === "invalid") return setInviteError(tr("请输入有效的邮箱或手机号"));
-    if (result === "duplicate") return setInviteError(tr("这个邮箱或手机号已经邀请过了"));
-    if (result === "full") return setInviteError(tr("席位已满，请先升级席位或撤销待接受的邀请"));
-    showTip(tr("已邀请 {0} 作为「{1}」，对方接受后占用席位", inviteEmail.trim(), tr(inviteRole)));
-    setInviteEmail("");
-    setInviteError("");
-    closeDialog();
-    setTab("members");
   }
 
   return (
@@ -203,7 +224,7 @@ function SeedTeamPage() {
           {tab !== "projects" && tab !== "board" && (
             <Button
               type="button"
-              variant={tab === "applications" ? "secondary" : "primary"}
+              variant="primary"
               size="md"
               onClick={() => setDialog("invite")}
             >
@@ -225,17 +246,16 @@ function SeedTeamPage() {
               <p className={styles.alertText}>{tr("{0} 条加入申请待审核", pendingCount)}</p>
             </div>
           </div>
-          <Button type="button" variant="primary" size="sm" onClick={() => setTab("applications")}>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={() => setTab("applications")}
+          >
             {tr("去处理")}
             <UseAnimIcon name="arrows-chevron-right" size={14} hoverPlay aria-hidden="true" />
           </Button>
         </div>
-      ) : null}
-
-      {actionTip ? (
-        <p className={styles.boardNote} role="status">
-          {actionTip}
-        </p>
       ) : null}
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as TabValue)} className={styles.tabs}>
@@ -247,7 +267,7 @@ function SeedTeamPage() {
             onValueChange={(value) => setTab(value as TabValue)}
             options={TABS.map((item) => ({
               value: item.value,
-              label: tr(item.label),
+              label: zh ? item.label : tr(item.key),
               icon: <UseAnimIcon name={item.icon} size={14} hoverPlay={false} aria-hidden="true" />,
               accessory:
                 item.value === "applications" && pendingCount > 0 ? (
@@ -257,9 +277,11 @@ function SeedTeamPage() {
                 ) : undefined,
             }))}
           />
+          <div className={styles.tabTools}>
+          <div ref={setTabTools} className={styles.projectTools} />
           {tab === "projects" ? (
             <input
-              className={`${styles.search} ${styles.tabSearch}`}
+              className={styles.search}
               type="search"
               placeholder={tr("搜索项目名称")}
               value={projectQuery}
@@ -269,7 +291,7 @@ function SeedTeamPage() {
           ) : null}
           {tab === "members" ? (
             <input
-              className={`${styles.search} ${styles.tabSearch}`}
+              className={styles.search}
               type="search"
               placeholder={tr("搜索成员姓名")}
               value={memberQuery}
@@ -279,7 +301,7 @@ function SeedTeamPage() {
           ) : null}
           {tab === "applications" ? (
             <input
-              className={`${styles.search} ${styles.tabSearch}`}
+              className={styles.search}
               type="search"
               placeholder={tr("搜索申请人 / 项目")}
               value={applicationQuery}
@@ -287,6 +309,7 @@ function SeedTeamPage() {
               aria-label={tr("搜索申请人或项目")}
             />
           ) : null}
+          </div>
         </div>
 
         <TabsContent value="overview" className={styles.panel}>
@@ -309,7 +332,7 @@ function SeedTeamPage() {
                     a.download = "team-ledger-demo.csv";
                     a.click();
                     URL.revokeObjectURL(url);
-                    showTip(tr("已下载台账 CSV（原型）"));
+                    toast.success(tr("已下载台账 CSV（原型）"));
                   }}
                 >
                   <UseAnimIcon name="nature-cloud-download" size={14} hoverPlay aria-hidden="true" />
@@ -339,7 +362,7 @@ function SeedTeamPage() {
                     {tr("已使用")} <b>{fmt(pointsUsed)}</b>
                   </span>
                   <span>
-                    {tr("本周期合计")} <b>{fmt(TEAM.totalPoints)}</b>
+                    {tr("本周期合计（按 30 天发放）")} <b>{fmt(TEAM.totalPoints)}</b>
                   </span>
                 </div>
                 <div className={styles.meterTrack}>
@@ -484,15 +507,21 @@ function SeedTeamPage() {
         </TabsContent>
 
         <TabsContent value="projects" className={styles.panel}>
-          <TeamProjects query={projectQuery} onQueryChange={setProjectQuery} />
+          <TeamProjects query={projectQuery} toolbarSlot={tabTools} onInvite={openInvite} />
         </TabsContent>
 
         <TabsContent value="members" className={styles.panel}>
-          <TeamMembers query={memberQuery} />
+          <TeamMembers query={memberQuery} toolbarSlot={tabTools} />
         </TabsContent>
 
         <TabsContent value="applications" className={styles.panel}>
-          <TeamApplications applications={applications} onChange={setApplications} query={applicationQuery} />
+          <TeamApplications
+            applications={applications}
+            onChange={setApplications}
+            query={applicationQuery}
+            toolbarSlot={tabTools}
+            onInvite={() => setDialog("invite")}
+          />
         </TabsContent>
       </Tabs>
 
@@ -505,128 +534,125 @@ function SeedTeamPage() {
           }}
         >
           {dialog === "invite" ? (
-            <div
-              className={`${styles.dialog} ${styles.inviteDialog}`}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="team-invite-title"
-            >
-              <div className={styles.inviteHead}>
-                <span className={styles.inviteIcon} aria-hidden="true">
-                  <UseAnimIcon name="identity-user-plus" size={18} hoverPlay aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 id="team-invite-title" className={styles.dialogTitle}>
-                    {tr("邀请成员")}
-                  </h2>
-                  <p className={styles.dialogLead}>{tr("把同事加入团队，一起在项目里协作。")}</p>
-                </div>
-              </div>
-
-              <div className={styles.inviteContext}>
-                <div className={styles.avatarStack} aria-hidden="true">
-                  {MEMBERS.slice(0, 4).map((member) => (
-                    <Avatar key={member.id} name={tr(member.name)} size="sm" />
-                  ))}
-                </div>
-                <p>
-                  {tr("席位已用")} <b>{seatsUsed} / {TEAM.seatsTotal}</b> · {tr("还能再加 {0} 人", seatsFree)}
-                </p>
-              </div>
-
-              <SegmentedControl
-                label={tr("邀请方式")}
-                fullWidth
-                value={inviteMethod}
-                onValueChange={setInviteMethod}
-                options={[
-                  { value: "email", label: tr("邮箱 / 手机号") },
-                  { value: "link", label: tr("邀请链接") },
-                ]}
-              />
-
-              {inviteMethod === "email" ? (
-                <div className={styles.dialogField}>
-                  <label htmlFor="team-invite-email">{tr("邮箱 / 手机号")}</label>
-                  <input
-                    id="team-invite-email"
-                    type="text"
-                    value={inviteEmail}
-                    placeholder="name@studio.com"
-                    aria-invalid={inviteError ? true : undefined}
-                    onChange={(event) => {
-                      setInviteEmail(event.target.value);
-                      setInviteError("");
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") submitInvite();
-                    }}
-                  />
-                  {inviteError ? <p className={styles.fieldError}>{inviteError}</p> : null}
-                </div>
-              ) : (
-                <div className={styles.linkCard}>
-                  <div className={styles.linkBody}>
-                    <label htmlFor="team-invite-link">{tr("分享给同事，对方打开即可申请加入")}</label>
-                    <input id="team-invite-link" type="text" readOnly value={inviteLink} />
-                  </div>
-                  <Button type="button" variant="secondary" size="sm" onClick={copyInviteLink}>
-                    {linkCopied ? tr("已复制") : tr("复制")}
-                  </Button>
-                </div>
-              )}
-
-              <div className={styles.dialogField}>
-                <span className={styles.fieldLabel}>{tr("团队身份")}</span>
-                <SegmentedControl
-                  label={tr("团队身份")}
-                  fullWidth
-                  value={inviteRole}
-                  onValueChange={setInviteRole}
-                  options={[
-                    { value: "成员", label: tr("成员") },
-                    { value: "管理员", label: tr("管理员") },
-                  ]}
+            <div className={styles.inviteFlow}>
+              <ol className={styles.inviteStepper} aria-label={tr("邀请流程说明")}>
+                {[
+                  { label: tr("发送链接"), hint: tr("生成后发给成员") },
+                  { label: tr("提交申请"), hint: tr("成员打开链接申请") },
+                  { label: tr("审核分配"), hint: tr("在「加入申请」处理") },
+                ].map((step, index) => {
+                  const current = linkSent ? 1 : 0;
+                  const state = index < current ? "done" : index === current ? "active" : "todo";
+                  return (
+                    <li
+                      key={step.label}
+                      className={styles.inviteStepItem}
+                      data-state={state}
+                      aria-current={state === "active" ? "step" : undefined}
+                    >
+                      <span className={styles.inviteStepDot} aria-hidden="true">
+                        {state === "done" ? <UseAnimIcon name="indicators-check" size={13} hoverPlay={false} /> : index + 1}
+                      </span>
+                      <span className={styles.inviteStepText}>
+                        <span className={styles.inviteStepLabel}>{step.label}</span>
+                        <span className={styles.inviteStepHint}>{step.hint}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            <div className={styles.inviteShell}>
+              <div
+                className={`${styles.dialog} ${styles.inviteDialog}`}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="team-invite-title"
+                data-glass-host=""
+              >
+                <GlassLayer material="clear" tint={0.78} blur={14} swell={false} pull={false} optics={PANEL_GLASS} />
+                <span className={styles.inviteGlow} aria-hidden="true" />
+                <DialogHeader
+                  titleId="team-invite-title"
+                  title={tr("邀请成员")}
+                  subtitle={tr("把同事加入团队，一起在项目里协作。")}
+                  leading={
+                    <span className={styles.inviteIcon} aria-hidden="true">
+                      <UseAnimIcon name="identity-user-plus" size={18} hoverPlay aria-hidden="true" />
+                    </span>
+                  }
+                  closeLabel={tr("关闭")}
+                  onClose={closeDialog}
                 />
-                <p className={styles.roleHint}>
-                  {inviteRole === "管理员"
-                    ? tr("可邀请成员、配置额度，并管理全部项目。")
-                    : tr("可参与已分配的项目，在额度内使用积分。")}
-                </p>
+                <div className={styles.inviteBody}>
+                  <div className={styles.inviteContext}>
+                    <div className={styles.inviteSeatRow}>
+                      <div className={styles.avatarStack} aria-hidden="true">
+                        {MEMBERS.slice(0, 4).map((member) => (
+                          <Avatar key={member.id} name={tr(member.name)} size="sm" />
+                        ))}
+                      </div>
+                      <p className={styles.inviteSeatText}>
+                        {tr("席位已用")} <b>{seatsUsed} / {TEAM.seatsTotal}</b>
+                      </p>
+                      <span className={styles.inviteSeatBadge}>{tr("剩余 {0} 席", seatsFree)}</span>
+                    </div>
+                    <div className={styles.inviteSeatBar} aria-hidden="true">
+                      <span style={{ width: `${Math.min(100, Math.round((seatsUsed / TEAM.seatsTotal) * 100))}%` }} />
+                    </div>
+                  </div>
+                  <div className={styles.dialogField}>
+                    <label htmlFor="team-invite-project">
+                      {tr("邀请归属项目")} <span className={styles.requiredMark} aria-hidden="true">*</span>
+                    </label>
+                    <Select
+                      id="team-invite-project"
+                      value={inviteProjectId}
+                      onValueChange={(next) => {
+                        setInviteProjectId(next);
+                        setLinkCopied(false);
+                        setLinkSent(false);
+                        setLinkGenerated(false);
+                      }}
+                      options={[
+                        { value: "", label: tr("请选择归属项目") },
+                        ...ops.projects.map((project) => ({ value: project.id, label: tr(project.name) })),
+                      ]}
+                    />
+                  </div>
+                  <div className={styles.linkCard}>
+                    <div className={styles.linkBody}>
+                      <label htmlFor="team-invite-link">{tr("邀请链接")}</label>
+                      <input
+                        id="team-invite-link"
+                        type="text"
+                        readOnly
+                        value={inviteLink}
+                        placeholder={inviteProjectId ? tr("点击「生成链接」获取邀请链接") : tr("请先选择邀请归属项目")}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      disabled={!inviteProjectId}
+                      onClick={inviteLink ? copyInviteLink : () => setLinkGenerated(true)}
+                    >
+                      {!inviteLink ? tr("生成链接") : linkCopied ? tr("已复制") : tr("复制链接")}
+                    </Button>
+                  </div>
+                </div>
               </div>
-
-              <div className={styles.dialogActions}>
-                <Button type="button" variant="secondary" size="md" onClick={closeDialog}>
-                  {tr("取消")}
-                </Button>
-                {inviteMethod === "email" ? (
-                  <Button type="button" variant="primary" size="md" onClick={submitInvite}>
-                    {tr("发送邀请")}
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="md"
-                    onClick={() => {
-                      showTip(tr("已生成邀请链接（原型）"));
-                      closeDialog();
-                    }}
-                  >
-                    {tr("完成")}
-                  </Button>
-                )}
-              </div>
+            </div>
             </div>
           ) : null}
 
-          {dialog === "quota" ? <QuotaDialog onClose={closeDialog} onSaved={showTip} /> : null}
+          {dialog === "quota" ? <QuotaDialog onClose={closeDialog} onSaved={(message) => toast.success(message)} /> : null}
 
           {dialog === "create-project" ? (
             <CreateProjectDialog
               onClose={closeDialog}
               onCreated={(message) => {
-                showTip(message);
+                toast.success(message);
                 setTab("projects");
               }}
             />

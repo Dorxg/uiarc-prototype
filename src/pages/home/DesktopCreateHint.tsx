@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { Button } from "@/components/arc/button/button";
 import styles from "./DesktopCreateHint.module.css";
 
 type DesktopCreateHintProps = {
@@ -101,13 +102,13 @@ export function DesktopCreateHint({ open, onOpenChange }: DesktopCreateHintProps
         </button>
 
         <div className={styles.actions}>
-          <button type="button" className={styles.dismiss} onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="secondary" className={styles.dismiss} onClick={() => onOpenChange(false)}>
             {zh ? "知道了" : "Got it"}
-          </button>
-          <button type="button" className={styles.primary} onClick={() => void copyLoginLink()}>
+          </Button>
+          <Button type="button" variant="primary" className={styles.primary} onClick={() => void copyLoginLink()}>
             <Icon name="code-copy" size={15} aria-hidden="true" />
             {copied ? (zh ? "已复制" : "Copied") : zh ? "复制登录链接" : "Copy login link"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,
