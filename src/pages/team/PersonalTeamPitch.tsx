@@ -5,6 +5,7 @@ import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Button } from "@/components/arc/button/button";
 import { LiquidGlass, type LiquidGlassItem } from "@/ApexUI-Kit/LiquidGlass/LiquidGlass";
 import { BusinessPopover } from "@/layout/BusinessPopover";
+import { MODEL_MARKS } from "@/layout/modelMarks";
 import benefitStyles from "./PersonalTeamPitch.module.css";
 import styles from "./TeamPage.module.css";
 import { useTr } from "./teamI18n";
@@ -67,6 +68,28 @@ function TypedTitle({ text }: { text: string }) {
         <span className={styles.pitchUntyped}>{chars.slice(count).join("")}</span>
       </span>
     </h1>
+  );
+}
+
+/** The track slides by half its width, so each half (two copies) must be wider than the pane to loop without a gap. */
+const MODEL_COPIES = [0, 1, 2, 3];
+
+function ModelStrip({ label }: { label: string }) {
+  return (
+    <section className={benefitStyles.models} aria-label={label}>
+      <div className={benefitStyles.modelTrack}>
+        {MODEL_COPIES.map((copy) => (
+          <ul key={copy} className={benefitStyles.modelList} aria-hidden={copy > 0 || undefined}>
+            {MODEL_MARKS.map((model) => (
+              <li key={model.id} className={benefitStyles.model}>
+                <img className={benefitStyles.modelLogo} src={model.src} alt="" width={22} height={22} />
+                {model.name}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -137,6 +160,7 @@ export function PersonalTeamPitch() {
           ))}
         </ul>
       </div>
+      <ModelStrip label={tr("支持的模型")} />
     </div>
   );
 }

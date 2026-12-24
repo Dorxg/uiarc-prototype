@@ -3085,12 +3085,13 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  /* Copy centred in the free height, model strip on the bottom edge. */
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   place-items: center;
+  gap: 32px;
   min-width: 0;
-  /* The backdrop takes the top third of the pane. The extra bottom padding evens out the top bar, so the copy sits in the middle of the pane. */
   --stage-top: calc(var(--topbar-space) + 16px);
   --stage-height: clamp(240px, 33.3dvh, 460px);
-  padding-bottom: calc(var(--stage-top) - 32px);
 }
 
 .pitchStage {
