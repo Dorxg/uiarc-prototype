@@ -19,8 +19,8 @@ export const TEAM_EN: Record<string, string> = {
   "把积分、人和项目放在同一间工作室": "Credits, people, and projects in one studio",
   "个人版可以先看看团队能做什么。开通后你将成为团队创建者，可邀请成员、配置额度并一起创作。":
     "On the personal plan you can preview what teams unlock. After you open one, you become the owner—invite members, set quotas, and create together.",
-  "从一个人到一支团队——开通即享创建者权限，邀成员、设额度、协同出片。":
-    "From solo to a full studio—open a team as owner to invite members, set quotas, and ship together.",
+  "开通即享创建者权限，邀请成员、分配额度，随时协同创作。":
+    "Start as team owner to invite members, assign quotas, and create together.",
   "统一充值与消耗；共享团队积分，或按项目划独立额度。":
     "Top up once. Share the team balance, or set per-project quotas.",
   "邀请、审核、按项目分配编辑或查看，进度团队内同步。":

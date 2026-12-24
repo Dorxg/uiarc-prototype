@@ -100,12 +100,6 @@
   line-height: 1.35;
 }
 
-.wecomSub {
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
 .wecomHint {
   display: inline-flex;
   align-items: center;

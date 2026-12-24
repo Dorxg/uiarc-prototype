@@ -11,6 +11,7 @@ import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
+  CAMPS,
   CATALOG,
   COURSE_LEVELS,
   FEATURED,
@@ -34,7 +35,7 @@ import { COPY, type Lang } from "./academyCopy";
 import { Button } from "@/components/arc/button/button";
 import styles from "./AcademyPage.module.css";
 
-const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite"];
+const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite", "camp"];
 const BADGE_TONE: Record<FeaturedTone, BadgeTone> = { hot: "info", ticket: "neutral", new: "info" };
 
 function AcademyAvatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
@@ -221,7 +222,7 @@ export function AcademyPage() {
   }, [qrOpen]);
 
   const catalogItems = useMemo(() => {
-    if (category === "elite") return [] as CatalogCourse[];
+    if (category === "elite" || category === "camp") return [] as CatalogCourse[];
     const list = CATALOG.filter((course) => course.category === category && course.level === level);
     if (formatFilter === "all") return list;
     return list.filter((_, index) => (formatFilter === "video" ? index % 2 === 0 : index % 2 === 1));
@@ -232,7 +233,7 @@ export function AcademyPage() {
     { id: "elective" as const, courses: catalogItems.filter((course) => !course.required) },
   ].filter((group) => group.courses.length > 0);
 
-  const showLevels = category !== "elite";
+  const showLevels = category !== "elite" && category !== "camp";
   // 精英班对齐分享稿产品卡（前三门）；第四门「萌宠」仍保留在数据里但不占目录首屏。
   const eliteCourses = FEATURED.slice(0, 3);
 
@@ -369,13 +370,17 @@ export function AcademyPage() {
                       ? lang === "zh"
                         ? "从剧本到成片的爆款短剧课"
                         : "End-to-end hit short-drama courses"
-                      : lang === "zh"
-                        ? "全国头部 MCN 联合开发"
-                        : "Co-developed with top MCNs"
+                      : id === "elite"
+                        ? lang === "zh"
+                          ? "全国头部 MCN 联合开发"
+                          : "Co-developed with top MCNs"
+                        : lang === "zh"
+                          ? "跟着导师实操带练，结营拿作品"
+                          : "Hands-on camps with mentors"
                 }
                 onClick={() => {
                   setCategory(id);
-                  if (id !== "elite") setLevel("qihang");
+                  if (id === "short" || id === "drama") setLevel("qihang");
                 }}
               >
                 {copy.categories[id]}
@@ -512,7 +517,7 @@ export function AcademyPage() {
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={category === "elite" ? "elite" : `${category}-${level}`}
+            key={category === "elite" || category === "camp" ? category : `${category}-${level}`}
             className={styles.panel}
             aria-live="polite"
             initial={reducedMotion ? false : { opacity: 0, y: 10, filter: `blur(${motionTokens.blur.subtle}px)` }}
@@ -561,6 +566,63 @@ export function AcademyPage() {
                               <span className={styles.learners}>
                                 <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
                                 {copy.learners(course.learners)}
+                              </span>
+                            </span>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            className={styles.featuredEnroll}
+                            onClick={() => navigate(href)}
+                          >
+                            {copy.goLearn}
+                          </Button>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : category === "camp" ? (
+              <ul className={styles.featured}>
+                {CAMPS.map((camp) => {
+                  const href = courseHref("activity", camp.activityIndex);
+                  return (
+                    <li key={camp.title} className={styles.featuredItem}>
+                      <Link to={href} className={styles.featuredCover} tabIndex={-1} aria-hidden="true">
+                        <img src={academyImg(camp.cover)} alt="" loading="lazy" />
+                        <Badge className={styles.coverBadge} tone={BADGE_TONE[camp.tone]} pill>
+                          {lang === "zh" ? camp.badge : camp.badgeEn}
+                        </Badge>
+                      </Link>
+                      <div className={styles.featuredBody}>
+                        <h3 className={styles.featuredTitle}>
+                          <Badge className={styles.titleBadge} tone={BADGE_TONE[camp.tone]} size="sm" pill>
+                            {lang === "zh" ? camp.badge : camp.badgeEn}
+                          </Badge>
+                          <Link to={href}>{camp.title}</Link>
+                        </h3>
+                        <p className={styles.featuredDesc}>{camp.desc}</p>
+                        <ul className={styles.features}>
+                          {camp.features.map((feature) => (
+                            <li key={feature}>{feature}</li>
+                          ))}
+                        </ul>
+                        <div className={styles.featuredFoot}>
+                          <div className={styles.featuredMeta}>
+                            <span className={styles.verifiedAvatar}>
+                              <AcademyAvatar name={camp.host} size="sm" />
+                              <VerifiedMark />
+                            </span>
+                            <span className={styles.featuredMetaText}>
+                              <span className={styles.featuredAuthorName}>{camp.host}</span>
+                              <span className={styles.learners}>
+                                <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
+                                {copy.learners(camp.learners)}
+                              </span>
+                              <span className={styles.learners}>
+                                <UseAnimIcon name="schedule-clock" size={14} hoverPlay={false} aria-hidden="true" />
+                                {camp.startsAt} {lang === "zh" ? "开营" : "starts"}
                               </span>
                             </span>
                           </div>

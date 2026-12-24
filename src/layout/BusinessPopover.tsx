@@ -30,8 +30,7 @@ const COPY = {
     businessQrAlt: "商务群二维码",
     wechatQrAlt: "微信咨询二维码",
     wecomTitle: "专属商务顾问",
-    wecomSub: "1v1 定制团队方案与报价",
-    wecomHint: "企业微信 / 微信扫码添加",
+    wecomHint: "微信扫码添加，咨询团队方案与报价",
     wecomQrAlt: "企业微信商务二维码",
   },
   en: {
@@ -41,8 +40,7 @@ const COPY = {
     businessQrAlt: "Business group QR code",
     wechatQrAlt: "WeChat contact QR code",
     wecomTitle: "Sales Advisor",
-    wecomSub: "1-on-1 team plans & pricing",
-    wecomHint: "Scan with WeCom or WeChat",
+    wecomHint: "Scan to add us for team plans & pricing",
     wecomQrAlt: "WeCom sales QR code",
   },
 } as const;
@@ -149,7 +147,6 @@ export function BusinessPopover({
             >
               <span className={styles.wecomHeader}>
                 <span className={styles.wecomTitle}>{copy.wecomTitle}</span>
-                <span className={styles.wecomSub}>{copy.wecomSub}</span>
               </span>
               <span className={styles.wecomQrBox}>
                 <img className={styles.wecomQr} src={WECOM_QR} alt={copy.wecomQrAlt} title="" width={240} height={240} />

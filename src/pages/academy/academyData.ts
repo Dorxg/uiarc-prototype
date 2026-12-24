@@ -134,7 +134,7 @@ export const HOT_COURSES: HotCourse[] = [
 ];
 
 /** Course catalog: 短视频 / 短剧 / 精英班 × 启航–登峰. */
-export type CourseCategory = "short" | "drama" | "elite";
+export type CourseCategory = "short" | "drama" | "elite" | "camp";
 export type CourseLevel = "qihang" | "chengfeng" | "polang" | "dengfeng";
 export type CatalogTag = "new" | "vip";
 export interface CatalogCourse {
@@ -263,6 +263,77 @@ export const ACTIVITIES: Activity[] = [
 
 // Content form for the filter. Every course in the source is a video course, so all start as "video".
 export type CourseFormat = "graphic" | "video";
+
+export interface CampCourse {
+  title: string;
+  desc: string;
+  features: string[];
+  host: string;
+  badge: string;
+  badgeEn: string;
+  tone: FeaturedTone;
+  learners: number;
+  cover: string;
+  /** Index into ACTIVITIES for the detail route. */
+  activityIndex: number;
+  startsAt: string;
+}
+
+/** 训练营：跟练型产品卡，复用活动封面与详情路由。 */
+export const CAMPS: CampCourse[] = [
+  {
+    title: "新手 7 天起号训练营 · 第三期",
+    desc: "从账号定位到第一条破万播放，7 天跟着导师日日实操、日日复盘。",
+    features: ["7 天每日任务与导师逐条点评", "结营一对一账号诊断", "同期学员社群答疑"],
+    host: "日行一善",
+    badge: "开营在即",
+    badgeEn: "Starting soon",
+    tone: "new",
+    learners: 3260,
+    cover: "activity-4",
+    activityIndex: 4,
+    startsAt: "12-08 10:00",
+  },
+  {
+    title: "AIGC 创作大赛 · 赛事训练营",
+    desc: "以赛代练，完整走一遍从选题、生成到成片的全流程，优秀作品直通赛事评审与流量扶持。",
+    features: ["导师陪跑完整参赛流程", "优秀作品直通赛事评审", "流量扶持与资源对接"],
+    host: "旧梦留声机",
+    badge: "官方推荐",
+    badgeEn: "Official pick",
+    tone: "hot",
+    learners: 8642,
+    cover: "activity-0",
+    activityIndex: 0,
+    startsAt: "11-20 15:00",
+  },
+  {
+    title: "AIGC 训练营 · 大师直播课",
+    desc: "导师直播带练，从基础操作到生图生视频全覆盖，现场拆解学员作品、即时答疑。",
+    features: ["导师直播带练全覆盖", "现场拆解学员作品", "即时答疑与回放"],
+    host: "嘉豪幻想局",
+    badge: "直播带练",
+    badgeEn: "Live guided",
+    tone: "ticket",
+    learners: 6128,
+    cover: "activity-1",
+    activityIndex: 1,
+    startsAt: "12-02 11:00",
+  },
+  {
+    title: "新年创作马拉松 · 48 小时挑战",
+    desc: "48 小时高强度创作冲刺，用命题实战逼出你的代表作，优胜者获得专访与推荐位。",
+    features: ["48 小时命题创作冲刺", "导师全程在线陪跑", "优胜者专访与推荐位"],
+    host: "B面人生",
+    badge: "限时挑战",
+    badgeEn: "Limited sprint",
+    tone: "hot",
+    learners: 5120,
+    cover: "activity-3",
+    activityIndex: 3,
+    startsAt: "01-01 00:00",
+  },
+];
 
 export type FeaturedTone = "hot" | "ticket" | "new";
 export interface FeaturedCourse { title: string; desc: string; features: string[]; author: string; badge: string; badgeEn: string; tone: FeaturedTone; format: CourseFormat; learners: number; cover: string }

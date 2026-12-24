@@ -85,8 +85,8 @@ export function PersonalTeamPitch() {
             items={BACKDROP_GLASS_ITEMS}
             refraction={1.15}
             frost={0.18}
-            chroma={1.1}
-            vibrancy={0.95}
+            chroma={0.6}
+            vibrancy={0.78}
             tint="#ffffff"
             tintAmount={0.04}
             merge={24}
@@ -106,10 +106,10 @@ export function PersonalTeamPitch() {
           </span>
           <TypedTitle text={tr("把积分、人和项目放在同一间工作室")} />
           <p className={styles.pitchLead}>
-            {tr("从一个人到一支团队——开通即享创建者权限，邀成员、设额度、协同出片。")}
+            {tr("开通即享创建者权限，邀请成员、分配额度，随时协同创作。")}
           </p>
           <div className={styles.pitchActions}>
-            <Button type="button" variant="primary" size="lg" onClick={() => navigate("/vip", { state: { sheetUp: true, tab: "team" } })}>
+            <Button type="button" variant="primary" size="lg" className={styles.pitchCta} onClick={() => navigate("/vip", { state: { sheetUp: true, tab: "team" } })}>
               <UseAnimIcon name="tools-crown" size={17} aria-hidden="true" />
               {tr("开通团队会员")}
               <span className={styles.pitchShimmer} aria-hidden="true" />
