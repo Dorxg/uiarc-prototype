@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import * as Popover from "@radix-ui/react-popover";
+import { Clock } from "lucide-react";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { PointsPage } from "@/pages/points/PointsPage";
@@ -46,7 +47,13 @@ const COPY = {
     remaining: "剩余积分",
     panelTitle: "积分消耗详情",
     modelCredits: "专属模型积分",
-    projectQuotas: "项目可用额度",
+    projectCol: "项目",
+    projectLeft: "项目剩余",
+    personalLeft: "个人剩余",
+    shared: "共享",
+    dedicated: "独立",
+    unlimited: "不限额",
+    expiringBanner: (amount: string, days: number) => `其中 ${amount} 积分将于 ${days} 天后到期`,
     more: "查看全部记录",
     topUp: "更多套餐",
     buy: "充值",
@@ -56,7 +63,13 @@ const COPY = {
     remaining: "Credits left",
     panelTitle: "Credit usage",
     modelCredits: "Model credits",
-    projectQuotas: "Available per project",
+    projectCol: "Project",
+    projectLeft: "Pool left",
+    personalLeft: "Yours left",
+    shared: "Shared",
+    dedicated: "Dedicated",
+    unlimited: "Unlimited",
+    expiringBanner: (amount: string, days: number) => `${amount} credits expire in ${days}d`,
     more: "View all activity",
     topUp: "More plans",
     buy: "Buy",
@@ -86,6 +99,7 @@ export const PROJECT_QUOTAS: ProjectQuota[] = [
 ];
 
 export const WALLET_BALANCE = "19,000";
+export const WALLET_EXPIRING = { amount: "2,400", days: 3 };
 
 /** Prototype exclusive buckets — several models can each hold a balance. */
 export const WALLET_MODEL_CREDIT_BUCKETS: ModelCreditBucket[] = [
@@ -205,7 +219,7 @@ export function WalletPoints({
               <span className={styles.balanceLabel}>{copy.remaining}</span>
               <strong className={styles.balanceValue}>{points}</strong>
             </div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <div className={styles.balanceActions}>
               <Button
                 type="button"
                 variant="primary"
@@ -218,23 +232,18 @@ export function WalletPoints({
               </Button>
               <button
                 type="button"
+                className={styles.close}
                 onClick={close}
                 aria-label={lang === "zh" ? "关闭" : "Close"}
-                style={{
-                  display: "grid",
-                  placeItems: "center",
-                  width: 24,
-                  height: 24,
-                  border: 0,
-                  borderRadius: 999,
-                  background: "transparent",
-                  color: "var(--text-muted)",
-                  cursor: "pointer",
-                }}
               >
                 <UseAnimIcon name="indicators-x" size={14} aria-hidden="true" />
               </button>
             </div>
+          </div>
+
+          <div className={styles.expiryBanner} role="status">
+            <Clock size={13} strokeWidth={2} aria-hidden="true" />
+            <span>{copy.expiringBanner(WALLET_EXPIRING.amount, WALLET_EXPIRING.days)}</span>
           </div>
 
           {modelBuckets.length > 0 ? (
@@ -243,7 +252,7 @@ export function WalletPoints({
               <ul className={styles.modelList}>
                 {modelBuckets.map((bucket) => (
                   <li key={bucket.id} className={styles.modelRow}>
-                    <span className={styles.modelName}>{bucket.name[lang]}</span>
+                    <span className={styles.modelName}>{bucket.name[lang].replace(/\s*(专属|exclusive)$/, "")}</span>
                     <strong className={styles.modelAmount}>{bucket.amount}</strong>
                   </li>
                 ))}
@@ -251,17 +260,33 @@ export function WalletPoints({
             </div>
           ) : null}
 
-          <div className={styles.modelBlock}>
-            <h3 className={styles.heading}>{copy.projectQuotas}</h3>
-            <ul className={styles.modelList} data-scrollable={PROJECT_QUOTAS.length > 5 || undefined}>
+          <div className={`${styles.modelBlock} ${styles.quotaBlock}`}>
+            <div className={styles.quotaHead}>
+              <h3 className={styles.heading}>{copy.projectCol}</h3>
+              <span className={styles.heading}>{copy.projectLeft}</span>
+              <span className={styles.heading}>{copy.personalLeft}</span>
+            </div>
+            <ul className={styles.quotaList} data-scrollable={PROJECT_QUOTAS.length > 5 || undefined}>
               {PROJECT_QUOTAS.map((project) => {
                 const effectiveLimit = Math.min(project.limit, project.projectTotal);
                 const personalLeft = Math.min(Math.max(0, effectiveLimit - project.used), project.projectRemaining);
                 const canSpend = Math.min(balance, project.unlimited ? project.projectRemaining : personalLeft);
+                const isShared = project.poolType === "shared";
                 return (
-                  <li key={project.id} className={styles.modelRow}>
-                    <span className={styles.modelName}>{project.name[lang]}</span>
-                    <strong className={styles.modelAmount}>{format.format(canSpend)}</strong>
+                  <li key={project.id} className={styles.quotaRow}>
+                    <span className={styles.quotaLeft}>
+                      <span
+                        className={styles.poolTag}
+                        data-mode={project.poolType}
+                      >
+                        {isShared ? copy.shared : copy.dedicated}
+                      </span>
+                      <span className={styles.quotaName}>{project.name[lang]}</span>
+                    </span>
+                    <span className={styles.quotaPool}>{format.format(isShared ? canSpend : project.projectRemaining)}</span>
+                    <strong className={styles.quotaMine} data-unlimited={project.unlimited || undefined}>
+                      {project.unlimited ? copy.unlimited : format.format(personalLeft)}
+                    </strong>
                   </li>
                 );
               })}

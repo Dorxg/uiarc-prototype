@@ -34,7 +34,11 @@ uniform sampler2D uTex; uniform float uHasTex; uniform vec2 uCover;
 uniform vec4 uBox[4]; uniform float uRad[4]; uniform float uCount;
 uniform float uRefract; uniform float uFrost; uniform float uChroma; uniform vec3 uTint; uniform float uTintAmt; uniform float uMerge;
 uniform vec2 uLight; uniform float uVibrancy;
+uniform vec2 uHover; uniform float uHoverAmt;
+uniform float uTilt; uniform float uTiltZoom;
+uniform float uFlutes;
 
+vec2 rot2(vec2 v, float a){ float c = cos(a); float s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 float smin(float a, float b, float k){ float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 
@@ -74,7 +78,9 @@ vec3 wallpaper(vec2 uv){
 }
 
 vec3 bg(vec2 px){
-  vec2 uv = px / uRes;
+  vec2 ctr = uRes * 0.5;
+  vec2 q = ctr + rot2(px - ctr, uTilt) / max(uTiltZoom, 0.001);
+  vec2 uv = q / uRes;
   if (uHasTex > 0.5) return texture2D(uTex, (uv - 0.5) * uCover + 0.5).rgb;
   return wallpaper(uv);
 }
@@ -97,18 +103,30 @@ void main(){
     float h = sqrt(max(1.0 - x * x, 0.0));
     float slope = x / max(h, 0.08);
     vec2 off = n * min(slope, 6.0) * uRefract * bevel * 0.32;
+    float fluteEdge = 0.0;
+    if (uFlutes > 0.5) {
+      float ribW = max(uRes.x / uFlutes, 4.0);
+      float cell = fract(p.x / ribW) * 2.0 - 1.0;
+      float cyl = cell / max(sqrt(max(1.0 - cell * cell * 0.85, 0.08)), 0.15);
+      off.x += cyl * uRefract * ribW * 0.24;
+      fluteEdge = smoothstep(0.76, 1.0, abs(cell));
+    }
+    float hRad = max(min(uRes.x, uRes.y) * 0.42, 1.0);
+    vec2 hVec = (p - uHover) / hRad;
+    float hDiff = uHoverAmt * exp(-dot(hVec, hVec) * 1.45);
+    off += hVec * hDiff * 16.0 * uDpr;
     vec3 g = vec3(0.0);
-    float f = uFrost * 4.0 * uDpr;
+    float f = (uFrost * 4.0 + hDiff * 28.0) * uDpr;
     for (int i = 0; i < 7; i++) {
       float a = float(i) * 2.399;
       vec2 o = f > 0.0 ? vec2(cos(a), sin(a)) * f * sqrt(float(i) / 7.0) : vec2(0.0);
       vec2 q = p + off + o;
-      vec2 ch = n * x * x * uChroma * 2.2 * uDpr;
+      vec2 ch = n * x * x * uChroma * 2.2 * uDpr + hVec * hDiff * 6.0 * uDpr;
       g += vec3(bg(q + ch).r, bg(q).g, bg(q - ch).b);
     }
     g /= 7.0;
     float luma = dot(g, vec3(0.299, 0.587, 0.114));
-    g = mix(vec3(luma), g, 1.0 + 0.3 * uVibrancy) * (1.0 + 0.06 * uVibrancy) + 0.015 * uVibrancy;
+    g = mix(vec3(luma), g, 1.0 + 0.3 * uVibrancy + hDiff * 0.35) * (1.0 + 0.06 * uVibrancy + hDiff * 0.28) + (0.015 * uVibrancy + hDiff * 0.045);
     g = mix(g, uTint, uTintAmt);
     vec2 L = normalize(uLight);
     float facing = max(dot(n, L), 0.0);
@@ -117,6 +135,7 @@ void main(){
     float line = smoothstep(1.6 * uDpr, 0.0, abs(d + 0.9 * uDpr));
     g += line * (0.65 * pow(facing, 1.5) + 0.28 * pow(away, 2.0) + 0.05);
     g += smoothstep(0.55, 1.0, x) * pow(facing, 3.0) * 0.18;
+    g += fluteEdge * 0.09 * (1.0 - hDiff * 0.65);
     g *= 1.0 - smoothstep(0.6, 1.0, x) * pow(away, 1.5) * 0.16;
     float mask = smoothstep(0.75 * uDpr, -0.75 * uDpr, d);
     col = mix(col, g, mask);
@@ -153,6 +172,14 @@ export type LiquidGlassProps = {
   style?: CSSProperties;
   /** Cap device pixel ratio (default 1.5) for homepage thrift. */
   maxDpr?: number;
+  /** Keeps the drawn frame readable, so liquid-glass surfaces in front can sample this canvas. Costs a copy per frame. */
+  readable?: boolean;
+  /** Soft optical diffusion halo following the pointer across the backdrop. */
+  hoverDiffuse?: boolean;
+  /** Rotates the background texture clockwise by this many degrees while keeping the glass ribs upright. */
+  tilt?: number;
+  /** Number of periodic vertical fluted-glass ribs across the width (0 = disabled). */
+  flutes?: number;
 };
 
 const FILL_ITEM: LiquidGlassItem = {
@@ -180,6 +207,10 @@ export function LiquidGlass({
   className = "",
   style,
   maxDpr = 1.5,
+  readable = false,
+  hoverDiffuse = false,
+  tilt = 0,
+  flutes = 0,
 }: LiquidGlassProps) {
   const reduce = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
@@ -196,7 +227,7 @@ export function LiquidGlass({
 
     let renderer: WebGLRenderer;
     try {
-      renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power" });
+      renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "low-power", preserveDrawingBuffer: readable });
     } catch {
       return;
     }
@@ -233,6 +264,15 @@ export function LiquidGlass({
       uTint: { value: new Color(1, 1, 1) },
       uTintAmt: { value: 0.05 },
       uMerge: { value: 14 },
+      uHover: { value: new Vector2(0, 0) },
+      uHoverAmt: { value: 0 },
+      uTilt: { value: (tilt * Math.PI) / 180 },
+      uTiltZoom: {
+        value:
+          Math.abs(Math.cos((tilt * Math.PI) / 180)) +
+          Math.abs(Math.sin((tilt * Math.PI) / 180)),
+      },
+      uFlutes: { value: flutes },
     };
     const material = new ShaderMaterial({
       vertexShader: VERT,
@@ -263,6 +303,7 @@ export function LiquidGlass({
     let visible = true;
     let drag: { i: number; dx: number; dy: number } | null = null;
     const light = { x: -0.55, y: 0.75, on: false };
+    const hover = { tx: 0, ty: 0, x: 0, y: 0, amt: 0, active: false, init: false };
 
     const scaleFor = () => Math.min(1, (view.w - 24) / 360);
     const place = () => {
@@ -369,6 +410,17 @@ export function LiquidGlass({
       u.uTint.value.set(o.tint);
       u.uTintAmt.value = o.tintAmount;
       u.uMerge.value = o.merge * dpr;
+      if (hoverDiffuse) {
+        const kPos = 1 - Math.exp(-dt / 0.14);
+        const kAmt = 1 - Math.exp(-dt / (hover.active ? 0.18 : 0.32));
+        hover.x += (hover.tx - hover.x) * kPos;
+        hover.y += (hover.ty - hover.y) * kPos;
+        hover.amt += ((hover.active ? 1 : 0) - hover.amt) * kAmt;
+        u.uHover.value.set(hover.x * dpr, (view.h - hover.y) * dpr);
+        u.uHoverAmt.value = hover.amt;
+      } else {
+        u.uHoverAmt.value = 0;
+      }
       renderer.render(scene, camera);
       if (visible && busy) raf = requestAnimationFrame(frame);
       else last = 0;
@@ -418,6 +470,31 @@ export function LiquidGlass({
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
+
+    const onWinMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const inside = x >= 0 && x <= r.width && y >= 0 && y <= r.height;
+      hover.active = inside;
+      if (inside) {
+        hover.tx = x;
+        hover.ty = y;
+        if (!hover.init) {
+          hover.x = x;
+          hover.y = y;
+          hover.init = true;
+        }
+        start();
+      }
+    };
+    const onWinLeave = () => {
+      hover.active = false;
+    };
+    if (hoverDiffuse) {
+      window.addEventListener("pointermove", onWinMove, { passive: true });
+      document.addEventListener("pointerleave", onWinLeave);
+    }
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     const io = new IntersectionObserver(([entry]) => {
@@ -435,6 +512,10 @@ export function LiquidGlass({
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
+      if (hoverDiffuse) {
+        window.removeEventListener("pointermove", onWinMove);
+        document.removeEventListener("pointerleave", onWinLeave);
+      }
       u.uTex.value?.dispose();
       geometry.dispose();
       material.dispose();
@@ -443,7 +524,7 @@ export function LiquidGlass({
       renderer.domElement.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image, list.length, reduce, maxDpr]);
+  }, [image, list.length, reduce, maxDpr, readable, hoverDiffuse, tilt, flutes]);
 
   const heightStyle: CSSProperties = {
     height: typeof height === "number" ? `${height}px` : height,

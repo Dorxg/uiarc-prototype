@@ -1,107 +1,88 @@
-/* Benefit cards: each one shows its idea as a small live scene above the copy. */
+/* Fluted glass backdrop: native WebGL LiquidGlass shader refracting the blue-amber light field. */
+.flutedWrap {
+  position: relative;
+  width: 100%;
+  height: clamp(480px, 72dvh, 820px);
+  overflow: hidden;
+}
+
+.flutedGlass {
+  width: 100%;
+  height: 100%;
+  opacity: 0.62;
+}
+
+:global(:root[data-theme="light"]) .flutedGlass {
+  opacity: 0.18;
+  filter: saturate(92%) brightness(1.18);
+}
+
+/* Smooth fade into the page background (painted as an overlay so GlassCard's DOM snapshot reads it accurately). */
+.flutedFade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--background) 18%, transparent) 0%,
+      transparent 28%,
+      color-mix(in oklab, var(--background) 42%, transparent) 66%,
+      var(--background) 100%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--background) 55%, transparent) 0%,
+      transparent 14%,
+      transparent 86%,
+      color-mix(in oklab, var(--background) 55%, transparent) 100%
+    );
+  pointer-events: none;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
   min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.card {
-  --tone: oklch(80% 0.15 var(--hue));
-  --tone-soft: color-mix(in oklab, var(--tone) 22%, transparent);
-  position: relative;
-  isolation: isolate;
+.item {
   display: grid;
-  align-content: start;
   min-width: 0;
-  overflow: hidden;
+  animation: rise 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(80ms + var(--i, 0) * 60ms);
+}
+
+/* Frosted glass: translucent tint over a strong blur of the backdrop. */
+.card {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   border-radius: 24px;
   corner-shape: round;
-  background:
-    radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, var(--tone) 15%, transparent), transparent 72%),
-    color-mix(in oklab, var(--foreground) 4%, var(--background));
-  transition: translate 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
-  animation: rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+  background: color-mix(in oklab, var(--background) 32%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.45);
+  backdrop-filter: blur(20px) saturate(1.45);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--foreground) 14%, transparent),
+    0 12px 32px -12px rgb(0 0 0 / 0.35);
 }
 
-:global(:root[data-theme="light"]) .card {
-  --tone: oklch(58% 0.14 var(--hue));
-  background:
-    radial-gradient(90% 70% at 50% 0%, color-mix(in oklab, var(--tone) 13%, transparent), transparent 72%),
-    var(--surface);
-}
-
-/* Pointer light: --mx / --my follow the pointer. The fill glows under it, the hairline brightens near it. */
-.card::before,
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  corner-shape: inherit;
-  pointer-events: none;
-}
-
-.card::before {
-  z-index: -1;
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), var(--tone-soft), transparent 72%);
-  opacity: 0;
-  transition: opacity 280ms ease;
-}
-
-.card::after {
-  padding: 1px;
-  background:
-    radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--tone) var(--rim, 45%), transparent), transparent 76%),
-    color-mix(in oklab, var(--foreground) 11%, transparent);
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-
-@media (hover: hover) {
-  .card:hover {
-    --rim: 95%;
-    translate: 0 -4px;
-    box-shadow: 0 24px 48px -24px color-mix(in oklab, var(--tone) 40%, transparent);
-  }
-
-  .card:hover::before {
-    opacity: 1;
-  }
-}
-
-.scene {
-  position: relative;
-  height: 136px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 78%, transparent);
-  mask-image: linear-gradient(#000 78%, transparent);
-}
-
-/* Fixed drawing area, so icons and chips stay on their marks at any card width. */
-.stage {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 240px;
-  height: 136px;
-  margin-left: -120px;
-}
-
-.stage > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.icon {
+  display: inline-flex;
+  color: var(--foreground);
 }
 
 .copy {
   display: grid;
-  gap: 6px;
-  padding: 6px 20px 20px;
+  gap: 8px;
 }
 
 .title {
@@ -109,202 +90,32 @@
   color: var(--foreground);
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.35;
 }
 
 .body {
   margin: 0;
   color: var(--text-secondary);
   font-size: 13px;
-  line-height: 1.6;
-}
-
-/* Points: one pool feeding three project budgets. */
-.track {
-  fill: none;
-  stroke: color-mix(in oklab, var(--foreground) 13%, transparent);
-}
-
-.flow {
-  fill: none;
-  stroke: var(--tone);
-  stroke-linecap: round;
-  stroke-dasharray: 10 90;
-  animation: flow 2.6s linear infinite;
-  animation-delay: calc(var(--n) * -0.85s);
-}
-
-.pool {
-  fill: color-mix(in oklab, var(--tone) 16%, var(--background));
-  stroke: var(--tone);
-}
-
-.halo {
-  fill: none;
-  stroke: var(--tone);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: halo 2.6s ease-out infinite;
-}
-
-.budget {
-  fill: color-mix(in oklab, var(--foreground) 9%, var(--background));
-}
-
-.budgetFill {
-  fill: var(--tone);
-  opacity: calc(1 - var(--n) * 0.25);
-}
-
-.poolIcon {
-  position: absolute;
-  top: 50%;
-  left: 27%;
-  color: var(--tone);
-  translate: -50% -50%;
-}
-
-/* Collaboration: people around one project, each with their own access. */
-.orbit {
-  fill: none;
-  stroke: color-mix(in oklab, var(--tone) 42%, transparent);
-  stroke-dasharray: 3 6;
-  animation: orbit 1.6s linear infinite;
-}
-
-.person {
-  position: absolute;
-  top: var(--y);
-  left: var(--x);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 4px;
-  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-  border-radius: 999px;
-  corner-shape: round;
-  background: color-mix(in oklab, var(--foreground) 7%, var(--background));
-  color: var(--foreground);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  translate: -50% -50%;
-  animation: float 4.4s ease-in-out infinite;
-  animation-delay: calc(var(--n) * -1.4s);
-}
-
-.person[data-lead] {
-  border-color: color-mix(in oklab, var(--tone) 65%, transparent);
-  box-shadow: 0 0 24px -4px color-mix(in oklab, var(--tone) 60%, transparent);
-}
-
-/* Storage: sheets in a stack that open up on hover. */
-.sheet {
-  fill: color-mix(in oklab, var(--tone) calc(34% - var(--n) * 10%), var(--background));
-  stroke: color-mix(in oklab, var(--tone) calc(90% - var(--n) * 24%), transparent);
-  stroke-linejoin: round;
-  transform: translateY(calc(var(--n) * 17px));
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) {
-  .card:hover .sheet {
-    transform: translateY(calc(var(--n) * 25px - 8px));
-  }
-}
-
-.sheetLine {
-  fill: none;
-  stroke: color-mix(in oklab, var(--tone) 80%, transparent);
-  stroke-linecap: round;
-}
-
-/* Plan: tiers climbing to the crown. */
-.tier {
-  fill: url(#pitch-tier);
-  transform-box: fill-box;
-  transform-origin: bottom;
-  animation: grow 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(320ms + var(--n) * 110ms);
-}
-
-.tierStop {
-  stop-color: var(--tone);
-}
-
-.tierCap {
-  stroke: var(--tone);
-  stroke-linecap: round;
-  opacity: calc(0.4 + var(--n) * 0.3);
-}
-
-.crown {
-  position: absolute;
-  top: 21px;
-  left: 71.7%;
-  color: var(--tone);
-  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--tone) 75%, transparent));
-  translate: -50% -50%;
-  animation: float 4.4s ease-in-out infinite;
+  line-height: 1.65;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    translate: 0 14px;
   }
 }
 
-@keyframes flow {
-  from {
-    stroke-dashoffset: 100;
-  }
-}
-
-@keyframes halo {
-  from {
-    opacity: 0.7;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-}
-
-@keyframes orbit {
-  to {
-    stroke-dashoffset: -18;
-  }
-}
-
-@keyframes float {
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes grow {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@media (max-width: 520px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+@media (max-width: 640px) {
+  .item,
+  .item:nth-child(1),
+  .item:nth-child(4) {
+    grid-column: 1 / -1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .card * {
+  .item {
     animation: none;
-    transition: none;
-  }
-
-  .halo {
-    display: none;
   }
 }

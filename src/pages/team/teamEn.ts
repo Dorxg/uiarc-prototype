@@ -32,6 +32,7 @@ export const TEAM_EN: Record<string, string> = {
   开通团队会员: "Get team membership",
   团队权益: "Team benefits",
   联系商务: "Contact sales",
+  团队积分: "Team credits",
   团队积分池: "Team credit pool",
   "统一充值与消耗；可共享团队积分，或按项目划独立额度，成员消耗有上限可配。":
     "Top up and spend in one place. Share the team balance, or set per-project quotas with optional member caps.",

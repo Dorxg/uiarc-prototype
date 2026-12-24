@@ -164,6 +164,20 @@ const ZH = {
   trashNote: (days: number) => `回收站里的项目会在 ${days} 天后永久删除。`,
   trashLeft: (n: number) => `还剩 ${n} 天`,
   emptyTrash: "清空回收站",
+  deleteConfirm: {
+    trashTitle: "移到回收站？",
+    trashDesc: (name: string) => `确定将「${name}」移到回收站吗？30 天内可恢复，之后将被永久删除。`,
+    purgeTitle: "彻底删除？",
+    purgeDesc: (name: string) => `确定要彻底删除「${name}」吗？删除后无法恢复。`,
+    emptyTitle: "清空回收站？",
+    emptyDesc: (n: number) => `回收站里的 ${n} 个项目将被彻底删除，无法恢复。`,
+    typeLabel: (name: string) => `请输入项目名称「${name}」确认`,
+    typeEmptyLabel: "请输入「回收站」确认",
+    cancel: "取消",
+    trashAction: "移到回收站",
+    purgeAction: "彻底删除",
+    emptyAction: "清空回收站",
+  },
   empty: {
     title: "还没有项目",
     desc: "新建一个项目，开始你的第一次创作。",
@@ -286,6 +300,20 @@ const EN: typeof ZH = {
   trashNote: (days) => `Projects in the trash are permanently deleted after ${days} days.`,
   trashLeft: (n) => `${n} ${n === 1 ? "day" : "days"} left`,
   emptyTrash: "Empty trash",
+  deleteConfirm: {
+    trashTitle: "Move to trash?",
+    trashDesc: (name) => `Move “${name}” to the trash? It can be restored within 30 days, then it's permanently deleted.`,
+    purgeTitle: "Delete forever?",
+    purgeDesc: (name) => `Permanently delete “${name}”? This can't be undone.`,
+    emptyTitle: "Empty trash?",
+    emptyDesc: (n) => `All ${n} ${n === 1 ? "project" : "projects"} in the trash will be permanently deleted. This can't be undone.`,
+    typeLabel: (name) => `Type the project name “${name}” to confirm`,
+    typeEmptyLabel: "Type “Trash” to confirm",
+    cancel: "Cancel",
+    trashAction: "Move to trash",
+    purgeAction: "Delete forever",
+    emptyAction: "Empty trash",
+  },
   empty: {
     title: "No projects yet",
     desc: "Create a project to start your first piece.",
@@ -498,6 +526,8 @@ export function SpacePage() {
   const [limitOpen, setLimitOpen] = useState(false);
   const extra = useExtraFiles();
   const [pendingTransfer, setPendingTransfer] = useState<{ project: SpaceProject; to: TransferTarget } | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<{ project: SpaceProject; mode: "trash" | "purge" } | null>(null);
+  const [emptyTrashOpen, setEmptyTrashOpen] = useState(false);
   const undoToast = useRef(0);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const coverTargetRef = useRef<SpaceProject | null>(null);
@@ -752,8 +782,7 @@ export function SpacePage() {
       setPendingTransfer({ project, to });
     }
     if (action === "trash") {
-      mutate((list) => list.map((p) => (p.id === project.id ? { ...p, trashedDays: 0 } : p)));
-      toast.success(copy.tip.trashed(name));
+      setPendingDelete({ project, mode: "trash" });
     }
     if (action === "restore") {
       mutate((list) =>
@@ -766,9 +795,20 @@ export function SpacePage() {
       toast.success(copy.tip.restored(name));
     }
     if (action === "purge") {
-      mutate((list) => list.filter((p) => p.id !== project.id));
-      toast.success(copy.tip.purged(name));
+      setPendingDelete({ project, mode: "purge" });
     }
+  }
+
+  function confirmTrash(project: SpaceProject) {
+    mutate((list) => list.map((p) => (p.id === project.id ? { ...p, trashedDays: 0 } : p)));
+    toast.success(copy.tip.trashed(nameOf(project)));
+    setPendingDelete(null);
+  }
+
+  function confirmPurge(project: SpaceProject) {
+    mutate((list) => list.filter((p) => p.id !== project.id));
+    toast.success(copy.tip.purged(nameOf(project)));
+    setPendingDelete(null);
   }
 
   function commitRename(project: SpaceProject) {
@@ -821,6 +861,7 @@ export function SpacePage() {
   function emptyTrash() {
     mutate((list) => list.filter((p) => p.trashedDays === undefined));
     toast.success(copy.tip.emptied);
+    setEmptyTrashOpen(false);
   }
 
   function clearFilters() {
@@ -1181,7 +1222,7 @@ export function SpacePage() {
             {inTrash && trashed.length > 0 ? (
               <div className={styles.trashBar}>
                 <p className={styles.trashNote}>{copy.trashNote(SPACE.trashRetentionDays)}</p>
-                <Button type="button" variant="secondary" size="sm" onClick={emptyTrash}>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setEmptyTrashOpen(true)}>
                   {copy.emptyTrash}
                 </Button>
               </div>
@@ -1364,6 +1405,48 @@ export function SpacePage() {
           if (pendingTransfer) commitTransfer(pendingTransfer.project, pendingTransfer.to);
         }}
       />
+      {pendingDelete ? (
+        <DeleteConfirmDialog
+          lang={lang}
+          title={
+            pendingDelete.mode === "purge"
+              ? copy.deleteConfirm.purgeTitle
+              : copy.deleteConfirm.trashTitle
+          }
+          desc={
+            pendingDelete.mode === "purge"
+              ? copy.deleteConfirm.purgeDesc(nameOf(pendingDelete.project))
+              : copy.deleteConfirm.trashDesc(nameOf(pendingDelete.project))
+          }
+          requiredText={nameOf(pendingDelete.project)}
+          typeLabel={copy.deleteConfirm.typeLabel(nameOf(pendingDelete.project))}
+          confirmLabel={
+            pendingDelete.mode === "purge"
+              ? copy.deleteConfirm.purgeAction
+              : copy.deleteConfirm.trashAction
+          }
+          danger={pendingDelete.mode === "purge"}
+          onClose={() => setPendingDelete(null)}
+          onConfirm={() =>
+            pendingDelete.mode === "purge"
+              ? confirmPurge(pendingDelete.project)
+              : confirmTrash(pendingDelete.project)
+          }
+        />
+      ) : null}
+      {emptyTrashOpen ? (
+        <DeleteConfirmDialog
+          lang={lang}
+          title={copy.deleteConfirm.emptyTitle}
+          desc={copy.deleteConfirm.emptyDesc(trashed.length)}
+          requiredText={lang === "zh" ? "回收站" : "Trash"}
+          typeLabel={copy.deleteConfirm.typeEmptyLabel}
+          confirmLabel={copy.deleteConfirm.emptyAction}
+          danger
+          onClose={() => setEmptyTrashOpen(false)}
+          onConfirm={emptyTrash}
+        />
+      ) : null}
       {detailsProject ? (
         <ProjectDetailsDialog
           project={detailsProject}
@@ -1416,6 +1499,8 @@ function ProjectLimitDialog({
   }, [onClose]);
 
   const pct = Math.min(100, Math.round((count / limit) * 100));
+  const over = Math.max(0, count - limit);
+  const limitMark = Math.round((limit / Math.max(count, limit)) * 100);
   const zh = lang === "zh";
 
   return (
@@ -1461,16 +1546,35 @@ function ProjectLimitDialog({
                 {zh ? "项目数量（含回收站）" : "Projects (incl. recycle bin)"}
               </span>
               <span className={styles.limitRatio}>
-                <b>{count}</b>/{limit}
+                <b data-over={over > 0 || undefined}>{count}</b>
+                <span className={styles.limitRatioOf}>/{limit}</span>
               </span>
             </div>
             <div className={styles.limitTrack} aria-hidden="true">
               <i className={styles.limitFill} style={{ width: `${pct}%` }} />
+              {over > 0 ? (
+                <i className={styles.limitOver} style={{ left: `${limitMark}%` }} />
+              ) : null}
+              <i className={styles.limitTick} style={{ left: `${limitMark}%` }} />
+            </div>
+            <div className={styles.limitScale}>
+              <span>{zh ? `免费版上限 ${limit} 个项目` : `Free limit ${limit} projects`}</span>
+              <span className={styles.limitOverText}>
+                {over > 0
+                  ? zh
+                    ? `超出 ${over} 个`
+                    : `${over} over the limit`
+                  : zh
+                    ? "已达上限"
+                    : "Limit reached"}
+              </span>
             </div>
           </div>
 
           <p className={styles.limitTip}>
-            <UseAnimIcon name="indicators-info" size={15} hoverPlay={false} aria-hidden="true" />
+            <span className={styles.limitTipIcon} aria-hidden="true">
+              <UseAnimIcon name="indicators-triangle-alert" size={16} hoverPlay={false} />
+            </span>
             <span>
               {zh ? (
                 <>
@@ -1493,6 +1597,111 @@ function ProjectLimitDialog({
             {zh ? "升级会员" : "Upgrade"}
           </Button>
         </footer>
+      </div>
+    </div>
+  );
+}
+
+/** Destructive-action confirmation: the confirm button only enables once the required name is typed in full. */
+function DeleteConfirmDialog({
+  lang,
+  title,
+  desc,
+  requiredText,
+  typeLabel,
+  confirmLabel,
+  danger,
+  onClose,
+  onConfirm,
+}: {
+  lang: "zh" | "en";
+  title: string;
+  desc: string;
+  requiredText: string;
+  typeLabel: string;
+  confirmLabel: string;
+  danger?: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  const zh = lang === "zh";
+  const [value, setValue] = useState("");
+  const matches = value.trim() === requiredText.trim();
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className={styles.detailsBackdrop}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={`${styles.detailsDialog} ${styles.deleteDialog}`}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-confirm-title"
+      >
+        <header className={styles.detailsHead}>
+          <h2 id="delete-confirm-title" className={styles.detailsTitle}>
+            {title}
+          </h2>
+          <button
+            type="button"
+            className={styles.detailsClose}
+            aria-label={zh ? "关闭" : "Close"}
+            onClick={onClose}
+          >
+            <UseAnimIcon name="indicators-circle-x" size={16} hoverPlay={false} aria-hidden="true" />
+          </button>
+        </header>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (matches) onConfirm();
+          }}
+        >
+          <div className={styles.deleteBody}>
+            <p className={styles.limitDesc}>{desc}</p>
+            <label className={styles.deleteLabel} htmlFor="delete-confirm-input">
+              {typeLabel}
+            </label>
+            <input
+              id="delete-confirm-input"
+              className={styles.deleteInput}
+              type="text"
+              autoFocus
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={value}
+              placeholder={requiredText}
+              aria-invalid={value.length > 0 && !matches}
+              aria-describedby="delete-confirm-hint"
+              onChange={(event) => setValue(event.target.value)}
+            />
+            <p id="delete-confirm-hint" className={styles.deleteHint} aria-live="polite">
+              {value.length > 0 && !matches ? (zh ? "名称不匹配，请重新输入" : "That doesn't match — try again") : " "}
+            </p>
+          </div>
+
+          <footer className={styles.limitFoot}>
+            <Button type="button" variant="secondary" size="sm" onClick={onClose}>
+              {zh ? "取消" : "Cancel"}
+            </Button>
+            <Button type="submit" variant={danger ? "danger" : "primary"} size="sm" disabled={!matches}>
+              {confirmLabel}
+            </Button>
+          </footer>
+        </form>
       </div>
     </div>
   );

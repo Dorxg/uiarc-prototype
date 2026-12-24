@@ -1831,94 +1831,185 @@
 
 .limitBody {
   display: grid;
-  gap: 16px;
-  padding: 18px 20px;
+  gap: 18px;
+  padding: 20px 20px 22px;
 }
 
 .limitDesc {
   margin: 0;
+  max-width: 44ch;
   color: var(--text-secondary);
   font-size: var(--text-sm);
-  line-height: 1.6;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .limitCard {
   display: grid;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--border);
+  padding: 18px;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
   border-radius: var(--radius-card);
-  background: var(--surface-muted);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
 }
 
 .limitCardTop {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .limitIcon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  flex: none;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
-  background: color-mix(in oklab, var(--foreground) 8%, transparent);
-  color: var(--text-secondary);
+  background: color-mix(in oklab, oklch(72% 0.16 65) 16%, transparent);
+  color: oklch(66% 0.15 62);
+}
+
+:global(:root[data-theme="light"]) .limitIcon {
+  color: oklch(48% 0.14 62);
 }
 
 .limitLabel {
   flex: 1;
+  min-width: 0;
   color: var(--foreground);
   font-size: var(--text-sm);
   font-weight: 500;
 }
 
 .limitRatio {
-  color: var(--accent);
-  font-size: var(--text-base);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  flex: none;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .limitRatio b {
   color: var(--foreground);
-  font-weight: 600;
+  font-weight: 650;
+}
+
+.limitRatio b[data-over] {
+  color: oklch(70% 0.15 62);
+}
+
+:global(:root[data-theme="light"]) .limitRatio b[data-over] {
+  color: oklch(50% 0.15 60);
+}
+
+.limitRatioOf {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .limitTrack {
-  height: 6px;
-  overflow: hidden;
+  position: relative;
+  height: 8px;
+  overflow: visible;
   border-radius: 999px;
   corner-shape: round;
   background: color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 
 .limitFill {
+  position: absolute;
+  inset: 0 auto 0 0;
   display: block;
-  height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--accent) 55%, oklch(72% 0.16 65)) ,
+    oklch(72% 0.16 65)
+  );
+}
+
+.limitOver {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  border-radius: 0 999px 999px 0;
+  corner-shape: round;
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      oklch(58% 0.17 55 / 0.85) 0 5px,
+      oklch(58% 0.17 55 / 0.25) 5px 11px
+    );
+}
+
+.limitTick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  display: block;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 999px;
+  background: var(--foreground);
+  opacity: 0.55;
+}
+
+.limitScale {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.limitOverText {
+  flex: none;
+  color: oklch(66% 0.15 62);
+  font-weight: 600;
+}
+
+:global(:root[data-theme="light"]) .limitOverText {
+  color: oklch(48% 0.14 62);
 }
 
 .limitTip {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin: 0;
-  padding: 11px 14px;
-  border: 1px solid color-mix(in oklab, oklch(72% 0.16 65) 55%, transparent);
-  border-radius: var(--radius-control);
-  background: color-mix(in oklab, oklch(72% 0.16 65) 12%, transparent);
-  color: oklch(80% 0.14 68);
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklab, oklch(72% 0.16 65) 45%, transparent);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, oklch(72% 0.16 65) 10%, transparent);
+  color: oklch(78% 0.13 68);
   font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
 :global(:root[data-theme="light"]) .limitTip {
-  color: oklch(48% 0.14 62);
+  border-color: color-mix(in oklab, oklch(62% 0.15 62) 55%, transparent);
+  background: color-mix(in oklab, oklch(72% 0.16 65) 13%, transparent);
+  color: oklch(44% 0.13 60);
+}
+
+.limitTipIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: inherit;
+  opacity: 0.9;
 }
 
 .limitTip b {
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .limitFoot {
@@ -1927,4 +2018,64 @@
   gap: 8px;
   padding: 14px 20px;
   border-top: 1px solid var(--border);
+}
+
+/* Type-the-name confirmation for trash / purge / empty-trash */
+.deleteDialog {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.deleteBody {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+}
+
+.deleteLabel {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.deleteInput {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.deleteInput::placeholder {
+  color: var(--text-secondary);
+}
+
+.deleteInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.deleteInput[aria-invalid="true"] {
+  border-color: oklch(64% 0.19 25);
+}
+
+:global(:root[data-theme="light"]) .deleteInput[aria-invalid="true"] {
+  border-color: oklch(52% 0.19 25);
+}
+
+.deleteHint {
+  min-height: 1.4em;
+  margin: 0;
+  color: oklch(70% 0.15 62);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+:global(:root[data-theme="light"]) .deleteHint {
+  color: oklch(48% 0.14 62);
 }

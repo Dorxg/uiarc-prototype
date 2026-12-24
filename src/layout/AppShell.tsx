@@ -801,7 +801,7 @@ export function AppShell() {
   /* Secondary pages (contest list / rules / article, course detail, personal center, canvas editor) run full-width without the sidebar. */
   const hideSidebar = onContestListPage || onContestRulesPage || onCoursePage || onPersonalCenter || onCanvasPage;
   const onPointsPage = location.pathname === "/points";
-  const hideFooter = false;
+  const hideFooter = signedIn;
   const pageTitle = onVipPage
     ? t.top.vip
     : onPersonalCenter

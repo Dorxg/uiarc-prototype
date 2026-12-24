@@ -889,6 +889,20 @@
   align-content: stretch;
 }
 
+/* Full-bleed background pages (e.g. team pitch): move padding inside .page so the backdrop fills main._content edge-to-edge. */
+.content:has([data-full-bleed-bg]) {
+  padding: 0;
+}
+
+.content:has([data-full-bleed-bg]) .contentViewport > .page {
+  max-width: calc(1200px + 2 * var(--content-pad));
+  padding:
+    calc(var(--topbar-space) + 16px)
+    max(var(--content-pad), var(--safe-right))
+    32px
+    max(var(--content-pad), var(--safe-left));
+}
+
 /* Footer docks to the bottom edge: short pages push it down, long pages end with it. */
 .contentViewport > footer {
   flex: none;

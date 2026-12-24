@@ -1,9 +1,9 @@
 .panel {
   z-index: 80;
   display: grid;
-  gap: 12px;
+  gap: 20px;
   box-sizing: border-box;
-  width: min(320px, calc(100vw - 24px));
+  width: min(368px, calc(100vw - 24px));
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
@@ -15,7 +15,7 @@
 
 .balanceRow {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
@@ -23,36 +23,112 @@
 
 .balance {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
+}
+
+.balanceLabel {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.balanceValue {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display, 0);
+  line-height: 1.1;
+}
+
+.balanceActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.close:hover {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+}
+
+.expiryBanner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid oklch(74% 0.16 65 / 0.28);
+  border-radius: 10px;
+  background: oklch(74% 0.16 65 / 0.1);
+  color: oklch(80% 0.14 68);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.expiryBanner svg {
+  flex: none;
+}
+
+:global(:root[data-theme="light"]) .expiryBanner {
+  border-color: oklch(64% 0.16 60 / 0.28);
+  background: oklch(74% 0.16 65 / 0.12);
+  color: oklch(48% 0.15 55);
 }
 
 .modelBlock {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
 }
 
+.heading {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* One tray, one column per model. */
 .modelList {
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 12px 0;
   margin: 0;
-  padding: 0;
+  padding: 12px 0;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
   list-style: none;
 }
 
 .modelRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 8px;
-  border-radius: var(--radius-control);
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-inline: 14px;
+}
+
+.modelRow + .modelRow {
+  border-left: 1px solid var(--border-subtle, var(--border));
 }
 
 .modelName {
-  min-width: 0;
   overflow: hidden;
   color: var(--text-secondary);
   font-size: 12px;
@@ -61,38 +137,112 @@
 }
 
 .modelAmount {
-  flex: none;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.balanceLabel {
-  color: var(--text-muted);
-  font-size: 12px;
+.quotaBlock {
+  gap: 12px;
 }
 
-.balanceValue {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-display, 0);
-  line-height: 1.15;
+.quotaHead,
+.quotaRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px 58px;
+  align-items: center;
+  gap: 10px;
 }
 
-.heading {
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
+.quotaHead > :not(:first-child),
+.quotaPool,
+.quotaMine {
+  text-align: right;
+  white-space: nowrap;
 }
 
-.modelList[data-scrollable] {
-  max-height: 168px;
+.quotaList {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quotaList[data-scrollable] {
+  max-height: 188px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+.quotaPool,
+.quotaMine {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quotaPool {
+  color: var(--text-secondary);
+}
+
+.quotaMine {
+  font-weight: 600;
+}
+
+.quotaMine[data-unlimited] {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.quotaLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.poolTag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.poolTag[data-mode="shared"] {
+  border-color: oklch(64% 0.16 250 / 0.65);
+  background: oklch(64% 0.16 250 / 0.12);
+  color: oklch(72% 0.15 245);
+}
+
+.poolTag[data-mode="dedicated"] {
+  border-color: oklch(70% 0.16 55 / 0.65);
+  background: oklch(70% 0.16 55 / 0.12);
+  color: oklch(76% 0.15 55);
+}
+
+:global(:root[data-theme="light"]) .poolTag[data-mode="shared"] {
+  color: oklch(50% 0.16 250);
+}
+
+:global(:root[data-theme="light"]) .poolTag[data-mode="dedicated"] {
+  color: oklch(56% 0.16 55);
+}
+
+.quotaName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .foot {
@@ -100,8 +250,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle, var(--border));
 }
 
 .more,

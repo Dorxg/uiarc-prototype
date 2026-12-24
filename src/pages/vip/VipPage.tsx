@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { Icon } from "@/components/Icon";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -680,11 +680,13 @@ function BrandMarks() {
 
 export function VipPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const routeState = location.state as { sheetUp?: boolean; tab?: PlanTab } | null;
   const { locale, t } = useLocale();
   const zh = locale.startsWith("zh");
   const copy = zh ? PAGE_COPY.zh : PAGE_COPY.en;
   const faqItems = zh ? FAQ_ITEMS.zh : FAQ_ITEMS.en;
-  const [tab, setTab] = useState<PlanTab>("individual");
+  const [tab, setTab] = useState<PlanTab>(() => routeState?.tab ?? "individual");
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("year");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   /* One switch for every card, so expanded plans stay comparable row by row. */
@@ -721,7 +723,7 @@ export function VipPage() {
   };
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-sheet-up={routeState?.sheetUp ? "" : undefined}>
     <div className={styles.root}>
       <div className={styles.inner}>
         <header className={styles.pageHeader}>
