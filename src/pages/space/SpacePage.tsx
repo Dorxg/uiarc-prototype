@@ -22,7 +22,7 @@ import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { Folder } from "@/components/ui/folder-component";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { TEAM } from "@/pages/team/teamData";
+import { MEMBERS, TEAM } from "@/pages/team/teamData";
 import { TEAM_EN } from "@/pages/team/teamEn";
 import { PERSONAL_KEY, TEAM_KEY, usePersistedState } from "./spaceProjectStore";
 import { useTeamIdentity } from "@/pages/team/teamStore";
@@ -524,6 +524,7 @@ export function SpacePage() {
   const [renameValue, setRenameValue] = useState("");
   const [detailsProject, setDetailsProject] = useState<SpaceProject | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
+  const [createDialogKind, setCreateDialogKind] = useState<SpaceKind | null>(null);
   const extra = useExtraFiles();
   const [pendingTransfer, setPendingTransfer] = useState<{ project: SpaceProject; to: TransferTarget } | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ project: SpaceProject; mode: "trash" | "purge" } | null>(null);
@@ -695,24 +696,34 @@ export function SpacePage() {
       setLimitOpen(true);
       return;
     }
+    setCreateDialogKind(projectKind);
+  }
+
+  function commitCreateProject(payload: {
+    kind: SpaceKind;
+    name: string;
+    creditMode: "团队共享积分" | "独立额度";
+    creditTotal: number;
+  }) {
     const project: SpaceProject = {
       id: `sp-new-${Date.now()}`,
-      name: { zh: ZH.untitled, en: EN.untitled },
-      kind: projectKind,
+      name: { zh: payload.name, en: payload.name },
+      kind: payload.kind,
       status: "draft",
       progress: 0,
       editedMin: 0,
-      hue: KIND_HUE[projectKind],
+      hue: KIND_HUE[payload.kind],
       owner: "me",
       collaborators: [],
       items: 0,
-      creditMode: activeTeam ? "团队共享积分" : "独立额度",
-      creditRemaining: activeTeam ? TEAM.remainingPoints : SPACE.points,
-      creditTotal: activeTeam ? TEAM.remainingPoints : SPACE.points,
+      creditMode: payload.creditMode,
+      creditRemaining: payload.creditTotal,
+      creditTotal: payload.creditTotal,
     };
     mutate((list) => [project, ...list]);
     setTab("mine");
     setQuery("");
+    setCreateDialogKind(null);
     toast.success(copy.created(project.name[lang]));
   }
 
@@ -1461,6 +1472,15 @@ export function SpacePage() {
           onCopied={() => toast.success(copy.tip.idCopied)}
         />
       ) : null}
+      {createDialogKind ? (
+        <CreateProjectDialog
+          lang={lang}
+          kind={createDialogKind}
+          teamName={activeTeam?.name ?? null}
+          onClose={() => setCreateDialogKind(null)}
+          onSubmit={(payload) => commitCreateProject({ kind: createDialogKind, ...payload })}
+        />
+      ) : null}
       {limitOpen ? (
         <ProjectLimitDialog
           lang={lang}
@@ -1671,7 +1691,7 @@ function DeleteConfirmDialog({
         >
           <div className={styles.deleteBody}>
             <p className={styles.limitDesc}>{desc}</p>
-            <label className={styles.deleteLabel} htmlFor="delete-confirm-input">
+            <label className={`${styles.deleteLabel} ${styles.srOnly}`} htmlFor="delete-confirm-input">
               {typeLabel}
             </label>
             <input
@@ -1683,14 +1703,16 @@ function DeleteConfirmDialog({
               autoCapitalize="off"
               spellCheck={false}
               value={value}
-              placeholder={requiredText}
+              placeholder={typeLabel}
               aria-invalid={value.length > 0 && !matches}
-              aria-describedby="delete-confirm-hint"
+              aria-describedby={value.length > 0 && !matches ? "delete-confirm-hint" : undefined}
               onChange={(event) => setValue(event.target.value)}
             />
-            <p id="delete-confirm-hint" className={styles.deleteHint} aria-live="polite">
-              {value.length > 0 && !matches ? (zh ? "名称不匹配，请重新输入" : "That doesn't match — try again") : " "}
-            </p>
+            {value.length > 0 && !matches ? (
+              <p id="delete-confirm-hint" className={styles.deleteHint} aria-live="polite">
+                {zh ? "名称不匹配，请重新输入" : "That doesn't match — try again"}
+              </p>
+            ) : null}
           </div>
 
           <footer className={styles.limitFoot}>
@@ -1793,6 +1815,213 @@ function ProjectDetailsDialog({
             {copy.details.ok}
           </Button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function CreateProjectDialog({
+  lang,
+  teamName,
+  onClose,
+  onSubmit,
+}: {
+  lang: "zh" | "en";
+  kind: SpaceKind;
+  teamName: string | null;
+  onClose: () => void;
+  onSubmit: (payload: { name: string; creditMode: "团队共享积分" | "独立额度"; creditTotal: number }) => void;
+}) {
+  const zh = lang === "zh";
+  const isTeam = Boolean(teamName);
+  const [name, setName] = useState("");
+  const [adminId, setAdminId] = useState("");
+  const [creditMode, setCreditMode] = useState<"团队共享积分" | "独立额度">(isTeam ? "团队共享积分" : "独立额度");
+  const [quota, setQuota] = useState("");
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const parsedQuota = Number(quota.trim());
+  const quotaValid =
+    !isTeam ||
+    creditMode === "团队共享积分" ||
+    (quota.trim() !== "" && Number.isInteger(parsedQuota) && parsedQuota > 0);
+  const canSubmit = name.trim().length > 0 && (!isTeam || adminId !== "") && quotaValid;
+
+  const handleSubmit = () => {
+    if (!canSubmit) return;
+    const total = !isTeam
+      ? SPACE.points
+      : creditMode === "团队共享积分"
+        ? TEAM.remainingPoints
+        : parsedQuota;
+    onSubmit({
+      name: name.trim(),
+      creditMode: isTeam ? creditMode : "独立额度",
+      creditTotal: total,
+    });
+  };
+
+  return (
+    <div className={styles.detailsBackdrop} onClick={onClose}>
+      <div
+        className={`${styles.detailsDialog} ${styles.createDialog}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="space-create-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className={styles.detailsHead}>
+          <div className={styles.createHeadTitle}>
+            <h2 id="space-create-title" className={styles.detailsTitle}>
+              {zh ? "新建项目" : "New project"}
+            </h2>
+            {teamName ? (
+              <span className={styles.createTeamTag}>
+                {zh ? `团队归属：${teamName}` : `Team: ${teamName}`}
+              </span>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className={styles.detailsClose}
+            aria-label={zh ? "取消" : "Cancel"}
+            title={zh ? "取消" : "Cancel"}
+            onClick={onClose}
+          >
+            <UseAnimIcon name="indicators-x" size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        <form
+          className={styles.createBody}
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleSubmit();
+          }}
+        >
+          <div className={styles.createField}>
+            <label htmlFor="space-create-name" className={styles.createLabel}>
+              {zh ? "项目名称" : "Project name"}
+              <span className={styles.createReq} aria-hidden="true">*</span>
+            </label>
+            <input
+              id="space-create-name"
+              type="text"
+              className={styles.createInput}
+              placeholder={zh ? "输入项目名称" : "Enter project name"}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoFocus
+            />
+          </div>
+
+          {isTeam ? (
+            <>
+              <div className={styles.createField}>
+                <label htmlFor="space-create-admin" className={styles.createLabel}>
+                  {zh ? "项目管理员" : "Project admin"}
+                  <span className={styles.createReq} aria-hidden="true">*</span>
+                </label>
+                <div className={styles.createSelectWrap}>
+                  <select
+                    id="space-create-admin"
+                    className={styles.createSelect}
+                    data-empty={adminId === "" || undefined}
+                    value={adminId}
+                    onChange={(event) => setAdminId(event.target.value)}
+                  >
+                    <option value="">{zh ? "请选择项目管理员" : "Select project admin"}</option>
+                    {MEMBERS.map((member) => (
+                      <option key={member.id} value={member.id}>
+                        {member.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className={styles.createSelectChevron} aria-hidden="true">
+                    <UseAnimIcon name="arrows-chevron-down" size={14} hoverPlay={false} />
+                  </span>
+                </div>
+              </div>
+
+              <div className={styles.createField}>
+                <span className={styles.createLabel}>{zh ? "项目积分模式" : "Project credit mode"}</span>
+                <div className={styles.createModeGrid} role="radiogroup" aria-label={zh ? "项目积分模式" : "Project credit mode"}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={creditMode === "团队共享积分"}
+                    className={styles.createModeCard}
+                    data-selected={creditMode === "团队共享积分" || undefined}
+                    onClick={() => setCreditMode("团队共享积分")}
+                  >
+                    <span className={styles.createModeBadge}>{zh ? "推荐" : "Recommended"}</span>
+                    <span className={styles.createModeTitle}>{zh ? "团队共享积分" : "Shared team credits"}</span>
+                    <span className={styles.createModeDesc}>
+                      {zh
+                        ? "直接消耗团队剩余积分，无需设置项目和成员额度。"
+                        : "Draw directly from team credits without project or member quotas."}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={creditMode === "独立额度"}
+                    className={styles.createModeCard}
+                    data-selected={creditMode === "独立额度" || undefined}
+                    onClick={() => setCreditMode("独立额度")}
+                  >
+                    <span className={styles.createModeTitle}>{zh ? "项目独立额度" : "Project quota"}</span>
+                    <span className={styles.createModeDesc}>
+                      {zh ? "设置项目总额度，成员默认不限额" : "Set a total project quota; members are unlimited by default."}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {creditMode === "独立额度" ? (
+                <div className={styles.createField}>
+                  <label htmlFor="space-create-quota" className={styles.createLabel}>
+                    {zh ? "项目总额度" : "Project total quota"}
+                    <span className={styles.createReq} aria-hidden="true">*</span>
+                  </label>
+                  <div className={styles.createQuotaWrap}>
+                    <input
+                      id="space-create-quota"
+                      type="text"
+                      inputMode="numeric"
+                      className={`${styles.createInput} ${styles.createQuotaInput}`}
+                      value={quota}
+                      onChange={(event) => setQuota(event.target.value)}
+                      aria-invalid={!quotaValid || undefined}
+                    />
+                    <span className={styles.createQuotaUnit}>{zh ? "积分" : "credits"}</span>
+                  </div>
+                  {!quotaValid ? (
+                    <p className={styles.createError} role="alert">
+                      {zh ? "请输入大于 0 的整数" : "Please enter an integer greater than 0"}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          <footer className={styles.createFoot}>
+            <Button type="button" variant="secondary" size="md" onClick={onClose}>
+              {zh ? "取消" : "Cancel"}
+            </Button>
+            <Button type="submit" variant="primary" size="md" disabled={!canSubmit}>
+              {zh ? "创建项目" : "Create project"}
+            </Button>
+          </footer>
+        </form>
       </div>
     </div>
   );
