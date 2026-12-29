@@ -42,7 +42,6 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { BusinessPopover } from "./BusinessPopover";
 import { McpCliPopover } from "./McpCliPopover";
 import { ScrollArea } from "@/components/arc/scroll-area/scroll-area";
-import { ModelNews } from "./ModelNews";
 import { WALLET_BALANCE, WalletPoints } from "./WalletPoints";
 import { LoginDialog } from "./LoginDialog";
 import { ContactDialog } from "./ContactDialog";
@@ -282,16 +281,11 @@ function buildSections(activeId: string, t: MessageTree, showScript: boolean): S
       items: rows.map(toItem),
     });
   }
-  // 接单广场 is the content of 剧本创作: one row, no separate 接单广场 entry (it opens the order plaza).
+  // 接单广场 stays on the home feed; 剧本创作 is its own workshop at /script.
   if (showScript) {
     for (const section of sections) {
       const at = section.items.findIndex((item) => item.id === "orders");
       if (at >= 0) section.items.splice(at, 1);
-    }
-    for (const section of sections) {
-      const script = section.items.find((item) => item.id === "script");
-      // Land on the home feed hash directly (avoid /orders → redirect bounce).
-      if (script) script.href = "/#feed-order-plaza";
     }
   }
   return sections.filter((section) => section.items.length > 0);
@@ -306,8 +300,8 @@ function pageForPath(pathname: string) {
   )[0];
 }
 
-function resolveActiveId(pathname: string, hash = "", showScript = true): string {
-  if (pathname === "/" && hash === "#feed-order-plaza") return showScript ? "script" : "orders";
+function resolveActiveId(pathname: string, _hash = ""): string {
+  // Order plaza lives on the home feed hash; 剧本创作 owns /script.
   return pageForPath(pathname)?.id ?? "home";
 }
 
@@ -400,7 +394,7 @@ export function AppShell() {
 
   // 剧本创作 sits right under 无限画布 in the 创作 group (set to false to hide it again); /script is always reachable.
   const showScript = true;
-  const activeId = resolveActiveId(location.pathname, location.hash, showScript);
+  const activeId = resolveActiveId(location.pathname, location.hash);
   const sections = useMemo(
     () => buildSections(activeId, t, showScript),
     [activeId, t, showScript],
@@ -794,7 +788,8 @@ export function AppShell() {
   const onEcosystemPage = location.pathname === "/overseas";
   const onContestChrome = onContestPage || onContestRulesPage || onEcosystemPage;
   const onAcademyL1 = location.pathname === "/academy";
-  const onCoursePage = location.pathname === "/academy/course" || onContestArticle;
+  const onAcademyPlaza = location.pathname === "/academy/courses" || location.pathname === "/academy/my";
+  const onCoursePage = location.pathname === "/academy/course" || onAcademyPlaza || onContestArticle;
   const onPersonalCenter = location.pathname === "/personal-center";
   const onContestListPage = location.pathname === "/contest/all";
   const onCanvasPage = /^\/canvas\/.+/.test(location.pathname);
@@ -831,11 +826,11 @@ export function AppShell() {
   /* Full lockup: sidebar header on wide screens, top-bar logo on narrow screens. */
   const overDark = (onPersonalCenter || onAcademyL1) && !pastHero;
   const topbarLockupSrc =
-    overDark && locale.startsWith("zh") ? `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=5` : undefined;
+    overDark && locale.startsWith("zh") ? `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=6` : undefined;
   const brandLockupSrc = locale.startsWith("zh")
     ? shellTheme === "light"
-      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.svg?v=5`
-      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=5`
+      ? `${import.meta.env.BASE_URL}brand/uiarc-lockup-light.svg?v=6`
+      : `${import.meta.env.BASE_URL}brand/uiarc-lockup.svg?v=6`
     : `${import.meta.env.BASE_URL}brand/vistap-lockup.svg?v=4`;
 
   useEffect(() => {
@@ -863,7 +858,6 @@ export function AppShell() {
       return;
     }
     if (!item.href) return;
-    // 创作 and 剧本创作 share "/"; clear the order-plaza hash when returning to 创作.
     if (item.id === "home") {
       navigate({ pathname: "/", hash: "" });
       return;
@@ -1004,7 +998,7 @@ export function AppShell() {
           <ChristmasAtmosphere active={christmas} />
           {/* Edge blur sits at the top of the main pane, over the nav bar. */}
           <div className={styles.edgeBlur}>
-            <EdgeBlur edge="top" size={topbarSpace} blur={14} />
+            {!isHomeChrome ? <EdgeBlur edge="top" size={topbarSpace} blur={14} /> : null}
           </div>
 
           <header
@@ -1039,7 +1033,6 @@ export function AppShell() {
                 <img src={topbarLockupSrc ?? brandLockupSrc} alt="" height={26} draggable={false} />
               </Link>
             ) : null}
-            {isHomeChrome && !narrowNav ? <ModelNews /> : null}
             <span className={styles.topSpacer} aria-hidden="true" />
 
             <div className={styles.topActions}>
@@ -1125,7 +1118,7 @@ export function AppShell() {
           </header>
 
           <main
-            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}${onPersonalCenter ? ` ${styles.contentPersonal}` : ""}${onCanvasPage ? ` ${styles.contentCanvas}` : ""}`}
+            className={`${styles.content}${isHomeChrome ? ` ${styles.contentHome}` : ""}${onContestChrome ? ` ${styles.contentContest}` : ""}${onAcademyL1 ? ` ${styles.contentAcademy}` : ""}${onAcademyPlaza ? ` ${styles.contentPlaza}` : ""}${onVipPage ? ` ${styles.contentVip}` : ""}${onPersonalCenter ? ` ${styles.contentPersonal}` : ""}${onCanvasPage ? ` ${styles.contentCanvas}` : ""}`}
           >
             <ScrollArea className={styles.contentScroll} viewportClassName={styles.contentViewport} fade={0}>
             {isHomeChrome ? (

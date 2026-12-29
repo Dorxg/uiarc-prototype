@@ -71,6 +71,11 @@ export function isCourseUnlocked(courseKey: string): boolean {
   return read().unlocked.includes(courseKey);
 }
 
+/** Every unlocked course key, most recently unlocked first. */
+export function getUnlockedCourseKeys(): string[] {
+  return [...new Set(read().unlocked)].reverse();
+}
+
 export function unlockQuotaOf(plan: MemberPlan): number {
   return UNLOCK_QUOTA[plan];
 }

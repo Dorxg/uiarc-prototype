@@ -1,41 +1,55 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import * as Popover from "@radix-ui/react-popover";
+import { ShoppingBag } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import BoringAvatar from "boring-avatars";
-import { Avatar, AVATAR_COLORS } from "@/components/arc/avatar/avatar";
+import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
-import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { motionTokens } from "@/components/arc/lib/motion-tokens";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
-  CAMPS,
-  CATALOG,
-  COURSE_LEVELS,
+  COURSE_PRODUCTS,
+  STAGE_CAMPS,
   FEATURED,
   HOT_COURSES,
+  mentorPhoto,
+  type CourseCategory,
+  type FeaturedTone,
   HERO_POSTER,
   HERO_LAUREL,
   HERO_VIDEO,
-  mentorPhoto,
-  MENTORS,
-  RECENT_WATCHES,
   RECRUIT_QR,
   academyImg,
-  catalogCourseHref,
   courseHref,
-  type CatalogCourse,
-  type CourseCategory,
-  type CourseLevel,
-  type FeaturedTone,
 } from "./academyData";
 import { COPY, type Lang } from "./academyCopy";
+import { CourseCategoryTabs } from "./CourseCategoryTabs";
 import { Button } from "@/components/arc/button/button";
 import styles from "./AcademyPage.module.css";
 
-const CATEGORY_ORDER: CourseCategory[] = ["short", "drama", "elite", "camp"];
+const HERO_PARTNERS = [
+  {
+    id: "vistap",
+    name: { zh: "跳跃视界", en: "Vistap" },
+    role: { zh: "AIGC 创作平台", en: "AIGC Creation Platform" },
+    mark: "brand/uiarc-mark.svg",
+  },
+  {
+    id: "maiya",
+    name: { zh: "麦芽传媒", en: "Maiya Media" },
+    role: { zh: "全国头部 MCN", en: "Top MCN Partner" },
+    mark: "brand/maiya-mark.png",
+  },
+  {
+    id: "netshort",
+    name: { zh: "NetShort", en: "NetShort" },
+    role: { zh: "海外头部短剧平台", en: "Global Short-Drama" },
+    mark: "brand/netshort-mark.png",
+  },
+] as const;
+
+/** 学院首页：Contest 式 bleed（hero 全宽）+ 1200 栏（热门课程/训练营）；导师团与目录在课程广场. */
 const BADGE_TONE: Record<FeaturedTone, BadgeTone> = { hot: "info", ticket: "neutral", new: "info" };
 
 function AcademyAvatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
@@ -54,7 +68,30 @@ function VerifiedMark() {
   );
 }
 
-/** 学院首页：Contest 式 bleed（hero 全宽）+ 1200 栏（热门/导师/目录）. */
+function PartnerLockup({ lang }: { lang: Lang }) {
+  return (
+    <ul className={styles.heroLockup}>
+      {HERO_PARTNERS.map((partner) => (
+        <li key={partner.id} className={styles.brandCol}>
+          <img
+            className={styles.brandLogo}
+            data-brand={partner.id}
+            src={`${import.meta.env.BASE_URL}${partner.mark}`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+          <span className={styles.brandText}>
+            <span className={styles.brandName}>{partner.name[lang]}</span>
+            <span className={styles.brandRole}>{partner.role[lang]}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
 export function AcademyPage() {
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
@@ -64,10 +101,8 @@ export function AcademyPage() {
 
   const [qrOpen, setQrOpen] = useState(false);
   const [category, setCategory] = useState<CourseCategory>("short");
-  const [level, setLevel] = useState<CourseLevel>("qihang");
-  const [formatFilter, setFormatFilter] = useState<"all" | "video" | "article">("all");
-  const [formatOpen, setFormatOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+
+  const eliteCourses = FEATURED.slice(0, 3);
   const columnRef = useRef<HTMLDivElement>(null);
   const heroRowRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -221,22 +256,6 @@ export function AcademyPage() {
     };
   }, [qrOpen]);
 
-  const catalogItems = useMemo(() => {
-    if (category === "elite" || category === "camp") return [] as CatalogCourse[];
-    const list = CATALOG.filter((course) => course.category === category && course.level === level);
-    if (formatFilter === "all") return list;
-    return list.filter((_, index) => (formatFilter === "video" ? index % 2 === 0 : index % 2 === 1));
-  }, [category, level, formatFilter]);
-
-  const catalogGroups = [
-    { id: "required" as const, courses: catalogItems.filter((course) => course.required) },
-    { id: "elective" as const, courses: catalogItems.filter((course) => !course.required) },
-  ].filter((group) => group.courses.length > 0);
-
-  const showLevels = category !== "elite" && category !== "camp";
-  // 精英班对齐分享稿产品卡（前三门）；第四门「萌宠」仍保留在数据里但不占目录首屏。
-  const eliteCourses = FEATURED.slice(0, 3);
-
   return (
     <div className={styles.root}>
       <section className={styles.hero} aria-labelledby="academy-title">
@@ -257,24 +276,36 @@ export function AcademyPage() {
           <div className={styles.heroOverlay}>
             <div className={styles.heroRow} ref={heroRowRef}>
               <div className={styles.heroIntro}>
-                <p className={styles.heroKickerLabel}>{copy.heroLabel}</p>
-                <div className={styles.heroKicker} aria-hidden="true">
-                  <Laurel className={`${styles.laurel} ${styles.laurelFlip}`} />
-                  <span className={styles.kickerText}>{copy.heroKicker}</span>
-                  <Laurel className={styles.laurel} />
+                <div className={styles.heroHeading}>
+                  <p className={styles.heroSubtitle}>
+                    {lang === "zh" ? "跳跃学院" : "Vistap Academy"}
+                  </p>
+                  <h1 id="academy-title" className={styles.heroTitle}>
+                    <Laurel className={`${styles.laurel} ${styles.laurelFlip}`} />
+                    <span className={styles.heroTitleText}>
+                      {lang === "zh" ? "在这里，从新手成为大师" : "From beginner to master"}
+                    </span>
+                    <Laurel className={styles.laurel} />
+                  </h1>
                 </div>
-                <h1 id="academy-title" className={styles.heroTitle}>
-                  {lang === "zh" ? (
-                    <>
-                      让每一份灵感，
-                      <br className={styles.titleBreak} />
-                      都成为被看见的爆款
-                    </>
-                  ) : (
-                    copy.heroTitle
-                  )}
-                </h1>
-                <p className={styles.heroLead}>{copy.heroLead}</p>
+
+                <div className={styles.heroPartners}>
+                  <p className={styles.heroCollab}>
+                    <span className={styles.collabLine} aria-hidden="true" />
+                    <span>{lang === "zh" ? "联合打造" : "Co-created by"}</span>
+                    <span className={styles.collabLine} aria-hidden="true" />
+                  </p>
+                  <PartnerLockup lang={lang} />
+                </div>
+
+                <div className={`dark ${styles.heroCtas}`} data-theme="dark">
+                  <Button type="button" variant="primary" size="md" onClick={() => navigate("/academy/courses")}>
+                    {lang === "zh" ? "课程广场" : "Course Plaza"}
+                  </Button>
+                  <Button type="button" variant="secondary" size="md" onClick={() => navigate("/academy/my")}>
+                    {lang === "zh" ? "我的课程" : "My Courses"}
+                  </Button>
+                </div>
               </div>
 
               <div className={styles.recruit}>
@@ -297,45 +328,36 @@ export function AcademyPage() {
 
       <div className={styles.columnShell} data-academy-column="">
       <div className={styles.column} ref={columnRef}>
-      <section className={styles.block} aria-labelledby="academy-hot">
-        <div className={styles.sectionHead}>
-          <h2 id="academy-hot" className={styles.sectionTitle}>
-            {copy.hotTitle}
-          </h2>
-        </div>
-        <ul className={styles.hotGrid}>
-          {HOT_COURSES.map((course) => {
-            const href = courseHref(course.hrefGroup, course.hrefIndex);
+      <section className={styles.block} aria-label={copy.hotTitle}>
+        <ul className={styles.productGrid}>
+          {COURSE_PRODUCTS.slice(0, 2).map((product, index) => {
+            const href = courseHref("product", index);
             return (
-              <li key={course.title} className={styles.hotCard}>
-                <Link to={href} className={styles.hotCover} tabIndex={-1} aria-hidden="true">
-                  <img src={academyImg(course.cover)} alt="" loading="lazy" />
-                  <span className={styles.hotSold}>{copy.hotSold(course.sold)}</span>
+              <li key={product.title} className={styles.productCard}>
+                <Link to={href} className={styles.productCover} tabIndex={-1} aria-hidden="true">
+                  <img src={academyImg(product.cover)} alt="" loading="lazy" />
+                  <span className={styles.productOfficial}>
+                    <Laurel className={`${styles.laurel} ${styles.laurelFlip} ${styles.productLaurel}`} />
+                    <span>{lang === "zh" ? "跳跃学院 · 官方课程" : "Vistap Academy · Official"}</span>
+                    <Laurel className={`${styles.laurel} ${styles.productLaurel}`} />
+                  </span>
+                  <span className={styles.productBadge}>{product.badge}</span>
                 </Link>
-                <div className={styles.hotBody}>
-                  <div className={styles.hotTitleRow}>
-                    <Link to={href} className={styles.hotCardTitle}>
-                      {course.title}
-                    </Link>
-                  </div>
-                  <p className={styles.hotPerk}>
-                    {lang === "zh"
-                      ? "开通会员即赠本课 · 跟练送积分 · 优秀作品直通赛事评审"
-                      : "Included with membership · Bonus credits · Top entries fast-tracked"}
-                  </p>
-                  <div className={styles.hotFoot}>
-                    <p className={styles.hotPrice}>
-                      <span>{copy.hotPriceMember}</span>
-                      <s>{course.priceWas}</s>
-                    </p>
-                    <Button
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      onClick={() => navigate("/vip")}
-                    >
-                      <UseAnimIcon name="tools-sparkles" size={14} hoverPlay={false} aria-hidden="true" />
-                      {copy.hotCta}
+                <div className={styles.productBody}>
+                  <h3 className={styles.productTitle}>{product.headline.join("")}</h3>
+                  <ul className={styles.productPoints}>
+                    {product.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                  <div className={styles.productPriceRow}>
+                    <div className={styles.productPriceStack}>
+                      <p className={styles.productPrice}>¥{product.priceFrom}</p>
+                      <span className={styles.productPriceMeta}>{product.priceMeta}</span>
+                    </div>
+                    <Button type="button" variant="primary" size="sm" onClick={() => navigate(href)}>
+                      <ShoppingBag size={14} aria-hidden="true" />
+                      {lang === "zh" ? "立即购买" : "Buy now"}
                     </Button>
                   </div>
                 </div>
@@ -345,179 +367,32 @@ export function AcademyPage() {
         </ul>
       </section>
 
-      <section className={`${styles.block} ${styles.mentorSection}`} aria-labelledby="academy-mentors">
-        <MentorCarousel title={copy.mentorsTitle} sub={copy.mentorsSub} />
-      </section>
-
-      <section className={styles.block} aria-labelledby="academy-catalog">
-        <div className={styles.sectionHead}>
-          <div className={styles.courseTabs} role="tablist" aria-label={copy.coursesTitle}>
-            {CATEGORY_ORDER.map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`academy-cat-${id}`}
-                aria-selected={category === id}
-                className={styles.courseTab}
-                data-on={category === id || undefined}
-                data-tooltip={
-                  id === "short"
-                    ? lang === "zh"
-                      ? "百万播放创作者实战体系"
-                      : "Practical system by million-view creators"
-                    : id === "drama"
-                      ? lang === "zh"
-                        ? "从剧本到成片的爆款短剧课"
-                        : "End-to-end hit short-drama courses"
-                      : id === "elite"
-                        ? lang === "zh"
-                          ? "全国头部 MCN 联合开发"
-                          : "Co-developed with top MCNs"
-                        : lang === "zh"
-                          ? "跟着导师实操带练，结营拿作品"
-                          : "Hands-on camps with mentors"
-                }
-                onClick={() => {
-                  setCategory(id);
-                  if (id === "short" || id === "drama") setLevel("qihang");
-                }}
-              >
-                {copy.categories[id]}
-              </button>
-            ))}
-          </div>
+      <section className={`${styles.block} ${styles.ladderBlock}`} aria-labelledby="academy-ladder">
+        <div className={`${styles.sectionHead} ${styles.ladderHead}`}>
+          <h2 id="academy-ladder" className={styles.sectionTitle}>
+            <Laurel className={`${styles.laurel} ${styles.laurelFlip} ${styles.ladderLaurel}`} />
+            <span>{copy.ladderTitle}</span>
+            <Laurel className={`${styles.laurel} ${styles.ladderLaurel}`} />
+          </h2>
+          <p className={styles.ladderSub}>
+            {lang === "zh"
+              ? "按阶段从入门到进阶，实战带练直通爆款变现"
+              : "Stage-by-stage bootcamps from fundamentals to viral production"}
+          </p>
         </div>
-
-        {showLevels ? (
-          <div className={styles.levelBar}>
-            <SegmentedControl
-              className={styles.levelTabs}
-              size="sm"
-              label={lang === "zh" ? "课程级别" : "Course level"}
-              value={level}
-              onValueChange={(next) => setLevel(next as CourseLevel)}
-              options={COURSE_LEVELS.map((item) => ({
-                value: item.id,
-                label: lang === "zh" ? item.zh : item.en,
-              }))}
-            />
-            <div className={styles.levelTools}>
-            <Popover.Root open={formatOpen} onOpenChange={setFormatOpen}>
-              <Popover.Trigger asChild>
-                <button
-                  type="button"
-                  className={styles.formatTrigger}
-                  aria-haspopup="listbox"
-                  aria-expanded={formatOpen}
-                >
-                  <span>
-                    {formatFilter === "all"
-                      ? lang === "zh"
-                        ? "全部形式"
-                        : "All formats"
-                      : formatFilter === "video"
-                        ? lang === "zh"
-                          ? "视频"
-                          : "Video"
-                        : lang === "zh"
-                          ? "图文"
-                          : "Article"}
-                  </span>
-                  <UseAnimIcon name="arrows-chevron-down" size={14} hoverPlay={false} aria-hidden="true" />
-                </button>
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content className={styles.formatMenu} role="listbox" align="end" sideOffset={6}>
-                  {(
-                    [
-                      { id: "all", zh: "全部", en: "All" },
-                      { id: "video", zh: "视频", en: "Video" },
-                      { id: "article", zh: "图文", en: "Article" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="option"
-                      aria-selected={formatFilter === item.id}
-                      className={styles.formatOption}
-                      data-on={formatFilter === item.id || undefined}
-                      onClick={() => {
-                        setFormatFilter(item.id);
-                        setFormatOpen(false);
-                      }}
-                    >
-                      {lang === "zh" ? item.zh : item.en}
-                    </button>
-                  ))}
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
-
-            <Popover.Root open={historyOpen} onOpenChange={setHistoryOpen}>
-              <Popover.Trigger asChild>
-                <button
-                  type="button"
-                  className={styles.formatTrigger}
-                  aria-haspopup="dialog"
-                  aria-expanded={historyOpen}
-                >
-                  <UseAnimIcon name="schedule-clock" size={14} hoverPlay={false} aria-hidden="true" />
-                  <span>{lang === "zh" ? "观看记录" : "History"}</span>
-                </button>
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content
-                  className={styles.historyPopover}
-                  align="end"
-                  sideOffset={8}
-                  collisionPadding={12}
-                  aria-label={copy.historyTitle}
-                >
-                  <div className={styles.historyPopoverHead}>{copy.historyTitle}</div>
-                  <ul className={styles.historyList}>
-                    {RECENT_WATCHES.map((item) => {
-                      const pct = Math.round(item.progress * 100);
-                      return (
-                        <li key={item.href}>
-                          <Link
-                            to={item.href}
-                            className={styles.historyRow}
-                            onClick={() => setHistoryOpen(false)}
-                          >
-                            <span className={styles.historyThumb}>
-                              <img src={academyImg(item.cover)} alt="" loading="lazy" />
-                              <span className={styles.historyBar} aria-hidden="true">
-                                <span style={{ width: `${pct}%` }} />
-                              </span>
-                            </span>
-                            <span className={styles.historyInfo}>
-                              <span className={styles.historyTitle}>{item.title}</span>
-                              <span className={styles.historySub}>
-                                <span>{item.mentor}</span>
-                                <span>{copy.historyProgress(pct)}</span>
-                              </span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
-            </div>
-          </div>
-        ) : null}
-
-        <h2 id="academy-catalog" className={styles.srOnly}>
-          {copy.coursesTitle}
-        </h2>
+        <div className={`${styles.sectionHead} ${styles.ladderTabsHead}`}>
+          <CourseCategoryTabs
+            categories={copy.categories}
+            categorySub={copy.categorySub}
+            value={category}
+            ariaLabel={copy.ladderTitle}
+            onSelect={setCategory}
+          />
+        </div>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={category === "elite" || category === "camp" ? category : `${category}-${level}`}
+            key={category}
             className={styles.panel}
             aria-live="polite"
             initial={reducedMotion ? false : { opacity: 0, y: 10, filter: `blur(${motionTokens.blur.subtle}px)` }}
@@ -569,14 +444,24 @@ export function AcademyPage() {
                               </span>
                             </span>
                           </div>
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            className={styles.featuredEnroll}
-                            onClick={() => navigate(href)}
-                          >
-                            {copy.goLearn}
-                          </Button>
+                          <div className={styles.featuredAction}>
+                            <span className={styles.featuredPriceGroup}>
+                              <span className={styles.featuredPrice}>¥{course.price}</span>
+                              <span className={styles.featuredVipFree}>
+                                {lang === "zh" ? "会员免费" : "Free for VIP"}
+                              </span>
+                            </span>
+                            <Button
+                              type="button"
+                              variant="primary"
+                              size="sm"
+                              className={styles.featuredEnroll}
+                              onClick={() => navigate(href)}
+                            >
+                              <ShoppingBag size={14} aria-hidden="true" />
+                              {lang === "zh" ? "立即购买" : "Buy now"}
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </li>
@@ -584,127 +469,128 @@ export function AcademyPage() {
                 })}
               </ul>
             ) : category === "camp" ? (
-              <ul className={styles.featured}>
-                {CAMPS.map((camp) => {
-                  const href = courseHref("activity", camp.activityIndex);
+        <ul className={styles.hotGrid}>
+          {HOT_COURSES.map((course) => {
+            const href = courseHref(course.hrefGroup, course.hrefIndex);
+            return (
+              <li key={course.title} className={styles.hotCard}>
+                <Link to={href} className={styles.hotCover} tabIndex={-1} aria-hidden="true">
+                  <img src={academyImg(course.cover)} alt="" loading="lazy" />
+                  <span className={styles.hotSold}>{copy.hotSold(course.sold)}</span>
+                </Link>
+                <div className={styles.hotBody}>
+                  <div className={styles.hotTitleRow}>
+                    <Link to={href} className={styles.hotCardTitle}>
+                      {course.title}
+                    </Link>
+                  </div>
+                  <p className={styles.hotPerk}>
+                    {lang === "zh"
+                      ? "开通会员即赠本课 · 跟练送积分 · 优秀作品直通赛事评审"
+                      : "Included with membership · Bonus credits · Top entries fast-tracked"}
+                  </p>
+                  <div className={styles.hotFoot}>
+                    <p className={styles.hotPrice}>
+                      <span>{copy.hotPriceMember}</span>
+                      <s>{course.priceWas}</s>
+                    </p>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => navigate("/vip")}
+                    >
+                      <UseAnimIcon name="tools-sparkles" size={14} hoverPlay={false} aria-hidden="true" />
+                      {copy.hotCta}
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+            ) : (
+              <ol className={styles.ladderRail} aria-label={copy.pathTitle}>
+                {STAGE_CAMPS[category === "drama" ? "drama" : "short"].map((item, index) => {
+                  const href = courseHref(item.hrefGroup, item.hrefIndex);
                   return (
-                    <li key={camp.title} className={styles.featuredItem}>
-                      <Link to={href} className={styles.featuredCover} tabIndex={-1} aria-hidden="true">
-                        <img src={academyImg(camp.cover)} alt="" loading="lazy" />
-                        <Badge className={styles.coverBadge} tone={BADGE_TONE[camp.tone]} pill>
-                          {lang === "zh" ? camp.badge : camp.badgeEn}
-                        </Badge>
-                      </Link>
-                      <div className={styles.featuredBody}>
-                        <h3 className={styles.featuredTitle}>
-                          <Badge className={styles.titleBadge} tone={BADGE_TONE[camp.tone]} size="sm" pill>
-                            {lang === "zh" ? camp.badge : camp.badgeEn}
-                          </Badge>
-                          <Link to={href}>{camp.title}</Link>
-                        </h3>
-                        <p className={styles.featuredDesc}>{camp.desc}</p>
-                        <ul className={styles.features}>
-                          {camp.features.map((feature) => (
-                            <li key={feature}>{feature}</li>
-                          ))}
-                        </ul>
-                        <div className={styles.featuredFoot}>
-                          <div className={styles.featuredMeta}>
-                            <span className={styles.verifiedAvatar}>
-                              <AcademyAvatar name={camp.host} size="sm" />
-                              <VerifiedMark />
-                            </span>
-                            <span className={styles.featuredMetaText}>
-                              <span className={styles.featuredAuthorName}>{camp.host}</span>
-                              <span className={styles.learners}>
-                                <UseAnimIcon name="identity-users" size={14} hoverPlay={false} aria-hidden="true" />
-                                {copy.learners(camp.learners)}
+                    <li
+                      key={item.title}
+                      id={`academy-camp-${index}`}
+                      className={styles.ladderRailItem}
+                    >
+                      <div className={styles.ladderRailCard}>
+                        <div className={styles.ladderRailStack}>
+                          <div className={styles.ladderRailHead}>
+                            <span className={styles.ladderRailCopy}>
+                              <span className={styles.ladderRailTitleRow}>
+                                <span className={styles.ladderRailNum} aria-hidden="true">
+                                  {String(index + 1).padStart(2, "0")}
+                                </span>
+                                <span className={styles.ladderRailTitle}>{item.title}</span>
+                                {(() => {
+                                  const [duration] = (item.priceMeta ?? "").split("·").map((s) => s.trim());
+                                  return duration ? (
+                                    <span className={styles.ladderRailDuration}>{duration}</span>
+                                  ) : null;
+                                })()}
                               </span>
-                              <span className={styles.learners}>
-                                <UseAnimIcon name="schedule-clock" size={14} hoverPlay={false} aria-hidden="true" />
-                                {camp.startsAt} {lang === "zh" ? "开营" : "starts"}
-                              </span>
+                              <span className={styles.ladderRailDesc}>“{item.desc}”</span>
                             </span>
                           </div>
+                          <Link to={href} className={styles.ladderRailCover} tabIndex={-1} aria-hidden="true">
+                            <img src={academyImg(item.cover)} alt="" loading="lazy" />
+                            <span className={styles.productOfficial}>
+                              <Laurel className={`${styles.laurel} ${styles.laurelFlip} ${styles.productLaurel}`} />
+                              <span>{lang === "zh" ? "跳跃学院 · 官方训练营" : "Vistap Academy · Official"}</span>
+                              <Laurel className={`${styles.laurel} ${styles.productLaurel}`} />
+                            </span>
+                            <span className={styles.hotSold}>{copy.hotSold(item.sold)}</span>
+                          </Link>
+                          <div className={styles.ladderRailBody}>
+                            <Link to={href} className={styles.ladderRailVideoTitle}>
+                              {item.videoTitle}
+                            </Link>
+                            <p className={styles.ladderRailVideoDesc}>{item.videoDesc}</p>
+                          </div>
+                        </div>
+                        <div className={styles.ladderRailFoot}>
+                          {item.price ? (() => {
+                            const [, perk] = (item.priceMeta ?? "").split("·").map((s) => s.trim());
+                            return (
+                              <div className={styles.ladderRailPrice}>
+                                <strong>{item.price}</strong>
+                                {perk ? <span className={styles.ladderRailPerk}>{perk}</span> : null}
+                              </div>
+                            );
+                          })() : (
+                            <p className={styles.ladderRailPrice}>
+                              <span>{lang === "zh" ? "价格待定" : "Price to be announced"}</span>
+                            </p>
+                          )}
                           <Button
                             type="button"
-                            variant="secondary"
-                            className={styles.featuredEnroll}
-                            onClick={() => navigate(href)}
+                            variant={item.price ? "primary" : "secondary"}
+                            size="sm"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              navigate(href);
+                            }}
                           >
-                            {copy.goLearn}
+                            {item.price
+                              ? lang === "zh" ? "立即购买" : "Buy now"
+                              : lang === "zh" ? "了解详情" : "Learn more"}
                           </Button>
                         </div>
                       </div>
                     </li>
                   );
                 })}
-              </ul>
-            ) : catalogItems.length === 0 ? (
-              <p className={styles.empty}>{copy.catalogEmpty}</p>
-            ) : (
-              <div className={styles.classGroups}>
-                {catalogGroups.map((group) => (
-                  <section key={group.id} aria-labelledby={`academy-${group.id}`}>
-                    <header className={styles.classGroupHead}>
-                      <h3 id={`academy-${group.id}`} className={styles.classGroupTitle}>
-                        {copy[group.id].title}
-                      </h3>
-                      <span className={styles.classGroupCount}>{copy.courseCount(group.courses.length)}</span>
-                      <p className={styles.classGroupSub}>{copy[group.id].sub}</p>
-                    </header>
-                    <ul className={styles.classGrid}>
-                      {group.courses.map((course) => (
-                        <li key={`${course.category}-${course.level}-${course.title}`}>
-                          <Link
-                            to={catalogCourseHref(course)}
-                            className={styles.classCard}
-                            onMouseEnter={(event) => {
-                              const video = event.currentTarget.querySelector("video");
-                              if (video && !reducedMotion) video.play().catch(() => {});
-                            }}
-                            onMouseLeave={(event) => {
-                              const video = event.currentTarget.querySelector("video");
-                              if (!video) return;
-                              video.pause();
-                              video.currentTime = 0;
-                            }}
-                          >
-                            <span className={styles.classCover}>
-                              {course.preview ? (
-                                <video src={course.preview} poster={academyImg(course.cover)} muted loop playsInline preload="metadata" />
-                              ) : (
-                                <img src={academyImg(course.cover)} alt="" loading="lazy" />
-                              )}
-                              {course.tag === "new" ? (
-                                <span className={`${styles.courseTag} ${styles.tagNew}`}>{copy.tagNew}</span>
-                              ) : null}
-                              {course.tag === "vip" ? (
-                                <span className={`${styles.courseTag} ${styles.tagVip}`}>{copy.tagVip}</span>
-                              ) : null}
-                            </span>
-                            <span className={styles.classMeta}>
-                              <span className={styles.verifiedAvatar}>
-                                <AcademyAvatar name={course.mentor} size="md" />
-                                <VerifiedMark />
-                              </span>
-                              <span className={styles.classCopy}>
-                                <span className={styles.classTitle}>{course.title}</span>
-                                <span className={styles.classMentor}>{course.mentor}</span>
-                              </span>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
+              </ol>
             )}
           </motion.div>
         </AnimatePresence>
       </section>
-
       </div>
       </div>
 
@@ -744,164 +630,4 @@ export function AcademyPage() {
 
 function Laurel({ className }: { className?: string }) {
   return <img className={className} src={HERO_LAUREL} alt="" decoding="async" aria-hidden="true" />;
-}
-
-function MentorLaurel({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 36 68" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="mentor-laurel-g" x1="18" y1="2" x2="18" y2="66" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#9E978B" stopOpacity="0.88" />
-          <stop offset="55%" stopColor="#CBB592" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#E6BF7A" />
-        </linearGradient>
-      </defs>
-      <path d="M14 2C8 7 8 17 13 24C19 18 20 8 14 2Z" fill="url(#mentor-laurel-g)" />
-      <path d="M32 16C23 17 17 24 16 33C25 32 32 25 32 16Z" fill="url(#mentor-laurel-g)" />
-      <path d="M34 34C24 35 17 42 15 51C25 50 33 43 34 34Z" fill="url(#mentor-laurel-g)" />
-      <path d="M26 57C17 54 8 56 2 62C10 66 19 64 26 57Z" fill="url(#mentor-laurel-g)" />
-    </svg>
-  );
-}
-
-function MentorCarousel({ title, sub }: { title: string; sub: string }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
-  const [pageCount, setPageCount] = useState(1);
-
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!viewport || !track) return;
-
-    const measure = () => {
-      const card = track.querySelector<HTMLElement>(`.${styles.mentorCard}`);
-      if (!card) return;
-      const gap = Number.parseFloat(getComputedStyle(track).gap) || 20;
-      const cardWidth = card.offsetWidth + gap;
-      // clientWidth includes glow padding; size pages against the content box (cqw).
-      const padX =
-        Number.parseFloat(getComputedStyle(viewport).paddingLeft) +
-        Number.parseFloat(getComputedStyle(viewport).paddingRight);
-      const contentWidth = Math.max(0, viewport.clientWidth - padX);
-      const visible = Math.max(1, Math.floor((contentWidth + gap) / cardWidth));
-      const count = Math.max(1, Math.ceil(MENTORS.length / visible));
-      setPageCount(count);
-      setPage((current) => Math.min(current, count - 1));
-    };
-
-    measure();
-    let timer = 0;
-    const debounced = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(measure, 150);
-    };
-    const observer = new ResizeObserver(debounced);
-    observer.observe(viewport);
-    observer.observe(track);
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    const viewport = viewportRef.current;
-    if (!track || !viewport) return;
-    const card = track.querySelector<HTMLElement>(`.${styles.mentorCard}`);
-    if (!card) return;
-    const gap = Number.parseFloat(getComputedStyle(track).gap) || 20;
-    const cardWidth = card.offsetWidth + gap;
-    const padX =
-      Number.parseFloat(getComputedStyle(viewport).paddingLeft) +
-      Number.parseFloat(getComputedStyle(viewport).paddingRight);
-    const contentWidth = Math.max(0, viewport.clientWidth - padX);
-    const visible = Math.max(1, Math.floor((contentWidth + gap) / cardWidth));
-    const offset = page * visible * cardWidth;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    track.style.transition = reduce ? "none" : "transform 0.45s var(--ease-standard, ease)";
-    track.style.transform = `translateX(-${offset}px)`;
-  }, [page, pageCount]);
-
-  return (
-    <>
-      <div className={styles.mentorHead}>
-        <div className={styles.mentorHeadCopy}>
-          <div className={styles.mentorTitleRow}>
-            <MentorLaurel className={`${styles.mentorLaurel} ${styles.mentorLaurelRight}`} />
-            <h2 id="academy-mentors" className={styles.mentorSectionTitle}>
-              {title}
-            </h2>
-            <MentorLaurel className={styles.mentorLaurel} />
-          </div>
-          <p className={styles.mentorSub}>{sub}</p>
-        </div>
-        {pageCount > 1 ? (
-          <div className={styles.mentorNav}>
-            <button
-              type="button"
-              className={styles.mentorArrow}
-              aria-label="Previous mentors"
-              disabled={page <= 0}
-              onClick={() => setPage((current) => Math.max(0, current - 1))}
-            >
-              <UseAnimIcon name="arrows-chevron-left" size={16} hoverPlay={false} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className={styles.mentorArrow}
-              aria-label="Next mentors"
-              disabled={page >= pageCount - 1}
-              onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
-            >
-              <UseAnimIcon name="arrows-chevron-right" size={16} hoverPlay={false} aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
-      </div>
-      <div className={styles.mentorCarousel}>
-      <div ref={viewportRef} className={styles.mentorCardViewport}>
-        <div ref={trackRef} className={styles.mentorCardTrack}>
-          {MENTORS.map((mentor) => {
-            return (
-              <article key={mentor.name} className={styles.mentorCard}>
-                <div className={styles.mentorPhoto}>
-                  {mentorPhoto(mentor.name) ? (
-                    <img src={mentorPhoto(mentor.name)} alt="" loading="lazy" />
-                  ) : /^https?:\/\//.test(mentor.avatar) ? (
-                    <BoringAvatar
-                      name={mentor.name}
-                      variant="marble"
-                      colors={AVATAR_COLORS}
-                      square
-                      size={400}
-                    />
-                  ) : (
-                    <img src={academyImg(mentor.avatar)} alt="" loading="lazy" />
-                  )}
-                </div>
-                <div className={styles.mentorTag}>
-                  <small>{mentor.tagLine}</small>
-                </div>
-                <div className={styles.mentorCardBody}>
-                  <div className={styles.mentorFooter}>
-                    <AcademyAvatar name={mentor.name} size="md" />
-                    <div className={styles.mentorWho}>
-                      <b>{mentor.name}</b>
-                      <span>{mentor.role}</span>
-                    </div>
-                  </div>
-                  <h3 className={styles.mentorTopic}>{mentor.topic}</h3>
-                  <p className={styles.mentorQuote}>“ {mentor.quote} ”</p>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-      </div>
-    </>
-  );
 }

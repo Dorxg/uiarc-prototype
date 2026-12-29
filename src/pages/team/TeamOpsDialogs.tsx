@@ -64,7 +64,7 @@ export function QuotaDialog({ onClose, onSaved }: { onClose: () => void; onSaved
       quotas[item.project.id] = draft.shared ? "shared" : item.amount;
     }
     saveQuotas(quotas, defaultQuota === "shared" ? "shared" : Number(defaultQuota));
-    onSaved(tr("额度配置已保存，已划给项目 {0} 积分", fmt(allocated)));
+    onSaved(tr("额度配置已保存"));
     onClose();
   }
 
@@ -74,23 +74,37 @@ export function QuotaDialog({ onClose, onSaved }: { onClose: () => void; onSaved
         {tr("额度配置")}
       </h2>
       <p className={styles.dialogLead}>
-        {tr("给每个项目设置独立额度，或改用团队共享积分。额度不能低于项目已使用的积分。")}
+        {tr("给每个项目加一道消费上限，避免某个项目把团队积分花光。额度不是把积分分出去，也不会冻结余额。")}
       </p>
 
+      <div className={styles.quotaGuide} aria-hidden="true">
+        <p>
+          <b>{tr("独立额度")}</b>
+          <span>{tr("该项目最多能花这么多；超出就不能再生成。")}</span>
+        </p>
+        <p>
+          <b>{tr("团队共享积分")}</b>
+          <span>{tr("不设项目上限，跟团队积分池一起花。")}</span>
+        </p>
+      </div>
+
       <ul className={styles.quotaRows}>
-        {checks.map(({ project, error }) => {
+        {checks.map(({ project, amount, error }) => {
           const draft = drafts[project.id];
           const used = quotaUsedOf(project);
+          const remain = !draft.shared && amount > 0 ? Math.max(0, amount - used) : null;
           return (
             <li key={project.id} className={styles.quotaRow}>
               <div className={styles.quotaRowName}>
                 <b>{tr(project.name)}</b>
                 <span>
                   {draft.shared
-                    ? tr("使用团队共享积分池")
-                    : used > 0
-                      ? tr("本期已用 {0} 积分", fmt(used))
-                      : tr("本期暂无消耗")}
+                    ? tr("不设上限 · 使用团队积分池")
+                    : remain === null
+                      ? used > 0
+                        ? tr("本期已用 {0}", fmt(used))
+                        : tr("本期暂无消耗")
+                      : tr("已用 {0} · 上限内还可花 {1}", fmt(used), fmt(remain))}
                 </span>
               </div>
               <Select
@@ -121,12 +135,16 @@ export function QuotaDialog({ onClose, onSaved }: { onClose: () => void; onSaved
       </ul>
 
       <div className={styles.quotaSum} data-over={overLimit || undefined}>
-        <span>{tr("合计划给项目")}</span>
+        <div className={styles.quotaSumCopy}>
+          <span>{tr("独立额度合计")}</span>
+          <small>{tr("规划参考，不会从团队积分里划走")}</small>
+        </div>
         <b>
-          {fmt(allocated)} / {fmt(TEAM.remainingPoints)}
+          {fmt(allocated)}
+          <span className={styles.quotaSumCap}> / {tr("团队可用 {0}", fmt(TEAM.remainingPoints))}</span>
         </b>
       </div>
-      {overLimit ? <p className={styles.fieldError}>{tr("合计超出了团队剩余可用积分")}</p> : null}
+      {overLimit ? <p className={styles.fieldError}>{tr("独立额度合计超过团队可用积分，请下调后再保存")}</p> : null}
 
       <div className={styles.dialogField}>
         <label htmlFor="team-quota-default">{tr("新项目默认额度")}</label>

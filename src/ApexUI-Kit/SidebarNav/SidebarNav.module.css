@@ -216,6 +216,49 @@
   margin-left: 0;
 }
 
+/* Collapsed, with a real pointer: the expand button shares the mark's place and takes over on hover or keyboard focus.
+   Touch has no hover, so there both stay visible, stacked. */
+@media (hover: hover) and (pointer: fine) {
+  .headerCollapsed {
+    display: grid;
+    place-items: center;
+    height: 56px;
+    padding-block: 0;
+  }
+
+  .headerCollapsed > * {
+    grid-area: 1 / 1;
+    transition: opacity 160ms ease, transform 160ms ease, background 160ms ease, color 160ms ease;
+  }
+
+  .headerCollapsed .collapseBtn {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.86);
+  }
+
+  .headerCollapsed:hover .collapseBtn,
+  .headerCollapsed .collapseBtn:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+    transform: none;
+  }
+
+  .headerCollapsed:hover > :first-child,
+  .headerCollapsed:has(.collapseBtn:focus-visible) > :first-child {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headerCollapsed > * {
+    transition: none;
+  }
+}
+
 .collapseBtn:hover {
   background: var(--sn-item-hover-bg);
   color: var(--sn-panel-fg);

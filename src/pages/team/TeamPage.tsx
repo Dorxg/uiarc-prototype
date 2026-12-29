@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "@/components/arc/toast/toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { DialogHeader } from "@/components/DialogHeader";
+import { Icon } from "@/components/Icon";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { Avatar } from "@/components/arc/avatar/avatar";
 import { Badge } from "@/components/arc/badge/badge";
@@ -537,9 +538,9 @@ function SeedTeamPage() {
             <div className={styles.inviteFlow}>
               <ol className={styles.inviteStepper} aria-label={tr("邀请流程说明")}>
                 {[
-                  { label: tr("发送链接"), hint: tr("生成后发给成员") },
-                  { label: tr("提交申请"), hint: tr("成员打开链接申请") },
-                  { label: tr("审核分配"), hint: tr("在「加入申请」处理") },
+                  { label: tr("发送链接"), hint: tr("生成后发给成员"), icon: "tools-share" },
+                  { label: tr("提交申请"), hint: tr("成员打开链接申请"), icon: "documents-file-text" },
+                  { label: tr("审核分配"), hint: tr("在「加入申请」处理"), icon: "identity-shield-check" },
                 ].map((step, index) => {
                   const current = linkSent ? 1 : 0;
                   const state = index < current ? "done" : index === current ? "active" : "todo";
@@ -551,7 +552,7 @@ function SeedTeamPage() {
                       aria-current={state === "active" ? "step" : undefined}
                     >
                       <span className={styles.inviteStepDot} aria-hidden="true">
-                        {state === "done" ? <UseAnimIcon name="indicators-check" size={13} hoverPlay={false} /> : index + 1}
+                        <Icon name={step.icon} size={14} />
                       </span>
                       <span className={styles.inviteStepText}>
                         <span className={styles.inviteStepLabel}>{step.label}</span>
@@ -570,14 +571,13 @@ function SeedTeamPage() {
                 data-glass-host=""
               >
                 <GlassLayer material="clear" tint={0.78} blur={14} swell={false} pull={false} optics={PANEL_GLASS} />
-                <span className={styles.inviteGlow} aria-hidden="true" />
                 <DialogHeader
                   titleId="team-invite-title"
                   title={tr("邀请成员")}
                   subtitle={tr("把同事加入团队，一起在项目里协作。")}
                   leading={
                     <span className={styles.inviteIcon} aria-hidden="true">
-                      <UseAnimIcon name="identity-user-plus" size={18} hoverPlay aria-hidden="true" />
+                      <Icon name="identity-user-plus" size={18} />
                     </span>
                   }
                   closeLabel={tr("关闭")}

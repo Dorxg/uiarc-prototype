@@ -24,73 +24,163 @@ export interface Mentor {
 export const MENTORS: Mentor[] = [
   {
     name: "旧梦留声机",
-    fansWan: 386.5,
-    bio: "跳跃视界签约导演。从 0 到 1，拍好你的第一部 AI 短片——拆解镜头语言与叙事节奏，带你把脑海里的画面，变成一部真正打动人的成片。",
-    avatar: "https://cdn.cosmos.so/00134821-1287-4092-9b8e-046557caaff8?format=jpeg&w=800",
-    topic: "从 0 到 1，拍好你的第一部 AI 短片",
-    quote: "拆解镜头语言与叙事节奏，带你把脑海里的画面，变成一部真正打动人的成片。",
+    fansWan: 112,
+    bio: "央视新闻共创博主 · 5691万获赞，112万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg",
+    topic: "5691万获赞，112万粉丝",
+    quote: "央视新闻共创博主",
+    role: "央视新闻共创博主",
+    tagLine: "央视新闻共创博主",
+  },
+  {
+    name: "鼠鼠巴啦啦",
+    fansWan: 43.9,
+    bio: "跳跃视界签约导演 · 255万获赞，43.9万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b48b3b27009a0afeea8cff6e5b2.jpeg",
+    topic: "255万获赞，43.9万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "林小晚呀",
+    fansWan: 585,
+    bio: "跳跃视界签约导演 · 8026万获赞，585万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png",
+    topic: "8026万获赞，585万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "致命心动",
+    fansWan: 384,
+    bio: "跳跃视界签约导演 · 5049万获赞，384万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f4715be71c1a8929809b7bb5210.jpg",
+    topic: "5049万获赞，384万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "地球Online（抢修版）",
+    fansWan: 322,
+    bio: "跳跃视界签约导演 · 3222万获赞，322万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f56220270dcacba1d5fc642c927.jpg",
+    topic: "3222万获赞，322万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "神人整活局",
+    fansWan: 256,
+    bio: "跳跃视界签约导演 · 3739万获赞，256万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f5b304675d5a615662d778510a8.jpg",
+    topic: "3739万获赞，256万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "咪的妙脆角",
+    fansWan: 288,
+    bio: "跳跃视界签约导演 · 6781万获赞，288万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f5e3c4b77acab5105d0a455129c.jpg",
+    topic: "6781万获赞，288万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "暴富一家人",
+    fansWan: 218,
+    bio: "跳跃视界签约导演 · 4997万获赞，218万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f61a9917261a93c6ae7c7501445.jpg",
+    topic: "4997万获赞，218万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "ta的世界",
+    fansWan: 156,
+    bio: "跳跃视界签约导演 · 3572万获赞，156万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f73b48c725c86fe5f6329af15a2.jpg",
+    topic: "3572万获赞，156万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
+  },
+  {
+    name: "B面人生",
+    fansWan: 140,
+    bio: "跳跃视界签约导演 · 3504万获赞，140万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg",
+    topic: "3504万获赞，140万粉丝",
+    quote: "跳跃视界签约导演",
     role: "跳跃视界签约导演",
     tagLine: "跳跃视界签约导演",
   },
   {
     name: "嘉豪幻想局",
-    fansWan: 214.6,
-    bio: "AI 短剧导演 · 叙事结构专家。如何写出让人追下去的短剧故事？从结构到反转，讲透短剧剧本的钩子设计与情绪曲线。",
-    avatar: "https://cdn.cosmos.so/01a0da95-a7f6-76e1-afdb-28ccb50abf75?format=jpeg&w=800",
-    topic: "如何写出，让人追下去的短剧故事？",
-    quote: "从结构到反转，讲透短剧剧本的钩子设计与情绪曲线，让每一集都停在观众想看的地方。",
-    role: "AI 短剧导演 · 叙事结构专家",
-    tagLine: "AI 短剧导演",
+    fansWan: 130,
+    bio: "跳跃视界签约导演 · 2738万获赞，130万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg",
+    topic: "2738万获赞，130万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
   },
   {
-    name: "林小婉呀",
-    fansWan: 151.0,
-    bio: "抖音 1413.2 万获赞。千万赞账号的内容方法论——用数据复盘爆款逻辑，从选题到表达，教你找到属于自己的内容风格。",
-    avatar: "https://cdn.cosmos.so/05a6d4e1-ecd7-4aa2-8eff-78fbfd3a655e?format=jpeg&w=800",
-    topic: "千万赞账号的内容方法论",
-    quote: "用数据复盘爆款逻辑，从选题到表达，教你找到属于自己的内容风格。",
-    role: "抖音 1413.2 万获赞",
-    tagLine: "抖音 1413.2 万获赞",
+    name: "是呆宝呀",
+    fansWan: 125,
+    bio: "跳跃视界签约导演 · 2458万获赞，125万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f7b93847282b6285555174ff985.jpg",
+    topic: "2458万获赞，125万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
   },
   {
-    name: "B面人生",
-    fansWan: 58.6,
-    bio: "抖音粉丝 58.6 万。内容由 AI 构成，情感比真的还真——把 AI 账号做成一座乌托邦：38 条视频狂揽 549.5 万赞，主讲情感表达与账号调性塑造。",
-    avatar: "8be08a6aaf",
-    topic: "内容由 AI 构成，情感比真的还真",
-    quote: "把 AI 账号做成一座乌托邦：38 条视频狂揽 549.5 万赞，主讲情感表达与账号调性塑造。",
-    role: "抖音粉丝 58.6 万",
-    tagLine: "抖音粉丝 58.6 万",
+    name: "超级AI大厨",
+    fansWan: 120,
+    bio: "跳跃视界签约导演 · 3459万获赞，120万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f7e61a7708a8ee0d0b778419d06.jpg",
+    topic: "3459万获赞，120万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
   },
   {
-    name: "日行一善",
-    fansWan: 96.2,
-    bio: "抖音粉丝 96.2 万。AI 视频高级感的底层秘密——从影调、节奏到质感细节逐一拆解，帮你摆脱「一眼廉价」的 AI 感。",
-    avatar: "https://cdn.cosmos.so/0ea34e52-91f7-4964-a1fd-6e2fb4626a10?format=jpeg&w=800",
-    topic: "AI 视频高级感的底层秘密",
-    quote: "从影调、节奏到质感细节逐一拆解，帮你摆脱「一眼廉价」的 AI 感。",
-    role: "抖音粉丝 96.2 万",
-    tagLine: "抖音粉丝 96.2 万",
+    name: "吃个蛋卷吧",
+    fansWan: 177,
+    bio: "跳跃视界签约导演 · 3958万获赞，177万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f7fac4876c58ba2b90cb127913d.jpg",
+    topic: "3958万获赞，177万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
   },
   {
-    name: "孙晨熙",
-    fansWan: 45.8,
-    bio: "声音课主讲 · 抖音粉丝 45.8 万。让作品「先声夺人」——6 节课系统讲透 AI 短剧的配音、音效与情绪声场设计。",
-    avatar: "https://cdn.cosmos.so/1134f112-eea6-482b-a018-a15fd8fbceaa?format=jpeg&w=800",
-    topic: "让作品「先声夺人」",
-    quote: "6 节课系统讲透 AI 短剧的配音、音效与情绪声场设计，让作品先声夺人。",
-    role: "声音课主讲",
-    tagLine: "抖音粉丝 45.8 万",
+    name: "姜小沅",
+    fansWan: 189,
+    bio: "跳跃视界签约导演 · 2023万获赞，189万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f82a22670d1ae7bdefe49b2fa9c.jpg",
+    topic: "2023万获赞，189万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
   },
   {
-    name: "草帽小蔡",
-    fansWan: 32.4,
-    bio: "画面与导演主讲 · 抖音粉丝 32.4 万。从会操作，到会表达——24 节实战课覆盖构图、运镜、光影与导演思维。",
-    avatar: "https://cdn.cosmos.so/13a7b675-3afc-4d0a-9b63-0f34941de73e?format=jpeg&w=800",
-    topic: "从会操作，到会表达",
-    quote: "24 节实战课覆盖构图、运镜、光影与导演思维，带学员完成从操作到表达的跃迁。",
-    role: "画面与导演主讲",
-    tagLine: "抖音粉丝 32.4 万",
+    name: "李拜三",
+    fansWan: 98,
+    bio: "跳跃视界签约导演 · 803万获赞，98万粉丝。",
+    avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f879c75767788c8930bf7e36b8c.jpg",
+    topic: "803万获赞，98万粉丝",
+    quote: "跳跃视界签约导演",
+    role: "跳跃视界签约导演",
+    tagLine: "跳跃视界签约导演",
   },
 ];
 /** Share-page hot courses under the hero (member-offer card structure). */
@@ -133,6 +223,173 @@ export const HOT_COURSES: HotCourse[] = [
   },
 ];
 
+/** Paid course products at the top of the academy page. */
+export interface CourseProduct {
+  title: string;
+  kind: string;
+  /** Two lines set over the cover. */
+  headline: [string, string];
+  points: string[];
+  quote: string;
+  priceFrom: number;
+  priceMeta: string;
+  badge: string;
+  cover: string;
+}
+export const COURSE_PRODUCTS: CourseProduct[] = [
+  {
+    title: "短视频课程",
+    kind: "AI 短视频通识课",
+    headline: ["40 秒短视频", "制作全流程"],
+    points: ["含 69 元月卡会员", "《海王》3 亿播放爆款拆解", "纯录播随时学"],
+    quote: "适合 0 基础小白，一堂课教会你 AI 创作视频",
+    priceFrom: 99,
+    priceMeta: "随时学 · 含 69 元月卡",
+    badge: "新课上线",
+    cover: "hero-poster",
+  },
+  // 价格为占位，待运营确认。
+  {
+    title: "短剧课程",
+    kind: "AI 短剧编剧课",
+    headline: ["爆款短剧", "剧本到成片"],
+    points: ["8 节短剧编剧课", "资深主编逐稿反馈", "内部投稿通道"],
+    quote: "从剧本到成片，跟着资深主编写出能拍的爆款短剧",
+    priceFrom: 199,
+    priceMeta: "8 节课 · 含投稿通道",
+    badge: "热门报名中",
+    cover: "6fa081cc0d",
+  },
+  {
+    title: "精英班",
+    kind: "AIGC 导演实战课",
+    headline: ["AIGC 导演", "实战精英班"],
+    points: ["三门导演实战课", "声音 · 画面 · 配乐", "共 34 节"],
+    quote: "声音 · 画面 · 配乐三线并进，34 节带你拍出成片",
+    priceFrom: 299,
+    priceMeta: "共 34 节 · 二期招生",
+    badge: "二期招生",
+    cover: "7a2cf95927",
+  },
+];
+
+/** 学院首页AI成长集训营：短视频三阶学习路径，对应下方三个训练营. */
+export const LADDER_PATH: { title: string; desc: string }[] = [
+  { title: "新手必学训练营", desc: "适合 0 基础小白，一堂课教会你 AI 创作视频" },
+  { title: "AI 进阶集训营", desc: "适合掌握一定 AI 创作技能的学员" },
+  { title: "AI 创作流量精英班", desc: "解决账号定位、流量玩法、爆款运营" },
+];
+
+export interface StageCamp {
+  title: string;
+  desc: string;
+  videoTitle: string;
+  videoDesc: string;
+  cover: string;
+  sold: number;
+  /** 未公布时留空，卡片显示「价格待定」. */
+  price?: string;
+  priceMeta?: string;
+  hrefGroup: "activity" | "featured";
+  hrefIndex: number;
+}
+
+export const STAGE_CAMPS: Record<"short" | "drama", StageCamp[]> = {
+  short: [
+    {
+      title: "新手必学训练营",
+      desc: "适合 0 基础小白，一堂课教会你 AI 创作视频",
+      videoTitle: "新手必学训练营 · 2 天实战",
+      videoDesc: "“从提示词到成片剪辑，手把手跑通第一条爆款 AI 短视频”",
+      cover: "activity-0",
+      sold: 8642,
+      price: "¥699",
+      priceMeta: "两天 · 含 599 元月卡",
+      hrefGroup: "activity",
+      hrefIndex: 0,
+    },
+    {
+      title: "AI 进阶集训营",
+      desc: "适合掌握一定 AI 创作技能的学员",
+      videoTitle: "AI 进阶集训营 · 3 天直播带练",
+      videoDesc: "“大师直播拆解爆款镜头、角色一致性控制与视听质感升级”",
+      cover: "d51f26559f",
+      sold: 6128,
+      price: "¥1,299",
+      priceMeta: "三天 · 含季卡权益",
+      hrefGroup: "activity",
+      hrefIndex: 1,
+    },
+    {
+      title: "AI 创作流量精英班",
+      desc: "解决账号定位、流量玩法、爆款运营",
+      videoTitle: "AI 创作流量精英班 · 5 天陪跑",
+      videoDesc: "“打通选题模型、算法推流与商业变现，系统冲刺千万播放”",
+      cover: "activity-2",
+      sold: 4890,
+      price: "¥2,999",
+      priceMeta: "五天 · 含年卡及 1v1 陪跑",
+      hrefGroup: "featured",
+      hrefIndex: 0,
+    },
+  ],
+  drama: [
+    {
+      title: "新手必学训练营",
+      desc: "适合 0 基础小白，一堂课教会你 AI 创作视频",
+      videoTitle: "AI 短剧编剧入门 · 8 节实战课",
+      videoDesc: "“拆解爆款短剧卡点结构，独立完成 30 集大纲与前 3 集剧本”",
+      cover: "6fa081cc0d",
+      sold: 5320,
+      price: "¥999",
+      priceMeta: "三天 · 含 599 元月卡",
+      hrefGroup: "featured",
+      hrefIndex: 0,
+    },
+    {
+      title: "AI 进阶集训营",
+      desc: "适合掌握一定 AI 创作技能的学员",
+      videoTitle: "AI 短剧导演实战 · 全流程出片",
+      videoDesc: "“从分镜脚本、场景复用到配音合成，完整跑通单集工业化交付”",
+      cover: "7a2cf95927",
+      sold: 3840,
+      price: "¥1,999",
+      priceMeta: "五天 · 含季卡与成片指导",
+      hrefGroup: "featured",
+      hrefIndex: 1,
+    },
+    {
+      title: "AI 创作流量精英班",
+      desc: "解决账号定位、流量玩法、爆款运营",
+      videoTitle: "海外短剧发行班 · 投流与变现",
+      videoDesc: "“联合 NetShort 拆解海外高转化素材、本地化配音与商业分成”",
+      cover: "activity-2",
+      sold: 2690,
+      price: "¥3,999",
+      priceMeta: "七天 · 含年卡与发行对接",
+      hrefGroup: "featured",
+      hrefIndex: 2,
+    },
+  ],
+};
+
+/** 课程广场 / AI成长集训营上方的竖排学习路径. */
+export interface PathStep { title: string; desc: string; course: string }
+/** `course` is the catalog title the step jumps to (all in the 启航 level of that category). */
+export const LEARNING_PATHS: Record<"short" | "drama", PathStep[]> = {
+  short: [
+    { title: "账号冷启动", desc: "从 0 起号别走弯路！新手账号破局的第一把钥匙", course: "新号冷启动指南：从 0 到第一条破万播放" },
+    { title: "选题认知", desc: "别再瞎选题！千万播放的内容早就有迹可循", course: "爆款选题底层结构：拆解千万播放的共同规律" },
+    { title: "选题量产", desc: "别再靠灵感做视频！爆款选题库的批量生产术", course: "告别灵感枯竭：个人爆款选题库搭建与复用" },
+    { title: "案例拆解", desc: "什么？梵高都开始“接广告”了", course: "脑洞广告实战：用名画与经典 IP 做反差创意" },
+  ],
+  drama: [
+    { title: "编剧思维", desc: "剧本不是小说：短剧写作的思维转换", course: "短剧写作思维：把文字爽点翻译成镜头冲突" },
+    { title: "分场写作", desc: "短剧编剧第一课：从梗概到分场的完整流程", course: "短剧编剧入门：从故事梗概到标准分场大纲" },
+    { title: "画面叙事", desc: "漫剧入门：画面叙事的基本功", course: "AI 漫剧基础课：分格构图与连续画面叙事" },
+  ],
+};
+
 /** Course catalog: 短视频 / 短剧 / 精英班 × 启航–登峰. */
 export type CourseCategory = "short" | "drama" | "elite" | "camp";
 export type CourseLevel = "qihang" | "chengfeng" | "polang" | "dengfeng";
@@ -149,6 +406,7 @@ export interface CatalogCourse {
   tag?: CatalogTag;
   /** Core course of its level; everything else is an elective. */
   required?: boolean;
+  format?: "video" | "article";
   detailGroup?: "open" | "advanced" | "featured";
   detailIndex?: number;
 }
@@ -167,46 +425,50 @@ export const CATALOG: CatalogCourse[] = [
   { title: "爆款选题底层结构：拆解千万播放的共同规律", mentor: "旧梦留声机", cover: cosmosCover("00134821-1287-4092-9b8e-046557caaff8"), avatar: av("旧梦留声机"), category: "short", level: "qihang", required: true, tag: "new", detailGroup: "advanced", detailIndex: 2 },
   { title: "新号冷启动指南：从 0 到第一条破万播放", mentor: "嘉豪幻想局", cover: cosmosCover("01a0da95-a7f6-76e1-afdb-28ccb50abf75"), avatar: av("嘉豪幻想局"), category: "short", level: "qihang", required: true, tag: "vip", detailGroup: "open", detailIndex: 3 },
   { title: "热点转脚本：三步把灵感写成可拍的分镜", mentor: "旧梦留声机", cover: cosmosCover("01a0dbaa-6ba5-7600-a0c0-ce22ee083a9b"), avatar: av("旧梦留声机"), category: "short", level: "qihang", required: true, detailGroup: "open", detailIndex: 0 },
-  { title: "前 3 秒留人术：开头钩子与视觉第一帧设计", mentor: "林小婉呀", cover: cosmosCover("01a17af6-1274-7364-889c-f88c1618de91"), avatar: av("林小婉呀"), category: "short", level: "qihang", required: true, tag: "new" },
-  { title: "AI 视频提示词手册：景别、运镜与转场模板", mentor: "日行一善", cover: cosmosCover("2fa49107-1355-4476-b688-980df3cbe5b1"), avatar: av("日行一善"), category: "short", level: "qihang" },
-  { title: "低频高质更新法：周更一条的稳定涨粉节奏", mentor: "草帽小蔡", cover: cosmosCover("05a6d4e1-ecd7-4aa2-8eff-78fbfd3a655e"), avatar: av("草帽小蔡"), category: "short", level: "qihang", tag: "vip" },
+  { title: "前 3 秒留人术：开头钩子与视觉第一帧设计", mentor: "林小晚呀", cover: cosmosCover("01a17af6-1274-7364-889c-f88c1618de91"), avatar: av("林小晚呀"), category: "short", level: "qihang", required: true, tag: "new" },
+  { title: "AI 视频提示词手册：景别、运镜与转场模板", mentor: "致命心动", cover: cosmosCover("2fa49107-1355-4476-b688-980df3cbe5b1"), avatar: av("致命心动"), category: "short", level: "qihang" },
+  { title: "低频高质更新法：周更一条的稳定涨粉节奏", mentor: "鼠鼠巴啦啦", cover: cosmosCover("05a6d4e1-ecd7-4aa2-8eff-78fbfd3a655e"), avatar: av("鼠鼠巴啦啦"), category: "short", level: "qihang", tag: "vip" },
   { title: "脑洞广告实战：用名画与经典 IP 做反差创意", mentor: "嘉豪幻想局", cover: cosmosCover("064b2f89-e513-4db3-939f-bb4367a5c191"), avatar: av("嘉豪幻想局"), category: "short", level: "qihang", tag: "vip", detailGroup: "open", detailIndex: 1 },
-  { title: "告别灵感枯竭：个人爆款选题库搭建与复用", mentor: "林小婉呀", cover: cosmosCover("067f9276-7517-494b-80cb-0ea85eb0f8a0"), avatar: av("林小婉呀"), category: "short", level: "qihang", tag: "vip", detailGroup: "advanced", detailIndex: 1 },
-  { title: "封面点击率公式：缩略图构图与标题钩子配对", mentor: "日行一善", cover: cosmosCover("1887c986-67f4-4db6-8db4-a36f708e08d0"), avatar: av("日行一善"), category: "short", level: "qihang", tag: "new" },
-  { title: "口播提词与节奏：30 秒讲清一个观点", mentor: "孙晨熙", cover: cosmosCover("19fe2f50-0e86-4647-8649-31595c0c416e"), avatar: av("孙晨熙"), category: "short", level: "qihang" },
-  { title: "BGM 选曲心法：情绪铺底与卡点不踩雷", mentor: "孙晨熙", cover: cosmosCover("1a529410-7c33-4604-80dd-e7ce59036f8c"), avatar: av("孙晨熙"), category: "short", level: "qihang", tag: "vip" },
+  { title: "告别灵感枯竭：个人爆款选题库搭建与复用", mentor: "林小晚呀", cover: cosmosCover("067f9276-7517-494b-80cb-0ea85eb0f8a0"), avatar: av("林小晚呀"), category: "short", level: "qihang", tag: "vip", detailGroup: "advanced", detailIndex: 1 },
+  { title: "封面点击率公式：缩略图构图与标题钩子配对", mentor: "致命心动", cover: cosmosCover("1887c986-67f4-4db6-8db4-a36f708e08d0"), avatar: av("致命心动"), category: "short", level: "qihang", tag: "new" },
+  { title: "口播提词与节奏：30 秒讲清一个观点", mentor: "咪的妙脆角", cover: cosmosCover("19fe2f50-0e86-4647-8649-31595c0c416e"), avatar: av("咪的妙脆角"), category: "short", level: "qihang" },
+  { title: "BGM 选曲心法：情绪铺底与卡点不踩雷", mentor: "咪的妙脆角", cover: cosmosCover("1a529410-7c33-4604-80dd-e7ce59036f8c"), avatar: av("咪的妙脆角"), category: "short", level: "qihang", tag: "vip" },
   { title: "评论区互动话术：把完播变成私信与关注", mentor: "B面人生", cover: cosmosCover("1c95fc41-2556-4df1-b9da-75bcbe63adcf"), avatar: av("B面人生"), category: "short", level: "qihang" },
+  { title: "AI 分镜脚本模板库：20 套可直接套用的结构图解", mentor: "旧梦留声机", cover: cosmosCover("07f7b7c6-1f60-41d3-9a5d-6da42ca5f290"), avatar: av("旧梦留声机"), category: "short", level: "qihang", format: "article" },
+  { title: "爆款开头文案公式：50 个高留存第一句拆解手册", mentor: "林小晚呀", cover: cosmosCover("0bf9dbb4-35ef-4a47-8658-c100605b8151"), avatar: av("林小晚呀"), category: "short", level: "qihang", format: "article" },
+  { title: "运镜提示词对照表：中英双语镜头词典与参数清单", mentor: "致命心动", cover: cosmosCover("0ea34e52-91f7-4964-a1fd-6e2fb4626a10"), avatar: av("致命心动"), category: "short", level: "qihang", format: "article" },
+  { title: "账号定位自检清单：从人设、选题到发布时间全攻略", mentor: "嘉豪幻想局", cover: cosmosCover("0eece19b-eeac-40f6-b2b4-b3561256ffb5"), avatar: av("嘉豪幻想局"), category: "short", level: "qihang", format: "article" },
   { title: "奇观视觉叙事：把超现实想象拍成 3000 万爆款", mentor: "旧梦留声机", cover: cosmosCover("07f7b7c6-1f60-41d3-9a5d-6da42ca5f290"), avatar: av("旧梦留声机"), category: "short", level: "chengfeng", required: true, detailGroup: "open", detailIndex: 0 },
-  { title: "系列化内容设计：用 30 条片子立住一个世界观", mentor: "林小婉呀", cover: cosmosCover("0bf9dbb4-35ef-4a47-8658-c100605b8151"), avatar: av("林小婉呀"), category: "short", level: "chengfeng", required: true, detailGroup: "open", detailIndex: 4 },
+  { title: "系列化内容设计：用 30 条片子立住一个世界观", mentor: "林小晚呀", cover: cosmosCover("0bf9dbb4-35ef-4a47-8658-c100605b8151"), avatar: av("林小晚呀"), category: "short", level: "chengfeng", required: true, detailGroup: "open", detailIndex: 4 },
   { title: "AI 视频的情绪温度：让观众产生真实共鸣", mentor: "B面人生", cover: cosmosCover("0ea34e52-91f7-4964-a1fd-6e2fb4626a10"), avatar: av("B面人生"), category: "short", level: "chengfeng", detailGroup: "advanced", detailIndex: 0 },
   { title: "账号人格化塑造：打造高辨识度美学风格", mentor: "B面人生", cover: cosmosCover("0eece19b-eeac-40f6-b2b4-b3561256ffb5"), avatar: av("B面人生"), category: "short", level: "chengfeng", required: true, detailGroup: "advanced", detailIndex: 3 },
-  { title: "多平台分发改造：一条成片适配抖快红书", mentor: "林小婉呀", cover: cosmosCover("1cb6871a-e0ee-4f97-babb-bfc46df852f5"), avatar: av("林小婉呀"), category: "short", level: "chengfeng", tag: "new" },
+  { title: "多平台分发改造：一条成片适配抖快红书", mentor: "林小晚呀", cover: cosmosCover("1cb6871a-e0ee-4f97-babb-bfc46df852f5"), avatar: av("林小晚呀"), category: "short", level: "chengfeng", tag: "new" },
   { title: "人设反差实验：同一选题三种人格怎么拍", mentor: "嘉豪幻想局", cover: cosmosCover("1f278d9b-d066-455e-bff3-80acb3678a87"), avatar: av("嘉豪幻想局"), category: "short", level: "chengfeng", tag: "vip" },
-  { title: "合集页转化漏斗：从单条爆款到主页停留", mentor: "日行一善", cover: cosmosCover("20ce908f-6ac5-42ab-9a16-5ee2a4ad48f2"), avatar: av("日行一善"), category: "short", level: "chengfeng" },
-  { title: "摆脱 AI 廉价感：画面质感与细节精修指南", mentor: "日行一善", cover: cosmosCover("1134f112-eea6-482b-a018-a15fd8fbceaa"), avatar: av("日行一善"), category: "short", level: "polang", required: true, detailGroup: "open", detailIndex: 2 },
-  { title: "导演视听思维：从单镜头好看走到完整叙事", mentor: "草帽小蔡", cover: cosmosCover("127f6c6b-e517-4351-8ff9-67780c68d7e9"), avatar: av("草帽小蔡"), category: "short", level: "polang", required: true, tag: "vip", detailGroup: "advanced", detailIndex: 6 },
-  { title: "推拉摇移的情绪语法：进阶运镜与剪辑节奏", mentor: "草帽小蔡", cover: cosmosCover("137f2454-5127-450e-8d12-3c4bd600aace"), avatar: av("草帽小蔡"), category: "short", level: "polang", tag: "vip", detailGroup: "advanced", detailIndex: 5 },
+  { title: "合集页转化漏斗：从单条爆款到主页停留", mentor: "致命心动", cover: cosmosCover("20ce908f-6ac5-42ab-9a16-5ee2a4ad48f2"), avatar: av("致命心动"), category: "short", level: "chengfeng" },
+  { title: "摆脱 AI 廉价感：画面质感与细节精修指南", mentor: "致命心动", cover: cosmosCover("1134f112-eea6-482b-a018-a15fd8fbceaa"), avatar: av("致命心动"), category: "short", level: "polang", required: true, detailGroup: "open", detailIndex: 2 },
+  { title: "导演视听思维：从单镜头好看走到完整叙事", mentor: "鼠鼠巴啦啦", cover: cosmosCover("127f6c6b-e517-4351-8ff9-67780c68d7e9"), avatar: av("鼠鼠巴啦啦"), category: "short", level: "polang", required: true, tag: "vip", detailGroup: "advanced", detailIndex: 6 },
+  { title: "推拉摇移的情绪语法：进阶运镜与剪辑节奏", mentor: "鼠鼠巴啦啦", cover: cosmosCover("137f2454-5127-450e-8d12-3c4bd600aace"), avatar: av("鼠鼠巴啦啦"), category: "short", level: "polang", tag: "vip", detailGroup: "advanced", detailIndex: 5 },
   { title: "角色一致性工作流：同一面孔跨镜头不崩坏", mentor: "旧梦留声机", cover: cosmosCover("25ab071e-3804-473b-9b26-7031852a5874"), avatar: av("旧梦留声机"), category: "short", level: "polang", tag: "new" },
-  { title: "长镜头调度：一镜到底的构图与节奏控制", mentor: "草帽小蔡", cover: cosmosCover("267ea2cc-b3a2-403c-9148-b49806fc3bd2"), avatar: av("草帽小蔡"), category: "short", level: "polang", tag: "vip" },
-  { title: "电影感调色方法论：光影层次与色调统一", mentor: "日行一善", cover: cosmosCover("13a7b675-3afc-4d0a-9b63-0f34941de73e"), avatar: av("日行一善"), category: "short", level: "dengfeng", required: true, tag: "vip" },
-  { title: "创作者商业变现：从内容作品到品牌商单交付", mentor: "林小婉呀", cover: cosmosCover("161318e6-f4e1-49a7-b5ab-9aafd20c62e8"), avatar: av("林小婉呀"), category: "short", level: "dengfeng", required: true, tag: "vip" },
-  { title: "百万粉增长模型：数据复盘与矩阵化运营", mentor: "日行一善", cover: cosmosCover("17f7272e-9596-485a-8674-0d34fb188b3a"), avatar: av("日行一善"), category: "short", level: "dengfeng", tag: "vip", detailGroup: "advanced", detailIndex: 7 },
+  { title: "长镜头调度：一镜到底的构图与节奏控制", mentor: "鼠鼠巴啦啦", cover: cosmosCover("267ea2cc-b3a2-403c-9148-b49806fc3bd2"), avatar: av("鼠鼠巴啦啦"), category: "short", level: "polang", tag: "vip" },
+  { title: "电影感调色方法论：光影层次与色调统一", mentor: "致命心动", cover: cosmosCover("13a7b675-3afc-4d0a-9b63-0f34941de73e"), avatar: av("致命心动"), category: "short", level: "dengfeng", required: true, tag: "vip" },
+  { title: "创作者商业变现：从内容作品到品牌商单交付", mentor: "林小晚呀", cover: cosmosCover("161318e6-f4e1-49a7-b5ab-9aafd20c62e8"), avatar: av("林小晚呀"), category: "short", level: "dengfeng", required: true, tag: "vip" },
+  { title: "百万粉增长模型：数据复盘与矩阵化运营", mentor: "致命心动", cover: cosmosCover("17f7272e-9596-485a-8674-0d34fb188b3a"), avatar: av("致命心动"), category: "short", level: "dengfeng", tag: "vip", detailGroup: "advanced", detailIndex: 7 },
   { title: "工作室流水线：三人小团队的周更产能模型", mentor: "旧梦留声机", cover: cosmosCover("28dccaf1-5a6c-43bf-b6e1-d2a5e2e4843d"), avatar: av("旧梦留声机"), category: "short", level: "dengfeng", tag: "vip" },
-  { title: "品牌片提案模板：从 brief 到成片验收清单", mentor: "林小婉呀", cover: cosmosCover("2a030b2c-c576-4120-8de6-fd78238fd8fe"), avatar: av("林小婉呀"), category: "short", level: "dengfeng", tag: "new" },
+  { title: "品牌片提案模板：从 brief 到成片验收清单", mentor: "林小晚呀", cover: cosmosCover("2a030b2c-c576-4120-8de6-fd78238fd8fe"), avatar: av("林小晚呀"), category: "short", level: "dengfeng", tag: "new" },
   { title: "短剧编剧入门：从故事梗概到标准分场大纲", mentor: "嘉豪幻想局", cover: cosmosCover("1887c986-67f4-4db6-8db4-a36f708e08d0"), avatar: av("嘉豪幻想局"), category: "drama", level: "qihang", required: true, tag: "new", detailGroup: "open", detailIndex: 6 },
   { title: "短剧写作思维：把文字爽点翻译成镜头冲突", mentor: "嘉豪幻想局", cover: cosmosCover("19fe2f50-0e86-4647-8649-31595c0c416e"), avatar: av("嘉豪幻想局"), category: "drama", level: "qihang", required: true, detailGroup: "open", detailIndex: 7 },
-  { title: "AI 漫剧基础课：分格构图与连续画面叙事", mentor: "林小婉呀", cover: cosmosCover("1a529410-7c33-4604-80dd-e7ce59036f8c"), avatar: av("林小婉呀"), category: "drama", level: "qihang", detailGroup: "open", detailIndex: 5 },
+  { title: "AI 漫剧基础课：分格构图与连续画面叙事", mentor: "林小晚呀", cover: cosmosCover("1a529410-7c33-4604-80dd-e7ce59036f8c"), avatar: av("林小晚呀"), category: "drama", level: "qihang", detailGroup: "open", detailIndex: 5 },
   { title: "人物小传写作：一眼立住人设的三要素", mentor: "嘉豪幻想局", cover: cosmosCover("2a05a2d5-cf3c-4dff-bc50-25abf5656380"), avatar: av("嘉豪幻想局"), category: "drama", level: "qihang", required: true, tag: "new" },
-  { title: "对白口语化训练：去掉说明书腔的改写练习", mentor: "孙晨熙", cover: cosmosCover("00134821-1287-4092-9b8e-046557caaff8"), avatar: av("孙晨熙"), category: "drama", level: "qihang" },
-  { title: "开篇三集结构：把观众留到付费卡点", mentor: "林小婉呀", cover: cosmosCover("01a0da95-a7f6-76e1-afdb-28ccb50abf75"), avatar: av("林小婉呀"), category: "drama", level: "qihang", tag: "vip" },
+  { title: "对白口语化训练：去掉说明书腔的改写练习", mentor: "咪的妙脆角", cover: cosmosCover("00134821-1287-4092-9b8e-046557caaff8"), avatar: av("咪的妙脆角"), category: "drama", level: "qihang" },
+  { title: "开篇三集结构：把观众留到付费卡点", mentor: "林小晚呀", cover: cosmosCover("01a0da95-a7f6-76e1-afdb-28ccb50abf75"), avatar: av("林小晚呀"), category: "drama", level: "qihang", tag: "vip" },
   { title: "反转镜头设计：用景别切换放大戏剧张力", mentor: "旧梦留声机", cover: cosmosCover("1c95fc41-2556-4df1-b9da-75bcbe63adcf"), avatar: av("旧梦留声机"), category: "drama", level: "chengfeng", required: true, tag: "vip" },
   { title: "多线叙事编排：主线推进与支线伏笔回收", mentor: "嘉豪幻想局", cover: cosmosCover("1cb6871a-e0ee-4f97-babb-bfc46df852f5"), avatar: av("嘉豪幻想局"), category: "drama", level: "chengfeng", tag: "vip" },
-  { title: "集尾卡点艺术：提升完播与追更率的钩子公式", mentor: "林小婉呀", cover: cosmosCover("1f278d9b-d066-455e-bff3-80acb3678a87"), avatar: av("林小婉呀"), category: "drama", level: "chengfeng", required: true },
-  { title: "短剧全案制片：从立项剧本到成片交付复盘", mentor: "草帽小蔡", cover: cosmosCover("20ce908f-6ac5-42ab-9a16-5ee2a4ad48f2"), avatar: av("草帽小蔡"), category: "drama", level: "polang", required: true, tag: "vip" },
-  { title: "角色与场景一致性：长篇 AI 短剧工业化流程", mentor: "林小婉呀", cover: cosmosCover("25ab071e-3804-473b-9b26-7031852a5874"), avatar: av("林小婉呀"), category: "drama", level: "polang", required: true, tag: "vip" },
-  { title: "短剧声音设计：对白空间感、音效与情绪配乐", mentor: "孙晨熙", cover: cosmosCover("267ea2cc-b3a2-403c-9148-b49806fc3bd2"), avatar: av("孙晨熙"), category: "drama", level: "polang", detailGroup: "advanced", detailIndex: 4 },
+  { title: "集尾卡点艺术：提升完播与追更率的钩子公式", mentor: "林小晚呀", cover: cosmosCover("1f278d9b-d066-455e-bff3-80acb3678a87"), avatar: av("林小晚呀"), category: "drama", level: "chengfeng", required: true },
+  { title: "短剧全案制片：从立项剧本到成片交付复盘", mentor: "鼠鼠巴啦啦", cover: cosmosCover("20ce908f-6ac5-42ab-9a16-5ee2a4ad48f2"), avatar: av("鼠鼠巴啦啦"), category: "drama", level: "polang", required: true, tag: "vip" },
+  { title: "角色与场景一致性：长篇 AI 短剧工业化流程", mentor: "林小晚呀", cover: cosmosCover("25ab071e-3804-473b-9b26-7031852a5874"), avatar: av("林小晚呀"), category: "drama", level: "polang", required: true, tag: "vip" },
+  { title: "短剧声音设计：对白空间感、音效与情绪配乐", mentor: "咪的妙脆角", cover: cosmosCover("267ea2cc-b3a2-403c-9148-b49806fc3bd2"), avatar: av("咪的妙脆角"), category: "drama", level: "polang", detailGroup: "advanced", detailIndex: 4 },
   { title: "短剧发行与变现：付费投流、平台分账与商单", mentor: "B面人生", cover: cosmosCover("28dccaf1-5a6c-43bf-b6e1-d2a5e2e4843d"), avatar: av("B面人生"), category: "drama", level: "dengfeng", required: true, tag: "vip" },
-  { title: "投流数据诊断：用完播与转化曲线优化下一部", mentor: "日行一善", cover: cosmosCover("2a030b2c-c576-4120-8de6-fd78238fd8fe"), avatar: av("日行一善"), category: "drama", level: "dengfeng", required: true, tag: "vip" },
+  { title: "投流数据诊断：用完播与转化曲线优化下一部", mentor: "致命心动", cover: cosmosCover("2a030b2c-c576-4120-8de6-fd78238fd8fe"), avatar: av("致命心动"), category: "drama", level: "dengfeng", required: true, tag: "vip" },
   { title: "从爆款单剧到厂牌：短剧 IP 长期孵化路径", mentor: "旧梦留声机", cover: cosmosCover("2a05a2d5-cf3c-4dff-bc50-25abf5656380"), avatar: av("旧梦留声机"), category: "drama", level: "dengfeng", tag: "vip" },
 ];
 
@@ -251,14 +513,14 @@ export interface Activity {
   role?: string;
 }
 export const ACTIVITIES: Activity[] = [
-  { title: "AIGC 创作大赛 · 赛事训练营", date: "11-20 15:00", verb: "live", cover: "activity-0", host: "旧梦留声机", avatar: "be5032f4e1", role: "赛事导师" },
-  { title: "AIGC 训练营 · 大师直播课", date: "12-02 11:00", verb: "live", cover: "activity-1", badge: "官方", host: "嘉豪幻想局", avatar: "66ec2aa339", role: "直播主讲" },
-  { title: "跳跃创作者 · 线下沙龙", date: "12-14 14:00", verb: "start", cover: "activity-2", host: "林小婉呀", avatar: "ab79a5fca0", role: "沙龙嘉宾" },
-  { title: "新年创作马拉松 · 48 小时挑战", date: "01-01 00:00", verb: "start", cover: "activity-3", host: "B面人生", avatar: "8be08a6aaf", role: "挑战导师" },
-  { title: "新手 7 天起号训练营 · 第三期", date: "12-08 10:00", verb: "camp", cover: "activity-4", host: "日行一善", avatar: "1dfd256b83", role: "训练营导师" },
-  { title: "AI 短剧剧本工作坊 · 直播带练", date: "12-21 20:00", verb: "live", cover: "activity-5", host: "孙晨熙", avatar: "a3143a2b5b", role: "工作坊主讲" },
-  { title: "AI 音乐视频专场 · 线上沙龙", date: "12-28 19:30", verb: "start", cover: "activity-6", host: "草帽小蔡", avatar: "7c9077a220", role: "沙龙主讲" },
-  { title: "跳跃年度创作者大会", date: "01-10 14:00", verb: "start", cover: "activity-7", host: "旧梦留声机", avatar: "be5032f4e1", role: "大会嘉宾" },
+  { title: "AIGC 创作大赛 · 赛事训练营", date: "11-20 15:00", verb: "live", cover: "activity-0", host: "旧梦留声机", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg", role: "赛事导师" },
+  { title: "AIGC 训练营 · 大师直播课", date: "12-02 11:00", verb: "live", cover: "activity-1", badge: "官方", host: "嘉豪幻想局", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg", role: "直播主讲" },
+  { title: "跳跃创作者 · 线下沙龙", date: "12-14 14:00", verb: "start", cover: "activity-2", host: "林小晚呀", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png", role: "沙龙嘉宾" },
+  { title: "新年创作马拉松 · 48 小时挑战", date: "01-01 00:00", verb: "start", cover: "activity-3", host: "B面人生", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg", role: "挑战导师" },
+  { title: "新手 7 天起号训练营 · 第三期", date: "12-08 10:00", verb: "camp", cover: "activity-4", host: "致命心动", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f4715be71c1a8929809b7bb5210.jpg", role: "训练营导师" },
+  { title: "AI 短剧剧本工作坊 · 直播带练", date: "12-21 20:00", verb: "live", cover: "activity-5", host: "咪的妙脆角", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f5e3c4b77acab5105d0a455129c.jpg", role: "工作坊主讲" },
+  { title: "AI 音乐视频专场 · 线上沙龙", date: "12-28 19:30", verb: "start", cover: "activity-6", host: "鼠鼠巴啦啦", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b48b3b27009a0afeea8cff6e5b2.jpeg", role: "沙龙主讲" },
+  { title: "跳跃年度创作者大会", date: "01-10 14:00", verb: "start", cover: "activity-7", host: "旧梦留声机", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg", role: "大会嘉宾" },
 ];
 
 // Content form for the filter. Every course in the source is a video course, so all start as "video".
@@ -285,7 +547,7 @@ export const CAMPS: CampCourse[] = [
     title: "新手 7 天起号训练营 · 第三期",
     desc: "从账号定位到第一条破万播放，7 天跟着导师日日实操、日日复盘。",
     features: ["7 天每日任务与导师逐条点评", "结营一对一账号诊断", "同期学员社群答疑"],
-    host: "日行一善",
+    host: "致命心动",
     badge: "开营在即",
     badgeEn: "Starting soon",
     tone: "new",
@@ -336,7 +598,7 @@ export const CAMPS: CampCourse[] = [
 ];
 
 export type FeaturedTone = "hot" | "ticket" | "new";
-export interface FeaturedCourse { title: string; desc: string; features: string[]; author: string; badge: string; badgeEn: string; tone: FeaturedTone; format: CourseFormat; learners: number; cover: string }
+export interface FeaturedCourse { title: string; desc: string; features: string[]; author: string; badge: string; badgeEn: string; tone: FeaturedTone; format: CourseFormat; learners: number; price: number; cover: string }
 export const FEATURED: FeaturedCourse[] = [
   {
     title: "「大年」社群门票 · 短剧编剧课 · 8 节课 + 主编逐稿反馈",
@@ -353,6 +615,7 @@ export const FEATURED: FeaturedCourse[] = [
     format: "video",
     tone: "hot",
     learners: 19000,
+    price: 199,
     cover: "2fa4d3ae34",
   },
   {
@@ -368,6 +631,7 @@ export const FEATURED: FeaturedCourse[] = [
     format: "video",
     tone: "ticket",
     learners: 26000,
+    price: 99,
     cover: "featured-flim",
   },
   {
@@ -383,6 +647,7 @@ export const FEATURED: FeaturedCourse[] = [
     format: "video",
     tone: "new",
     learners: 14000,
+    price: 299,
     cover: "featured-runner",
   },
   {
@@ -399,20 +664,21 @@ export const FEATURED: FeaturedCourse[] = [
     format: "video",
     tone: "new",
     learners: 6800,
+    price: 99,
     cover: "featured-palette",
   },
 ];
 
 export interface MasterClass { title: string; mentor: string; format: CourseFormat; learners: number; cover: string; avatar: string }
 export const OPEN_COURSES: MasterClass[] = [
-  { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", format: "video", learners: 23000, cover: "d51f26559f", avatar: "be5032f4e1" },
-  { title: "什么？梵高都开始\"接广告\"了", mentor: "嘉豪幻想局", format: "video", learners: 18000, cover: "c0986a2aa7", avatar: "66ec2aa339" },
-  { title: "为什么你的 AI 视频一眼就\"廉价\"？高级感的底层秘密", mentor: "日行一善", format: "video", learners: 12000, cover: "664c152b53", avatar: "1dfd256b83" },
-  { title: "从 0 起号别走弯路！新手账号破局的第一把钥匙", mentor: "嘉豪幻想局", format: "video", learners: 9860, cover: "4f6b9990e8", avatar: "66ec2aa339" },
-  { title: "30 条视频捏出 151 万人追捧的奇幻宇宙", mentor: "林小婉呀", format: "video", learners: 15000, cover: "b2cc44fcca", avatar: "ab79a5fca0" },
-  { title: "漫剧入门：画面叙事的基本功", mentor: "林小婉呀", format: "video", learners: 9600, cover: "be5032f4e1", avatar: "ab79a5fca0" },
-  { title: "短剧编剧第一课：从梗概到分场的完整流程", mentor: "嘉豪幻想局", format: "video", learners: 7600, cover: "66ec2aa339", avatar: "66ec2aa339" },
-  { title: "剧本不是小说：短剧写作的思维转换", mentor: "嘉豪幻想局", format: "video", learners: 8200, cover: "c0986a2aa7", avatar: "66ec2aa339" },
+  { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", format: "video", learners: 23000, cover: "d51f26559f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg" },
+  { title: "什么？梵高都开始\"接广告\"了", mentor: "嘉豪幻想局", format: "video", learners: 18000, cover: "c0986a2aa7", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
+  { title: "为什么你的 AI 视频一眼就\"廉价\"？高级感的底层秘密", mentor: "致命心动", format: "video", learners: 12000, cover: "664c152b53", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f4715be71c1a8929809b7bb5210.jpg" },
+  { title: "从 0 起号别走弯路！新手账号破局的第一把钥匙", mentor: "嘉豪幻想局", format: "video", learners: 9860, cover: "4f6b9990e8", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
+  { title: "30 条视频捏出 151 万人追捧的奇幻宇宙", mentor: "林小晚呀", format: "video", learners: 15000, cover: "b2cc44fcca", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png" },
+  { title: "漫剧入门：画面叙事的基本功", mentor: "林小晚呀", format: "video", learners: 9600, cover: "be5032f4e1", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png" },
+  { title: "短剧编剧第一课：从梗概到分场的完整流程", mentor: "嘉豪幻想局", format: "video", learners: 7600, cover: "66ec2aa339", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
+  { title: "剧本不是小说：短剧写作的思维转换", mentor: "嘉豪幻想局", format: "video", learners: 8200, cover: "c0986a2aa7", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
 ];
 
 /** Prototype watch history — open courses with a progress ratio. */
@@ -444,14 +710,14 @@ export const RECENT_WATCHES: RecentWatch[] = [
 ];
 
 export const ADVANCED_COURSES: MasterClass[] = [
-  { title: "「内容由 AI 构成，但情感比真的还真。」", mentor: "B面人生", format: "video", learners: 8600, cover: "4a8834d0a6", avatar: "8be08a6aaf" },
-  { title: "别再靠灵感做视频！爆款选题库的批量生产术", mentor: "林小婉呀", format: "video", learners: 7200, cover: "321b144c3b", avatar: "ab79a5fca0" },
-  { title: "别再瞎选题！千万播放的内容早就有迹可循", mentor: "旧梦留声机", format: "video", learners: 6900, cover: "44235cf4a6", avatar: "be5032f4e1" },
-  { title: "38 条视频狂揽 549.5 万赞，她把 AI 账号做成一座乌托邦", mentor: "B面人生", format: "video", learners: 5400, cover: "e897eed665", avatar: "8be08a6aaf" },
-  { title: "声音设计：情绪声场与配乐的情绪杠杆", mentor: "孙晨熙", format: "video", learners: 4800, cover: "6fa081cc0d", avatar: "a3143a2b5b" },
-  { title: "镜头语言进阶课：推拉摇移里的情绪设计", mentor: "草帽小蔡", format: "video", learners: 4300, cover: "498b493d13", avatar: "7c9077a220" },
-  { title: "导演思维进阶：从\"会拍\"到\"会讲故事\"", mentor: "草帽小蔡", format: "video", learners: 3900, cover: "7a2cf95927", avatar: "7c9077a220" },
-  { title: "账号运营进阶：百万粉丝的系统化增长打法", mentor: "日行一善", format: "video", learners: 3600, cover: "0b2ee9066f", avatar: "1dfd256b83" },
+  { title: "「内容由 AI 构成，但情感比真的还真。」", mentor: "B面人生", format: "video", learners: 8600, cover: "4a8834d0a6", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg" },
+  { title: "别再靠灵感做视频！爆款选题库的批量生产术", mentor: "林小晚呀", format: "video", learners: 7200, cover: "321b144c3b", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png" },
+  { title: "别再瞎选题！千万播放的内容早就有迹可循", mentor: "旧梦留声机", format: "video", learners: 6900, cover: "44235cf4a6", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg" },
+  { title: "38 条视频狂揽 549.5 万赞，她把 AI 账号做成一座乌托邦", mentor: "B面人生", format: "video", learners: 5400, cover: "e897eed665", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg" },
+  { title: "声音设计：情绪声场与配乐的情绪杠杆", mentor: "咪的妙脆角", format: "video", learners: 4800, cover: "6fa081cc0d", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f5e3c4b77acab5105d0a455129c.jpg" },
+  { title: "镜头语言进阶课：推拉摇移里的情绪设计", mentor: "鼠鼠巴啦啦", format: "video", learners: 4300, cover: "498b493d13", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b48b3b27009a0afeea8cff6e5b2.jpeg" },
+  { title: "导演思维进阶：从\"会拍\"到\"会讲故事\"", mentor: "鼠鼠巴啦啦", format: "video", learners: 3900, cover: "7a2cf95927", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b48b3b27009a0afeea8cff6e5b2.jpeg" },
+  { title: "账号运营进阶：百万粉丝的系统化增长打法", mentor: "致命心动", format: "video", learners: 3600, cover: "0b2ee9066f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f4715be71c1a8929809b7bb5210.jpg" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -575,7 +841,7 @@ export const COURSE: CourseDetail = {
   },
 };
 
-export type CourseGroup = "featured" | "open" | "advanced" | "activity" | "related" | "catalog";
+export type CourseGroup = "featured" | "open" | "advanced" | "activity" | "related" | "catalog" | "product";
 
 export const courseHref = (group: CourseGroup, index: number) => `/academy/course?c=${group}-${index}`;
 
@@ -667,6 +933,20 @@ function baseCourse(key: string | null): CourseDetail {
         intro: {},
       };
     }
+    case "product": {
+      const product = COURSE_PRODUCTS[index];
+      if (!product) return COURSE;
+      return {
+        key,
+        title: `${product.title} · ${product.headline.join("")}`,
+        desc: product.points.join(" · "),
+        cover: product.cover,
+        tag: "member",
+        access: { kind: "course", minPlan: "basic", pointsCost: POINTS_COST_BY_PLAN.basic },
+        chapters: [],
+        intro: { learn: product.points },
+      };
+    }
     case "related": {
       const related = RELATED[index];
       if (!related) return COURSE;
@@ -729,8 +1009,8 @@ export const COMMENTS: Comment[] = [
 
 export interface RelatedCourse { title: string; mentor: string; cover: string; avatar: string }
 export const RELATED: RelatedCourse[] = [
-  { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", cover: "d51f26559f", avatar: "be5032f4e1" },
-  { title: "让 AI 替你讲故事", mentor: "嘉豪幻想局", cover: "0b2ee9066f", avatar: "66ec2aa339" },
-  { title: "什么？梵高都开始\"接广告\"了", mentor: "林小婉呀", cover: "c0986a2aa7", avatar: "ab79a5fca0" },
-  { title: "情感叙事入门：让观众为 AI 故事掉眼泪", mentor: "B面人生", cover: "e897eed665", avatar: "8be08a6aaf" },
+  { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", cover: "d51f26559f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg" },
+  { title: "让 AI 替你讲故事", mentor: "嘉豪幻想局", cover: "0b2ee9066f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
+  { title: "什么？梵高都开始\"接广告\"了", mentor: "林小晚呀", cover: "c0986a2aa7", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png" },
+  { title: "情感叙事入门：让观众为 AI 故事掉眼泪", mentor: "B面人生", cover: "e897eed665", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg" },
 ];

@@ -11,7 +11,18 @@ import { Button } from "@/components/arc/button/button";
 import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { RELATED, academyImg, courseHref, mentorPhoto, pointsCostOf, resolveCourse, type CourseAccess, type CourseDetail } from "./academyData";
+import {
+  CATALOG,
+  COURSE_PRODUCTS,
+  RELATED,
+  academyImg,
+  courseHref,
+  mentorPhoto,
+  pointsCostOf,
+  resolveCourse,
+  type CourseAccess,
+  type CourseDetail,
+} from "./academyData";
 import { COPY, gateCopy, type Copy, type GateAction, type Lang } from "./academyCopy";
 import {
   applyDemoScenario,
@@ -175,12 +186,24 @@ export function AcademyCoursePage() {
     };
   }, [access, unlockTick]);
   const gate = access && !unlocked ? gateCopy(copy, lang, access, viewer) : null;
-  // 面包屑中间一级跟随课程所在的分类（精选课 / 进阶课 / 公开课）。
-  const crumbGroup = course.key.startsWith("featured")
-    ? copy.tabs.featured
-    : course.key.startsWith("advanced")
-      ? copy.tabs.advanced
-      : copy.crumbOpen;
+  // 面包屑中间一级跟随课程来源：产品卡 / 目录分类 / 精选·进阶·公开。
+  const crumbGroup = (() => {
+    const dash = course.key.lastIndexOf("-");
+    const group = dash >= 0 ? course.key.slice(0, dash) : course.key;
+    const index = dash >= 0 ? Number(course.key.slice(dash + 1)) : -1;
+    if (group === "product" && Number.isInteger(index) && COURSE_PRODUCTS[index]) {
+      return copy.coursesTitle;
+    }
+    if (group === "catalog" && Number.isInteger(index) && CATALOG[index]) {
+      const category = CATALOG[index].category;
+      return copy.categories[category] ?? copy.plazaTitle;
+    }
+    if (group === "featured") return copy.tabs.featured;
+    if (group === "advanced") return copy.tabs.advanced;
+    if (group === "activity") return copy.activitiesTitle;
+    if (group === "related" || group === "open") return copy.plazaTitle;
+    return copy.crumbOpen;
+  })();
   const hasIntro = Boolean(intro.lead || intro.learn?.length || intro.audience?.length || intro.requirement);
   const hasMeta = course.lessons !== undefined || course.learners !== undefined || course.rating !== undefined;
   const hasSide = Boolean(mentor) || course.chapters.length > 0;
@@ -276,7 +299,7 @@ export function AcademyCoursePage() {
           ariaLabel={copy.crumbHome}
           items={[
             { label: copy.crumbHome, onClick: goAcademy },
-            { label: crumbGroup, onClick: goAcademy },
+            { label: crumbGroup, onClick: () => navigate("/academy/courses") },
             { label: course.title },
           ]}
         />

@@ -154,7 +154,7 @@ function CreatePlus({ compact = false }: { compact?: boolean }) {
 }
 
 export function HomePage() {
-  // 侧栏「剧本创作」= 接单广场：只展示接单广场内容，不显示顶部创作区和最近项目。
+  // 接单广场仍可通过首页 hash 打开；侧栏「剧本创作」已改为 /script 工坊页。
   const orderView = useLocation().hash === "#feed-order-plaza";
   const reduce = useReducedMotion();
   const { t, locale } = useLocale();
@@ -211,7 +211,7 @@ export function HomePage() {
   const current = kinds.find((item) => item.id === kind) ?? kinds[0];
 
   // 近期活动：对齐学院「活动预告」横滑 rail；超过 4 条按页滑动。
-  const ACTS_PAGE_SIZE = 5;
+  const ACTS_PAGE_SIZE = 4;
   const actCarousel = ACTIVITIES.length > ACTS_PAGE_SIZE;
   const actSlots = actCarousel ? ACTS_PAGE_SIZE : Math.max(2, ACTIVITIES.length);
   const actPageCount = actCarousel ? Math.ceil(ACTIVITIES.length / ACTS_PAGE_SIZE) : 1;
@@ -273,9 +273,14 @@ export function HomePage() {
           <div className={styles.create}>
             <div className={styles.aura} aria-hidden="true" />
             <div className={styles.sloganBar}>
-              <span className={styles.sloganText}>
-                {lang.startsWith("zh") ? "全域闭环" : "End-to-end"}
-              </span>
+              <div className={styles.sloganLine}>
+                <span className={styles.sloganText}>
+                  {lang.startsWith("zh") ? "全域闭环" : "End-to-end"}
+                </span>
+                <span className={styles.sloganEm}>
+                  {lang.startsWith("zh") ? "化繁为简" : "made simple"}
+                </span>
+              </div>
               <div className={styles.tabs} role="tablist" aria-label={h.createKindsAria} data-glass-host="">
                 <KindLens value={kind} />
                 {kinds.map((item) => {
@@ -300,9 +305,6 @@ export function HomePage() {
                   );
                 })}
               </div>
-              <span className={styles.sloganEm}>
-                {lang.startsWith("zh") ? "化繁为简" : "made simple"}
-              </span>
             </div>
 
             <KindGlassPanel
@@ -429,7 +431,7 @@ export function HomePage() {
             className={styles.actsList}
             data-active={actsTab === "projects"}
             inert={actsTab !== "projects"}
-            style={{ "--rail-count": Math.min(5, Math.max(2, recentFiles.length || 1)) } as CSSProperties}
+            style={{ "--rail-count": Math.min(4, Math.max(2, recentFiles.length || 1)) } as CSSProperties}
           >
             {recentFiles.length === 0 ? (
               <li className={styles.actsItem}>

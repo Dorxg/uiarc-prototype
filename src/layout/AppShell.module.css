@@ -109,6 +109,11 @@
   right: 0;
   left: 0;
   box-sizing: border-box;
+  pointer-events: none;
+}
+
+.topbarOverlay > *:not(.topSpacer) {
+  pointer-events: auto;
 }
 
 .topbarOverlay + .content {
@@ -927,6 +932,64 @@
   overflow-x: clip;
 }
 
+/* Course plaza: subtle dot-grid texture + top ambient glow on main so ScrollArea never clips it. */
+.contentPlaza {
+  background-image:
+    radial-gradient(64% 340px at 50% 0%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 72%),
+    radial-gradient(40% 220px at 50% 0%, oklch(1 0 0 / 0.1), transparent 68%),
+    radial-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Membership: the pane picks up the colours of the banner on show and cross-fades with it (data-vip-slide). */
+.contentVip {
+  --vip-glow: 0.5;
+  position: relative;
+  isolation: isolate;
+}
+
+:global(:root[data-theme="dark"]) .contentVip {
+  --vip-glow: 1;
+}
+
+.contentVip::before,
+.contentVip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: linear-gradient(#000 0, #000 160px, transparent min(820px, 90%));
+  transition: opacity 900ms ease;
+}
+
+.contentVip::before {
+  background:
+    radial-gradient(52% 560px at 12% 60px, rgb(160 205 40 / 0.26), transparent),
+    radial-gradient(44% 480px at 56% 0, rgb(56 189 248 / 0.2), transparent),
+    radial-gradient(46% 560px at 92% 220px, rgb(214 217 40 / 0.16), transparent);
+}
+
+.contentVip::after {
+  background:
+    radial-gradient(50% 560px at 10% 60px, rgb(96 92 214 / 0.34), transparent),
+    radial-gradient(40% 460px at 46% 0, rgb(104 62 160 / 0.24), transparent),
+    radial-gradient(48% 560px at 92% 120px, rgb(226 122 62 / 0.26), transparent);
+}
+
+.contentVip:has([data-vip-slide="0"])::before,
+.contentVip:has([data-vip-slide="1"])::after {
+  opacity: var(--vip-glow);
+}
+
+/* The stuck plan header is opaque, so the glow leaves with the banner; otherwise the header reads as a black box. */
+.contentVip:has([data-vip-stuck])::before,
+.contentVip:has([data-vip-stuck])::after {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+
 .contentAcademy footer,
 .contentContest footer,
 .contentHome footer {
@@ -1000,6 +1063,11 @@
 /* Course detail: a wider reading column next to the chapter panel. */
 .pageCourse {
   max-width: 1320px;
+}
+
+/* Course plaza: room for the pinned learning path beside a full-width catalog. */
+.contentPlaza .pageCourse {
+  max-width: 1560px;
 }
 
 /* Contest season landing needs edge-to-edge video behind the first viewport. */

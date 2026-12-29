@@ -6,7 +6,6 @@ export type CreateKind = "script" | "film" | "canvas" | "video" | "marketing";
 export const CREATE_KIND_ORDER: readonly CreateKind[] = ["film", "video", "canvas", "marketing", "script"];
 export const DEFAULT_CREATE_KIND: CreateKind = "film";
 
-const COVER = (id: string) => `https://cdn.recent.design/items/${id}/og/600.webp`;
 
 const CREATE_KIND_DEFS: Record<
   CreateKind,
@@ -109,7 +108,7 @@ export type ActivityId =
   | "featureHandover";
 
 /** `{locale}` is replaced with `zh` / `en` at render time; copy is baked into the art. */
-const ACT_ART = (name: string) => `/assets/home/acts/${name}-{locale}.jpg?v=12`;
+const ACT_ART = (name: string) => `/assets/home/acts/${name}-{locale}.jpg?v=14`;
 
 export const ACTIVITIES: {
   id: ActivityId;
@@ -125,7 +124,7 @@ export const ACTIVITIES: {
   { id: "creatorSupport", href: "/short", art: ACT_ART("creator-support") },
   { id: "double11", href: "/", art: ACT_ART("membership") },
   { id: "contest", href: "/contest", art: ACT_ART("contest") },
-  { id: "trialVip", href: "/", art: COVER("cn91uhn") },
+  { id: "trialVip", href: "/", art: ACT_ART("trial-vip") },
 ];
 
 export const FEED_FILTERS_BY_KIND: Record<CreateKind, readonly string[]> = {

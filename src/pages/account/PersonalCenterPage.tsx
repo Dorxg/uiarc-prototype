@@ -33,7 +33,7 @@ const SOCIAL_PLATFORMS: { id: SocialPlatform; zh: string; en: string; placeholde
 const ACHIEVEMENTS = [
   {
     id: "first-publish",
-    image: `${import.meta.env.BASE_URL}assets/badges/badge-first-publish.png`,
+    image: `${import.meta.env.BASE_URL}assets/badges/badge-first-publish.png?v=2`,
     hue: 48,
     zh: "首作发布",
     en: "First Publish",
@@ -42,7 +42,7 @@ const ACHIEVEMENTS = [
   },
   {
     id: "drama-star",
-    image: `${import.meta.env.BASE_URL}assets/badges/badge-drama-star.png`,
+    image: `${import.meta.env.BASE_URL}assets/badges/badge-drama-star.png?v=2`,
     hue: 285,
     zh: "短剧新星",
     en: "Drama Star",
@@ -51,7 +51,7 @@ const ACHIEVEMENTS = [
   },
   {
     id: "early-creator",
-    image: `${import.meta.env.BASE_URL}assets/badges/badge-early-pioneer.png`,
+    image: `${import.meta.env.BASE_URL}assets/badges/badge-early-pioneer.png?v=2`,
     hue: 195,
     zh: "早期先锋",
     en: "Early Pioneer",
@@ -68,6 +68,13 @@ const PUBLISHED = RECENT_FEED.slice(0, 3).map((item, index) => ({
   art: item.poster,
   likes: 1,
   kind: PUBLISHED_KINDS[index],
+}));
+
+const LIKED = RECENT_FEED.slice(3, 7).map((item, index) => ({
+  id: `liked-${index}`,
+  title: item.title,
+  art: item.poster,
+  likes: 12 + index * 7,
 }));
 
 /** Wide cinematic still. The feed's first poster is a centered mark and crops into a blob. */
@@ -447,6 +454,28 @@ export function PersonalCenterPage() {
               ))}
             </div>
           )}
+
+          <h2 className={styles.sectionTitle} style={{ marginTop: "var(--space-10)" }}>
+            {isOwner ? (zh ? "我点赞的" : "Liked") : zh ? "TA 点赞的" : "Liked"}
+            <span className={styles.count}>{LIKED.length}</span>
+          </h2>
+
+          <div className={styles.grid}>
+            {LIKED.map((item) => (
+              <button key={item.id} type="button" className={styles.card} aria-label={item.title}>
+                <span className={styles.cover}>
+                  <img src={item.art} alt="" loading="lazy" decoding="async" />
+                </span>
+                <span className={styles.cardMeta}>
+                  <span className={styles.cardName}>{item.title}</span>
+                  <span className={styles.likes}>
+                    <UseAnimIcon name="tools-heart" size={12} aria-hidden="true" />
+                    {item.likes}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
         </section>
       </div>
 

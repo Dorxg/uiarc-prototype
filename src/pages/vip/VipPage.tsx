@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "@/components/BrandMark";
 import { Icon } from "@/components/Icon";
@@ -498,8 +499,7 @@ const TEAM: PlanCard[] = [
 
 function plansFor(tab: PlanTab, cycle: BillingCycle): PlanCard[] {
   if (tab === "team") {
-    /* 团队档仍把最受欢迎档位置顶。 */
-    return [...TEAM].sort((a, b) => Number(Boolean(b.popular)) - Number(Boolean(a.popular)));
+    return TEAM;
   }
   return INDIVIDUAL[cycle];
 }
@@ -692,6 +692,31 @@ export function VipPage() {
   /* One switch for every card, so expanded plans stay comparable row by row. */
   const [showMore, setShowMore] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<PlanCard | null>(null);
+  const [bannerSlide, setBannerSlide] = useState<0 | 1>(0);
+  const [bannerPaused, setBannerPaused] = useState(false);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (bannerPaused || reducedMotion) return;
+    const id = window.setInterval(() => {
+      setBannerSlide((prev) => (prev === 0 ? 1 : 0));
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [bannerSlide, bannerPaused, reducedMotion]);
+
+  /* The plan header needs a backing only while plans scroll under it; at rest the page backdrop shows through. */
+  const bannerRef = useRef<HTMLElement>(null);
+  const [headStuck, setHeadStuck] = useState(false);
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner) return;
+    const io = new IntersectionObserver(([entry]) =>
+      setHeadStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+    );
+    io.observe(banner);
+    return () => io.disconnect();
+  }, []);
+
   const plans = useMemo(() => plansFor(tab, billingCycle), [tab, billingCycle]);
 
   const cycleLabel = (cycle: BillingCycle) =>
@@ -723,7 +748,7 @@ export function VipPage() {
   };
 
   return (
-    <div className={styles.page} data-sheet-up={routeState?.sheetUp ? "" : undefined}>
+    <div className={styles.page} data-vip-slide={bannerSlide} data-vip-stuck={headStuck || undefined} data-sheet-up={routeState?.sheetUp ? "" : undefined}>
     <div className={styles.root}>
       <div className={styles.inner}>
         <header className={styles.pageHeader}>
@@ -738,45 +763,59 @@ export function VipPage() {
           </button>
         </header>
 
-        <section className={styles.banner} aria-label={copy.bannerAria}>
-          <div className={styles.bannerCopy}>
-            <p className={styles.bannerEyebrow}>{copy.bannerEyebrow}</p>
-            <p className={styles.bannerHeadline}>
-              <span>{copy.bannerLine1}</span>
-              <span className={styles.bannerDot}>·</span>
-              <span>{copy.bannerLine2}</span>
-            </p>
-            <p className={styles.bannerSub}>
-              {copy.bannerSub1}
-              <span className={styles.bannerSep}>·</span>
-              {copy.bannerSub2}
-            </p>
+        <section
+          ref={bannerRef}
+          className={styles.banner}
+          data-slide={bannerSlide}
+          aria-label={copy.bannerAria}
+          onPointerEnter={() => setBannerPaused(true)}
+          onPointerLeave={() => setBannerPaused(false)}
+        >
+          {bannerSlide === 0 ? (
+            <>
+              <div className={styles.bannerCopy}>
+                <p className={styles.bannerEyebrow}>{copy.bannerEyebrow}</p>
+                <p className={styles.bannerHeadline}>
+                  <span>{copy.bannerLine1}</span>
+                  <span className={styles.bannerDot}>·</span>
+                  <span>{copy.bannerLine2}</span>
+                </p>
+                <p className={styles.bannerSub}>
+                  {copy.bannerSub1}
+                  <span className={styles.bannerSep}>·</span>
+                  {copy.bannerSub2}
+                </p>
+              </div>
+              <BrandMarks />
+            </>
+          ) : (
+            <img
+              className={styles.bannerImage}
+              src={`${import.meta.env.BASE_URL}assets/promo/seedance-vip-banner.webp`}
+              alt="Seedance 2.6 Flash 降价 10%！短剧批量出片，成本再压一档！"
+              draggable={false}
+            />
+          )}
+          <div className={styles.bannerDots} role="tablist" aria-label="会员横幅切换">
+            {([0, 1] as const).map((idx) => (
+              <button
+                key={idx}
+                type="button"
+                role="tab"
+                aria-selected={bannerSlide === idx}
+                aria-label={`切换到第 ${idx + 1} 张横幅`}
+                className={styles.bannerDotBtn}
+                data-active={bannerSlide === idx || undefined}
+                onClick={() => setBannerSlide(idx)}
+              />
+            ))}
           </div>
-          <BrandMarks />
         </section>
 
-        <div className={styles.planHead}>
+        <div className={styles.planHead} data-stuck={headStuck || undefined}>
         <h2 className={styles.chooseTitle}>{copy.chooseTitle}</h2>
 
         <div className={styles.controls}>
-          <div className={styles.topupRow}>
-            <Button type="button" variant="secondary">
-              <Icon name="money-wallet" size={15} className={styles.walletIcon} aria-hidden="true" />
-              {copy.topup}
-            </Button>
-            <Button type="button" variant="secondary" onClick={openOrders}>
-              <Icon name="documents-file-pen-line" size={15} aria-hidden="true" />
-              {copy.invoice}
-            </Button>
-          </div>
-
-          <SegmentedControl
-            label={copy.cycleAria}
-            value={billingCycle}
-            onValueChange={(value) => setBillingCycle(value as BillingCycle)}
-            options={BILLING_CYCLES.map((cycle) => ({ value: cycle, label: cycleLabel(cycle) }))}
-          />
-
           <SegmentedControl
             className={styles.planSwitch}
             label={copy.chooseTitle}
@@ -787,13 +826,54 @@ export function VipPage() {
               label: item.labelKey === "individual" ? copy.tabIndividual : copy.tabTeam,
             }))}
           />
+
+          <SegmentedControl
+            label={copy.cycleAria}
+            value={billingCycle}
+            onValueChange={(value) => setBillingCycle(value as BillingCycle)}
+            options={BILLING_CYCLES.map((cycle) => ({ value: cycle, label: cycleLabel(cycle) }))}
+          />
+
+          <div className={styles.topupRow}>
+            <Button type="button" variant="secondary">
+              <Icon name="money-wallet" size={15} className={styles.walletIcon} aria-hidden="true" />
+              {copy.topup}
+            </Button>
+            <Button type="button" variant="secondary" onClick={openOrders}>
+              <Icon name="documents-file-pen-line" size={15} aria-hidden="true" />
+              {copy.invoice}
+            </Button>
+          </div>
         </div>
 
         </div>
 
-        <div className={styles.grid} data-count={plans.length}>
-          {plans.map((plan) => (
-            <div key={plan.id} className={styles.planCol}>
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          className={styles.grid}
+          data-count={plans.length}
+          initial={reducedMotion ? false : { opacity: 0, y: 14, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={reducedMotion ? undefined : { opacity: 0, y: -10, filter: "blur(4px)" }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+          }
+        >
+          {plans.map((plan, index) => (
+            <motion.div
+              key={plan.id}
+              className={styles.planCol}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.28, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }
+              }
+            >
             {!(plan.ribbon || plan.popular) ? (
               <div className={styles.popularSpacer} aria-hidden="true" />
             ) : null}
@@ -916,13 +996,25 @@ export function VipPage() {
                 ) : null}
               </div>
             </article>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
+        </AnimatePresence>
       </div>
     </div>
 
-    <section className={styles.faq} aria-labelledby="vip-faq-title">
+    <motion.section
+      className={styles.faq}
+      aria-labelledby="vip-faq-title"
+      initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
+      }
+    >
       <div className={styles.faqInner}>
         <header className={styles.faqIntro}>
           <p className={styles.faqBadge}>
@@ -940,7 +1032,19 @@ export function VipPage() {
             const panelId = `vip-faq-panel-${index}`;
             const buttonId = `vip-faq-button-${index}`;
             return (
-              <div key={item.question} className={styles.faqItem} data-open={open || undefined}>
+              <motion.div
+                key={item.question}
+                className={styles.faqItem}
+                data-open={open || undefined}
+                initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.36, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }
+                }
+              >
                 <button
                   id={buttonId}
                   type="button"
@@ -961,12 +1065,12 @@ export function VipPage() {
                 >
                   <p>{item.answer}</p>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       </div>
-    </section>
+    </motion.section>
     <CheckoutDialog plan={checkoutPlan} onClose={() => setCheckoutPlan(null)} />
     </div>
   );

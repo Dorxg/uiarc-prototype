@@ -42,27 +42,36 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   min-height: 32px;
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
+  padding: 0 12px 0 8px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--text-sm);
+  font-weight: 500;
   line-height: 1.4;
+  letter-spacing: 0.01em;
   cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
 }
 
 .backLink:hover {
   color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
 }
 
 .backLink:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: var(--radius-control);
 }
 
 .topRow {
@@ -950,15 +959,13 @@
 }
 
 .relatedName {
-  display: -webkit-box;
   overflow: hidden;
   margin: 0;
   font-size: var(--text-base);
   font-weight: 500;
   line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .relatedMeta {

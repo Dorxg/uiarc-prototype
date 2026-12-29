@@ -121,12 +121,19 @@
   position: relative;
   z-index: 1;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+.sloganLine {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 4px 10px;
-  margin: 0 0 14px;
-  text-align: center;
 }
 
 .sloganText,
@@ -920,11 +927,11 @@
   box-sizing: border-box;
   display: grid;
   gap: 8px;
-  --feed-bleed: calc(var(--topbar-space, 70px) * var(--feed-expand, 0));
+  --feed-bleed: calc(10px * var(--feed-expand, 0));
   width: calc(100% + 2 * var(--feed-edge, 0px));
   margin-left: calc(-1 * var(--feed-edge, 0px));
   margin-top: calc(-1 * var(--feed-bleed));
-  padding: calc(var(--feed-bleed) + 8px) var(--feed-edge, 0px) 6px;
+  padding: calc(var(--feed-bleed) + 10px) var(--feed-edge, 0px) 8px;
   background: color-mix(in oklab, var(--background) 72%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
   backdrop-filter: blur(16px) saturate(1.2);
@@ -1618,135 +1625,19 @@
 }
 
 .cardSame {
-  /* Soft glass chip → expands into labeled pill. */
-  --same-size: 36px;
-  --same-expanded: 84px;
-  --same-pad: 7px; /* collapsed: center 15px icon in 30px chip */
-  --same-pad-x: 10px; /* expanded: equal left/right */
-  --same-gap: 6px;
-  position: relative;
-  box-sizing: border-box;
   margin-left: auto;
-  display: inline-flex;
   flex: none;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0;
-  width: var(--same-size);
-  height: var(--same-size);
-  min-width: var(--same-size);
-  max-width: var(--same-size);
-  min-height: var(--same-size);
-  padding: 0 var(--same-pad);
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--surface-muted) 78%, transparent);
-  color: var(--text-secondary);
-  font-family: var(--font-body);
-  letter-spacing: var(--tracking-body);
-  text-decoration: none;
-  outline: none;
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 14%, transparent),
-    inset 0 0 0 1px color-mix(in oklab, var(--border) 65%, transparent);
-  -webkit-tap-highlight-color: transparent;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    width 220ms var(--ease-standard, ease),
-    min-width 220ms var(--ease-standard, ease),
-    max-width 220ms var(--ease-standard, ease),
-    padding 220ms var(--ease-standard, ease),
-    gap 220ms var(--ease-standard, ease),
-    background-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease,
-    opacity 180ms ease,
-    visibility 180ms ease;
-  corner-shape: round;
+  transition: opacity 180ms ease, visibility 180ms ease;
 }
 
 .card:hover .cardSame,
-.cardSame:focus-visible {
+.card:focus-within .cardSame {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-}
-
-.cardSame:active {
-  transform: scale(0.96);
-}
-
-.cardSameIcon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  color: inherit;
-  pointer-events: none;
-}
-
-.cardSameLabel {
-  display: inline-block;
-  flex: none;
-  box-sizing: border-box;
-  width: 0;
-  max-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  opacity: 0;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: inherit;
-  pointer-events: none;
-  transition:
-    width 220ms var(--ease-standard, ease),
-    max-width 220ms var(--ease-standard, ease),
-    opacity 160ms ease;
-}
-
-.cardSame:hover,
-.cardSame:focus-visible {
-  width: var(--same-expanded);
-  min-width: var(--same-expanded);
-  max-width: var(--same-expanded);
-  padding: 0 var(--same-pad-x);
-  gap: var(--same-gap);
-  background: color-mix(in oklab, var(--foreground) 92%, transparent);
-  color: var(--background);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, #fff 22%, transparent),
-    0 6px 16px color-mix(in oklab, var(--background) 40%, transparent);
-  outline: none;
-}
-
-.cardSame:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--foreground) 40%, transparent);
-  outline-offset: 2px;
-}
-
-.cardSame:hover .cardSameLabel,
-.cardSame:focus-visible .cardSameLabel {
-  width: 40px;
-  max-width: 40px;
-  opacity: 1;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .cardSame {
-    background: var(--surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }
 
 .cardTitle {
@@ -2102,21 +1993,35 @@
 
 .viewer {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100dvh;
-  background: #000;
   color: oklch(98% 0 0);
+}
+
+.viewerStage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
   overflow: hidden;
+  background: #000;
 }
 
 @media (min-width: 768px) {
   .viewerBackdrop {
-    padding: 24px;
+    padding: 12px;
   }
 
   .viewer {
-    width: min(1440px, calc(100vw - 48px));
-    height: min(920px, calc(100dvh - 48px));
+    width: min(1760px, calc(100vw - 24px));
+    height: min(1040px, calc(100dvh - 24px));
+    gap: 12px;
+  }
+
+  .viewerStage {
     border: 1px solid oklch(100% 0 0 / 0.14);
     border-radius: 20px;
     corner-shape: squircle;
@@ -2148,7 +2053,8 @@
 }
 
 .viewerTrack {
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
@@ -2408,12 +2314,102 @@
   line-height: 1.2;
 }
 
+.viewerHintWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+}
+
 .viewerHint {
   margin: 0;
-  max-width: 22rem;
+  min-width: 0;
   color: oklch(92% 0 0 / 0.82);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.viewerHint[data-expanded] {
+  display: block;
+  max-height: 8.5em;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.viewerHintToggle {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: oklch(98% 0 0 / 0.9);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: var(--leading-body);
+  cursor: pointer;
+}
+
+.viewerHintToggle:hover {
+  text-decoration: underline;
+}
+
+.viewerRail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Auto margins center a short strip without clipping its start when it overflows. */
+.viewerThumb:first-child {
+  margin-left: auto;
+}
+
+.viewerThumb:last-child {
+  margin-right: auto;
+}
+
+.viewerRail::-webkit-scrollbar {
+  display: none;
+}
+
+.viewerThumb {
+  flex: none;
+  width: 72px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: oklch(18% 0 0);
+  opacity: 0.56;
+  cursor: pointer;
+  transition: opacity 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.viewerThumb:hover {
+  opacity: 0.9;
+}
+
+.viewerThumb[aria-selected="true"] {
+  opacity: 1;
+  border-color: oklch(98% 0 0);
+  transform: translateY(-1px);
+}
+
+.viewerThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .viewerActions {
@@ -3541,7 +3537,7 @@
 .actsStage > .actsList > .actsItem {
   display: flex;
   align-self: start;
-  flex: 0 0 calc((100% - 4 * var(--rail-gap)) / var(--rail-count, 5));
+  flex: 0 0 calc((100% - (var(--rail-count, 4) - 1) * var(--rail-gap)) / var(--rail-count, 4));
 }
 
 @media (max-width: 1100px) {

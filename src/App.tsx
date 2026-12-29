@@ -9,6 +9,8 @@ import { SpacePage } from "@/pages/space/SpacePage";
 import { SpaceFilePage } from "@/pages/space/SpaceFilePage";
 import { SpaceProjectPage } from "@/pages/space/SpaceProjectPage";
 import { AcademyPage } from "@/pages/academy/AcademyPage";
+import { AcademyPlazaPage } from "@/pages/academy/AcademyPlazaPage";
+import { AcademyMyPage } from "@/pages/academy/AcademyMyPage";
 import { AcademyCoursePage } from "@/pages/academy/AcademyCoursePage";
 import { ContestPage } from "@/pages/contest/ContestPage";
 import { ContestListPage } from "@/pages/contest/ContestListPage";
@@ -21,6 +23,9 @@ import { PersonalCenterPage } from "@/pages/account/PersonalCenterPage";
 import { CanvasHubPage } from "@/pages/canvas/CanvasHubPage";
 import { CanvasPage } from "@/pages/canvas/CanvasPage";
 import { EcosystemPage } from "@/pages/ecosystem/EcosystemPage";
+import { FilmWorkshopPage } from "@/pages/workshop/FilmWorkshopPage";
+import { MarketingWorkshopPage } from "@/pages/workshop/MarketingWorkshopPage";
+import { ScriptWorkshopPage } from "@/pages/workshop/ScriptWorkshopPage";
 
 export default function App() {
   return (
@@ -43,6 +48,8 @@ export default function App() {
           <Route path="/space/:projectId" element={<SpaceProjectPage />} />
           <Route path="/space/:projectId/files/:fileId" element={<SpaceFilePage />} />
           <Route path="/academy" element={<AcademyPage />} />
+          <Route path="/academy/courses" element={<AcademyPlazaPage />} />
+          <Route path="/academy/my" element={<AcademyMyPage />} />
           <Route path="/academy/course" element={<AcademyCoursePage />} />
           <Route path="/contest" element={<ContestPage />} />
           <Route path="/contest/all" element={<ContestListPage />} />
@@ -50,9 +57,24 @@ export default function App() {
           <Route path="/personal-center" element={<PersonalCenterPage />} />
           <Route path="/canvas" element={<CanvasHubPage />} />
           <Route path="/canvas/:canvasId" element={<CanvasPage />} />
+          <Route path="/film" element={<FilmWorkshopPage />} />
+          <Route path="/marketing" element={<MarketingWorkshopPage />} />
+          <Route path="/script" element={<ScriptWorkshopPage />} />
           <Route path="/overseas" element={<EcosystemPage />} />
           {PRIMARY_PAGES.filter(
-            (page) => page.id !== "home" && page.id !== "team" && page.id !== "space" && page.id !== "asset" && page.id !== "orders" && page.id !== "contest" && page.id !== "academy" && page.id !== "canvas" && page.id !== "overseas",
+            (page) =>
+              page.id !== "home" &&
+              page.id !== "team" &&
+              page.id !== "space" &&
+              page.id !== "asset" &&
+              page.id !== "orders" &&
+              page.id !== "contest" &&
+              page.id !== "academy" &&
+              page.id !== "canvas" &&
+              page.id !== "overseas" &&
+              page.id !== "film" &&
+              page.id !== "marketing" &&
+              page.id !== "script",
           ).map((page) => (
             <Route
               key={page.id}

@@ -253,6 +253,45 @@ type FeedViewerCopy = {
 
 const SWIPE_HINT_KEY = "vistap-feed-swipe-hint-seen";
 
+/** The toggle appears only when the collapsed description is actually clipped. */
+function ViewerHint({ text, active }: { text: string; active: boolean }) {
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clipped, setClipped] = useState(false);
+
+  useEffect(() => {
+    if (!active) setExpanded(false);
+  }, [active]);
+
+  useLayoutEffect(() => {
+    const node = textRef.current;
+    if (!node || expanded) return;
+    const measure = () => setClipped(node.scrollHeight > node.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [expanded, text]);
+
+  return (
+    <div className={styles.viewerHintWrap}>
+      <p ref={textRef} className={styles.viewerHint} data-expanded={expanded || undefined}>
+        {text}
+      </p>
+      {clipped ? (
+        <button
+          type="button"
+          className={styles.viewerHintToggle}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? "收起" : "展开"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /** Full-screen vertical snap viewer: swipe or arrow keys to move between feed videos. */
 function FeedViewer({
   items,
@@ -350,6 +389,19 @@ function FeedViewer({
       return;
     }
     resetDismiss();
+  };
+
+  const railRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const thumb = railRef.current?.children[active] as HTMLElement | undefined;
+    thumb?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [active]);
+
+  const jumpToSlide = (index: number) => {
+    const slide = trackRef.current?.children[index] as HTMLElement | undefined;
+    slide?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+    setActive(index);
   };
 
   useLayoutEffect(() => {
@@ -467,6 +519,7 @@ function FeedViewer({
       onPointerUp={onDismissPointerEnd}
       onPointerCancel={onDismissPointerEnd}
     >
+      <div className={styles.viewerStage}>
       <Button
         type="button"
         variant="secondary"
@@ -511,6 +564,12 @@ function FeedViewer({
               <div className={styles.viewerScrim} aria-hidden="true" />
               <div className={styles.viewerDock}>
                 <div className={styles.viewerBody}>
+                  <h2
+                    id={index === active ? "feed-detail-title" : undefined}
+                    className={styles.viewerTitle}
+                  >
+                    {item.title}
+                  </h2>
                   <div className={styles.viewerHead}>
                     <div className={styles.cardAvatarWrap}>
                       <LoadImage
@@ -529,13 +588,7 @@ function FeedViewer({
                       <span>{h.chip[item.chip] ?? item.chip}</span>
                     </p>
                   </div>
-                  <h2
-                    id={index === active ? "feed-detail-title" : undefined}
-                    className={styles.viewerTitle}
-                  >
-                    {item.title}
-                  </h2>
-                  <p className={styles.viewerHint}>{h.detailRemakeHint}</p>
+                  <ViewerHint text={h.detailRemakeHint} active={index === active} />
                 </div>
                 <div className={styles.viewerRight}>
                   <ul className={styles.viewerStats} aria-label={`${h.detailLikes} / ${h.detailShare}`}>
@@ -594,9 +647,9 @@ function FeedViewer({
         })}
       </div>
       {items.length > 1 ? (
-        <p className={styles.viewerHintSwipe} aria-hidden="true">
-          {active + 1} / {items.length}
-        </p>
+          <p className={styles.viewerHintSwipe} aria-hidden="true">
+            {active + 1} / {items.length}
+          </p>
       ) : null}
       {showSwipeHint && items.length > 1 ? (
         <div className={styles.viewerSwipeCoach} aria-live="polite">
@@ -606,6 +659,24 @@ function FeedViewer({
           </span>
           <span>{h.swipeHint}</span>
         </div>
+      ) : null}
+      </div>
+      {items.length > 1 ? (
+          <div ref={railRef} className={styles.viewerRail} role="tablist" aria-label="快捷切换视频">
+            {items.map((item, index) => (
+              <button
+                key={item.title}
+                type="button"
+                role="tab"
+                className={styles.viewerThumb}
+                aria-selected={index === active}
+                aria-label={`${index + 1}. ${item.title}`}
+                onClick={() => jumpToSlide(index)}
+              >
+                <img src={item.art} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
       ) : null}
     </div>
     </div>,
@@ -1504,16 +1575,20 @@ export function JumpTvFeed({ kind = DEFAULT_CREATE_KIND, onKindChange }: JumpTvF
                   </h3>
                   <p className={styles.cardMeta}>{item.author}</p>
                 </div>
-                <Link className={styles.cardSame} to={item.href} aria-label={actionLabel}>
-                  <span className={styles.cardSameIcon} aria-hidden="true">
-                    {item.action === "拍同款" ? (
-                      <Icon name="playback-video" size={16} aria-hidden="true" />
-                    ) : (
-                      <Icon name="code-copy" size={16} aria-hidden="true" />
-                    )}
-                  </span>
-                  <span className={styles.cardSameLabel}>{actionLabel}</span>
-                </Link>
+                <ButtonLink
+                  variant="secondary"
+                  size="sm"
+                  className={styles.cardSame}
+                  to={item.href}
+                  aria-label={actionLabel}
+                >
+                  {item.action === "拍同款" ? (
+                    <Icon name="playback-video" size={14} aria-hidden="true" />
+                  ) : (
+                    <Icon name="code-copy" size={14} aria-hidden="true" />
+                  )}
+                  <span>{actionLabel}</span>
+                </ButtonLink>
               </div>
             </article>
           );

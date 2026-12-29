@@ -11,7 +11,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-4);
   min-width: 0;
   width: 100%;
   padding-bottom: var(--space-12);
@@ -25,8 +25,9 @@
 
 /* Constrained reading column (same role as Home `data-page-column`) — expand bleeds out of this. */
 .columnShell {
-  /* 热门课程 starts where the hero's fade ends. */
-  margin-top: calc(-1 * var(--space-8));
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
   box-sizing: border-box;
   width: 100%;
   max-width: var(--academy-content-width);
@@ -58,7 +59,7 @@
   overflow: hidden;
   width: 100%;
   border-radius: 0;
-  height: calc(clamp(280px, 22vw, 400px) + var(--topbar-overlap));
+  height: calc(clamp(340px, 22vw, 396px) + var(--topbar-overlap));
   min-height: calc(260px + var(--topbar-overlap));
   background: transparent;
 }
@@ -84,15 +85,26 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
-  padding-block: calc(var(--topbar-overlap) + var(--space-6)) 40px;
+  padding-block: calc(var(--topbar-overlap) + var(--space-2)) 24px;
   padding-inline: 0;
   /* Top shade plus a long ease into the real page color. Stops stay on --background
      so the fade never dips darker than the page and then steps back up. */
   background:
+    linear-gradient(
+      to right,
+      var(--background) 0%,
+      color-mix(in oklab, var(--background) 62%, transparent) 5%,
+      color-mix(in oklab, var(--background) 24%, transparent) 11%,
+      transparent 18%,
+      transparent 82%,
+      color-mix(in oklab, var(--background) 24%, transparent) 89%,
+      color-mix(in oklab, var(--background) 62%, transparent) 95%,
+      var(--background) 100%
+    ),
     linear-gradient(
       to bottom,
       color-mix(in oklab, var(--background) 52%, transparent) 0%,
@@ -117,6 +129,17 @@
   padding-bottom: 104px;
   background:
     linear-gradient(
+      to right,
+      var(--background) 0%,
+      color-mix(in oklab, var(--background) 62%, transparent) 5%,
+      color-mix(in oklab, var(--background) 24%, transparent) 11%,
+      transparent 18%,
+      transparent 82%,
+      color-mix(in oklab, var(--background) 24%, transparent) 89%,
+      color-mix(in oklab, var(--background) 62%, transparent) 95%,
+      var(--background) 100%
+    ),
+    linear-gradient(
       to top,
       var(--background) 0,
       color-mix(in oklab, var(--background) 82%, transparent) 22px,
@@ -125,10 +148,6 @@
     ),
     linear-gradient(to bottom, rgb(0 0 0 / 0.46), transparent 28%),
     linear-gradient(to bottom, transparent 30%, rgb(0 0 0 / 0.62) 72%);
-}
-
-:global(:root[data-theme="light"]) .heroKicker {
-  color: oklch(83% 0.12 78);
 }
 
 .heroOverlay::before {
@@ -146,24 +165,78 @@
 
 .heroIntro {
   display: grid;
-  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
   min-width: 0;
+  margin-inline: auto;
+  position: relative;
+  isolation: isolate;
 }
 
-.heroKicker {
-  display: flex;
+/* The video cuts to bright shots: a soft shade keeps the white copy and logos readable on any frame. */
+.heroIntro::before {
+  content: "";
+  position: absolute;
+  inset: -48px -120px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.32) 55%, transparent);
+}
+
+.heroHeading {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.heroTitle {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-  color: var(--warning);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  justify-content: center;
+  gap: 0.35em;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.75vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.45));
+}
+
+.heroTitleText {
+  display: inline;
+  background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 54%, #9ca3af 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.heroSubtitle {
+  margin: 0;
+  /* Left padding is wider by one letter-spacing, which trails the last glyph. */
+  padding: 3px 12px 3px calc(12px + 0.12em);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 999px;
+  corner-shape: round;
+  background: rgb(0 0 0 / 0.36);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: clamp(0.75rem, 0.85vw, 0.8125rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  color: rgb(255 255 255 / 0.92);
 }
 
 .laurel {
   flex: none;
   display: block;
   width: auto;
-  height: 34px;
+  height: 1.35em;
   object-fit: contain;
   filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.4));
 }
@@ -172,80 +245,140 @@
   transform: scaleX(-1);
 }
 
-.kickerText {
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.8vw, 1.625rem);
-  font-weight: 400;
+.heroPartners {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.heroCollab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.12em;
-  white-space: nowrap;
+  line-height: 1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
 
-.heroKickerLabel {
-  justify-self: start;
-  width: fit-content;
-  max-width: 100%;
+.collabLine {
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28));
+}
+
+.collabLine:last-child {
+  transform: scaleX(-1);
+}
+
+/* Compact centered lockup — marks share one height, no chrome around them. */
+.heroLockup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 32px;
   margin: 0;
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
+  padding: 0;
+  list-style: none;
+}
+
+.brandCol {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  animation: partnerEnter 560ms var(--ease-standard) both;
+}
+
+.brandCol:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.brandCol:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+@keyframes partnerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandCol {
+    animation: none;
+  }
+}
+
+.brandText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+
+.brandLogo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+}
+
+.brandLogo[data-brand="netshort"] {
+  height: 34px;
+  border-radius: 8px;
   corner-shape: round;
-  background: color-mix(in oklab, black 42%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  backdrop-filter: blur(12px) saturate(1.2);
-  font-size: var(--text-xs);
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: none;
+  /* Soften the saturated app plate so it sits with the line marks. */
+  filter: saturate(0.78) brightness(0.96) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .heroKickerLabel {
-    background: rgba(12, 12, 12, 0.82);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-.heroTitle {
-  margin: 0;
+.brandName {
+  color: rgba(255, 255, 255, 0.94);
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.5vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.22;
-  letter-spacing: var(--tracking-display);
-  color: #fff;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
 
-/* One line on desktop; the break only applies on narrow widths. */
-@media (min-width: 900px) {
-  .titleBreak {
-    display: none;
-  }
-
-  .heroTitle {
-    white-space: nowrap;
-  }
+.brandRole {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
 }
 
-.heroLead {
-  margin: 0;
-  max-width: 40rem;
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.75);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
-  text-wrap: pretty;
+.heroCtas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 2px;
 }
 
 .heroRow {
   /* Mirrors `.column`: same centred base box, same expand variables, so hero copy and cards share one width. */
   --bleed-grow: 0px;
   --bleed-shift: 0px;
+  position: relative;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  /* margin-left already centres the row; align-self: center would offset it twice. */
   align-self: flex-start;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-6);
   box-sizing: border-box;
   width: calc(min(100%, var(--academy-content-width)) + var(--bleed-grow));
@@ -259,24 +392,65 @@
   min-width: 0;
 }
 
+.heroRow > .recruit {
+  position: absolute;
+  right: var(--academy-pad);
+  bottom: 0;
+}
+
 @media (max-width: 720px) {
   .heroMedia {
-    height: clamp(260px, 56vw, 360px);
+    height: calc(430px + var(--topbar-overlap));
   }
 
   .heroRow {
     flex-direction: column;
-    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .heroRow > .recruit {
+    position: static;
   }
 
   .heroTitle {
-    font-size: clamp(1.45rem, 7vw, 2rem);
+    font-size: clamp(0.95rem, 4.8vw, 1.625rem);
+  }
+
+  .heroTitle .laurel {
+    height: 1.15em;
+  }
+
+  .brandLogo,
+  .brandLogo[data-brand] {
+    height: 28px;
+  }
+
+  .brandLogo[data-brand="netshort"] {
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .heroLockup {
+    gap: 10px 20px;
+  }
+
+  .brandCol {
+    gap: 10px;
+  }
+
+  .brandName {
+    font-size: 14px;
+  }
+
+  .brandRole {
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: normal;
   }
 }
 
 .recruit {
-  position: relative;
-  flex: none;
+  display: none;
 }
 
 /* ---------- Recruit QR modal ---------- */
@@ -360,7 +534,22 @@
 
 .block {
   display: grid;
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+/* Soft top rule before the bootcamp section — fades at both ends. */
+.ladderBlock {
+  padding-top: var(--space-12);
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--foreground) 10%, transparent) 18%,
+      color-mix(in oklab, var(--foreground) 10%, transparent) 82%,
+      transparent
+    )
+    0 0 / 100% 1px no-repeat;
 }
 
 /* Contest-stage entrance: opacity + translateY(14px), 900ms ease both. */
@@ -384,7 +573,7 @@
   --bleed-grow: 0px;
   --bleed-shift: 0px;
   display: grid;
-  gap: var(--space-12);
+  gap: var(--space-16);
   box-sizing: border-box;
   min-width: 0;
   width: calc(100% + var(--bleed-grow));
@@ -431,6 +620,41 @@
   letter-spacing: var(--tracking-body);
 }
 
+/* Ladder heading: centred title with laurel decoration, subtitle and tabs centred below. */
+.ladderHead {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.ladderSub {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ladderHead .sectionTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.ladderLaurel {
+  height: 1.5em;
+}
+
+.ladderTabsHead {
+  justify-content: center;
+}
+
+.plazaTabsHead {
+  justify-content: flex-start;
+}
+
 .sectionLink {
   display: inline-flex;
   align-items: center;
@@ -447,6 +671,1184 @@
 
 .sectionLink:hover {
   color: var(--foreground);
+}
+
+/* ---------- Course plaza (second-level page) ---------- */
+
+.plaza {
+  gap: var(--space-12);
+}
+
+.catalogAnchor {
+  scroll-margin-top: 96px;
+}
+
+.plazaTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.plazaBack {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plazaBack:hover {
+    background: var(--surface-muted);
+    border-color: var(--border-strong, var(--border));
+  }
+}
+
+.plazaTitle {
+  margin: 0;
+  font-size: var(--text-2xl, 1.5rem);
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
+}
+
+/* ---------- Course products (camp-card info layout) ---------- */
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.productCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: 0;
+  /* Keep visible so GlassButton hover glow isn't clipped. */
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  container-type: inline-size;
+}
+
+.productCover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 21 / 9;
+  border-radius: var(--radius-surface);
+  background: var(--surface-muted);
+}
+
+.productCover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgb(0 0 0 / 0.72) 100%);
+}
+
+.productCover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-standard) var(--ease-standard);
+}
+
+.productOfficial {
+  position: absolute;
+  top: auto;
+  right: auto;
+  bottom: 14px;
+  left: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
+}
+
+.productLaurel {
+  height: 1.15em;
+  filter: brightness(0) invert(1) drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
+}
+
+.productBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, black 55%, transparent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+/* Cover headline now sits under the cover as the card title, above the quote. */
+.productTitle {
+  margin: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.5vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.28;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.productBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+}
+
+.productPriceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  overflow: visible;
+}
+
+.productPriceRow > button {
+  margin-left: auto;
+  /* Room for liquid-glass hover bloom outside the pill. */
+  isolation: isolate;
+}
+
+.productPriceStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.productPrice {
+  margin: 0;
+  color: var(--warning);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.productPriceMeta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, #e7c27d 18%, transparent),
+    color-mix(in oklab, #e7c27d 6%, transparent)
+  );
+  color: #f3d293;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.productPoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.productPoints li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.productPoints li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--text-muted);
+}
+
+.productPoints li:first-child::before {
+  background: var(--accent);
+}
+
+.productFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.productBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.productBrandMark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--accent) 22%, var(--surface-muted));
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.productFoot > button {
+  margin-left: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .productCard:hover .productCover > img {
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 1040px) {
+  .productGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+}
+
+/* ---------- Homepage ladder rail: 3 stage-course cards in one row ---------- */
+
+.ladderRail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ladderRailItem {
+  position: relative;
+  min-width: 0;
+}
+
+.ladderRailCard {
+  --ladder-num: 34px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ladderRailDuration {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px 999px 999px 2px;
+  corner-shape: round;
+  background: color-mix(in oklab, #e7c27d 16%, var(--background));
+  color: #f3d293;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ladderRailStack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ladderRailHead {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.ladderRailCover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-surface);
+  background: var(--surface-muted);
+}
+
+.ladderRailCover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 36%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.28) 68%, rgb(0 0 0 / 0.4));
+}
+
+.ladderRailCover .productOfficial,
+.ladderRailCover .hotSold {
+  z-index: 2;
+}
+
+.ladderRailCover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-standard) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ladderRailCard:hover .ladderRailCover > img {
+    transform: scale(1.03);
+  }
+}
+
+.ladderRailBody {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ladderRailVideoTitle {
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.ladderRailVideoTitle:hover {
+  color: #e2be7d;
+}
+
+.ladderRailVideoDesc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ladderRailPrice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  margin: 0;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+
+.ladderRailPrice strong {
+  color: var(--warning);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ladderRailPerk {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, #e7c27d 18%, transparent),
+    color-mix(in oklab, #e7c27d 6%, transparent)
+  );
+  color: #f3d293;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ladderRailFoot > button {
+  flex-shrink: 0;
+}
+
+.ladderRailFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+@media (max-width: 960px) {
+  .ladderRail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ladderRailNum {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.35rem;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in oklab, #e7c27d 16%, var(--background));
+  color: #f3d293;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.ladderRailCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ladderRailTitleRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ladderRailTitle {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+.ladderRailDesc {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ladderFeature {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ladderFeatureCover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.ladderFeatureCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-standard) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ladderFeatureCover:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.ladderFeatureStage {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, black 62%, transparent);
+  color: #f3d28f;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(8px);
+}
+
+.ladderFeatureFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 0 var(--space-1);
+}
+
+.ladderFeatureMeta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ladderFeatureTitle {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ladderFeatureTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ladderFeatureDesc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ladderFeatureActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+@media (max-width: 960px) {
+  .ladderShowcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .ladderFeatureFoot {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Learning path (vertical) ---------- */
+
+.learnPath {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  overflow: hidden;
+  padding: var(--space-6);
+  border: 1px solid color-mix(in oklab, #d4a574 32%, var(--border));
+  border-radius: var(--radius-panel);
+  background:
+    radial-gradient(340px 180px at 17% 42%, rgb(212 165 116 / 0.16), transparent 70%),
+    radial-gradient(340px 180px at 50% 42%, rgb(212 165 116 / 0.1), transparent 70%),
+    radial-gradient(340px 180px at 83% 42%, rgb(129 140 248 / 0.12), transparent 70%),
+    radial-gradient(120% 90% at 50% -10%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 55%),
+    linear-gradient(180deg, color-mix(in oklab, var(--surface-raised) 88%, white 4%), var(--surface-raised));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.03),
+    0 18px 48px rgb(0 0 0 / 0.35),
+    0 0 0 1px rgb(0 0 0 / 0.25),
+    0 0 42px rgb(212 165 116 / 0.08);
+}
+
+/* Slow light sweep across the panel. */
+.learnPath::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.07) 50%, transparent 58%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  animation: learnPathSweep 7s var(--ease-standard, ease) infinite;
+}
+
+@keyframes learnPathSweep {
+  0%, 55% { background-position: 120% 0; }
+  85%, 100% { background-position: -20% 0; }
+}
+
+.learnPathHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  text-align: center;
+}
+
+.learnPathTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.learnPathSub {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.learnPathList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learnPathStep {
+  --path-dot: 28px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--path-dot) minmax(0, 1fr);
+  gap: 0 var(--space-4);
+  padding-bottom: var(--space-5);
+}
+
+.learnPathStep:last-child {
+  padding-bottom: 0;
+}
+
+.learnPathStep::before {
+  content: "";
+  position: absolute;
+  top: var(--path-dot);
+  bottom: 0;
+  left: calc(var(--path-dot) / 2 - 1px);
+  width: 2px;
+  background: var(--border);
+}
+
+.learnPathStep:last-child::before {
+  display: none;
+}
+
+.learnPathStep[data-done]::before {
+  background: color-mix(in oklab, #d4a574 70%, var(--border));
+}
+
+.learnPathIndex {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--path-dot);
+  height: var(--path-dot);
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 28%, transparent);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.learnPathStep[data-active] .learnPathIndex,
+.learnPathStep[data-done] .learnPathIndex {
+  border-color: transparent;
+  background: #d4a574;
+  color: #1f1606;
+}
+
+.learnPathCopy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.learnPathStepTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.learnPathStepDesc {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Homepage path: centered 3-stage stepper above the catalog (short/drama only). */
+.learnPath .learnPathList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.learnPath .learnPathStep {
+  --path-dot: 44px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 0;
+}
+
+.learnPath .learnPathStep::before {
+  top: calc(var(--path-dot) / 2 - 1px);
+  bottom: auto;
+  left: calc(50% + var(--path-dot) / 2 + 14px);
+  width: calc(100% + var(--space-6) - var(--path-dot) - 28px);
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(212 165 116 / 0.15), rgb(212 165 116 / 0.85) 45%, rgb(129 140 248 / 0.65));
+  box-shadow: 0 0 14px rgb(212 165 116 / 0.45);
+}
+
+.learnPath .learnPathIndex {
+  width: var(--path-dot);
+  height: var(--path-dot);
+  border: 1.5px solid rgb(212 165 116 / 0.55);
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.22), transparent 55%),
+    color-mix(in oklab, var(--surface-raised) 72%, black 28%);
+  color: rgb(232 197 154);
+  font-size: var(--text-base);
+  font-weight: 700;
+  box-shadow:
+    0 0 0 6px rgb(212 165 116 / 0.1),
+    0 0 22px rgb(212 165 116 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.learnPath .learnPathStep[data-active] .learnPathIndex,
+.learnPath .learnPathStep[data-done] .learnPathIndex {
+  border-color: rgb(255 222 178 / 0.9);
+  background:
+    radial-gradient(circle at 35% 28%, rgb(255 255 255 / 0.55), transparent 55%),
+    linear-gradient(180deg, #eec88f, #c99a5b);
+  color: #241806;
+  box-shadow:
+    0 0 0 7px rgb(212 165 116 / 0.16),
+    0 0 30px rgb(212 165 116 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.learnPath .learnPathStepTitle {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.learnPath .learnPathStepDesc {
+  color: var(--text-secondary);
+}
+
+.learnPathStepBtn {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.learnPathStepBtn:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Merged path + camps: each step node sits directly above its unified stage card. */
+.learnCampGrid .learnPathStep {
+  gap: var(--space-4) 0;
+  align-content: start;
+}
+
+.stageChip {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.learnPathStep[data-active] .stageChip {
+  color: rgb(232 197 154);
+}
+
+.stageCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--background) 55%, var(--surface-raised));
+  scroll-margin-top: 120px;
+  transition:
+    border-color var(--duration-standard) var(--ease-standard),
+    box-shadow var(--duration-standard) var(--ease-standard),
+    transform var(--duration-standard) var(--ease-standard);
+}
+
+.stageCard .hotCover {
+  border-radius: max(8px, calc(var(--radius-panel) - var(--space-3) - 1px));
+}
+
+.stageCard .hotBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-1) var(--space-1);
+}
+
+.stageCard .hotFoot {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.learnPathStep[data-active] .stageCard {
+  border-color: rgb(212 165 116 / 0.72);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.32),
+    0 0 28px rgb(212 165 116 / 0.18);
+}
+
+.learnPathStep[data-active] .stageCard .hotCardTitle {
+  color: rgb(243 210 143);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stageCard:hover {
+    border-color: rgb(212 165 116 / 0.45);
+  }
+
+  .stageCard:hover .hotCover img {
+    transform: scale(1.04);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .learnPathStepBtn:hover .learnPathStepTitle {
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 900px) {
+  .learnPath .learnPathList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .learnPath .learnPathStep {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--space-5);
+  }
+
+  .learnPath .learnPathStep:last-child {
+    padding-bottom: 0;
+  }
+
+  .learnPath .learnPathStep::before {
+    top: var(--path-dot);
+    bottom: 0;
+    left: calc(var(--path-dot) / 2 - 1px);
+    width: 2px;
+    height: auto;
+  }
+
+  .learnPathStepBtn {
+    grid-template-columns: var(--path-dot) minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: start;
+    width: 100%;
+    text-align: left;
+  }
+
+  /* Stacked steps carry a camp card, so the vertical connector would run through its text. */
+  .learnPath .learnCampGrid .learnPathStep::before {
+    display: none;
+  }
+}
+
+/* ---------- Course plaza: learning path as a horizontal 1-row strip ---------- */
+
+.plazaLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+.plazaLayout > section {
+  min-width: 0;
+}
+
+.pathToc {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pathToc .learnPathSub {
+  font-size: var(--text-xs);
+}
+
+.pathToc .learnPathList {
+  --path-gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6) var(--path-gap);
+  margin-top: var(--space-1);
+  padding: 18px 20px;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--foreground) 4.5%, var(--surface-raised)),
+    color-mix(in oklab, var(--surface-raised) 82%, transparent)
+  );
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.pathToc .learnPathList[data-steps="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pathToc .learnPathStep {
+  --path-dot: 24px;
+  grid-template-columns: var(--path-dot) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-3);
+  padding: 0;
+}
+
+.pathTocIcon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.pathToc .learnPathStep[data-active] .pathTocIcon,
+.pathToc .learnPathStep[data-done] .pathTocIcon {
+  color: #e8c687;
+}
+
+/* Connector fills the title row after the text and runs up to the next step's number. */
+.pathToc .learnPathStep::before {
+  display: none;
+}
+
+.pathToc .learnPathStep::before,
+.pathToc .learnPathStepTitle::after {
+  border-radius: var(--radius-pill);
+  background:
+    linear-gradient(90deg, #d4a574, #f3d79e 55%, #d4a574) 0 0 / 0% 100% no-repeat,
+    color-mix(in oklab, var(--foreground) 16%, transparent);
+  transition:
+    background-size 480ms var(--ease-standard),
+    box-shadow 480ms var(--ease-standard);
+}
+
+.pathToc .learnPathStepTitle::after {
+  content: "";
+  flex: 1;
+  min-width: 0;
+  height: 2px;
+  margin-left: var(--space-2);
+}
+
+.pathToc .learnPathStep[data-done]::before,
+.pathToc .learnPathStep[data-done] .learnPathStepTitle::after {
+  background-size: 100% 100%, auto;
+  box-shadow:
+    0 0 8px rgb(226 190 125 / 0.78),
+    0 0 18px rgb(212 165 116 / 0.45);
+}
+
+.pathToc .learnPathStep:last-child .learnPathStepTitle::after {
+  display: none;
+}
+
+.pathToc .learnPathIndex {
+  background: var(--background);
+  font-size: 11px;
+  position: static;
+  transition:
+    background-color 480ms var(--ease-standard),
+    box-shadow 480ms var(--ease-standard),
+    color 480ms var(--ease-standard);
+}
+
+.pathToc .learnPathStep[data-active] .learnPathIndex,
+.pathToc .learnPathStep[data-done] .learnPathIndex {
+  background: #d4a574;
+}
+
+.pathToc .learnPathStep[data-active] .learnPathIndex {
+  box-shadow:
+    0 0 0 4px rgb(212 165 116 / 0.18),
+    0 0 16px rgb(212 165 116 / 0.45);
+}
+
+@media (max-width: 960px) {
+  .pathToc .learnPathList,
+  .pathToc .learnPathList[data-steps="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pathToc .learnPathStep:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .pathToc .learnPathStep:nth-child(2n) .learnPathStepTitle::after {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pathToc .learnPathList,
+  .pathToc .learnPathList[data-steps="3"] {
+    --path-gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--path-gap);
+    padding: 16px;
+  }
+
+  .pathToc .learnPathStepTitle::after {
+    display: none;
+  }
+
+  .pathToc .learnPathStep:not(:last-child)::before {
+    display: block;
+    top: calc(var(--path-dot) + 6px);
+    bottom: calc(6px - var(--path-gap));
+    left: calc(var(--path-dot) / 2 - 1px);
+    width: 2px;
+  }
+}
+
+.pathTocLink {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.pathTocLink:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+.pathTocLink .learnPathStepTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.pathTocLink .learnPathStepDesc {
+  padding-right: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.learnPathStep[data-active] .pathTocLink,
+.learnPathStep[data-done] .pathTocLink {
+  color: var(--foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pathTocLink:hover {
+    color: var(--foreground);
+  }
 }
 
 /* ---------- Hot courses (cover → title/sold → perk → price + CTA) ---------- */
@@ -574,12 +1976,54 @@
 .mentorSection {
   position: relative;
   isolation: isolate;
+  padding-bottom: var(--space-8);
   --mentor-gap: var(--space-5);
   /* Apple concentric radii: outer card R, nested chip = R − inset (optical match, not one global px). */
   --mentor-radius: var(--radius-surface);
   --mentor-inset: var(--space-3);
   --mentor-chip-radius: max(0.5rem, calc(var(--mentor-radius) - var(--mentor-inset)));
   gap: var(--space-8);
+}
+
+/* Floor light: closest-side ellipses reach zero inside their own box, so the glow has no visible edge.
+   It spills past the section's bottom instead of being cut there. */
+.mentorSection::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -96px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, #ffe9bd 20%, transparent),
+      color-mix(in oklab, #f6dfa8 11%, transparent) 35%,
+      color-mix(in oklab, #f3d28f 4%, transparent) 68%,
+      transparent
+    ) 50% 100% / min(760px, 90%) 230px no-repeat,
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, #f3d28f 11%, transparent),
+      color-mix(in oklab, #f3d28f 4%, transparent) 55%,
+      transparent
+    ) 50% 100% / 100% 100% no-repeat;
+  will-change: transform;
+  animation: mentorLightSway 8s ease-in-out infinite alternate;
+}
+
+@keyframes mentorLightSway {
+  from {
+    transform: translateX(-14%);
+  }
+  to {
+    transform: translateX(14%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentorSection::before {
+    animation: none;
+  }
 }
 
 .mentorHead,
@@ -602,15 +2046,6 @@
   gap: var(--space-2);
   justify-items: center;
   text-align: center;
-}
-
-.mentorHeadCopy::after {
-  content: "";
-  width: 40px;
-  height: 3px;
-  margin-top: var(--space-2);
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 20%, transparent));
 }
 
 .mentorTitleRow {
@@ -700,15 +2135,32 @@
 }
 
 .mentorCardViewport {
-  /* Glow reaches ~84px on hover; pad inside the clip so halos aren’t sheared off. */
-  --mentor-glow-pad: 56px;
   min-width: 0;
-  margin: calc(-1 * var(--mentor-glow-pad));
-  padding: var(--mentor-glow-pad);
+  /* Top padding leaves room for the hover tip above each avatar. */
+  padding: 36px 0 4px;
   container-type: inline-size;
-  /* clip + clip-margin where supported; padding already keeps glow inside the box. */
-  overflow: clip;
-  overflow-clip-margin: var(--mentor-glow-pad);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+  /* Fade avatars into the edges so the infinite track reads as continuous. */
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 56px,
+    #000 calc(100% - 56px),
+    transparent
+  );
+}
+
+.mentorCardViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.mentorCardViewport[data-dragging="true"] {
+  cursor: grabbing;
 }
 
 .mentorCardTrack {
@@ -954,13 +2406,6 @@
 
 /* ---------- Catalog tabs + levels ---------- */
 
-.courseTabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-}
-
 .courseTab {
   position: relative;
   display: inline-flex;
@@ -979,8 +2424,7 @@
   transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.courseTab[aria-selected="true"],
-.courseTab[data-on] {
+.courseTab[aria-selected="true"] {
   color: var(--foreground);
 }
 
@@ -990,42 +2434,71 @@
   }
 }
 
-.courseTab[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 10px);
-  z-index: 20;
-  padding: 6px 12px;
-  border: 1px solid color-mix(in oklab, var(--warning) 55%, transparent);
-  border-radius: var(--radius-control);
-  corner-shape: squircle;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--warning) 22%, var(--surface-raised)),
-    color-mix(in oklab, var(--warning) 10%, var(--surface-raised))
-  );
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--warning) 18%, transparent),
-    0 10px 28px -8px color-mix(in oklab, var(--warning) 42%, transparent),
-    var(--shadow-floating);
-  color: color-mix(in oklab, var(--warning) 45%, var(--foreground));
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    transform var(--duration-fast) var(--ease-standard);
+/* Equal-width tabs; badge always visible above the title. */
+.courseTabsPill {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: end;
+  gap: var(--space-3) var(--space-8);
 }
 
-.courseTab[data-tooltip]:hover::after,
-.courseTab[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transform: translateY(0);
+.courseTabsPill .courseTab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  text-align: center;
+}
+
+.courseTabTitle {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.courseTabSub {
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 2px 6px;
+  border-radius: 8px 8px 8px 2px;
+  corner-shape: round;
+  background: color-mix(in oklab, #d4b074 14%, var(--background));
+  color: color-mix(in oklab, #d4b074 75%, var(--text-muted));
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.courseTabsPill .courseTab[aria-selected="true"] {
+  color: var(--warning);
+}
+
+.courseTabsPill .courseTab[aria-selected="true"] .courseTabSub {
+  background: linear-gradient(90deg, #e7c27d, #f6dfa8);
+  color: #241806;
+}
+
+@media (max-width: 640px) {
+  .courseTabsPill {
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .courseTabTitle {
+    font-size: var(--text-lg);
+  }
 }
 
 .levelBar {
@@ -1037,8 +2510,26 @@
   margin-top: calc(var(--space-2) * -1);
 }
 
-.levelTabs {
+/* Doubled class: has to beat the control's own track utilities. */
+.levelTabs.levelTabs {
   justify-self: start;
+  padding: 0;
+  background: transparent;
+}
+
+@media (max-width: 480px) {
+  .levelTabs.levelTabs {
+    gap: 0;
+  }
+
+  .levelTabs.levelTabs [role="radio"] {
+    padding-inline: 8px;
+  }
+}
+
+/* The stock highlight matches the page color, so without a track it needs its own fill. */
+.levelTabs [data-glass-highlight] {
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 
 .levelTools {
@@ -1413,27 +2904,61 @@
   font-variant-numeric: tabular-nums;
 }
 
+.featuredAction {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.featuredPriceGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.featuredPrice {
+  color: var(--warning);
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.featuredVipFree {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in oklab, var(--warning) 36%, transparent);
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--warning) 12%, transparent);
+  color: var(--warning);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .featuredEnroll {
-  opacity: 0;
-  transition: opacity 150ms var(--ease-standard);
-}
-
-.featuredItem:hover .featuredEnroll,
-.featuredItem:focus-within .featuredEnroll {
   opacity: 1;
-}
-
-@media (hover: none) {
-  .featuredEnroll {
-    opacity: 1;
-  }
 }
 
 /* ---------- Catalog class grid ---------- */
 
 .classGroups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
+}
+
+/* Rounded frame — same R as course covers (--radius-panel). */
+.classGroup {
+  --class-frame: color-mix(in oklab, var(--foreground) 14%, transparent);
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--space-5);
+  border: 1px solid var(--class-frame);
+  border-radius: var(--radius-panel);
+  corner-shape: round;
 }
 
 .classGroupHead {
@@ -1461,7 +2986,28 @@
 }
 
 .classGroupSub {
+  margin-left: var(--space-1);
+}
+
+.classGroupMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .classGroupMore:hover {
+    color: var(--foreground);
+  }
 }
 
 .classGrid {
@@ -1478,6 +3024,145 @@
   gap: var(--space-2);
 }
 
+.classCardRich {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+}
+
+.classCardRich .classCover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.classCardRich .classCover img,
+.classCardRich .classCover video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-standard) var(--ease-standard);
+}
+
+.classBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in oklab, black 55%, transparent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.classHeadline {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Takes the row's spare height, so covers line up when one description wraps. */
+.classHead {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.classAuthorRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-top: auto;
+}
+
+.classStart {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 6px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.24);
+  transition:
+    opacity 180ms var(--ease-standard),
+    transform 180ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .classStart {
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+  }
+
+  .classCardRich:hover .classStart,
+  .classCardRich:focus-visible .classStart {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.classHeadCopy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.classQuote {
+  margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .classCardRich:hover .classCover img,
+  .classCardRich:hover .classCover video {
+    transform: scale(1.03);
+  }
+}
+
 .classCover {
   aspect-ratio: 16 / 9;
   border: 0;
@@ -1487,11 +3172,17 @@
 }
 
 .classMeta {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
   min-width: 0;
   margin-top: var(--space-1);
+}
+
+.classMentorRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .verifiedAvatar {
@@ -1510,6 +3201,7 @@
   width: 16px;
   height: 16px;
   border-radius: var(--radius-pill);
+  corner-shape: round;
   border: 2px solid var(--card);
   background: var(--primary);
   color: var(--primary-foreground);
@@ -1608,6 +3300,51 @@
   text-align: center;
 }
 
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-12) var(--space-5);
+  text-align: center;
+}
+
+.emptyAvatar {
+  margin-bottom: var(--space-2);
+}
+
+.emptyTitle {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.emptyHint {
+  margin: 0 0 var(--space-2);
+  max-width: 28rem;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.myEmpty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-10) var(--space-5);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-panel);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.myEmpty p {
+  margin: 0;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1040px) {
@@ -1663,7 +3400,7 @@
   }
 
   .classGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1688,4 +3425,242 @@
   .heroRow {
     padding-inline: var(--academy-pad);
   }
+}
+
+/* ---------- Instagram Stories style mentor strip ---------- */
+
+@keyframes mentorMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mentorStoryTrack {
+  display: flex;
+  gap: var(--space-5);
+  width: max-content;
+  padding-right: var(--space-5);
+}
+
+.mentorStory {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 96px;
+  margin: 0;
+  padding: 2px 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.mentorStoryTip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--surface-raised) 92%, black);
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+
+.mentorStoryTip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface-raised) 92%, black);
+  transform: translateX(-50%) translateY(-50%) rotate(45deg);
+}
+
+/* Unselected: muted single ring. Selected: colorful gradient ring. */
+.mentorStoryRing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  padding: 3px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background var(--duration-fast) var(--ease-standard),
+    padding var(--duration-fast) var(--ease-standard);
+}
+
+.mentorStory[data-active] .mentorStoryRing {
+  padding: 3px;
+  background: linear-gradient(135deg, #f58529, #dd2a7b 48%, #8134af 82%, #515bd4);
+  transform: scale(1.04);
+}
+
+.mentorStory[data-active] .mentorStoryName {
+  color: #f0d08a;
+}
+
+.mentorStory[data-active] .mentorStoryRole {
+  color: #e2be7d;
+  font-weight: 500;
+}
+
+.mentorStoryCheck {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  corner-shape: round;
+  background: #e7c27d;
+  color: #241806;
+}
+
+.mentorStoryCheck > svg {
+  width: 11px;
+  height: 11px;
+}
+
+.mentorStory:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.mentorStoryInner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--background);
+  overflow: hidden;
+}
+
+.mentorStoryInner > img,
+.mentorStoryInner > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  corner-shape: round;
+  object-fit: cover;
+}
+
+.mentorStoryName {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mentorStoryRole {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mentorStory:hover .mentorStoryTip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .mentorStory:not([data-active]):hover .mentorStoryRing {
+    background: color-mix(in oklab, var(--foreground) 38%, transparent);
+    transform: scale(1.04);
+  }
+
+  .mentorStory[data-active]:hover .mentorStoryRing {
+    transform: scale(1.04);
+  }
+}
+
+/* Cards open with an avatar row, so rows need more air than the gaps inside a card. */
+.classGrid:has(.classCardRich) {
+  row-gap: var(--space-10);
+}
+
+/* Shown in place of the level bar while a mentor's own courses are listed. */
+.mentorFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.mentorFilterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.mentorFilterClear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.mentorFilterClear:hover {
+  border-color: color-mix(in oklab, #d4a574 55%, var(--border));
+  color: var(--foreground);
 }
