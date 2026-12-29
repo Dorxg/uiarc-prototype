@@ -27,7 +27,6 @@ export type CreditLedgerEntry = {
   model?: string;
   project: { zh: string; en: string };
   member: string;
-  file?: { zh: string; en: string };
   reason: { zh: string; en: string };
 };
 
@@ -42,7 +41,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Seedance 2.0",
     project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
-    file: { zh: "EP03_镜头02.mp4", en: "EP03_shot02.mp4" },
     reason: { zh: "1080p · 8s 短片", en: "1080p · 8s clip" },
   },
   {
@@ -52,7 +50,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "checkin",
     pool: "general",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "连续第 5 天 · 额外奖励", en: "Day 5 streak bonus" },
   },
@@ -66,7 +64,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Nano Banana 3",
     project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
-    file: { zh: "分镜脚本_v2.docx", en: "Storyboard_v2.docx" },
     reason: { zh: "剧本扩写 · 分镜提示词", en: "Script & storyboard prompts" },
   },
   {
@@ -79,7 +76,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "wan3",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "林川",
-    file: { zh: "NW_预告_v1.mp4", en: "NW_trailer_v1.mp4" },
     reason: { zh: "视频生成失败自动退回", en: "Auto-refund (failed video task)" },
   },
   {
@@ -92,7 +88,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "wan3",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "林川",
-    file: { zh: "NW_预告_v2.mp4", en: "NW_trailer_v2.mp4" },
     reason: { zh: "图生视频 · 高清 5s", en: "Image to video · HD 5s" },
   },
   {
@@ -105,7 +100,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "HappyWan",
     project: { zh: "国风转绘实验", en: "Ink-wash Style Lab" },
     member: "苏禾",
-    file: { zh: "角色立绘_苏禾.png", en: "Character_portrait.png" },
     reason: { zh: "分镜关键帧 × 6", en: "Storyboard keyframes × 6" },
   },
   {
@@ -115,7 +109,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "checkin",
     pool: "general",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "第 12 天 · 基础奖励", en: "Day 12 base reward" },
   },
@@ -129,7 +123,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Seedance 2.0",
     project: { zh: "品牌片 · 冬季企划", en: "Winter Brand Film" },
     member: "林川",
-    file: { zh: "冬季企划_风格迁移.mp4", en: "Winter_style_transfer.mp4" },
     reason: { zh: "批量风格迁移 × 12", en: "Batch style transfer × 12" },
   },
   {
@@ -139,7 +132,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "expire",
     feature: "activity",
     pool: "promo",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "11 月活动批次到期", en: "Nov promo batch expired" },
   },
@@ -150,7 +143,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "topup",
     pool: "general",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "订单 #20261208 支付成功", en: "Order #20261208 paid" },
   },
@@ -164,7 +157,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Veo 3.1",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "用户0123",
-    file: { zh: "预告_镜头07.mp4", en: "Trailer_shot07.mp4" },
     reason: { zh: "电影级镜头 · 4K 10s", en: "Cinematic shot · 4K 10s" },
   },
   {
@@ -174,7 +166,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "activity",
     pool: "promo",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "邀请好友注册奖励", en: "Friend signup reward" },
   },
@@ -188,7 +180,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Seedance 2.0",
     project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
-    file: { zh: "EP03_镜头05.mp4", en: "EP03_shot05.mp4" },
     reason: { zh: "720p · 6s 补拍", en: "720p · 6s retake" },
   },
   {
@@ -201,7 +192,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "HappyWan",
     project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
-    file: { zh: "角色参考_男主.png", en: "Lead_ref.png" },
     reason: { zh: "角色定妆图 × 4", en: "Character look refs × 4" },
   },
   {
@@ -214,7 +204,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Veo 3.1",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "用户0123",
-    file: { zh: "预告_镜头03.mp4", en: "Trailer_shot03.mp4" },
     reason: { zh: "超时失败自动退回", en: "Timeout auto-refund" },
   },
   {
@@ -227,7 +216,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Veo 3.1",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "用户0123",
-    file: { zh: "预告_镜头03.mp4", en: "Trailer_shot03.mp4" },
     reason: { zh: "4K · 8s 氛围镜头", en: "4K · 8s mood shot" },
   },
   {
@@ -240,7 +228,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Nano Banana 3",
     project: { zh: "品牌片 · 冬季企划", en: "Winter Brand Film" },
     member: "用户0123",
-    file: { zh: "旁白脚本_v3.txt", en: "VO_script_v3.txt" },
     reason: { zh: "旁白润色 · 3 轮", en: "VO polish · 3 passes" },
   },
   {
@@ -253,7 +240,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "HappyWan",
     project: { zh: "国风转绘实验", en: "Ink-wash Style Lab" },
     member: "用户0123",
-    file: { zh: "场景_茶馆夜景.png", en: "Scene_teahouse_night.png" },
     reason: { zh: "场景氛围板 × 3", en: "Mood boards × 3" },
   },
   {
@@ -263,7 +249,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "checkin",
     pool: "general",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "第 11 天 · 基础奖励", en: "Day 11 base reward" },
   },
@@ -277,7 +263,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "wan3",
     project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
-    file: { zh: "EP02_高潮段.mp4", en: "EP02_climax.mp4" },
     reason: { zh: "专属池 · 1080p 12s", en: "Exclusive pool · 1080p 12s" },
   },
   {
@@ -290,7 +275,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Seedance 2.0",
     project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
-    file: { zh: "分镜提示词库.md", en: "Prompt_library.md" },
     reason: { zh: "镜头提示词批量生成", en: "Batch shot prompts" },
   },
   {
@@ -303,7 +287,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Kling 2.5",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "用户0123",
-    file: { zh: "预告_转场A.mp4", en: "Trailer_transition_A.mp4" },
     reason: { zh: "图生视频 · 转场测试", en: "I2V · transition test" },
   },
   {
@@ -313,7 +296,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "checkin",
     pool: "general",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "第 9 天 · 基础奖励", en: "Day 9 base reward" },
   },
@@ -327,7 +310,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Nano Banana 3",
     project: { zh: "品牌片 · 冬季企划", en: "Winter Brand Film" },
     member: "用户0123",
-    file: { zh: "产品静物_v1.png", en: "Product_still_v1.png" },
     reason: { zh: "产品静物生成 × 8", en: "Product stills × 8" },
   },
   {
@@ -337,7 +319,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "earn",
     feature: "activity",
     pool: "promo",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "周末创作挑战奖励", en: "Weekend create challenge" },
   },
@@ -351,7 +333,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Seedance 2.0",
     project: { zh: "国风转绘实验", en: "Ink-wash Style Lab" },
     member: "用户0123",
-    file: { zh: "水墨转场_01.mp4", en: "Ink_transition_01.mp4" },
     reason: { zh: "风格迁移短片 · 5s", en: "Style-transfer clip · 5s" },
   },
   {
@@ -364,7 +345,6 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     model: "Nano Banana 3",
     project: { zh: "夜行者 · 预告片", en: "Nightwalker Trailer" },
     member: "用户0123",
-    file: { zh: "预告文案_v4.docx", en: "Trailer_copy_v4.docx" },
     reason: { zh: "预告文案改写", en: "Trailer copy rewrite" },
   },
   {
@@ -374,7 +354,7 @@ export const CREDIT_LEDGER: CreditLedgerEntry[] = [
     kind: "expire",
     feature: "activity",
     pool: "promo",
-    project: { zh: "个人账户", en: "Personal" },
+    project: { zh: "都市情感短剧", en: "Urban Romance Drama" },
     member: "用户0123",
     reason: { zh: "10 月签到批次到期", en: "Oct check-in batch expired" },
   },
@@ -396,7 +376,6 @@ const COPY = {
     mixTitle: "模型占比",
     poolGeneral: "通用积分",
     poolPromo: "活动赠送",
-    poolAllModels: "全部模型",
     balance: "当前可用积分",
     teamBalance: "团队可用余额",
     spent: "已消耗积分",
@@ -419,7 +398,7 @@ const COPY = {
     searchRange: "搜索时间范围...",
     noRangeMatch: "无匹配范围",
     colCredits: "积分变动",
-    colDetail: "项目与任务",
+    colDetail: "项目",
     colPool: "模型及积分类型",
     colFeature: "来源类型",
     colDate: "时间",
@@ -441,7 +420,6 @@ const COPY = {
     mixTitle: "Model share",
     poolGeneral: "General",
     poolPromo: "Promo",
-    poolAllModels: "All models",
     balance: "Available credits",
     teamBalance: "Team balance",
     spent: "Credits spent",
@@ -464,7 +442,7 @@ const COPY = {
     searchRange: "Search range...",
     noRangeMatch: "No matching range",
     colCredits: "Credits",
-    colDetail: "Project & Task",
+    colDetail: "Project",
     colPool: "Model & Credit Type",
     colFeature: "Source",
     colDate: "Time",
@@ -485,11 +463,11 @@ function formatAt(at: string) {
 
 function formatPoolLabel(
   entry: CreditLedgerEntry,
-  labels: { general: string; promo: string; allModels: string },
+  labels: { general: string; promo: string },
 ) {
   if (entry.pool === "exclusive") return entry.model ?? "—";
-  // Credits that were granted or expired aren't tied to one model: they work with any of them.
-  return `${labels[entry.pool]} · ${entry.model ?? labels.allModels}`;
+  // Granted/expired credits aren't tied to a specific model; show the pool only.
+  return entry.model ? `${labels[entry.pool]} · ${entry.model}` : labels[entry.pool];
 }
 
 function mixKey(entry: CreditLedgerEntry) {
@@ -889,8 +867,8 @@ export function CreditLedgerDialog({
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th scope="col">{copy.colCredits}</th>
                     <th scope="col">{copy.colDetail}</th>
+                    <th scope="col">{copy.colCredits}</th>
                     <th scope="col">{copy.colPool}</th>
                     <th scope="col">{copy.colFeature}</th>
                     <th scope="col" className={styles.alignRight}>{copy.colDate}</th>
@@ -900,6 +878,14 @@ export function CreditLedgerDialog({
                   {shown.map((entry) => (
                     <tr key={entry.id}>
                       <td>
+                        <div className={styles.detailCell}>
+                          <span className={styles.projectLine}>
+                            {entry.project[lang]}
+                            {isTeam ? ` · ${entry.member}` : ""}
+                          </span>
+                        </div>
+                      </td>
+                      <td>
                         <div className={styles.creditCell}>
                           <strong className={styles.delta} data-kind={entry.kind}>
                             {entry.delta > 0 ? "+" : "−"}
@@ -908,22 +894,10 @@ export function CreditLedgerDialog({
                         </div>
                       </td>
                       <td>
-                        <div className={styles.detailCell}>
-                          <span className={styles.projectLine}>
-                            {entry.project[lang]}
-                            {isTeam ? ` · ${entry.member}` : ""}
-                          </span>
-                          {entry.file ? (
-                            <span className={styles.subMeta}>{entry.file[lang]}</span>
-                          ) : null}
-                        </div>
-                      </td>
-                      <td>
                         <span className={styles.poolText}>
                           {formatPoolLabel(entry, {
                             general: copy.poolGeneral,
                             promo: copy.poolPromo,
-                            allModels: copy.poolAllModels,
                           })}
                         </span>
                       </td>

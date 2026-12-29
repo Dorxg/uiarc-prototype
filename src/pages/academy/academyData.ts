@@ -720,6 +720,23 @@ export const ADVANCED_COURSES: MasterClass[] = [
   { title: "账号运营进阶：百万粉丝的系统化增长打法", mentor: "致命心动", format: "video", learners: 3600, cover: "0b2ee9066f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f4715be71c1a8929809b7bb5210.jpg" },
 ];
 
+export const SAVED_COURSES: Array<{
+  title: string;
+  mentor: string;
+  cover: string;
+  avatar?: string;
+  href: string;
+}> = [0, 1, 2].map((index) => {
+  const course = ADVANCED_COURSES[index];
+  return {
+    title: course.title,
+    mentor: course.mentor,
+    cover: course.cover,
+    avatar: course.avatar,
+    href: `/academy/course?c=adv-${index}`,
+  };
+});
+
 // ---------------------------------------------------------------------------
 // Course detail. Each card on the academy page opens its own course via ?c=<group>-<index>.
 // Only the demo course has chapters and a full intro; other cards show what the source data has.

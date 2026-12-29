@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/arc/button/button";
+import SegmentedControl from "@/components/arc/segmented-control/segmented-control";
 import { UseAnimIcon } from "@/components/UseAnimIcon";
 import { useLocale } from "@/i18n/LocaleProvider";
-import { RECENT_WATCHES, academyImg, resolveCourse } from "./academyData";
+import { RECENT_WATCHES, SAVED_COURSES, academyImg, resolveCourse } from "./academyData";
 import { COPY, type Lang } from "./academyCopy";
 import { getUnlockedCourseKeys } from "./academyUnlock";
 import { AcademyAvatar, VerifiedMark } from "./AcademyPlazaPage";
@@ -36,13 +37,18 @@ function readUnlocked(): MyCourse[] {
   });
 }
 
-/** 我的课程：已解锁的课程 + 历史观看记录. */
+const DEMO_UNLOCKED: MyCourse[] = RECENT_WATCHES.slice(0, 3);
+
+/** 我的课程：已解锁的课程 + 我看过的 / 我的收藏. */
 export function AcademyMyPage() {
   const { locale } = useLocale();
   const lang: Lang = locale.startsWith("zh") ? "zh" : "en";
   const copy = COPY[lang];
   const navigate = useNavigate();
   const [unlocked] = useState(readUnlocked);
+  const [demoUnlocked, setDemoUnlocked] = useState(false);
+  const [activeTab, setActiveTab] = useState<"history" | "favorites">("history");
+  const shownUnlocked = demoUnlocked ? DEMO_UNLOCKED : unlocked;
 
   return (
     <div className={`${course.page} ${styles.plaza}`}>
@@ -58,10 +64,24 @@ export function AcademyMyPage() {
           <h2 id="academy-my-unlocked" className={styles.classGroupTitle}>
             {copy.unlockedTitle}
           </h2>
-          <span className={styles.classGroupCount}>{copy.courseCount(unlocked.length)}</span>
+          <span className={styles.classGroupCount}>{copy.courseCount(shownUnlocked.length)}</span>
+          <button
+            type="button"
+            className={styles.myDemoToggle}
+            aria-pressed={demoUnlocked}
+            onClick={() => setDemoUnlocked((on) => !on)}
+          >
+            {demoUnlocked
+              ? lang === "zh"
+                ? "演示：有内容"
+                : "Demo: filled"
+              : lang === "zh"
+                ? "演示：空状态"
+                : "Demo: empty"}
+          </button>
         </header>
-        {unlocked.length ? (
-          <CourseGrid items={unlocked} progressLabel={copy.historyProgress} />
+        {shownUnlocked.length ? (
+          <CourseGrid items={shownUnlocked} progressLabel={copy.historyProgress} />
         ) : (
           <div className={styles.myEmpty}>
             <p>{copy.unlockedEmpty}</p>
@@ -72,14 +92,29 @@ export function AcademyMyPage() {
         )}
       </section>
 
-      <section aria-labelledby="academy-my-history">
-        <header className={styles.classGroupHead}>
-          <h2 id="academy-my-history" className={styles.classGroupTitle}>
-            {copy.historyTitle}
-          </h2>
-          <span className={styles.classGroupCount}>{copy.courseCount(RECENT_WATCHES.length)}</span>
-        </header>
-        <CourseGrid items={RECENT_WATCHES} progressLabel={copy.historyProgress} />
+      <section aria-label={copy.myTitle}>
+        <div className={styles.myTabs}>
+          <SegmentedControl
+            size="sm"
+            label={copy.myTitle}
+            value={activeTab}
+            onValueChange={(next) => setActiveTab(next as "history" | "favorites")}
+            options={[
+              { value: "history", label: `${copy.historyTitle} ${RECENT_WATCHES.length}` },
+              { value: "favorites", label: `${copy.favoritesTitle} ${SAVED_COURSES.length}` },
+            ]}
+          />
+        </div>
+
+        {activeTab === "history" ? (
+          <CourseGrid items={RECENT_WATCHES} progressLabel={copy.historyProgress} />
+        ) : SAVED_COURSES.length ? (
+          <CourseGrid items={SAVED_COURSES} progressLabel={copy.historyProgress} />
+        ) : (
+          <div className={styles.myEmpty}>
+            <p>{copy.favoritesEmpty}</p>
+          </div>
+        )}
       </section>
     </div>
   );

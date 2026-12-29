@@ -280,7 +280,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 32px;
+  gap: 14px 40px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -289,7 +289,7 @@
 .brandCol {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   animation: partnerEnter 560ms var(--ease-standard) both;
 }
 
@@ -329,14 +329,14 @@
   display: block;
   flex: none;
   width: auto;
-  height: 34px;
+  height: 40px;
   object-fit: contain;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
 }
 
 .brandLogo[data-brand="netshort"] {
-  height: 34px;
-  border-radius: 8px;
+  height: 40px;
+  border-radius: 9px;
   corner-shape: round;
   /* Soften the saturated app plate so it sits with the line marks. */
   filter: saturate(0.78) brightness(0.96) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
@@ -345,7 +345,7 @@
 .brandName {
   color: rgba(255, 255, 255, 0.94);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -355,7 +355,7 @@
 
 .brandRole {
   color: rgba(255, 255, 255, 0.5);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.25;
   white-space: nowrap;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
@@ -422,28 +422,28 @@
 
   .brandLogo,
   .brandLogo[data-brand] {
-    height: 28px;
+    height: 32px;
   }
 
   .brandLogo[data-brand="netshort"] {
-    height: 28px;
-    border-radius: 7px;
+    height: 32px;
+    border-radius: 8px;
   }
 
   .heroLockup {
-    gap: 10px 20px;
+    gap: 12px 24px;
   }
 
   .brandCol {
-    gap: 10px;
+    gap: 12px;
   }
 
   .brandName {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .brandRole {
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.25;
     white-space: normal;
   }
@@ -3343,6 +3343,36 @@
 
 .myEmpty p {
   margin: 0;
+}
+
+.myTabs {
+  margin-bottom: var(--space-4);
+}
+
+.myDemoToggle {
+  margin-left: auto;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.myDemoToggle:hover {
+  color: var(--foreground);
+  border-color: var(--border-strong);
+}
+
+.myDemoToggle[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--foreground);
 }
 
 /* ---------- Responsive ---------- */
