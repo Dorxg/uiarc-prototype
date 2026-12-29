@@ -617,41 +617,54 @@ function FilesSection({
                       selecting ? toggleSelect(file.id) : onOpen(file);
                     }}
                   >
-                    <span className={styles.fileSheet} aria-hidden={file.cover ? true : undefined}>
+                    <span className={styles.fileSheet} aria-hidden={file.cover && !busy ? true : undefined}>
                       {file.cover ? (
                         <img src={file.cover} alt="" className={styles.fileCover} />
-                      ) : (
-                        <>
-                          <span className={styles.filePreview} data-kind={file.kind}>
-                            <span className={styles.fileThumbIcon}>
+                      ) : null}
+                      {!file.cover || busy ? (
+                        <span className={styles.filePreview} data-kind={file.kind} data-busy={busy || undefined}>
+                          <span className={styles.fileThumbIcon} data-busy={busy || undefined}>
+                            {busy ? (
+                              <span className={styles.fileBusySpin} aria-hidden="true">
+                                <svg viewBox="0 0 32 32" focusable="false">
+                                  <circle className={styles.fileBusyTrack} cx="16" cy="16" r="12.5" />
+                                  <circle className={styles.fileBusyArc} cx="16" cy="16" r="12.5" />
+                                </svg>
+                              </span>
+                            ) : (
                               <UseAnimIcon name={FILE_KIND_ICON[file.kind]} size={28} aria-hidden="true" />
-                            </span>
-                            {file.kind === "episode" ? (
-                              <span className={styles.fileFilm} aria-hidden="true">
-                                <i />
-                                <i />
-                                <i />
-                              </span>
-                            ) : null}
-                            {file.kind === "canvas" ? (
-                              <span className={styles.fileGridPreview} aria-hidden="true" />
-                            ) : null}
-                            {file.kind === "short" ? (
-                              <span className={styles.fileClip} aria-hidden="true">
-                                <i />
-                              </span>
-                            ) : null}
-                            {file.kind === "script" ? (
-                              <span className={styles.fileScript} aria-hidden="true">
-                                <i />
-                                <i />
-                                <i />
-                                <i />
-                              </span>
-                            ) : null}
+                            )}
                           </span>
-                        </>
-                      )}
+                          {busy ? (
+                            <span className={styles.fileBusyLabel} role="status">
+                              {copy.files.movingLock}
+                            </span>
+                          ) : null}
+                          {!busy && file.kind === "episode" ? (
+                            <span className={styles.fileFilm} aria-hidden="true">
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                          ) : null}
+                          {!busy && file.kind === "canvas" ? (
+                            <span className={styles.fileGridPreview} aria-hidden="true" />
+                          ) : null}
+                          {!busy && file.kind === "short" ? (
+                            <span className={styles.fileClip} aria-hidden="true">
+                              <i />
+                            </span>
+                          ) : null}
+                          {!busy && file.kind === "script" ? (
+                            <span className={styles.fileScript} aria-hidden="true">
+                              <i />
+                              <i />
+                              <i />
+                              <i />
+                            </span>
+                          ) : null}
+                        </span>
+                      ) : null}
                       <span className={styles.fileFold} aria-hidden="true" />
                       {file.status === "generating" ? (
                         <span className={styles.fileProgressTrack} aria-hidden="true">
@@ -659,12 +672,6 @@ function FilesSection({
                         </span>
                       ) : null}
                     </span>
-                    {busy ? (
-                      <span className={styles.fileBusy} role="status">
-                        <span className={styles.fileBusySpin} aria-hidden="true" />
-                        <span className={styles.fileBusyLabel}>{copy.files.movingLock}</span>
-                      </span>
-                    ) : null}
                   </button>
 
                   <div className={styles.fileBody}>
