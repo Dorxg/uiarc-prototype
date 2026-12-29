@@ -588,58 +588,6 @@
   width: 62%;
 }
 
-.fileExt {
-  z-index: 1;
-  align-self: flex-start;
-  margin: 0 0 14px 14px;
-  padding: 4px 8px;
-  border-radius: max(8px, calc(var(--radius-control) - 6px));
-  background: color-mix(in oklab, var(--file-accent) 18%, transparent);
-  color: color-mix(in oklab, var(--foreground) 82%, var(--file-accent));
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.08em;
-  line-height: 1;
-}
-
-.fileStatus {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 9px;
-  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--surface-raised, var(--surface)) 86%, transparent);
-  color: var(--foreground);
-  font-size: var(--text-xs);
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  corner-shape: round;
-}
-
-.fileStatus i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: oklch(72% 0 0);
-  corner-shape: round;
-}
-
-.fileStatus[data-status="generating"] i {
-  background: var(--accent);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-.fileStatus[data-status="done"] i {
-  background: var(--success);
-}
-
 .fileProgressTrack {
   position: absolute;
   left: 12px;
@@ -845,8 +793,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status[data-status="generating"] i,
-  .fileStatus[data-status="generating"] i {
+  .status[data-status="generating"] i {
     animation: none;
   }
 }
@@ -1096,16 +1043,69 @@
   box-shadow: none;
 }
 
-.fileExt {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  align-self: auto;
-  margin: 0;
-}
-
 .fileProgressTrack {
   left: 10px;
   right: 10px;
   bottom: 8px;
+}
+
+.fileThumb:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+.fileBusy {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 12px 16px;
+  background: rgb(0 0 0 / 0.94);
+  color: #fff;
+  pointer-events: none;
+}
+
+.fileBusySpin {
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgb(255 255 255 / 0.28);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: fileBusySpin 0.7s linear infinite;
+}
+
+.fileBusyLabel {
+  max-width: 9.5em;
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.fileCard[data-busy] .fileName,
+.fileCard[data-busy] .moreBtn {
+  cursor: progress;
+}
+
+.fileCard[data-busy] .fileName:disabled,
+.fileCard[data-busy] .moreBtn:disabled {
+  opacity: 0.55;
+}
+
+@keyframes fileBusySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fileBusySpin {
+    animation: none;
+    border-top-color: rgb(255 255 255 / 0.28);
+    border-right-color: #fff;
+  }
 }

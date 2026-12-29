@@ -6,7 +6,6 @@ import { Button } from "@/components/arc/button/button";
 import { EmptyState } from "@/components/arc/empty-state/empty-state";
 import { useLocale } from "@/i18n/LocaleProvider";
 import {
-  FILE_KIND_EXT,
   FILE_KIND_ICON,
   FILE_KIND_ORDER,
   PROJECTS_SEED,
@@ -78,6 +77,7 @@ const COPY = {
       moveSelected: "移动",
       dropHere: "放到这里",
       deleted: (name: string) => `已删除「${name}」`,
+      movingLock: "移动中，请勿操作",
     },
     notFoundTitle: "找不到这个项目",
     notFoundDesc: "它可能已被移除，或者链接不正确。",
@@ -130,6 +130,7 @@ const COPY = {
       moveSelected: "Move",
       dropHere: "Drop here",
       deleted: (name: string) => `Deleted “${name}”`,
+      movingLock: "Moving, please don’t operate",
     },
     notFoundTitle: "Project not found",
     notFoundDesc: "It may have been removed, or the link is wrong.",
@@ -293,11 +294,17 @@ function FilesSection({
   const [moveIds, setMoveIds] = useState<string[] | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropOver, setDropOver] = useState(false);
+  const [movingIds, setMovingIds] = useState<string[]>([]);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const coverTargetRef = useRef<string | null>(null);
+  const moveTimerRef = useRef(0);
+  const pendingMoveRef = useRef<{ ids: string[]; names: string[]; from: SpaceProject; target: SpaceProject } | null>(null);
+  const onMovedRef = useRef(onMoved);
+  onMovedRef.current = onMoved;
   const visible = tab === "all" ? files : files.filter((file) => file.kind === tab);
   const tabs: (FileKind | "all")[] = ["all", ...FILE_KIND_ORDER];
-  const selectedVisible = selected.filter((id) => visible.some((file) => file.id === id));
+  const selectedVisible = selected.filter((id) => visible.some((file) => file.id === id) && !movingIds.includes(id));
+  const moving = movingIds.length > 0;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -325,6 +332,7 @@ function FilesSection({
   }, [fileMenuId]);
 
   function startRename(file: ProjectFile) {
+    if (movingIds.includes(file.id)) return;
     setFileMenuId(null);
     setRenamingId(file.id);
     setRenameValue(file.name[lang]);
@@ -350,6 +358,7 @@ function FilesSection({
   }
 
   function pickCover(file: ProjectFile) {
+    if (movingIds.includes(file.id)) return;
     setFileMenuId(null);
     coverTargetRef.current = file.id;
     coverInputRef.current?.click();
@@ -380,30 +389,49 @@ function FilesSection({
   }
 
   function removeFile(file: ProjectFile) {
+    if (movingIds.includes(file.id)) return;
     setFileMenuId(null);
     if (deleteProjectFile(project, file.id)) onTip(copy.files.deleted(file.name[lang]));
   }
 
+  function finishPendingMove(updateUi: boolean) {
+    const pending = pendingMoveRef.current;
+    if (moveTimerRef.current) {
+      window.clearTimeout(moveTimerRef.current);
+      moveTimerRef.current = 0;
+    }
+    pendingMoveRef.current = null;
+    if (!pending) return;
+    setMovingIds([]);
+    const result = moveProjectFiles(pending.from, pending.target, pending.ids);
+    if (result && updateUi) onMovedRef.current(result, pending.names, pending.target);
+  }
+
   function toggleSelect(id: string) {
+    if (movingIds.includes(id)) return;
     setSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   }
 
   function openMove(ids: string[]) {
-    if (ids.length === 0) return;
+    if (moving || ids.length === 0) return;
     setFileMenuId(null);
     setMoveIds(ids);
   }
 
   function commitMove(target: SpaceProject) {
-    if (!moveIds || moveIds.length === 0) return;
+    if (!moveIds || moveIds.length === 0 || moving) return;
     const ids = moveIds;
     const names = files.filter((file) => ids.includes(file.id)).map((file) => file.name[lang]);
     setMoveIds(null);
     setSelecting(false);
     setSelected([]);
-    const result = moveProjectFiles(project, target, ids);
-    if (result) onMoved(result, names, target);
+    setFileMenuId(null);
+    setMovingIds(ids);
+    pendingMoveRef.current = { ids, names, from: project, target };
+    moveTimerRef.current = window.setTimeout(() => finishPendingMove(true), 20000);
   }
+
+  useEffect(() => () => finishPendingMove(false), [project.id]);
 
   return (
     <section className={styles.files} aria-label={copy.files.title}>
@@ -503,8 +531,8 @@ function FilesSection({
               type="button"
               variant="secondary"
               size="sm"
-              disabled={selectedVisible.length === visible.length}
-              onClick={() => setSelected(visible.map((file) => file.id))}
+              disabled={moving || selectedVisible.length === visible.filter((file) => !movingIds.includes(file.id)).length}
+              onClick={() => setSelected(visible.filter((file) => !movingIds.includes(file.id)).map((file) => file.id))}
             >
               {copy.files.selectAll}
             </Button>
@@ -512,7 +540,7 @@ function FilesSection({
               type="button"
               variant="primary"
               size="sm"
-              disabled={selectedVisible.length === 0}
+              disabled={moving || selectedVisible.length === 0}
               onClick={() => openMove(selectedVisible)}
             >
               <UseAnimIcon name="documents-folder" size={14} aria-hidden="true" />
@@ -530,14 +558,11 @@ function FilesSection({
         <ul className={styles.fileGrid}>
           {visible.map((file) => {
             const name = file.name[lang];
-            const statusLabel =
-              file.status === "generating"
-                ? `${copy.status.generating} ${file.progress}%`
-                : copy.status[file.status];
             const menuOpenForFile = fileMenuId === file.id;
             const renaming = renamingId === file.id;
 
             const isSelected = selected.includes(file.id);
+            const busy = movingIds.includes(file.id);
             return (
               <li key={file.id} data-open={menuOpenForFile || undefined}>
                 <article
@@ -545,9 +570,11 @@ function FilesSection({
                   data-open={menuOpenForFile || undefined}
                   data-selected={isSelected || undefined}
                   data-dragging={draggingId === file.id || undefined}
-                  draggable={!selecting && !renaming}
+                  data-busy={busy || undefined}
+                  aria-busy={busy || undefined}
+                  draggable={!selecting && !renaming && !busy}
                   onDragStart={(event) => {
-                    if (selecting || renaming) {
+                    if (selecting || renaming || busy) {
                       event.preventDefault();
                       return;
                     }
@@ -565,6 +592,7 @@ function FilesSection({
                       <input
                         type="checkbox"
                         checked={isSelected}
+                        disabled={busy}
                         onChange={() => toggleSelect(file.id)}
                         aria-label={name}
                       />
@@ -580,7 +608,14 @@ function FilesSection({
                     className={styles.fileThumb}
                     data-kind={file.kind}
                     data-cover={file.cover ? "true" : undefined}
-                    onClick={() => (selecting ? toggleSelect(file.id) : onOpen(file))}
+                    data-busy={busy || undefined}
+                    disabled={busy}
+                    aria-busy={busy || undefined}
+                    aria-label={busy ? `${name}，${copy.files.movingLock}` : undefined}
+                    onClick={() => {
+                      if (busy) return;
+                      selecting ? toggleSelect(file.id) : onOpen(file);
+                    }}
                   >
                     <span className={styles.fileSheet} aria-hidden={file.cover ? true : undefined}>
                       {file.cover ? (
@@ -615,9 +650,6 @@ function FilesSection({
                               </span>
                             ) : null}
                           </span>
-                          <span className={styles.fileExt} data-kind={file.kind}>
-                            {FILE_KIND_EXT[file.kind]}
-                          </span>
                         </>
                       )}
                       <span className={styles.fileFold} aria-hidden="true" />
@@ -627,10 +659,12 @@ function FilesSection({
                         </span>
                       ) : null}
                     </span>
-                    <span className={styles.fileStatus} data-status={file.status}>
-                      <i aria-hidden="true" />
-                      {statusLabel}
-                    </span>
+                    {busy ? (
+                      <span className={styles.fileBusy} role="status">
+                        <span className={styles.fileBusySpin} aria-hidden="true" />
+                        <span className={styles.fileBusyLabel}>{copy.files.movingLock}</span>
+                      </span>
+                    ) : null}
                   </button>
 
                   <div className={styles.fileBody}>
@@ -655,7 +689,14 @@ function FilesSection({
                           }}
                         />
                       ) : (
-                        <button type="button" className={styles.fileName} onClick={() => onOpen(file)}>
+                        <button
+                          type="button"
+                          className={styles.fileName}
+                          disabled={busy}
+                          onClick={() => {
+                            if (!busy) onOpen(file);
+                          }}
+                        >
                           {name}
                         </button>
                       )}
@@ -667,7 +708,11 @@ function FilesSection({
                           aria-label={copy.files.more(name)}
                           aria-haspopup="menu"
                           aria-expanded={menuOpenForFile}
-                          onClick={() => setFileMenuId((id) => (id === file.id ? null : file.id))}
+                          disabled={busy}
+                          onClick={() => {
+                            if (busy) return;
+                            setFileMenuId((id) => (id === file.id ? null : file.id));
+                          }}
                         >
                           <UseAnimIcon name="indicators-more" size={16} hoverPlay={false} aria-hidden="true" />
                         </button>
@@ -736,7 +781,7 @@ function FilesSection({
           setDropOver(false);
           const id = event.dataTransfer.getData("application/x-uiarc-file") || draggingId;
           setDraggingId(null);
-          if (id) openMove([id]);
+          if (id && !movingIds.includes(id)) openMove([id]);
         }}
       >
         <UseAnimIcon name="documents-folder" size={16} aria-hidden="true" />
