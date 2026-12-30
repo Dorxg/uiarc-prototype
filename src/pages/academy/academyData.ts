@@ -1025,9 +1025,10 @@ export const COMMENTS: Comment[] = [
 ];
 
 export interface RelatedCourse { title: string; mentor: string; cover: string; avatar: string }
+/** 相关课程封面：视频课使用 recent.design launch-videos 海报。 */
 export const RELATED: RelatedCourse[] = [
-  { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", cover: "d51f26559f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg" },
-  { title: "让 AI 替你讲故事", mentor: "嘉豪幻想局", cover: "0b2ee9066f", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
-  { title: "什么？梵高都开始\"接广告\"了", mentor: "林小晚呀", cover: "c0986a2aa7", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png" },
-  { title: "情感叙事入门：让观众为 AI 故事掉眼泪", mentor: "B面人生", cover: "e897eed665", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg" },
+  { title: "把\"不可能的想象\"变成 3930 万人围观的视觉故事", mentor: "旧梦留声机", cover: "https://cdn.recent.design/items/bf5fzjm/0/poster/1200.webp", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a22b46c1ed7694bc2b997a981125d6.jpeg" },
+  { title: "让 AI 替你讲故事", mentor: "嘉豪幻想局", cover: "https://cdn.recent.design/items/2r1vgdf/0/poster/1200.webp", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f79dfce705aa2d976efd4845e0a.jpg" },
+  { title: "什么？梵高都开始\"接广告\"了", mentor: "林小晚呀", cover: "https://cdn.recent.design/items/lpkgoxi/0/poster/1200.webp", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f34b04577b38ba36ff7679f58b4.png" },
+  { title: "情感叙事入门：让观众为 AI 故事掉眼泪", mentor: "B面人生", cover: "https://cdn.recent.design/items/sldx31n/0/poster/1200.webp", avatar: "https://aicreator-prod-1453839163.cos.ap-shanghai.myqcloud.com/manual/upload/2117927449900994562/academy/01a24f78148172a2b04bc8d352da02e8.jpg" },
 ];
