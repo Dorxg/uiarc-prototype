@@ -206,7 +206,8 @@ export function AcademyCoursePage() {
   })();
   const hasIntro = Boolean(intro.lead || intro.learn?.length || intro.audience?.length || intro.requirement);
   const hasMeta = course.lessons !== undefined || course.learners !== undefined || course.rating !== undefined;
-  const hasSide = Boolean(mentor) || course.chapters.length > 0;
+  const showOffer = Boolean((access && !unlocked) || course.key.startsWith("open-"));
+  const hasSide = showOffer || Boolean(mentor) || course.chapters.length > 0;
 
   const confirmPointsRedeem = () => {
     redeemWithPoints(course.key);
@@ -517,7 +518,7 @@ export function AcademyCoursePage() {
 
         {hasSide ? (
           <aside className={styles.side} aria-label={copy.tabChapters}>
-            {(access && !unlocked) || course.key.startsWith("open-") ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
+            {showOffer ? <CourseOffer copy={copy} lessonCount={course.lessons ?? 11} onJoin={() => navigate("/vip")} /> : null}
             {mentor ? (
               <section className={`${styles.sideBlock} ${styles.sideCard}`} aria-label={copy.sideMentor}>
                 <div className={styles.sideMentor}>
